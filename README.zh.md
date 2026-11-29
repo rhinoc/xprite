@@ -4,12 +4,10 @@
   <p>在网页上，也能画像素画、做动画。</p>
   <p>免费、开源，无需注册账号。</p>
   <p>
-    <a href="https://xprite.cc"><strong>在线体验</strong></a> ·
-    <a href="./README.md">English</a> ·
-    <a href="https://xprite.cc/zh-CN/help/">使用指南</a> ·
-    <a href="./PRIVACY.zh.md">隐私说明</a> ·
-    <a href="./CONTRIBUTING.md">参与开发</a> ·
-    <a href="https://github.com/rhinoc/xprite/issues">问题反馈</a>
+    <a href="https://xprite.cc"><strong>在线体验</strong></a> |
+    <a href="./README.md">English</a> |
+    <a href="https://xprite.cc/zh-CN/help/">使用指南</a> |
+    <a href="https://outtascope.com/zh/writing/">博客</a>
   </p>
   <p>
     <a href="https://alternativeto.net/software/xprite/about/?utm_source=badge&utm_medium=referral">
@@ -24,7 +22,7 @@
 
 - 👾 **与 Aseprite 近乎一致的交互体验**：熟悉的界面、工具布局和操作方式，支持打开和保存 `.ase` / `.aseprite` 文件，延续已有的编辑习惯。
 - 📱 **多平台**：电脑、平板、手机都能使用；可自定义工作区与面板布局，支持鼠标、触控板、触屏和 Apple Pencil 等手写笔输入。
-- 🗃️ **纯本地编辑，可离线使用**：文件处理和作品存储在本地完成，无需上传作品，没有云同步。支持安装为 PWA，首次联网加载并缓存应用资源后可离线使用。
+- 🗃️ **纯本地编辑，可离线使用**：文件处理和作品存储在本地完成，无需上传作品，没有云同步（详见[隐私说明](./PRIVACY.zh.md)）。支持安装为 PWA，首次联网加载并缓存应用资源后可离线使用。
 - 🔤 **中英双语与中文输入**：界面根据浏览器语言自动切换，也可以手动选择。支持中文输入与显示，文件名、图层名等可直接使用中文。
 
 ## 已经有 Aseprite，为什么还会用 Xprite？
@@ -54,6 +52,17 @@ Xprite 是独立项目，与 Aseprite 或 Igara Studio S.A. 没有关联，也�
 
 - **Aseprite**：界面与交互，以及保留各自许可声明的字体、主题等素材和部分独立许可库。
 - **LibreSprite**：部分编辑器行为的开源实现。
+
+<!-- xprite-ecosystem:start -->
+## Xprite 生态
+
+| 项目 | 简介 | 链接 |
+| :--- | :--- | :--- |
+| **Xprite**（当前仓库） | 浏览器里的像素画与动画编辑器 | [打开编辑器](https://xprite.cc) |
+| [@xprite/pixelate](https://github.com/rhinoc/xprite-pixelate) | 还原 AI/放大像素画的真实网格，以及图片像素化 | [npm](https://www.npmjs.com/package/@xprite/pixelate)、[演示与原理](https://outtascope.com/zh/writing/pixel-art-restoration/)（[图片像素化](https://outtascope.com/zh/writing/image-to-pixel-art/)） |
+| [@xprite/lighter](https://github.com/rhinoc/xprite-lighter) | 为像素画生成法线贴图、光照遮罩与重光照效果 | [npm](https://www.npmjs.com/package/@xprite/lighter)、[演示与原理](https://outtascope.com/zh/writing/pixel-art-lighting/) |
+| [@xprite/phase](https://github.com/rhinoc/xprite-phase) | 面向 2D 像素画的 2.5D 几何、相场风化与粒子引擎 | [npm](https://www.npmjs.com/package/@xprite/phase)、[演示与原理](https://outtascope.com/zh/writing/pixel-art-phase/) |
+<!-- xprite-ecosystem:end -->
 
 ## 参与与支持
 
