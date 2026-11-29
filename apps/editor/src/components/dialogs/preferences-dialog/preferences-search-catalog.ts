@@ -125,6 +125,7 @@ export const PREFERENCES_SEARCH_LABELS: Readonly<Record<string, readonly string[
   Experimental: [
     "User Interface",
     "Compose groups separately",
+    "Flash layer when it is selected",
     "Tooltip Delay:",
     "Opacity for non-active layers:",
   ],

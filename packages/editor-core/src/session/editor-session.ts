@@ -19,6 +19,7 @@ import {
 import type {
   EditorSessionPorts,
   EditorSessionSnapshot,
+  SessionBatchImportRecipe,
   SessionProject,
   SessionSource,
   SessionInitialOptions,
@@ -27,7 +28,12 @@ import type {
   SessionWriteResult,
 } from "$/session/types";
 import { SessionOperation, SessionOutcome, SessionSaveIntent } from "$/session/types";
-import { renderTimelineFrame } from "$/timeline/timeline";
+import {
+  renderTimelineFrame,
+  type SpriteTimeline,
+  type TimelineCel,
+  type TimelineFrame,
+} from "$/timeline/timeline";
 import {
   type PixelationSettings,
   type PixelArtAnalysis,
@@ -35,6 +41,7 @@ import {
   type PixelationSize,
   PixelArtClassification,
   PixelationAlgorithm,
+  PixelationMode,
   CellColorPicker,
   OutlinePrepass,
   getAllAlgorithms,
@@ -90,6 +97,33 @@ type Replacement<S> =
   | { kind: "new"; size: SessionSize }
   | { kind: "recent"; id: string; name: string }
   | { kind: "close"; exit: boolean };
+const RGBA_CHANNELS = 4;
+function padCelToCanvas(
+  pixels: PixelBuffer,
+  x: number,
+  y: number,
+  canvasWidth: number,
+  canvasHeight: number,
+): PixelBuffer {
+  if (x === 0 && y === 0 && pixels.width === canvasWidth && pixels.height === canvasHeight)
+    return pixels;
+  const data = new Uint8ClampedArray(canvasWidth * canvasHeight * RGBA_CHANNELS);
+  const srcXStart = Math.max(0, -x);
+  const srcYStart = Math.max(0, -y);
+  const srcXEnd = Math.min(pixels.width, canvasWidth - x);
+  const srcYEnd = Math.min(pixels.height, canvasHeight - y);
+  const copyWidth = srcXEnd - srcXStart;
+  if (copyWidth > 0 && srcYEnd > srcYStart) {
+    const rowBytes = copyWidth * RGBA_CHANNELS;
+    for (let srcY = srcYStart; srcY < srcYEnd; srcY++) {
+      const srcOffset = (srcY * pixels.width + srcXStart) * RGBA_CHANNELS;
+      const destOffset = ((srcY + y) * canvasWidth + (srcXStart + x)) * RGBA_CHANNELS;
+      data.set(pixels.data.subarray(srcOffset, srcOffset + rowBytes), destOffset);
+    }
+  }
+  return { width: canvasWidth, height: canvasHeight, data };
+}
+
 const IMPORT_GEOMETRY_OPTIONS: ReadonlySet<keyof PixelationSettings> = new Set([
   "mode",
   "autoGrid",
@@ -792,16 +826,15 @@ export class EditorSession<Source> {
     this.gridOptionsCustomized = false;
     this.importSize = size ? { ...size } : undefined;
     this.candidate = { ...candidate, grid: undefined };
-    // Animation/project imports skip grid analysis, so a custom size can only reach the
-    // preview as the Convert target; still images get it back from their detected grid.
-    const pixelationOptions =
-      candidate.project && size
-        ? updatePixelationSettings(
-            this.state.pixelationOptions,
-            { targetWidth: size.width, targetHeight: size.height },
-            candidate.pixels,
-          )
-        : this.state.pixelationOptions;
+    // Keep explicit custom dimensions on the draft options so Custom Size still resizes even
+    // when an analyzer returns no reliable grid.
+    const pixelationOptions = size
+      ? updatePixelationSettings(
+          this.state.pixelationOptions,
+          { targetWidth: size.width, targetHeight: size.height },
+          candidate.pixels,
+        )
+      : this.state.pixelationOptions;
     this.publish({
       pendingImport: { ...pending, algorithm, grid: null },
       pixelationOptions,
@@ -844,12 +877,17 @@ export class EditorSession<Source> {
     );
   }
 
-  private analyzeImport(candidate: Candidate, algorithm: PixelationAlgorithm) {
+  private analyzeImport(
+    candidate: Candidate,
+    algorithm: PixelationAlgorithm,
+    pixels: PixelBuffer = candidate.pixels,
+    frameIndex = 0,
+  ) {
     const size = this.importSize;
-    const key = `${algorithm}:${size?.width ?? ""}:${size?.height ?? ""}`;
+    const key = `${frameIndex}:${algorithm}:${size?.width ?? ""}:${size?.height ?? ""}`;
     const cached = this.importAnalyses.get(key);
     if (cached) return cached;
-    const analysis = this.ports.analyze(candidate.pixels, { algorithm, ...(size ? { size } : {}) });
+    const analysis = this.ports.analyze(pixels, { algorithm, ...(size ? { size } : {}) });
     const pending: Promise<PixelArtAnalysis> = analysis.catch((reason: unknown) => {
       if (this.importAnalyses.get(key) === pending) this.importAnalyses.delete(key);
       throw reason;
@@ -886,8 +924,13 @@ export class EditorSession<Source> {
       generation = this.generation;
     try {
       const pending = this.state.pendingImport;
-      if (pending && this.analyzedAlgorithmVersion !== algorithmVersion && !candidate.project) {
-        const analysis = await this.analyzeImport(candidate, pending.algorithm);
+      if (pending && this.analyzedAlgorithmVersion !== algorithmVersion) {
+        const analysis = await this.analyzeImport(
+          candidate,
+          pending.algorithm,
+          pending.pixels,
+          pending.previewFrame,
+        );
         if (
           !this.valid(generation) ||
           algorithmVersion !== this.algorithmVersion ||
@@ -897,14 +940,21 @@ export class EditorSession<Source> {
         this.analyzedAlgorithmVersion = algorithmVersion;
         this.candidate = { ...this.candidate, ...analysis };
         const current = this.state.pendingImport;
+        const fallbackGrid: PixelGridAnalysis = {
+          reliable: false,
+          confidence: 0,
+          cellWidth: 8,
+          cellHeight: 8,
+          width: Math.max(1, Math.round(candidate.pixels.width / 8)),
+          height: Math.max(1, Math.round(candidate.pixels.height / 8)),
+          offsetX: 0,
+          offsetY: 0,
+        };
         this.publish({
           pendingImport: current
             ? { ...current, grid: analysis.grid ?? null, classification: analysis.classification }
             : current,
-          pixelationOptions: this.gridOptions(
-            this.candidate,
-            analysis.grid ?? { reliable: false, cellWidth: 8, cellHeight: 8 },
-          ),
+          pixelationOptions: this.gridOptions(this.candidate, analysis.grid ?? fallbackGrid),
         });
       }
       if (!this.valid(generation) || version !== this.previewVersion || this.previewQueued) return;
@@ -1062,11 +1112,96 @@ export class EditorSession<Source> {
     }
   }
   /**
-   * Rebuild an imported project's timeline with every frame composite pixelated like the
-   * preview. Frame durations and the loop count survive, and the document palette is built
-   * across all pixelated frames (or the chosen target palette); layer structure and positioned
-   * metadata do not — pixelated output is one flat layer at the target size, same as a still
-   * image Pixelate.
+   * Apply a previously confirmed batch import recipe to the current pending import without
+   * waiting for manual dialog confirmation. Reuses the exact detected grid when source
+   * dimensions match; otherwise adapts grid recovery or target sizing to the new image.
+   */
+  async applyBatchImport(recipe: SessionBatchImportRecipe): Promise<SessionOutcome> {
+    const candidate = this.candidate;
+    const pending = this.state.pendingImport;
+    if (this.disposed || !candidate || !pending || this.state.busy) return SessionOutcome.Ignored;
+    if (recipe.action === "import-as-is") return this.acceptOriginal(recipe.transform);
+
+    const sameDimensions =
+      candidate.pixels.width === recipe.sourceWidth &&
+      candidate.pixels.height === recipe.sourceHeight;
+    if (sameDimensions) {
+      ++this.algorithmVersion;
+      this.analyzedAlgorithmVersion = this.algorithmVersion;
+      this.gridOptionsCustomized = true;
+      this.processingOptionsCustomized = true;
+      this.candidate = { ...candidate, grid: recipe.grid ?? undefined };
+      this.publish({
+        pendingImport: { ...pending, algorithm: recipe.algorithm, grid: recipe.grid },
+        pixelationOptions: { ...recipe.pixelationOptions },
+        pixelationPreview: null,
+        pixelationPalette: [],
+      });
+      await this.previewPixelation();
+      return this.pixelate(undefined, recipe.transform);
+    }
+
+    if (recipe.pixelationOptions.mode === PixelationMode.RecoverGrid) {
+      this.processingOptionsCustomized = true;
+      const processingPatch: Partial<PixelationSettings> = {
+        colorPicker: recipe.pixelationOptions.colorPicker,
+        prepass: recipe.pixelationOptions.prepass,
+        lineGuide: recipe.pixelationOptions.lineGuide,
+        reduceColors: recipe.pixelationOptions.reduceColors,
+        maxColors: recipe.pixelationOptions.maxColors,
+        palette: recipe.pixelationOptions.palette,
+        paletteName: recipe.pixelationOptions.paletteName,
+        dither: recipe.pixelationOptions.dither,
+        removeNoise: recipe.pixelationOptions.removeNoise,
+      };
+      this.publish({
+        pixelationOptions: updatePixelationSettings(
+          this.state.pixelationOptions,
+          processingPatch,
+          candidate.pixels,
+        ),
+        pixelationPreview: null,
+        pixelationPalette: [],
+      });
+      if (pending.algorithm === recipe.algorithm) {
+        ++this.algorithmVersion;
+        this.gridOptionsCustomized = false;
+        this.importSize = undefined;
+        this.candidate = { ...candidate, grid: undefined };
+        this.publish({
+          pendingImport: { ...pending, grid: null },
+          pixelationPreview: null,
+          pixelationPalette: [],
+        });
+        await this.previewPixelation();
+      } else {
+        await this.setImportAlgorithm(recipe.algorithm);
+      }
+      return this.pixelate(undefined, recipe.transform);
+    }
+
+    ++this.algorithmVersion;
+    this.analyzedAlgorithmVersion = this.algorithmVersion;
+    this.gridOptionsCustomized = true;
+    this.processingOptionsCustomized = true;
+    this.candidate = { ...candidate, grid: undefined };
+    this.publish({
+      pendingImport: { ...pending, algorithm: recipe.algorithm, grid: null },
+      pixelationOptions: updatePixelationSettings(
+        this.state.pixelationOptions,
+        recipe.pixelationOptions,
+        candidate.pixels,
+      ),
+      pixelationPreview: null,
+      pixelationPalette: [],
+    });
+    await this.previewPixelation();
+    return this.pixelate(undefined, recipe.transform);
+  }
+  /**
+   * Rebuild an imported project's timeline with every frame (and every layer when multi-layer)
+   * pixelated under the exact same grid & settings. Frame durations, loop count, and multi-layer
+   * hierarchy survive, and the document palette is resolved across all pixelated cels.
    */
   private async pixelateProject(
     candidate: Candidate,
@@ -1077,6 +1212,9 @@ export class EditorSession<Source> {
     const project = candidate.project!;
     const settings = this.state.pixelationOptions;
     const { timeline } = project;
+    if (timeline.layers.length > 1) {
+      return this.pixelateLayeredProject(candidate, previewPixels, transform);
+    }
     const frames = [] as { pixels: PixelBuffer; durationMs: number }[];
     for (const [index, frame] of timeline.frames.entries()) {
       let pixels = previewPixels;
@@ -1102,6 +1240,66 @@ export class EditorSession<Source> {
         height: previewPixels.height,
         frames,
       }),
+      palette,
+    };
+  }
+  private async pixelateLayeredProject(
+    candidate: Candidate,
+    previewPixels: PixelBuffer,
+    transform?: (pixels: PixelBuffer) => PixelBuffer,
+  ): Promise<SessionProject> {
+    const project = candidate.project!;
+    const settings = this.state.pixelationOptions;
+    const { timeline } = project;
+    const canvasWidth = project.image.width;
+    const canvasHeight = project.image.height;
+    const allCels: PixelBuffer[] = [];
+    const nextFrames: TimelineFrame[] = [];
+    for (const frame of timeline.frames) {
+      const nextCels: (TimelineCel | null)[] = [];
+      for (const cel of frame.cels) {
+        if (!cel) {
+          nextCels.push(null);
+          continue;
+        }
+        const source = padCelToCanvas(cel.pixels, cel.x, cel.y, canvasWidth, canvasHeight);
+        let pixels = await this.ports.pixelate(
+          source,
+          pixelationSettingsOptions(settings, source, candidate.grid),
+        );
+        if (this.disposed) break;
+        if (transform) pixels = transform(pixels);
+        allCels.push(pixels);
+        nextCels.push({
+          pixels,
+          x: 0,
+          y: 0,
+          opacity: cel.opacity,
+          zIndex: cel.zIndex,
+        });
+      }
+      if (this.disposed) break;
+      nextFrames.push({ duration: frame.duration, cels: nextCels });
+    }
+    if (this.disposed || !nextFrames.length) return project;
+    const targetWidth = allCels[0]?.width ?? previewPixels.width;
+    const targetHeight = allCels[0]?.height ?? previewPixels.height;
+    const palette = resolvePixelatedProjectPalette(
+      allCels.length ? allCels : [previewPixels],
+      settings,
+    );
+    const nextTimeline: SpriteTimeline = {
+      ...(timeline.loopCount === undefined ? {} : { loopCount: timeline.loopCount }),
+      colorDepth: 32,
+      ...(timeline.colorProfile ? { colorProfile: timeline.colorProfile } : {}),
+      activeFrame: Math.min(timeline.activeFrame, nextFrames.length - 1),
+      activeLayer: Math.min(timeline.activeLayer, timeline.layers.length - 1),
+      layers: timeline.layers.map((layer) => ({ ...layer })),
+      frames: nextFrames,
+    };
+    return {
+      image: renderTimelineFrame(nextTimeline, targetWidth, targetHeight, 0, undefined, false),
+      timeline: nextTimeline,
       palette,
     };
   }

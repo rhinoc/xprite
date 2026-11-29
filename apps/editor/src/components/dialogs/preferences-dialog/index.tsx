@@ -520,13 +520,6 @@ function PreferencesChrome({
         <>
           {divider(358, 303, 333, 11, "Color Quantization")}
           {divider(358, 358, 333, 11, "Performance")}
-          {divider(
-            narrowLayout ? 358 : 716,
-            narrowLayout ? 411 : 105,
-            narrowLayout ? 333 : 333,
-            11,
-            tUi("ui.agent.preview.section"),
-          )}
         </>
       )}
       {generalLayout && (

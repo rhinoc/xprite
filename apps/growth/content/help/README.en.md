@@ -11,6 +11,7 @@
 - [Pick a color from the screen](#pick-a-color-from-the-screen)
 - [Selective outlines](#selective-outlines)
 - [Normal maps and lighting preview](#normal-maps-and-lighting-preview)
+- [Environment phase](#environment-phase)
 - [Add to desktop and use offline](#add-to-desktop-and-use-offline)
 - [Export Animal Crossing designs](#export-animal-crossing-designs)
 - [Export a fuse bead pattern](#export-a-fuse-bead-pattern)
@@ -50,10 +51,11 @@ To open a sprite sheet, use **File → Import Sprite Sheet** and set the frame b
 
 Aseprite projects can be up to 32,768 pixels wide and tall, with up to 4,096 frames and 256 layers. Xprite doesn't implement every Aseprite feature yet and can't run Aseprite scripts or extensions, so some projects may not open exactly as they do in Aseprite.
 
-When you open a photo, or an image that may not be pixel art, the **Pixelate Image** dialog appears:
+When you open a photo, or an image that may not be pixel art, the **Import Options** dialog appears:
 
 - Set the width and height (1–16,384) and the number of colors (2–256), then choose **Pixelate & Import**.
 - Choose **Keep original** to import the image as it is.
+- Selecting multiple images prompts you to **Open as Animation Frames**, **Open as Layers**, or **Open Separately**. When opening files separately, check **Apply to remaining N files** to reuse the current settings for the rest of the batch; images with matching dimensions reuse the same grid and conversion settings.
 
 Export options are all under **File → Export**:
 
@@ -156,6 +158,20 @@ Raise **Painted light influence** above 0% to get a suggested angle from the art
 Open **View → Lighting Preview**. Click the gear in its title bar to open **Lighting Settings** and select the artwork and normal layers. Move the pointer to inspect the lighting. Turn off **Follow pointer**, then click or drag in the preview to park the light. Use the wheel to zoom and middle-drag to pan. Painting and frame changes update the preview automatically.
 
 Choose **Edit → FX → Generate Light Mask...** to create a mask for the current frame or multiple frames, or select an existing mask layer in **Lighting Settings**. Paint darker shades on the mask to reduce direct light, for example under hair or inside clothing folds. White and transparent areas let direct light through. Ambient light stays the same.
+
+## Environment phase
+
+Open **Edit → FX → Environment Phase...** to apply weather and transformation effects—such as winter snow, night rain, autumn leaves, desert sand, volcanic ash, forest moss, petrification, or ember dissolve—to a sprite or layered map.
+
+In the **Scene** tab, choose the source (layered scene, merged visible layers, or a single layer) and how an active selection is used. In layered scenes, assign each layer's role (Ground, Water, Path / Bridge, Canopy, Prop / Building, and more), or add a tag such as `@phase:ground` or `@phase:canopy` in the layer's user data for automatic detection.
+
+In the **Output** tab, choose an output type and destination:
+
+- **Static result layer**: writes one or multiple frames to a separate layer in a single undo step; applying again in the same session updates that layer.
+- **Transition animation** and **Looping ambient animation**: generates a multi-frame animation and appends it to the current sprite (optionally with an animation tag) or opens it in a new sprite tab.
+- **Game engine Phase Maps**: outputs phase maps (optionally with 2.5D normal maps) for shader use.
+
+If the source sprite is not RGB sRGB, the result opens in a new RGB sprite.
 
 ## Add to desktop and use offline
 

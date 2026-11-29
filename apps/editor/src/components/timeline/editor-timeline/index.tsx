@@ -34,6 +34,12 @@ import { useEditorFields } from "$/managers/editor/editor-state-manager";
 import { useWheelInput } from "$/managers/input/use-wheel-input";
 import { defaultTimelinePanelPreferences } from "$/managers/preferences/timeline-panel-preferences";
 import { useTimelineLayerColumnWidthPreference } from "$/managers/preferences/use-panel-layout-preferences";
+import {
+  TimelineDeleteKind,
+  deleteKindForRange,
+  removedLayerCount,
+  resolveTimelineDeleteTarget,
+} from "$/managers/timeline/timeline-delete-target";
 import { useTimelineDockPreferences } from "$/managers/timeline/timeline-layout-preferences";
 import { TimelineWheelAction, useTimelineManager } from "$/managers/timeline/timeline-manager";
 import {
@@ -123,7 +129,8 @@ const TIMELINE_THEME_SCALE = 2;
 const TIMELINE_LAYER_ACTIONS_WIDTH = 72;
 const TIMELINE_HEADER_CONTROL_SIZE = 24;
 const TIMELINE_HEADER_CONTROL_COUNT = 5;
-const LAYER_TOOLBAR_CONTROL_COUNT = 2;
+const LAYER_TOOLBAR_CONTROL_COUNT = 3;
+const DELETE_FRAME_SHORTCUT = "Alt+C";
 type TimelineData = SpriteTimeline;
 export interface TimelineViewProps {
   layerName?: string;
@@ -243,6 +250,11 @@ function EditorTimelineContent({
   const tagBandTop = headerTop - tagBands.height;
   const rowTop = headerTop + frameHeaderHeight;
   const frameLeft = 2 + columnWidth;
+  const layerMenuLeft = layerToolbarLeft + 2 * TIMELINE_HEADER_CONTROL_SIZE;
+  const layerMenuWidth = Math.max(TIMELINE_HEADER_CONTROL_SIZE, frameLeft - layerMenuLeft);
+  const timelineHeaderIconOffset = timelineStyle.parts.timeline_normal.surface
+    ? { x: 0, y: 0 }
+    : { x: 1, y: 1 };
   const timelineBottom = Math.max(88, timelineSize.height / sy);
   const rowsHeight = Math.max(rowSize, timelineBottom - rowTop);
   type ColumnResize = { gesture: PointerResizeGesture; requestedWidth: number; endResize(): void };
@@ -559,7 +571,7 @@ function EditorTimelineContent({
     },
     {
       label: "Delete Layer",
-      disabled: targetRange.layers.length >= layers.length,
+      disabled: removedLayerCount(timeline, targetRange.layers) >= layers.length,
       onSelect: () => commands.clearTimelineRange(targetRange),
     },
     {
@@ -643,14 +655,45 @@ function EditorTimelineContent({
                 Math.max(...menuRange.frames) * 2 - Math.min(...menuRange.frames) + 1 >= 4096,
               onSelect: () => duplicateRange(true),
             },
+            {
+              label: "New Frame",
+              separator: true,
+              shortcut: "Alt+N",
+              onSelect: () => commands.addFrame(),
+            },
+            {
+              label: "Delete Frame",
+              shortcut: "Alt+C",
+              disabled: menuRange.frames.length >= frames.length,
+              onSelect: () =>
+                commands.clearTimelineRange({
+                  kind: "frames",
+                  frames: menuRange.frames,
+                  layers: layers.map((_, index) => index),
+                }),
+            },
           ]
         : [
-            { label: "Frame Properties...", onSelect: () => actions?.openFramePropertiesDialog() },
-            { label: "New Frame", separator: true, onSelect: () => commands.addFrame() },
-            { label: "New Empty Frame", onSelect: () => commands.addFrame(false) },
+            {
+              label: "Frame Properties...",
+              shortcut: "P",
+              onSelect: () => actions?.openFramePropertiesDialog(),
+            },
+            {
+              label: "New Frame",
+              separator: true,
+              shortcut: "Alt+N",
+              onSelect: () => commands.addFrame(),
+            },
+            {
+              label: "New Empty Frame",
+              shortcut: "Alt+B",
+              onSelect: () => commands.addFrame(false),
+            },
             { label: "New Tag", onSelect: () => actions?.newTagDialog?.() },
             {
-              label: "Remove Frame",
+              label: "Delete Frame",
+              shortcut: "Alt+C",
               disabled: !!menuRange && menuRange.frames.length >= frames.length,
               onSelect: removeRange,
             },
@@ -665,6 +708,7 @@ function EditorTimelineContent({
             {
               label: "Reverse Frames",
               separator: true,
+              shortcut: "Alt+I",
               disabled:
                 !timelineManager.active ||
                 menuRange?.kind !== "frames" ||
@@ -691,6 +735,26 @@ function EditorTimelineContent({
   const layerToolbarItems = layerContextItems(layerToolbarRange).map((item) =>
     bindRangeAction(item, layerToolbarRange),
   );
+  const [lastDeleteKind, setLastDeleteKind] = useState<TimelineDeleteKind | null>(null);
+  useEffect(() => {
+    setLastDeleteKind(null);
+  }, [timelineManager.identity]);
+  const rangeDeleteKind = deleteKindForRange(range);
+  useEffect(() => {
+    if (rangeDeleteKind) setLastDeleteKind(rangeDeleteKind);
+  }, [rangeDeleteKind]);
+  const deleteTarget = resolveTimelineDeleteTarget(
+    timeline,
+    timelineManager.active,
+    lastDeleteKind,
+  );
+  const deleteLabel = tUi(
+    deleteTarget.kind === TimelineDeleteKind.Layers ? "ui.delete.layer" : "ui.delete.frame",
+  );
+  const deleteTooltip =
+    deleteTarget.kind === TimelineDeleteKind.Frames
+      ? `${deleteLabel}\n\n${tUi("ui.timeline.playback.shortcut", { shortcut: DELETE_FRAME_SHORTCUT })}`
+      : deleteLabel;
   const selectLayer = (index: number) => {
     commands.selectLayer(index);
   };
@@ -985,18 +1049,6 @@ function EditorTimelineContent({
         ctx.restore();
       }
       ctx.restore();
-      // The next header cell supplies the last button's right divider.
-      if (layerToolbarRight < frameLeft)
-        paintUiPart(
-          ctx,
-          assets,
-          "timeline_normal",
-          layerToolbarRight,
-          headerTop,
-          frameLeft - layerToolbarRight,
-          frameHeaderHeight,
-        );
-
       // Timeline::onPaint clips the frame and layer views independently. The
       // browser keeps the same source-unit scroll phase and only exposes
       // semantic buttons for the virtualized rows/columns below.
@@ -1125,7 +1177,6 @@ function EditorTimelineContent({
       range,
       columnWidth,
       frameLeft,
-      layerToolbarRight,
       timelineRight,
       timelineWidth,
       frameViewportWidth,
@@ -1305,9 +1356,41 @@ function EditorTimelineContent({
               pushedPart="timeline_clicked"
               insetContent={false}
               icon="icon_add"
+              tintIcon
+              iconOffset={timelineHeaderIconOffset}
               aria-label={tUi("ui.new.layer")}
               disabled={!commands.canAddLayer()}
-              onClick={() => commands.addLayer()}
+              onClick={() => {
+                setLastDeleteKind(TimelineDeleteKind.Layers);
+                commands.addLayer();
+              }}
+            />
+          )}
+        </Tooltip>
+        <Tooltip placement={TooltipPlacement.Bottom} text={deleteTooltip}>
+          {(getTooltipProps) => (
+            <Button
+              {...getTooltipProps()}
+              className="xse-timeline-header-action"
+              bounds={{
+                x: layerToolbarLeft + TIMELINE_HEADER_CONTROL_SIZE,
+                y: headerTop,
+                width: TIMELINE_HEADER_CONTROL_SIZE,
+                height: frameHeaderHeight,
+              }}
+              relativeTo={bottomOrigin}
+              part="timeline_normal"
+              hotPart="timeline_hover"
+              pushedPart="timeline_clicked"
+              insetContent={false}
+              icon="icon_delete"
+              iconOffset={timelineHeaderIconOffset}
+              aria-label={deleteLabel}
+              disabled={deleteTarget.disabled}
+              onClick={() => {
+                setLastDeleteKind(deleteTarget.kind);
+                commands.clearTimelineRange(deleteTarget.range);
+              }}
             />
           )}
         </Tooltip>
@@ -1322,9 +1405,9 @@ function EditorTimelineContent({
                   {...getTooltipProps(props)}
                   className="xse-timeline-header-action"
                   bounds={{
-                    x: layerToolbarLeft + TIMELINE_HEADER_CONTROL_SIZE,
+                    x: layerMenuLeft,
                     y: headerTop,
-                    width: TIMELINE_HEADER_CONTROL_SIZE,
+                    width: layerMenuWidth,
                     height: frameHeaderHeight,
                   }}
                   relativeTo={bottomOrigin}
@@ -1332,7 +1415,9 @@ function EditorTimelineContent({
                   hotPart="timeline_hover"
                   pushedPart="timeline_clicked"
                   insetContent={false}
-                  text="..."
+                  icon="icon_more"
+                  iconOffset={timelineHeaderIconOffset}
+                  aria-label={tUi("ui.layer.menu")}
                   disabled={!timelineManager.active}
                 />
               )}

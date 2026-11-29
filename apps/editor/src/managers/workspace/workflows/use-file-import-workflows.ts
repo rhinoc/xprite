@@ -13,9 +13,13 @@ import type { TelemetryManager } from "$/managers/telemetry/telemetry-manager";
 import type { DocumentWorkspace } from "$/managers/workspace/document-workspace";
 import {
   DEFAULT_SEQUENCE_FRAME_DURATION_MS,
+  fileFramesImportPlan,
   fileImportPlan,
+  fileLayersImportPlan,
+  looksLikeNumberedImageSequence,
   MAX_SEQUENCE_FRAME_DURATION_MS,
   MIN_SEQUENCE_FRAME_DURATION_MS,
+  multiImageCandidates,
   numberedPngGroups,
   type NumberedPngGroup,
 } from "$/managers/workspace/file-import-plan";
@@ -34,8 +38,15 @@ import {
   type EditorSession,
   type SessionSource,
 } from "@xprite/editor-core/session";
+import { MAX_TIMELINE_LAYERS } from "@xprite/editor-core/timeline";
 import { readBundledPalettePresets } from "@xprite/editor-ui/palette-presets";
 import { PalettePresetKind } from "@xprite/editor-ui/palette/model";
+
+export enum MultiImageImportMode {
+  Frames = "frames",
+  Layers = "layers",
+  Separate = "separate",
+}
 
 const NEW_SPRITE_FILE_EXTENSION = ".aseprite";
 /** Non-audio accept list applied only on Android so Chrome does not request RECORD_AUDIO. */
@@ -140,6 +151,14 @@ export function useFileImportWorkflows(options: FileImportWorkflowOptions) {
     sources: readonly SessionSource<string>[];
     groups: readonly NumberedPngGroup[];
   } | null>(null);
+  const [multiImageImport, setMultiImageImport] = useState<{
+    sources: readonly SessionSource<string>[];
+    imageSources: readonly SessionSource<string>[];
+    canImportAsLayers: boolean;
+  } | null>(null);
+  const [multiImageMode, setMultiImageMode] = useState<MultiImageImportMode>(
+    MultiImageImportMode.Frames,
+  );
   const sequenceSources = useRef<readonly SessionSource<string>[]>([]);
   const workflowMounted = useRef(true);
   const [sequenceDuration, setSequenceDuration] = useState(DEFAULT_SEQUENCE_FRAME_DURATION_MS);
@@ -197,6 +216,26 @@ export function useFileImportWorkflows(options: FileImportWorkflowOptions) {
     void workspace.openFiles(plan);
   };
 
+  const cancelMultiImageImport = () => {
+    for (const source of sequenceSources.current) workspace.ports.releaseSource?.(source.source);
+    sequenceSources.current = [];
+    setMultiImageImport(null);
+  };
+
+  const confirmMultiImageImport = (mode: MultiImageImportMode = multiImageMode) => {
+    if (!multiImageImport) return;
+    const durationMs = clampSequenceFrameDuration(sequenceDuration);
+    const plan =
+      mode === MultiImageImportMode.Frames
+        ? fileFramesImportPlan(multiImageImport.sources, multiImageImport.imageSources, durationMs)
+        : mode === MultiImageImportMode.Layers && multiImageImport.canImportAsLayers
+          ? fileLayersImportPlan(multiImageImport.sources, multiImageImport.imageSources)
+          : fileImportPlan(multiImageImport.sources);
+    sequenceSources.current = [];
+    setMultiImageImport(null);
+    void workspace.openFiles(plan);
+  };
+
   const requestSources = (sources: readonly SessionSource<string>[]) => {
     if (!sources.length) return;
     if (!workflowMounted.current || sequenceSources.current.length || !canStartInteraction()) {
@@ -210,9 +249,22 @@ export function useFileImportWorkflows(options: FileImportWorkflowOptions) {
       sequenceSources.current = sources;
       setSequenceDuration(DEFAULT_SEQUENCE_FRAME_DURATION_MS);
       setSequenceImport({ sources, groups });
-    } else {
-      void workspace.openFiles(fileImportPlan(sources));
+      return;
     }
+    const imageSources = multiImageCandidates(sources);
+    if (imageSources.length >= 2) {
+      const canImportAsLayers = imageSources.length <= MAX_TIMELINE_LAYERS;
+      sequenceSources.current = sources;
+      setSequenceDuration(DEFAULT_SEQUENCE_FRAME_DURATION_MS);
+      setMultiImageMode(
+        !canImportAsLayers || looksLikeNumberedImageSequence(imageSources)
+          ? MultiImageImportMode.Frames
+          : MultiImageImportMode.Layers,
+      );
+      setMultiImageImport({ sources, imageSources, canImportAsLayers });
+      return;
+    }
+    void workspace.openFiles(fileImportPlan(sources));
   };
 
   const requestImport = (files: readonly File[]) => {
@@ -340,6 +392,24 @@ export function useFileImportWorkflows(options: FileImportWorkflowOptions) {
     setDuplicateSpriteOpen(false);
   };
 
+  const captureBatchImportRecipe = (
+    action: "pixelate" | "import-as-is",
+    transform?: (pixels: PixelBuffer) => PixelBuffer,
+  ) => {
+    const snapshot = session.getSnapshot();
+    const pending = snapshot.pendingImport;
+    if (!pending) return;
+    workspace.setBatchImportRecipe({
+      action,
+      sourceWidth: pending.width,
+      sourceHeight: pending.height,
+      algorithm: pending.algorithm,
+      grid: pending.grid,
+      pixelationOptions: snapshot.pixelationOptions,
+      transform,
+    });
+  };
+
   return {
     input,
     openSpriteSheetFile,
@@ -348,6 +418,11 @@ export function useFileImportWorkflows(options: FileImportWorkflowOptions) {
     setSequenceDuration,
     cancelSequenceImport,
     confirmSequenceImport,
+    multiImageImport,
+    multiImageMode,
+    setMultiImageMode,
+    cancelMultiImageImport,
+    confirmMultiImageImport,
     cancelFileImport: () => workspace.cancelFileImport(),
     requestImport,
     open,
@@ -364,10 +439,20 @@ export function useFileImportWorkflows(options: FileImportWorkflowOptions) {
     setImportAlgorithm: (...args: Parameters<typeof session.setImportAlgorithm>) =>
       void session.setImportAlgorithm(...args),
     setImportPreviewFrame: (frame: number) => session.setImportPreviewFrame(frame),
-    acceptOriginalImport: (...args: Parameters<typeof session.acceptOriginal>) =>
-      session.acceptOriginal(...args),
-    acceptPixelatedImport: (transform?: (pixels: PixelBuffer) => PixelBuffer) =>
-      void session.pixelate(undefined, transform),
+    acceptOriginalImport: (
+      transform?: (pixels: PixelBuffer) => PixelBuffer,
+      importOptions?: { applyToRemaining?: boolean },
+    ) => {
+      if (importOptions?.applyToRemaining) captureBatchImportRecipe("import-as-is", transform);
+      return session.acceptOriginal(transform);
+    },
+    acceptPixelatedImport: (
+      transform?: (pixels: PixelBuffer) => PixelBuffer,
+      importOptions?: { applyToRemaining?: boolean },
+    ) => {
+      if (importOptions?.applyToRemaining) captureBatchImportRecipe("pixelate", transform);
+      void session.pixelate(undefined, transform);
+    },
     getPixelationPaletteChoices: () =>
       buildPixelationPaletteChoices(readBundledPalettePresets(), readPalettePresets()),
   };

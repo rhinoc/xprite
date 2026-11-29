@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import { useSceneBounds } from "$/components/canvas/scene-bounds";
 import { EditorPopover } from "$/components/dialogs/overlay";
@@ -74,6 +74,8 @@ function SectionLabel({
 }) {
   return <Divider text={text} bounds={bounds} relativeTo={relativeTo} />;
 }
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /** Timeline configuration popup bound to editor view and per-document timeline prefs. */
 export function OnionSkinSettingsPanel({
   open,
@@ -92,7 +94,7 @@ export function OnionSkinSettingsPanel({
   const scene = useSceneBounds(),
     [measured, setMeasured] = useState<SurfaceBounds | null>(null);
   const [hoveredPosition, setHoveredPosition] = useState<number | null>(null);
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     if (!open || anchor) return;
     const gear = document.querySelector<HTMLElement>(
         '[data-ui-label-source="Timeline configuration"]',
@@ -101,13 +103,23 @@ export function OnionSkinSettingsPanel({
     if (!gear || !host) return;
     const g = clientRect(gear),
       r = clientRect(host);
-    if (r.width && r.height)
-      setMeasured({
+    if (r.width && r.height) {
+      const next = {
         x: Math.round(((g.x - r.x) * scene.width) / r.width / 2) * 2,
         y: Math.round(((g.y - r.y) * scene.height) / r.height / 2) * 2,
         width: Math.round((g.width * scene.width) / r.width / 2) * 2,
         height: Math.round((g.height * scene.height) / r.height / 2) * 2,
-      });
+      };
+      setMeasured((current) =>
+        current &&
+        current.x === next.x &&
+        current.y === next.y &&
+        current.width === next.width &&
+        current.height === next.height
+          ? current
+          : next,
+      );
+    }
   }, [open, anchor, timelinePosition, scene.width, scene.height]);
   const thumbnailExtra = timelinePanelPreferences.thumbnailsEnabled ? 96 : 0;
   const at = anchor ?? measured ?? { x: 232, y: scene.height - 224, width: 24, height: 24 },

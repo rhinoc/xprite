@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { useSceneBounds } from "$/components/canvas/scene-bounds";
 import { EditorDialog } from "$/components/dialogs/overlay";
@@ -73,7 +73,9 @@ type Workflow = Pick<
   | "discardEmptyImport"
   | "acceptOriginalImport"
   | "acceptPixelatedImport"
->;
+> & {
+  importBatch?: { index: number; total: number; name: string } | null;
+};
 
 const BUTTON_WIDTH = 120;
 const BUTTON_GAP = 8;
@@ -95,12 +97,19 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   const sceneBounds = useSceneBounds();
   const [action, setAction] = useState<ImportAction | null>(null);
   const [rememberChoice, setRememberChoice] = useState(false);
+  const [applyToRemaining, setApplyToRemaining] = useState(false);
   const [advanced, setAdvanced] = useState(false);
   const [removeBg, setRemoveBg] = useState<RemoveBackgroundSettings>(DEFAULT_REMOVE_BACKGROUND);
   const [pickingColor, setPickingColor] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const parameterViewport = useRef<HTMLDivElement>(null);
   const parameterSize = useElementSize(parameterViewport);
+  const importBatch = workflow.importBatch ?? null;
+  const remainingBatchCount =
+    importBatch && importBatch.total > 1 ? Math.max(0, importBatch.total - importBatch.index) : 0;
+  useEffect(() => {
+    if (!remainingBatchCount) setApplyToRemaining(false);
+  }, [remainingBatchCount]);
 
   useModalFocus({
     open: !!pending,
@@ -158,8 +167,10 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
 
   if (!pending) return null;
   const showAdvanced = advanced && pixelate;
-  // Silent import only applies to unmodified originals; Pixelate and Remove background always ask.
-  const showRemember = !pixelate && !removeBg.enabled;
+  const showApplyToRemaining = remainingBatchCount > 0;
+  // Silent import only applies to unmodified single-file originals; batch imports offer apply-to-remaining instead.
+  const showRemember = !showApplyToRemaining && !pixelate && !removeBg.enabled;
+  const showFooterCheckbox = showApplyToRemaining || showRemember;
   const selectedAlgorithm = pending.algorithm;
   const colorPicker = workflow.pixelationOptions.colorPicker;
   const canImport =
@@ -188,8 +199,10 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
             ? processedPreview
             : removeBackground(pixels, removeBgOptions)
       : undefined;
-    if (pixelate) workflow.acceptPixelatedImport(transform);
-    else workflow.acceptOriginalImport(transform);
+    const commitOptions =
+      showApplyToRemaining && applyToRemaining ? { applyToRemaining: true } : undefined;
+    if (pixelate) workflow.acceptPixelatedImport(transform, commitOptions);
+    else workflow.acceptOriginalImport(transform, commitOptions);
   };
 
   const showGridSource = showAdvanced && base[PixelationSlot.GridSource].visible;
@@ -209,7 +222,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   const dialogHeight = computePixelationDialogHeight({
     availableHeight,
     hasMultiFrame,
-    showRemember,
+    showRemember: showFooterCheckbox,
     hasMessage: !!message,
     showAdvanced,
     showGridSource,
@@ -223,6 +236,13 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     width: dialogWidth,
     height: dialogHeight,
   };
+  const dialogTitle =
+    importBatch && importBatch.total > 1
+      ? tUi("import.dialog.title.batch", {
+          index: importBatch.index,
+          total: importBatch.total,
+        })
+      : tUi("import.dialog.title");
 
   return (
     <EditorDialog
@@ -235,7 +255,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
       scrollX={false}
       scrollY={false}
       resizable={false}
-      title={tUi("import.dialog.title")}
+      title={dialogTitle}
       bounds={bounds}
       onOpenChange={(open) => {
         if (!open) workflow.discardEmptyImport();
@@ -245,10 +265,10 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
         const previewHeight = computePixelationPreviewHeight(client.height, {
           showAdvanced,
           hasMultiFrame,
-          showRemember,
+          showRemember: showFooterCheckbox,
         });
         const frameStepperSpace = hasMultiFrame ? FRAME_STEPPER_HEIGHT + GAP : 0;
-        const footerSpace = showRemember ? FOOTER_STACK_HEIGHT : FOOTER_HEIGHT;
+        const footerSpace = showFooterCheckbox ? FOOTER_STACK_HEIGHT : FOOTER_HEIGHT;
         const parameterTop = previewHeight + frameStepperSpace + GAP;
         const parameterHeight = Math.max(0, client.height - parameterTop - footerSpace - GAP);
         const width = parameterSize.width || Math.max(0, client.width - VERTICAL_SCROLLBAR_TRACK);
@@ -286,7 +306,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
             ? at(ROW_HEIGHT, GAP)
             : null;
         const parameterContentHeight = y;
-        const rememberRow = showRemember
+        const footerCheckboxRow = showFooterCheckbox
           ? {
               x: client.x,
               y: client.y + client.height - FOOTER_STACK_HEIGHT,
@@ -693,12 +713,16 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                 />
               )}
             </ScrollArea>
-            {rememberRow && (
+            {footerCheckboxRow && (
               <Checkbox
-                label={tUi("import.dialog.remember")}
-                checked={rememberChoice}
-                onCheckedChange={setRememberChoice}
-                bounds={rememberRow}
+                label={
+                  showApplyToRemaining
+                    ? tUi("import.dialog.apply.remaining", { count: remainingBatchCount })
+                    : tUi("import.dialog.remember")
+                }
+                checked={showApplyToRemaining ? applyToRemaining : rememberChoice}
+                onCheckedChange={showApplyToRemaining ? setApplyToRemaining : setRememberChoice}
+                bounds={footerCheckboxRow}
                 relativeTo={client}
               />
             )}

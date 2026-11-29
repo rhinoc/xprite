@@ -10,7 +10,7 @@ import type { useEditor } from "$/managers/editor/editor-state-manager";
 import { useWheelInput } from "$/managers/input/use-wheel-input";
 import { useEditorDocumentView } from "$/managers/shell/editor-document-view";
 import { parseEditorColor } from "$/managers/tools/color-control";
-import { FontRole, Button, Input, ScrollArea, Text, TextVariant, useUi, Icon } from "@xprite/ui";
+import { Button, Input, ScrollArea, Text, TextVariant, useUi, Icon } from "@xprite/ui";
 
 import styles from "$/components/shell/status-bar/status-bar.module.css";
 
@@ -192,10 +192,11 @@ export function StatusBar({
               }
             />
             <Button
-              text="+"
-              font={FontRole.Primary}
+              icon="icon_add"
+              insetContent={false}
+              tintIcon
+              iconOffset={uiStyle.controlParts?.button?.outline ? undefined : { x: 0, y: -2 }}
               pixelSize={{ width: 11, height: 12 }}
-              textOffset={{ x: 2, y: 1 }}
               aria-label="Add frame"
               disabled={!hasDocument || editor.frameCount >= 4096}
               onClick={editor.addFrame}

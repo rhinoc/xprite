@@ -22,6 +22,7 @@ import {
 } from "$/components/normal-maps/normal-map-actions";
 import { EditorColorbar } from "$/components/palette/editor-colorbar";
 import { EditorPalette } from "$/components/palette/editor-palette";
+import { PhaseActionsProvider, PhaseDialogsHost } from "$/components/phase/phase-actions";
 import {
   MAX_COLORBAR_WIDTH,
   MIN_COLORBAR_WIDTH,
@@ -198,24 +199,26 @@ export function EditorView({
       <AnimationActionsProvider>
         <EffectActionsProvider>
           <NormalMapActionsProvider>
-            <LayerCommandActionsProvider>
-              <SelectionActionsProvider>
-                <DocumentFeatureActionsProvider>
-                  <TimelineActionsProvider>
-                    <EditorWorkflows
-                      appearanceMode={appearanceMode}
-                      onAppearanceModeChange={onAppearanceModeChange}
-                      persistAppearanceMode={persistAppearanceMode}
-                      appearanceTheme={appearanceTheme}
-                      onAppearanceThemeChange={onAppearanceThemeChange}
-                      persistAppearanceTheme={persistAppearanceTheme}
-                    >
-                      <DocumentScene />
-                    </EditorWorkflows>
-                  </TimelineActionsProvider>
-                </DocumentFeatureActionsProvider>
-              </SelectionActionsProvider>
-            </LayerCommandActionsProvider>
+            <PhaseActionsProvider>
+              <LayerCommandActionsProvider>
+                <SelectionActionsProvider>
+                  <DocumentFeatureActionsProvider>
+                    <TimelineActionsProvider>
+                      <EditorWorkflows
+                        appearanceMode={appearanceMode}
+                        onAppearanceModeChange={onAppearanceModeChange}
+                        persistAppearanceMode={persistAppearanceMode}
+                        appearanceTheme={appearanceTheme}
+                        onAppearanceThemeChange={onAppearanceThemeChange}
+                        persistAppearanceTheme={persistAppearanceTheme}
+                      >
+                        <DocumentScene />
+                      </EditorWorkflows>
+                    </TimelineActionsProvider>
+                  </DocumentFeatureActionsProvider>
+                </SelectionActionsProvider>
+              </LayerCommandActionsProvider>
+            </PhaseActionsProvider>
           </NormalMapActionsProvider>
         </EffectActionsProvider>
       </AnimationActionsProvider>
@@ -552,6 +555,7 @@ function DocumentScene() {
       <GridSettingsHost enabled={documentMode} />
       <EffectDialogsHost enabled={documentMode} />
       <NormalMapDialogsHost enabled={documentMode} />
+      <PhaseDialogsHost enabled={documentMode} />
       <AnimationDialogsHost
         enabled={documentMode}
         previewOpen={editor.previewVisible}
