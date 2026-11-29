@@ -2681,6 +2681,15 @@ export const macintoshGeometry = {
       width: 12,
       height: 12,
       slices: null,
+      vector: {
+        width: 12,
+        height: 12,
+        secondaryPath: {
+          path: "M2 3H9V4H2Z M2 7H9V8H2Z",
+          colorRole: "disabled",
+        },
+        path: "M6 2H8V5H6Z M3 6H5V9H3Z",
+      },
       foregroundRole: "text",
     },
     timeline_gear_active: {
@@ -2691,6 +2700,16 @@ export const macintoshGeometry = {
       width: 12,
       height: 12,
       slices: null,
+      vector: {
+        width: 12,
+        height: 12,
+        secondaryPath: {
+          path: "M2 3H9V4H2Z M2 7H9V8H2Z",
+          colorRole: "disabled",
+        },
+        path: "M6 2H8V5H6Z M3 6H5V9H3Z",
+      },
+      foregroundRole: "timeline_active_text",
     },
     timeline_onionskin: {
       x: 320,
@@ -4147,6 +4166,40 @@ export const macintoshGeometry = {
           path: "M1 1H12V12H1Z",
           colorRole: "selected",
         },
+      },
+      foregroundRole: "text",
+    },
+    icon_delete: {
+      x: 520,
+      y: 840,
+      w: 7,
+      h: 7,
+      width: 7,
+      height: 7,
+      slices: null,
+      vector: {
+        width: 7,
+        height: 7,
+        secondaryPath: {
+          path: "M3 3H4V6H3Z",
+          colorRole: "disabled",
+        },
+        path: "M2 0H5V1H2Z M0 1H7V2H0Z M1 2H2V7H1Z M5 2H6V7H5Z M2 6H5V7H2Z",
+      },
+      foregroundRole: "text",
+    },
+    icon_more: {
+      x: 560,
+      y: 840,
+      w: 5,
+      h: 1,
+      width: 5,
+      height: 1,
+      slices: null,
+      vector: {
+        width: 5,
+        height: 1,
+        path: "M0 0H1V1H0Z M2 0H3V1H2Z M4 0H5V1H4Z",
       },
       foregroundRole: "text",
     },

@@ -11,6 +11,7 @@ import { VideoImportManager } from "$/managers/files/video-import-manager";
 import { videoProjectFileName } from "$/managers/files/video-import-plan";
 import { CanvasPointerController } from "$/managers/input/controllers/pointer-controller";
 import { NormalMapPreferences } from "$/managers/normal-maps/normal-map-preferences";
+import { PhasePreferences } from "$/managers/phase/phase-preferences";
 import {
   WorkspaceDiagnosticAction,
   type DiagnosticsPort,
@@ -122,6 +123,8 @@ import {
 import { colorProfileToSrgb, workingColorProfile } from "@xprite/editor-core/color";
 import {
   rasterAnimationProject,
+  rasterFramesProject,
+  rasterLayersProject,
   assertRasterAnimationCapacity,
   projectFromDocument,
 } from "@xprite/editor-core/import-export";
@@ -132,6 +135,7 @@ import {
   SessionSaveIntent,
   RecentImageStore,
   type EditorSessionPorts,
+  type SessionBatchImportRecipe,
   type SessionSize,
   type SessionSource,
   type SessionProject,
@@ -259,6 +263,7 @@ export class DocumentWorkspace {
   readonly shortcuts: ShortcutManager;
   readonly effectPreferences: EffectDialogPreferences;
   readonly normalMapPreferences: NormalMapPreferences;
+  readonly phasePreferences: PhasePreferences;
   readonly userPresets: UserPresetsManager;
   readonly ports: WorkspaceSessionPorts;
   private readonly sessionPorts: EditorSessionPorts<string>;
@@ -416,6 +421,7 @@ export class DocumentWorkspace {
     this.diagnostics = diagnostics;
     this.effectPreferences = new EffectDialogPreferences(preferenceStorage);
     this.normalMapPreferences = new NormalMapPreferences(preferenceStorage);
+    this.phasePreferences = new PhasePreferences(preferenceStorage);
     this.userPresets = new UserPresetsManager(userPresetStorage, (error) =>
       this.active.session.reportError(error),
     );
@@ -963,6 +969,7 @@ export class DocumentWorkspace {
     this.setEditorPreferences({ ...DEFAULT_EDITOR_PREFERENCES });
     this.effectPreferences.reset();
     this.normalMapPreferences.reset();
+    this.phasePreferences.reset();
     this.setUndoOptions(DEFAULT_UNDO_PREFERENCES);
     this.setFilePreferences(DEFAULT_FILE_PREFERENCES);
     this.setCursorPreferences(DEFAULT_CURSOR_PREFERENCES);
@@ -2341,6 +2348,10 @@ export class DocumentWorkspace {
     });
     return slot;
   }
+  private batchImportRecipe: SessionBatchImportRecipe | null = null;
+  setBatchImportRecipe(recipe: SessionBatchImportRecipe | null) {
+    this.batchImportRecipe = recipe;
+  }
   /** A batch owns queued sources and pauses while each document needs a user decision. */
   async openFiles(items: readonly FileImportItem[]) {
     if (this.importController || this.disposed) {
@@ -2350,6 +2361,7 @@ export class DocumentWorkspace {
     }
     const controller = new AbortController();
     this.importController = controller;
+    this.batchImportRecipe = null;
     const aborted = new Promise<void>((resolve) => {
       controller.signal.addEventListener("abort", () => resolve(), { once: true });
     });
@@ -2375,9 +2387,25 @@ export class DocumentWorkspace {
               this.importSlot = this.active;
               await Promise.race([opening, aborted]);
             }
-          } else {
+          } else if (item.kind === FileImportKind.PngSequence) {
             const source = this.ports.registerProject(item.name, () =>
               this.decodePngSequence(item, controller.signal),
+            );
+            const opening = this.openSource(source);
+            this.importSlot = this.active;
+            await Promise.race([opening, aborted]);
+            this.ports.releaseSource?.(source.source);
+          } else if (item.kind === FileImportKind.ImageFrames) {
+            const source = this.ports.registerProject(item.name, () =>
+              this.decodeImageFrames(item, controller.signal),
+            );
+            const opening = this.openSource(source);
+            this.importSlot = this.active;
+            await Promise.race([opening, aborted]);
+            this.ports.releaseSource?.(source.source);
+          } else {
+            const source = this.ports.registerProject(item.name, () =>
+              this.decodeImageLayers(item, controller.signal),
             );
             const opening = this.openSource(source);
             this.importSlot = this.active;
@@ -2386,6 +2414,10 @@ export class DocumentWorkspace {
           }
           if (controller.signal.aborted) break;
           const slot = this.importSlot ?? this.active;
+          if (this.batchImportRecipe && slot.session.getSnapshot().pendingImport) {
+            await Promise.race([slot.session.applyBatchImport(this.batchImportRecipe), aborted]);
+          }
+          if (controller.signal.aborted) break;
           await this.waitForImportDecision(slot, controller.signal);
           if (!slot.core.getSnapshot().document && !this.closed.has(slot.id)) this.close(slot.id);
         } catch (reason) {
@@ -2401,11 +2433,32 @@ export class DocumentWorkspace {
       // Includes unopened files and failed sequence members. Release is idempotent.
       for (const item of items)
         for (const source of importItemSources(item)) this.ports.releaseSource?.(source.source);
+      this.batchImportRecipe = null;
       this.importBatch = null;
       this.importController = null;
       this.importSlot = null;
       if (!this.disposed) this.notify();
     }
+  }
+  private async decodeImageFrames(
+    item: Extract<FileImportItem, { kind: FileImportKind.ImageFrames }>,
+    signal: AbortSignal,
+  ): Promise<SessionProject> {
+    if (
+      !Number.isSafeInteger(item.durationMs) ||
+      item.durationMs < MIN_SEQUENCE_FRAME_DURATION_MS ||
+      item.durationMs > MAX_SEQUENCE_FRAME_DURATION_MS
+    )
+      throw new RangeError(tUi("ui.png.sequence.duration.invalid"));
+    const frames: { pixels: PixelBuffer; durationMs: number }[] = [];
+    for (const source of item.sources) {
+      const pixels = await this.ports.decode(source.source);
+      if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
+      frames.push({ pixels, durationMs: item.durationMs });
+    }
+    if (!frames.length) throw new Error(tUi("ui.png.sequence.frames.empty"));
+    if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
+    return rasterFramesProject(frames);
   }
   private async decodePngSequence(
     item: Extract<FileImportItem, { kind: FileImportKind.PngSequence }>,
@@ -2440,6 +2493,21 @@ export class DocumentWorkspace {
     if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
     return rasterAnimationProject({ width: first.width, height: first.height, frames });
   }
+  private async decodeImageLayers(
+    item: Extract<FileImportItem, { kind: FileImportKind.ImageLayers }>,
+    signal: AbortSignal,
+  ): Promise<SessionProject> {
+    const entries: { name: string; pixels: PixelBuffer }[] = [];
+    for (const source of item.sources) {
+      const pixels = await this.ports.decode(source.source);
+      if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
+      const name = source.name.replace(/\.[^.]+$/, "").trim() || source.name;
+      entries.push({ name, pixels });
+    }
+    if (!entries.length) throw new Error(tUi("ui.png.sequence.frames.empty"));
+    if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
+    return rasterLayersProject(entries);
+  }
   private waitForImportDecision(slot: DocumentSlot, signal: AbortSignal): Promise<void> {
     return new Promise((resolve) => {
       let unsubscribeSession = () => {};
@@ -2464,6 +2532,7 @@ export class DocumentWorkspace {
     });
   }
   cancelFileImport() {
+    this.batchImportRecipe = null;
     this.importController?.abort();
     const slot = this.importSlot;
     if (slot) {

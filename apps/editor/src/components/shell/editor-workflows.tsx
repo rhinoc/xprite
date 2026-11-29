@@ -30,6 +30,7 @@ import {
   useEditorWorkflows,
   type EditorWorkflowOptions,
 } from "$/managers/workspace/use-editor-workflows";
+import { MultiImageImportMode } from "$/managers/workspace/workflows/use-file-import-workflows";
 import { Button, Text, TextVariant, TooltipProvider } from "@xprite/ui";
 import { clientPoint } from "@xprite/ui/utils";
 
@@ -234,6 +235,11 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
     setSequenceDuration,
     cancelSequenceImport,
     confirmSequenceImport,
+    multiImageImport,
+    multiImageMode,
+    setMultiImageMode,
+    cancelMultiImageImport,
+    confirmMultiImageImport,
     cancelFileImport,
     actions,
     handleCanvasPointerDown,
@@ -317,6 +323,7 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
         deleteBrowserCopyItem ||
         newDialog ||
         sequenceImport ||
+        multiImageImport ||
         videoImport.stage !== VideoImportStage.Idle ||
         pending ||
         replacement ||
@@ -379,6 +386,64 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
             {
               label: tUi("ui.import.png.sequence.as.animation"),
               onClick: () => confirmSequenceImport(true),
+            },
+          ]}
+        />
+        <FormDialog
+          open={!!multiImageImport}
+          onOpenChange={(open) => {
+            if (!open) cancelMultiImageImport();
+          }}
+          title={tUi("ui.import.images.layers.title")}
+          message={tUi("ui.import.images.multi.message", {
+            value1: multiImageImport?.imageSources.length ?? 0,
+            value2: multiImageImport?.imageSources.map((source) => source.name).join(", ") ?? "",
+          })}
+          fields={[
+            {
+              type: "select",
+              key: "mode",
+              label: tUi("ui.import.images.mode"),
+              value: multiImageMode,
+              onChange: (value) => setMultiImageMode(value as MultiImageImportMode),
+              options: [
+                {
+                  value: MultiImageImportMode.Frames,
+                  label: tUi("ui.import.images.as.frames"),
+                },
+                ...(multiImageImport?.canImportAsLayers
+                  ? [
+                      {
+                        value: MultiImageImportMode.Layers,
+                        label: tUi("ui.import.images.as.layers"),
+                      },
+                    ]
+                  : []),
+                {
+                  value: MultiImageImportMode.Separate,
+                  label: tUi("ui.import.files.separately"),
+                },
+              ],
+            },
+            ...(multiImageMode === MultiImageImportMode.Frames
+              ? [
+                  {
+                    type: "number" as const,
+                    key: "duration",
+                    label: tUi("ui.import.png.sequence.duration"),
+                    value: sequenceDuration,
+                    min: MIN_SEQUENCE_FRAME_DURATION_MS,
+                    max: MAX_SEQUENCE_FRAME_DURATION_MS,
+                    onChange: setSequenceDuration,
+                  },
+                ]
+              : []),
+          ]}
+          actions={[
+            { label: tUi("ui.cancel"), onClick: cancelMultiImageImport },
+            {
+              label: tUi("ui.open"),
+              onClick: () => confirmMultiImageImport(),
             },
           ]}
         />
@@ -582,6 +647,7 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
           <PixelationDialog
             workflow={{
               pending,
+              importBatch: workspaceSnapshot.importBatch,
               pixelationOptions,
               pixelationPreview,
               pixelationPreviewing,

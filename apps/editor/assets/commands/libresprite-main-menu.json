@@ -566,6 +566,11 @@
               "kind": "item",
               "label": "Generate Light Mask...",
               "command": "GenerateLightMask"
+            },
+            {
+              "kind": "item",
+              "label": "Environment Phase...",
+              "command": "EnvironmentPhase"
             }
           ]
         },

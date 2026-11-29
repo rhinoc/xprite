@@ -18,6 +18,14 @@ import {
   type NormalMapFrameOutput,
 } from "$/image-editing/normal-map-document";
 import {
+  writePhaseAnimationToDocument,
+  writePhaseLayer,
+  writePhaseMapGroup,
+  type PhaseAnimationFrame,
+  type PhaseFrameOutput,
+  type PhaseMapLayerEntry,
+} from "$/image-editing/phase-document";
+import {
   resizeDocumentCanvas,
   resizeDocumentSprite,
   rotateDocumentCanvas,
@@ -67,6 +75,49 @@ export class ImageEditingController {
 
   beginNormalMap(): boolean {
     return !!this.port.getDocument() && this.port.prepareEffect();
+  }
+
+  beginPhase(): boolean {
+    return !!this.port.getDocument() && this.port.prepareEffect();
+  }
+
+  applyPhaseLayer(
+    outputs: readonly PhaseFrameOutput[],
+    name: string,
+    layerId?: string,
+  ): string | null {
+    if (!this.port.getDocument() || !this.port.prepareEffect()) return null;
+    let result: string | null = null;
+    this.port.commitDocumentEdit("Environment Phase", (document) => {
+      result = writePhaseLayer(document, outputs, name, layerId);
+    });
+    return result;
+  }
+
+  applyPhaseAnimation(
+    frames: readonly PhaseAnimationFrame[],
+    layerName: string,
+    tagName?: string,
+  ): string | null {
+    if (!this.port.getDocument() || !this.port.prepareEffect()) return null;
+    let result: string | null = null;
+    this.port.commitDocumentEdit("Environment Phase Animation", (document) => {
+      result = writePhaseAnimationToDocument(document, frames, layerName, tagName);
+    });
+    return result;
+  }
+
+  applyPhaseMapGroup(
+    entries: readonly PhaseMapLayerEntry[],
+    groupName: string,
+    frame: number,
+  ): string | null {
+    if (!this.port.getDocument() || !this.port.prepareEffect()) return null;
+    let result: string | null = null;
+    this.port.commitDocumentEdit("Generate Phase Maps", (document) => {
+      result = writePhaseMapGroup(document, entries, groupName, frame);
+    });
+    return result;
   }
 
   applyNormalMap(

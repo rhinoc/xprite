@@ -129,6 +129,16 @@ export interface SessionPendingImport {
   readonly frameCount: number;
   readonly previewFrame: number;
 }
+/** Reusable import decision captured from one file and applied to remaining batch items. */
+export interface SessionBatchImportRecipe {
+  readonly action: "pixelate" | "import-as-is";
+  readonly sourceWidth: number;
+  readonly sourceHeight: number;
+  readonly algorithm: PixelationAlgorithm;
+  readonly grid: PixelGridAnalysis | null;
+  readonly pixelationOptions: Readonly<PixelationSettings>;
+  readonly transform?: (pixels: PixelBuffer) => PixelBuffer;
+}
 export interface SessionReplacement {
   readonly kind: "import" | "new" | "recent" | "close" | "exit";
   readonly name: string;

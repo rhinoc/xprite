@@ -251,4 +251,54 @@ describe("pixelation dialog rendering", () => {
     const keepAsIsHtml = renderMode("import-as-is");
     assert.match(keepAsIsHtml, /Don(?:&#x27;|')t ask me again|不再询问/);
   });
+
+  it("shows batch progress and apply-to-remaining checkbox during multi-file batch import", async () => {
+    const initialTheme = await loadUiThemeSnapshot(UiColorScheme.Light, asepriteTheme);
+    const pixels = makePixels(32, 32);
+    const workflow: Parameters<typeof PixelationDialog>[0]["workflow"] = {
+      pending: {
+        sourcePalette: [],
+        grid: null,
+        algorithm: PixelationAlgorithm.Auto,
+        pixels,
+        name: "walk_1.png",
+        width: 32,
+        height: 32,
+        classification: PixelArtClassification.LikelyPixelArt,
+        frameCount: 1,
+        previewFrame: 0,
+      },
+      importBatch: { index: 1, total: 4, name: "walk_1.png" },
+      pixelationOptions: defaultPixelationSettings({ width: 32, height: 32 }),
+      pixelationPreview: pixels,
+      pixelationPreviewing: false,
+      pixelationError: null,
+      setPixelationOptions() {},
+      setImportAlgorithm() {},
+      setImportPreviewFrame() {},
+      setFilePreferences() {},
+      getFilePreferences: () => ({ ...DEFAULT_FILE_PREFERENCES, importLastAction: "pixelate" }),
+      busy: false,
+      discardEmptyImport() {},
+      acceptOriginalImport() {},
+      acceptPixelatedImport() {},
+    };
+    const html = renderToString(
+      React.createElement(
+        EditorPlatformProvider,
+        { ports: TEST_PLATFORM_PORTS },
+        React.createElement(
+          UIProvider,
+          { theme: asepriteTheme, initialTheme, translateKey: (key: string) => key },
+          React.createElement(
+            SceneBoundsContext.Provider,
+            { value: { x: 0, y: 0, width: 1280, height: 900 } },
+            React.createElement(PixelationDialog, { workflow }),
+          ),
+        ),
+      ),
+    );
+    assert.match(html, /1\/4/);
+    assert.match(html, /Apply to remaining 3 files|应用到剩余 3 个文件/);
+  });
 });

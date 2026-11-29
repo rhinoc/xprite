@@ -39,6 +39,7 @@ import {
   isMenuPressPointer,
 } from "$/components/menu/pointer-gestures";
 import {
+  placeMenu,
   placeSubmenu,
   menuMnemonicIndex,
   menuMnemonicMatch,
@@ -147,13 +148,16 @@ export interface MenuProps<Trigger extends HTMLElement = HTMLButtonElement> {
     },
   ) => ReactNode;
 }
-type Layout = {
-  bounds: SurfaceBounds;
+type OpenLayout = {
+  anchor: { x: number; y: number };
   viewport: SurfaceViewport;
   origin: { x: number; y: number };
   workarea: { width: number; height: number };
   touchRows: boolean;
   textScale: number;
+};
+type Layout = Omit<OpenLayout, "anchor"> & {
+  bounds: SurfaceBounds;
 };
 type MenuTextMeasurer = (text: string, font?: FontRole, scale?: number) => number;
 function measureMenu(
@@ -651,7 +655,7 @@ export function Menu<Trigger extends HTMLElement = HTMLButtonElement>({
   const skipTriggerClick = useRef(false);
   const nodes = useRef(new Map<string, HTMLElement>()),
     panelNodes = useRef(new Map<number, HTMLDivElement>());
-  const [layout, setLayout] = useState<Layout | null>(null),
+  const [layout, setLayout] = useState<OpenLayout | null>(null),
     [path, setPath] = useState<number[]>([]),
     [active, setActive] = useState<number[]>([-1]),
     [focusLevel, setFocusLevel] = useState(0);
@@ -698,7 +702,6 @@ export function Menu<Trigger extends HTMLElement = HTMLButtonElement>({
       ? uiDensityRoot.dataset.uiCompact === "true"
       : !!document.querySelector('[data-ui-compact="true"]');
     setTouchRows(nextTouchRows);
-    const nextRowHeight = MENU_METRICS.rowHeight;
     const cssFontSize = Number.parseFloat(computedStyle(node).getPropertyValue("--ui-text-size"));
     const primaryFontHeight = themeFontHeight(FontRole.Primary, 1);
     const textScale =
@@ -717,37 +720,14 @@ export function Menu<Trigger extends HTMLElement = HTMLButtonElement>({
       workarea = {
         width: scene ? viewport.sceneWidth : availableViewport.width / sx,
         height: scene ? viewport.sceneHeight : availableViewport.height / sy,
-      },
-      size = measureMenu(
-        localizedItems,
-        nextRowHeight,
-        textScale,
-        measureThemeText,
-        MENU_METRICS,
-        theme.controlParts?.menu?.shortcutGlyphs,
-        theme.controlParts?.menu?.labelGlyphs,
-      );
+      };
     setLayout({
       viewport,
       origin,
       workarea,
-      bounds: {
-        x: Math.max(
-          0,
-          Math.min(
-            workarea.width - size.width,
-            Math.round(((point?.x ?? rect.left) - origin.x) / sx),
-          ),
-        ),
-        y: Math.max(
-          0,
-          Math.min(
-            workarea.height - size.height,
-            Math.round(((point?.y ?? rect.bottom) - origin.y) / sy),
-          ),
-        ),
-        width: size.width,
-        height: size.height,
+      anchor: {
+        x: Math.round(((point?.x ?? rect.left) - origin.x) / sx),
+        y: Math.round(((point?.y ?? rect.bottom) - origin.y) / sy),
       },
       touchRows: nextTouchRows,
       textScale,
@@ -775,6 +755,7 @@ export function Menu<Trigger extends HTMLElement = HTMLButtonElement>({
   }, [expanded]);
   const panels: Panel[] = [];
   if (layout) {
+    const { anchor, ...panelLayout } = layout;
     const size = measureMenu(
       localizedItems,
       rowHeight,
@@ -787,8 +768,8 @@ export function Menu<Trigger extends HTMLElement = HTMLButtonElement>({
     panels.push({
       items: localizedItems,
       layout: {
-        ...layout,
-        bounds: { ...layout.bounds, width: size.width, height: size.height },
+        ...panelLayout,
+        bounds: placeMenu(anchor, size, layout.workarea),
       },
       label: displayLabel,
       rows: size.rows,
@@ -818,7 +799,7 @@ export function Menu<Trigger extends HTMLElement = HTMLButtonElement>({
         );
       panels.push({
         items: item.children,
-        layout: { ...layout, bounds },
+        layout: { ...panelLayout, bounds },
         label: item.label,
         rows: childSize.rows,
         rowHeight,
