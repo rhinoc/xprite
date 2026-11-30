@@ -697,15 +697,37 @@ export class EditorSession<Source> {
         candidate.recentAlias ?? null,
       );
     const deferPreview = pref?.action === "import-as-is";
-    this.deferAnalysis = deferPreview;
+    const deferAnalysis = deferPreview || pref?.action === "pixelate";
+    this.deferAnalysis = deferAnalysis;
     this.candidate = candidate;
+    const initialAlgorithm =
+      pref?.action === "pixelate" ? PixelationAlgorithm.CustomSize : this.importAlgorithm();
+    const initialOptions =
+      pref?.action === "pixelate"
+        ? defaultImportPixelationSettings(
+            candidate.pixels,
+            {
+              reliable: false,
+              confidence: 0,
+              cellWidth: 8,
+              cellHeight: 8,
+              width: Math.max(1, Math.round(candidate.pixels.width / 8)),
+              height: Math.max(1, Math.round(candidate.pixels.height / 8)),
+              offsetX: 0,
+              offsetY: 0,
+            },
+            this.importColorPicker(),
+          )
+        : pref?.action === "fix-pixel-art"
+          ? { ...this.defaultOptions(candidate), mode: PixelationMode.RecoverGrid }
+          : this.defaultOptions(candidate);
     this.publish({
       busy: false,
       replacement: null,
       pendingImport: {
         sourcePalette: candidate.sourcePalette,
         grid: candidate.grid ?? null,
-        algorithm: this.importAlgorithm(),
+        algorithm: initialAlgorithm,
         pixels: candidate.pixels,
         name: candidate.name,
         width: candidate.pixels.width,
@@ -714,7 +736,7 @@ export class EditorSession<Source> {
         frameCount: candidate.project?.timeline.frames.length ?? 1,
         previewFrame: 0,
       },
-      pixelationOptions: this.defaultOptions(candidate),
+      pixelationOptions: initialOptions,
       pixelationPreview: null,
       pixelationPalette: [],
       pixelationPreviewing: false,

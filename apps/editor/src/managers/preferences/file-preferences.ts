@@ -27,6 +27,7 @@ export enum AnimationExportExtension {
 }
 
 export type ImportAction = "import-as-is" | "pixelate";
+type RememberedImportAction = ImportAction | "fix-pixel-art";
 
 /** Grid algorithms the next import starts with; Custom size and the plain resize are one-offs. */
 export type RememberedPixelationAlgorithm = Exclude<
@@ -54,7 +55,7 @@ export interface FilePreferences {
   /** Whether the import dialog is shown for images that could be pixelated. */
   importAsk: boolean;
   /** The mode the dialog last used; silent import only applies to "import-as-is". */
-  importLastAction: ImportAction;
+  importLastAction: RememberedImportAction;
   importPixelationAlgorithm: RememberedPixelationAlgorithm;
   /** The colour rule of the last import without a pre-pass; picking None brings it back. */
   importColorPicker: CellColorPicker;
@@ -118,8 +119,10 @@ export function normalizeFilePreferences(value: unknown): FilePreferences {
       : DEFAULT_FILE_PREFERENCES.recentItemLimit;
   // Older builds stored one combined choice; read it as ask + last action.
   const legacy = LEGACY_CHOICES[String(saved.importDialogChoice)];
-  const importLastAction: ImportAction =
-    saved.importLastAction === "import-as-is" || saved.importLastAction === "pixelate"
+  const importLastAction: RememberedImportAction =
+    saved.importLastAction === "import-as-is" ||
+    saved.importLastAction === "pixelate" ||
+    saved.importLastAction === "fix-pixel-art"
       ? saved.importLastAction
       : (legacy?.action ?? DEFAULT_FILE_PREFERENCES.importLastAction);
   const rawImportAsk =

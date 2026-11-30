@@ -81,7 +81,7 @@ export function PixelationBaseControls({
     setManualMode(next);
     const targetStrategy =
       next === "fix-pixel-art" ? PixelationStrategy.GridRecovery : convertStrategy;
-    const transition = buildStrategyTransition(targetStrategy, settings, grid);
+    const transition = buildStrategyTransition(targetStrategy, settings, grid, isFixMode);
     onChange(transition.settings);
     if (transition.algorithm) {
       onAlgorithm(

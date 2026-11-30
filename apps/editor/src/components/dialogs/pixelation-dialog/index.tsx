@@ -150,13 +150,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   });
 
   const detectedGrid = isRealGrid(pending?.grid);
-  const chosen: PixelationDialogMode =
-    action ??
-    (workflow.getFilePreferences().importLastAction === "import-as-is"
-      ? "import-as-is"
-      : detectedGrid
-        ? "fix-pixel-art"
-        : "pixelate");
+  const chosen: PixelationDialogMode = action ?? workflow.getFilePreferences().importLastAction;
   const isFix = chosen === "fix-pixel-art";
   const isPixelate = chosen === "pixelate";
   const pixelate = isFix || isPixelate;
@@ -198,7 +192,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     if (!canImport) return;
     workflow.setFilePreferences({
       ...workflow.getFilePreferences(),
-      importLastAction: chosen === "import-as-is" ? "import-as-is" : "pixelate",
+      importLastAction: chosen,
       // "Resize only" is a one-off choice; persisting it would silently shrink later imports.
       ...(isRememberedPixelationAlgorithm(selectedAlgorithm)
         ? { importPixelationAlgorithm: selectedAlgorithm }
@@ -481,6 +475,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                     targetStrategy,
                     workflow.pixelationOptions,
                     pending.grid,
+                    isFix,
                   );
                   workflow.setPixelationOptions(transition.settings);
                   if (transition.algorithm) {

@@ -88,7 +88,7 @@ export interface EditorSessionPorts<Source> {
   /** Retrieve import dialog preference to determine if the dialog should be shown. */
   getImportPreference?(): {
     choice: string;
-    action?: "import-as-is" | "pixelate";
+    action?: "import-as-is" | "pixelate" | "fix-pixel-art";
     algorithm: string;
     colorPicker?: string;
   };

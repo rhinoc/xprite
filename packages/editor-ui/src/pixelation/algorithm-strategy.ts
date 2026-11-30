@@ -106,6 +106,7 @@ export function buildStrategyTransition(
   strategy: PixelationStrategy,
   current: Readonly<PixelationSettings>,
   grid?: PixelGridAnalysis | null,
+  leavingGridMode = false,
 ): StrategyTransition {
   if (strategy === PixelationStrategy.GridRecovery) {
     return {
@@ -120,7 +121,8 @@ export function buildStrategyTransition(
     };
   }
 
-  const leaveGrid = isRealGrid(grid) || current.mode === PixelationMode.RecoverGrid;
+  const leaveGrid =
+    leavingGridMode || isRealGrid(grid) || current.mode === PixelationMode.RecoverGrid;
   const algorithm = leaveGrid ? PixelationAlgorithm.CustomSize : undefined;
 
   switch (strategy) {
