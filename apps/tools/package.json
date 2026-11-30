@@ -17,7 +17,7 @@
     "@xprite/editor-ui": "workspace:*",
     "@xprite/growth-content": "workspace:*",
     "@xprite/palette-assets": "workspace:*",
-    "@xprite/pixelate": "0.2.1",
+    "@xprite/pixelate": "0.2.2",
     "@xprite/site-assets": "workspace:*",
     "@xprite/site-shell": "workspace:*",
     "@xprite/ui": "workspace:*",
