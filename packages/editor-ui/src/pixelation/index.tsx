@@ -1,4 +1,18 @@
-export { PIXELATION_BASE_TEXTS, pixelationLabelKey } from "$/pixelation/base-labels";
+export {
+  buildStrategyTransition,
+  isRealGrid,
+  PIXELATION_STRATEGIES,
+  PixelationStrategy,
+  resolvePixelationStrategy,
+  strategyCapabilities,
+  type StrategyCapabilities,
+  type StrategyTransition,
+} from "$/pixelation/algorithm-strategy";
+export {
+  PIXELATION_BASE_TEXTS,
+  pixelationLabelKey,
+  STRATEGY_LABELS,
+} from "$/pixelation/base-labels";
 export {
   PixelationSlot,
   usePixelationBase,

@@ -9,10 +9,10 @@ export const DIALOG_CHROME_HEIGHT = 46;
 export const VIEWPORT_VERTICAL_MARGIN = 32;
 const VIEWPORT_MIN_VERTICAL_MARGIN = 16;
 const PREVIEW_MIN = 72;
-const PREVIEW_MAX = 280;
-const PREVIEW_EXPANDED_MAX = 220;
-const PREVIEW_SHARE = 0.52;
-const PREVIEW_EXPANDED_SHARE = 0.34;
+const PREVIEW_MAX = 240;
+const PREVIEW_EXPANDED_MAX = 200;
+const PREVIEW_SHARE = 0.42;
+const PREVIEW_EXPANDED_SHARE = 0.32;
 export const FRAME_STEPPER_HEIGHT = 24;
 const PARAMETER_MIN_HEIGHT = 64;
 export const GAP = 8;
@@ -28,8 +28,13 @@ export const FOOTER_STACK_HEIGHT = ROW_HEIGHT + GAP + FOOTER_HEIGHT;
 
 export interface PixelationParameterFlags {
   hasMessage: boolean;
+  showPixelateControls?: boolean;
   showAdvanced: boolean;
+  isGrid?: boolean;
   showGridSource: boolean;
+  showLineGuide?: boolean;
+  showKuwahara?: boolean;
+  showOutlineStrength?: boolean;
   showDither: boolean;
   removeBgEnabled: boolean;
   removeBgManual: boolean;
@@ -43,19 +48,34 @@ export interface PixelationDialogHeightInput extends PixelationParameterFlags {
 
 export function computePixelationParameterHeight({
   hasMessage,
+  showPixelateControls = true,
   showAdvanced,
+  isGrid = false,
   showGridSource,
+  showLineGuide = false,
+  showKuwahara = true,
+  showOutlineStrength = true,
   showDither,
   removeBgEnabled,
   removeBgManual,
 }: PixelationParameterFlags): number {
   let height = SECTION_HEIGHT + SECTION_GAP + OPTION_HEIGHT + GAP;
   if (hasMessage) height += HINT_HEIGHT + GAP;
+  if (showPixelateControls) {
+    // Primary Algorithm selector + Width x Height always sit above Advanced.
+    height += (FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP) * 2;
+  }
   height += ROW_HEIGHT + GAP; // Advanced toggle row
   if (showAdvanced) {
-    // Algorithm, Size (Width x Height), Color Picker, Outline Prepass
-    height += (FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP) * 4;
-    if (showGridSource) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+    if (isGrid) {
+      // Find pixels by + Pixel color (+ optional Read grid from)
+      height += (FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP) * 2;
+      if (showGridSource) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+    } else {
+      if (showLineGuide) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+      if (showKuwahara) height += ROW_HEIGHT + GAP;
+      if (showOutlineStrength) height += ROW_HEIGHT + GAP;
+    }
     height += ROW_HEIGHT + GAP; // Limit colors
     if (showDither) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
     height += ROW_HEIGHT + GAP; // Remove noise

@@ -31,11 +31,12 @@ const SELECT_WIDTH = 108;
 const MIN_GRID_EDGE = 1;
 type BeadSamplingMethod = (typeof PIXELATION_METHOD_OPTIONS)[number]["value"];
 
-/** Beads only offers PIXELATION_METHOD_OPTIONS (not internal TwoStage). */
+/** Beads only offers PIXELATION_METHOD_OPTIONS. */
 const SAMPLING_KEYS = {
+  crisp: "beads.sampling.crisp",
+  lanczos: "beads.sampling.lanczos",
   structure: "beads.sampling.structure",
   dominant: "beads.sampling.dominant",
-  "most-frequent": "beads.sampling.frequent",
   box: "beads.sampling.box",
   nearest: "beads.sampling.nearest",
 } as const satisfies Readonly<Record<BeadSamplingMethod, BeadTextKey>>;

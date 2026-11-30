@@ -1,3 +1,4 @@
+import { PixelationStrategy } from "$/pixelation/algorithm-strategy";
 import {
   CellColorPicker,
   LineGuideMode,
@@ -13,6 +14,7 @@ export interface PixelationLabel {
   key?: string;
 }
 export const LABELS = {
+  strategy: { text: "Algorithm:", key: "import.dialog.strategy" },
   algorithm: { text: "Find pixels by:", key: "import.dialog.algorithm" },
   gridSource: { text: "Read grid from:", key: "import.dialog.grid-source" },
   width: { text: "Width:", key: "ui.width.label" },
@@ -21,6 +23,7 @@ export const LABELS = {
   limitColors: { text: "Limit colors", key: "ui.limit.colors" },
   colors: { text: "Colors:", key: "ui.colors.label" },
   colorMode: { text: "Color mode", key: "import.dialog.color-mode" },
+  kuwahara: { text: "Kuwahara smooth", key: "import.dialog.kuwahara" },
   prepass: { text: "Outline pre-pass:", key: "import.dialog.outline.prepass" },
   lineGuide: { text: "Line guide:", key: "import.dialog.line.guide" },
   dither: { text: "Dither:", key: "import.dialog.dither" },
@@ -63,7 +66,7 @@ export const LINE_GUIDE_LABELS: Readonly<Record<LineGuideMode, PixelationLabel>>
 };
 export const DITHER_LABELS: Readonly<Record<PixelationDither, PixelationLabel>> = {
   [PixelationDither.None]: { text: "Off", key: "import.dither.off" },
-  [PixelationDither.Ordered]: { text: "Ordered", key: "import.dither.ordered" },
+  [PixelationDither.Ordered]: { text: "Bayer 8×8", key: "import.dither.ordered" },
   [PixelationDither.FloydSteinberg]: {
     text: "Floyd–Steinberg",
     key: "import.dither.floyd-steinberg",
@@ -87,16 +90,41 @@ export const PICKER_LABELS: Readonly<Record<CellColorPicker, PixelationLabel>> =
     key: "import.picker.dual-rt-two-stage",
   },
 };
-const ALL_LABELS: readonly PixelationLabel[] = [
-  ...Object.values(LABELS),
-  ...Object.values(ALGORITHM_LABELS),
-  EDGE_SOURCE_LABEL,
-  ...Object.values(PICKER_LABELS),
-  ...Object.values(PREPASS_LABELS),
-  ...Object.values(LINE_GUIDE_LABELS),
-  ...Object.values(DITHER_LABELS),
-  ...Object.values(COLOR_MODE_LABELS),
-];
+export const STRATEGY_LABELS: Readonly<Record<PixelationStrategy, PixelationLabel>> = {
+  [PixelationStrategy.Kuwahara2Means]: {
+    text: "Kuwahara 2-Means",
+    key: "import.strategy.kuwahara-2means",
+  },
+  [PixelationStrategy.PixeloeXdog]: {
+    text: "PixelOE + XDoG",
+    key: "import.strategy.pixeloe-xdog",
+  },
+  [PixelationStrategy.Pixeloe]: PREPASS_LABELS[OutlinePrepass.Pixeloe],
+  [PixelationStrategy.Lanczos]: { text: "Lanczos", key: "import.strategy.lanczos" },
+  [PixelationStrategy.Structure]: PICKER_LABELS[CellColorPicker.Structure],
+  [PixelationStrategy.Dominant]: { text: "Dominant", key: "import.strategy.dominant" },
+  [PixelationStrategy.Box]: { text: "Box", key: "import.strategy.box" },
+  [PixelationStrategy.Nearest]: PICKER_LABELS[CellColorPicker.Nearest],
+  [PixelationStrategy.GridRecovery]: {
+    text: "Grid Recovery",
+    key: "import.strategy.grid-recovery",
+  },
+};
+const ALL_LABELS: readonly PixelationLabel[] = Array.from(
+  new Map(
+    [
+      ...Object.values(LABELS),
+      ...Object.values(ALGORITHM_LABELS),
+      EDGE_SOURCE_LABEL,
+      ...Object.values(PICKER_LABELS),
+      ...Object.values(PREPASS_LABELS),
+      ...Object.values(LINE_GUIDE_LABELS),
+      ...Object.values(DITHER_LABELS),
+      ...Object.values(COLOR_MODE_LABELS),
+      ...Object.values(STRATEGY_LABELS),
+    ].map((label) => [label.text, label]),
+  ).values(),
+);
 const KEYS = new Map(ALL_LABELS.map((label) => [label.text, label.key]));
 
 /** The editor's translation key for one of the shared texts; other texts translate as they are. */

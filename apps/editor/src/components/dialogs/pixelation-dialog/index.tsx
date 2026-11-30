@@ -36,7 +36,13 @@ import {
   PixelationAlgorithm,
 } from "$/managers/preferences/file-preferences";
 import type { useEditorWorkflows } from "$/managers/workspace/use-editor-workflows";
-import { PixelationSlot, pixelationLabelKey, usePixelationBase } from "@xprite/editor-ui";
+import {
+  PixelationSlot,
+  pixelationLabelKey,
+  resolvePixelationStrategy,
+  strategyCapabilities,
+  usePixelationBase,
+} from "@xprite/editor-ui";
 import {
   FontRole,
   TextAlignment,
@@ -205,7 +211,13 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     else workflow.acceptOriginalImport(transform, commitOptions);
   };
 
-  const showGridSource = showAdvanced && base[PixelationSlot.GridSource].visible;
+  const strategy = resolvePixelationStrategy(workflow.pixelationOptions, pending.grid);
+  const caps = strategyCapabilities(strategy);
+  const showGridSource = showAdvanced && caps.isGrid && base[PixelationSlot.GridSource].visible;
+  const showLineGuide =
+    showAdvanced && caps.showLineGuide && base[PixelationSlot.LineGuide].visible;
+  const showKuwahara = showAdvanced && caps.showKuwahara;
+  const showOutlineStrength = showAdvanced && caps.showOutlineStrength;
   const showDither = showAdvanced && workflow.pixelationOptions.reduceColors;
   const hasMultiFrame = pending.frameCount > 1;
   const pixelateMessage = workflow.pixelationError ? tUiSource(workflow.pixelationError) : null;
@@ -224,8 +236,13 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     hasMultiFrame,
     showRemember: showFooterCheckbox,
     hasMessage: !!message,
+    showPixelateControls: pixelate,
     showAdvanced,
+    isGrid: caps.isGrid,
     showGridSource,
+    showLineGuide,
+    showKuwahara,
+    showOutlineStrength,
     showDither,
     removeBgEnabled: removeBg.enabled,
     removeBgManual: removeBg.mode === RemoveBackgroundMode.Manual,
@@ -282,18 +299,21 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
         const optionY = y;
         y += OPTION_HEIGHT + GAP;
         const hintBounds = message ? at(HINT_HEIGHT, GAP) : null;
+        const strategyLabel = pixelate ? at(FIELD_LABEL_HEIGHT) : null;
+        const strategyCombo = pixelate ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const sizeLabel = pixelate ? at(FIELD_LABEL_HEIGHT) : null;
+        const sizeRow = pixelate ? at(FIELD_ROW_HEIGHT, GAP) : null;
         const advancedRow = at(ROW_HEIGHT, GAP);
-        const algorithmLabel = showAdvanced ? at(FIELD_LABEL_HEIGHT) : null;
-        const algorithmCombo = showAdvanced ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const algorithmLabel = showAdvanced && caps.isGrid ? at(FIELD_LABEL_HEIGHT) : null;
+        const algorithmCombo = showAdvanced && caps.isGrid ? at(FIELD_ROW_HEIGHT, GAP) : null;
         const gridSourceLabel = showGridSource ? at(FIELD_LABEL_HEIGHT) : null;
         const gridSourceCombo = showGridSource ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        const sizeLabel = showAdvanced ? at(FIELD_LABEL_HEIGHT) : null;
-        const sizeRow = showAdvanced ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        const pickerLabel = showAdvanced ? at(FIELD_LABEL_HEIGHT) : null;
-        const pickerCombo = showAdvanced ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        // Outline pre-pass and, for PixelOE + lines, its line guide share one row.
-        const prepassLabel = showAdvanced ? at(FIELD_LABEL_HEIGHT) : null;
-        const prepassCombo = showAdvanced ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const pickerLabel = showAdvanced && caps.isGrid ? at(FIELD_LABEL_HEIGHT) : null;
+        const pickerCombo = showAdvanced && caps.isGrid ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const lineGuideLabel = showLineGuide ? at(FIELD_LABEL_HEIGHT) : null;
+        const lineGuideCombo = showLineGuide ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const kuwaharaRow = showKuwahara ? at(ROW_HEIGHT, GAP) : null;
+        const outlineRow = showOutlineStrength ? at(ROW_HEIGHT, GAP) : null;
         const limitRow = showAdvanced ? at(ROW_HEIGHT, GAP) : null;
         const ditherLabel = showDither ? at(FIELD_LABEL_HEIGHT) : null;
         const ditherCombo = showDither ? at(FIELD_ROW_HEIGHT, GAP) : null;
@@ -444,6 +464,56 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                   relativeTo={client}
                 />
               )}
+              {strategyLabel && strategyCombo && (
+                <>
+                  <Text
+                    variant={TextVariant.Control}
+                    text={base[PixelationSlot.Strategy].label ?? ""}
+                    bounds={strategyLabel}
+                    relativeTo={client}
+                  />
+                  {base[PixelationSlot.Strategy].render({
+                    bounds: strategyCombo,
+                    relativeTo: client,
+                  })}
+                </>
+              )}
+              {sizeLabel && sizeRow && (
+                <>
+                  {([PixelationSlot.Width, PixelationSlot.Height] as const).map((slot, index) => {
+                    const half = Math.floor((sizeRow.width - SIZE_SEPARATOR) / 2);
+                    const x = index === 0 ? 0 : half + SIZE_SEPARATOR;
+                    const w = index === 0 ? half : sizeRow.width - half - SIZE_SEPARATOR;
+                    return (
+                      <Fragment key={slot}>
+                        <Text
+                          variant={TextVariant.Control}
+                          text={base[slot].label ?? ""}
+                          bounds={{ ...sizeLabel, x: sizeLabel.x + x, width: w }}
+                          relativeTo={client}
+                        />
+                        {base[slot].render({
+                          bounds: { ...sizeRow, x: sizeRow.x + x, width: w },
+                          relativeTo: client,
+                        })}
+                      </Fragment>
+                    );
+                  })}
+                  <Text
+                    variant={TextVariant.Control}
+                    text="×"
+                    bounds={{
+                      ...sizeRow,
+                      x: sizeRow.x + Math.floor((sizeRow.width - SIZE_SEPARATOR) / 2),
+                      width: SIZE_SEPARATOR,
+                      y: sizeRow.y + 8,
+                      height: 14,
+                    }}
+                    align={TextAlignment.Center}
+                    relativeTo={client}
+                  />
+                </>
+              )}
               {advancedRow && (
                 <ImportAdvanced
                   open={showAdvanced}
@@ -458,7 +528,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                   }}
                 />
               )}
-              {algorithmLabel && algorithmCombo && pickerLabel && pickerCombo && (
+              {algorithmLabel && algorithmCombo && (
                 <>
                   <Text
                     variant={TextVariant.Control}
@@ -470,20 +540,24 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                     bounds: algorithmCombo,
                     relativeTo: client,
                   })}
-                  {gridSourceLabel && gridSourceCombo && (
-                    <>
-                      <Text
-                        variant={TextVariant.Control}
-                        text={base[PixelationSlot.GridSource].label ?? ""}
-                        bounds={gridSourceLabel}
-                        relativeTo={client}
-                      />
-                      {base[PixelationSlot.GridSource].render({
-                        bounds: gridSourceCombo,
-                        relativeTo: client,
-                      })}
-                    </>
-                  )}
+                </>
+              )}
+              {gridSourceLabel && gridSourceCombo && (
+                <>
+                  <Text
+                    variant={TextVariant.Control}
+                    text={base[PixelationSlot.GridSource].label ?? ""}
+                    bounds={gridSourceLabel}
+                    relativeTo={client}
+                  />
+                  {base[PixelationSlot.GridSource].render({
+                    bounds: gridSourceCombo,
+                    relativeTo: client,
+                  })}
+                </>
+              )}
+              {pickerLabel && pickerCombo && (
+                <>
                   <Text
                     variant={TextVariant.Control}
                     text={base[PixelationSlot.ColorPicker].label ?? ""}
@@ -494,68 +568,57 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                     bounds: pickerCombo,
                     relativeTo: client,
                   })}
-                  {prepassLabel &&
-                    prepassCombo &&
-                    ([PixelationSlot.Prepass, PixelationSlot.LineGuide] as const).map(
-                      (slot, index) => {
-                        if (!base[slot].visible) return null;
-                        const half = Math.floor((prepassCombo.width - GAP) / 2);
-                        const x = index === 0 ? 0 : half + GAP;
-                        const w = index === 0 ? half : prepassCombo.width - half - GAP;
-                        return (
-                          <Fragment key={slot}>
-                            <Text
-                              variant={TextVariant.Control}
-                              text={base[slot].label ?? ""}
-                              bounds={{ ...prepassLabel, x: prepassLabel.x + x, width: w }}
-                              relativeTo={client}
-                            />
-                            {base[slot].render({
-                              bounds: { ...prepassCombo, x: prepassCombo.x + x, width: w },
-                              relativeTo: client,
-                            })}
-                          </Fragment>
-                        );
-                      },
-                    )}
-                  {sizeLabel && sizeRow && (
-                    <>
-                      {([PixelationSlot.Width, PixelationSlot.Height] as const).map(
-                        (slot, index) => {
-                          const half = Math.floor((sizeRow.width - SIZE_SEPARATOR) / 2);
-                          const x = index === 0 ? 0 : half + SIZE_SEPARATOR;
-                          const w = index === 0 ? half : sizeRow.width - half - SIZE_SEPARATOR;
-                          return (
-                            <Fragment key={slot}>
-                              <Text
-                                variant={TextVariant.Control}
-                                text={base[slot].label ?? ""}
-                                bounds={{ ...sizeLabel, x: sizeLabel.x + x, width: w }}
-                                relativeTo={client}
-                              />
-                              {base[slot].render({
-                                bounds: { ...sizeRow, x: sizeRow.x + x, width: w },
-                                relativeTo: client,
-                              })}
-                            </Fragment>
-                          );
-                        },
-                      )}
-                      <Text
-                        variant={TextVariant.Control}
-                        text="×"
-                        bounds={{
-                          ...sizeRow,
-                          x: sizeRow.x + Math.floor((sizeRow.width - SIZE_SEPARATOR) / 2),
-                          width: SIZE_SEPARATOR,
-                          y: sizeRow.y + 8,
-                          height: 14,
-                        }}
-                        align={TextAlignment.Center}
-                        relativeTo={client}
-                      />
-                    </>
-                  )}
+                </>
+              )}
+              {lineGuideLabel && lineGuideCombo && (
+                <>
+                  <Text
+                    variant={TextVariant.Control}
+                    text={base[PixelationSlot.LineGuide].label ?? ""}
+                    bounds={lineGuideLabel}
+                    relativeTo={client}
+                  />
+                  {base[PixelationSlot.LineGuide].render({
+                    bounds: lineGuideCombo,
+                    relativeTo: client,
+                  })}
+                </>
+              )}
+              {kuwaharaRow &&
+                base[PixelationSlot.Kuwahara].render({
+                  bounds: kuwaharaRow,
+                  relativeTo: client,
+                })}
+              {outlineRow && (
+                <>
+                  <Text
+                    variant={TextVariant.Control}
+                    text={tUi("ui.outline.protection")}
+                    bounds={{
+                      ...outlineRow,
+                      width: Math.round(outlineRow.width * 0.4),
+                    }}
+                    relativeTo={client}
+                  />
+                  <Slider
+                    aria-label={tUi("ui.outline.protection")}
+                    bounds={{
+                      ...outlineRow,
+                      x: outlineRow.x + Math.round(outlineRow.width * 0.4) + GAP,
+                      width: outlineRow.width - Math.round(outlineRow.width * 0.4) - GAP,
+                    }}
+                    relativeTo={client}
+                    value={workflow.pixelationOptions.outlineStrength}
+                    min={0}
+                    max={100}
+                    disabled={workflow.busy}
+                    label={`${workflow.pixelationOptions.outlineStrength}`}
+                    onValueChange={(outlineStrength) =>
+                      workflow.setPixelationOptions({
+                        outlineStrength: Math.round(outlineStrength),
+                      })
+                    }
+                  />
                 </>
               )}
               {limitRow && (

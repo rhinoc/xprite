@@ -144,6 +144,18 @@ export function VideoImportDialog({
                     ...sharedField(PixelationSlot.ColorPicker),
                     ...sharedField(PixelationSlot.Prepass),
                     ...sharedField(PixelationSlot.LineGuide),
+                    {
+                      key: "kuwahara",
+                      type: "checkbox" as const,
+                      label: tUi("import.dialog.kuwahara"),
+                      text: "",
+                      value: settings.pixelation.kuwahara,
+                      disabled:
+                        !ready ||
+                        (!!metadata?.grid?.reliable &&
+                          metadata.grid.algorithm !== PixelationAlgorithm.CustomSize),
+                      onChange: (kuwahara: boolean) => manager.updatePixelation({ kuwahara }),
+                    },
                     ...sharedField(PixelationSlot.Width),
                     ...sharedField(PixelationSlot.Height),
                     {

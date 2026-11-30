@@ -224,6 +224,18 @@ export function PixelPanel({
               />
             </Field>
           )}
+          <div className={styles.row}>
+            <span className={styles.label}>{t("advanced.kuwahara")}</span>
+            <span className={styles.spacer} />
+            <Toggle
+              label={t("advanced.kuwahara")}
+              checked={settings.kuwahara}
+              disabled={
+                !!pixels.grid?.reliable && pixels.grid.algorithm !== PixelationAlgorithm.CustomSize
+              }
+              onChange={(kuwahara) => editor.changeSettings({ kuwahara })}
+            />
+          </div>
           <Field label={t("advanced.prepass")}>
             <ChipGroup
               scroll

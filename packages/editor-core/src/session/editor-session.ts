@@ -642,10 +642,15 @@ export class EditorSession<Source> {
       : this.defaultOptions({ ...candidate, grid });
     return {
       ...located,
+      kuwahara: processing.kuwahara,
+      outlineStrength: processing.outlineStrength,
       prepass: processing.prepass,
       lineGuide: processing.lineGuide,
       colorPicker: processing.colorPicker,
       reduceColors: processing.reduceColors,
+      maxColors: processing.maxColors,
+      method: processing.method,
+      blockPicker: processing.blockPicker,
     };
   }
   private offerCandidate(candidate: Candidate): SessionOutcome {
@@ -1145,6 +1150,7 @@ export class EditorSession<Source> {
       this.processingOptionsCustomized = true;
       const processingPatch: Partial<PixelationSettings> = {
         colorPicker: recipe.pixelationOptions.colorPicker,
+        kuwahara: recipe.pixelationOptions.kuwahara,
         prepass: recipe.pixelationOptions.prepass,
         lineGuide: recipe.pixelationOptions.lineGuide,
         reduceColors: recipe.pixelationOptions.reduceColors,

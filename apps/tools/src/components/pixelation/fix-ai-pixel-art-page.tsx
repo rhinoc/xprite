@@ -55,6 +55,7 @@ export function FixAiPixelArtPage({ manager }: { manager: PixelationManager }) {
           >
             <PixelationExtraControls
               settings={state.settings}
+              grid={state.grid ?? undefined}
               disabled={busy}
               onChange={manager.changeSettings}
             />

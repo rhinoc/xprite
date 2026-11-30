@@ -139,9 +139,10 @@ describe("import dialog algorithm switching", () => {
     expect(resized.pendingImport?.grid?.reliable).toBe(false);
     expect(resized.pixelationOptions).toMatchObject({
       mode: PixelationMode.Convert,
-      prepass: OutlinePrepass.PixeloeLines,
+      kuwahara: true,
+      prepass: OutlinePrepass.None,
       colorPicker: CellColorPicker.Contrast,
-      reduceColors: false,
+      reduceColors: true,
     });
     expect(sizeOf(session)).toBe(
       `${resized.pixelationOptions.targetWidth}x${resized.pixelationOptions.targetHeight}`,
