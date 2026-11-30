@@ -33,6 +33,8 @@ type BeadSamplingMethod = (typeof PIXELATION_METHOD_OPTIONS)[number]["value"];
 
 /** Beads only offers PIXELATION_METHOD_OPTIONS (not internal TwoStage). */
 const SAMPLING_KEYS = {
+  crisp: "beads.sampling.crisp",
+  lanczos: "beads.sampling.lanczos",
   structure: "beads.sampling.structure",
   dominant: "beads.sampling.dominant",
   "most-frequent": "beads.sampling.frequent",

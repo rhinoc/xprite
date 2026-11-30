@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { resolvePixelationStrategy, strategyCapabilities } from "$/pixelation/algorithm-strategy";
 import {
   PixelationSlot,
   usePixelationBase,
@@ -34,7 +35,10 @@ export function PixelationBaseControls({
   ...props
 }: PixelationBaseProps & { children?: ReactNode }) {
   const base = usePixelationBase(props);
-  const { translate } = props;
+  const { translate, settings, grid } = props;
+  const strategy = resolvePixelationStrategy(settings, grid);
+  const caps = strategyCapabilities(strategy);
+  const usesStrategy = base[PixelationSlot.Strategy].visible;
   const field = (slot: PixelationSlot, pixelWidth?: number) => {
     const view = base[slot];
     return view.visible ? (
@@ -53,13 +57,29 @@ export function PixelationBaseControls({
   return (
     <div className={styles.controls}>
       <Group title={translate("Pixels")}>
-        {field(PixelationSlot.Algorithm)}
-        {field(PixelationSlot.GridSource)}
-        {field(PixelationSlot.Width, SIZE_WIDTH)}
-        {field(PixelationSlot.Height, SIZE_WIDTH)}
-        {field(PixelationSlot.ColorPicker)}
-        {field(PixelationSlot.Prepass)}
-        {field(PixelationSlot.LineGuide)}
+        {usesStrategy ? (
+          <>
+            {field(PixelationSlot.Strategy, 136)}
+            {field(PixelationSlot.Width, SIZE_WIDTH)}
+            {field(PixelationSlot.Height, SIZE_WIDTH)}
+            {caps.isGrid && field(PixelationSlot.Algorithm)}
+            {caps.isGrid && field(PixelationSlot.GridSource)}
+            {caps.isGrid && field(PixelationSlot.ColorPicker)}
+            {caps.showLineGuide && field(PixelationSlot.LineGuide)}
+            {caps.showKuwahara && bare(PixelationSlot.Kuwahara)}
+          </>
+        ) : (
+          <>
+            {field(PixelationSlot.Algorithm)}
+            {field(PixelationSlot.GridSource)}
+            {field(PixelationSlot.Width, SIZE_WIDTH)}
+            {field(PixelationSlot.Height, SIZE_WIDTH)}
+            {field(PixelationSlot.ColorPicker)}
+            {bare(PixelationSlot.Kuwahara)}
+            {field(PixelationSlot.Prepass)}
+            {field(PixelationSlot.LineGuide)}
+          </>
+        )}
       </Group>
       {(base[PixelationSlot.LimitColors].visible || base[PixelationSlot.Palette].visible) && (
         <Group title={translate("Colors")}>

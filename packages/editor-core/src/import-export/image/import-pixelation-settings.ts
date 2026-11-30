@@ -2,6 +2,7 @@ import type { PixelBuffer } from "$/base/primitives";
 import {
   CellColorPicker,
   OutlinePrepass,
+  PixelationMethod,
   defaultPixelationSettings,
   type PixelGridAnalysis,
   type PixelationSettings,
@@ -14,11 +15,15 @@ export function defaultImportPixelationSettings(
   colorPicker = CellColorPicker.MostCommon,
 ): PixelationSettings {
   const photo = grid?.reliable === false;
+  const base = defaultPixelationSettings(image, grid);
   return {
-    ...defaultPixelationSettings(image, grid),
-    prepass: photo ? OutlinePrepass.PixeloeLines : OutlinePrepass.None,
+    ...base,
+    kuwahara: photo,
+    outlineStrength: photo ? 50 : 0,
+    prepass: OutlinePrepass.None,
+    method: photo ? PixelationMethod.Crisp : base.method,
     colorPicker: photo ? CellColorPicker.Contrast : colorPicker,
-    reduceColors: false,
-    blockPicker: true,
+    reduceColors: photo,
+    blockPicker: !photo,
   };
 }

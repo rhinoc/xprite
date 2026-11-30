@@ -11,6 +11,9 @@ const ENGLISH = {
   "beads.rows": "Rows",
   "beads.aspect.keep": "Keep aspect ratio",
   "beads.sampling": "Sampling",
+  "beads.sampling.crisp": "Crisp pixel",
+  "beads.sampling.lanczos": "Lanczos",
+
   "beads.sampling.structure": "Preserve edges",
   "beads.sampling.dominant": "Dominant colors",
   "beads.sampling.frequent": "Most frequent color",
@@ -83,6 +86,9 @@ const SIMPLIFIED_CHINESE: BeadCatalog = {
   "beads.rows": "行数",
   "beads.aspect.keep": "保持比例",
   "beads.sampling": "采样方式",
+  "beads.sampling.crisp": "锐利像素",
+  "beads.sampling.lanczos": "Lanczos",
+
   "beads.sampling.structure": "保留边缘",
   "beads.sampling.dominant": "局部主色",
   "beads.sampling.frequent": "出现最多的颜色",
@@ -151,6 +157,9 @@ const JAPANESE: BeadCatalog = {
   "beads.rows": "行数",
   "beads.aspect.keep": "縦横比を保持",
   "beads.sampling": "サンプリング",
+  "beads.sampling.crisp": "シャープピクセル",
+  "beads.sampling.lanczos": "Lanczos",
+
   "beads.sampling.structure": "輪郭を保持",
   "beads.sampling.dominant": "主要色",
   "beads.sampling.frequent": "最頻色",
@@ -221,6 +230,9 @@ const KOREAN: BeadCatalog = {
   "beads.rows": "행",
   "beads.aspect.keep": "가로세로 비율 유지",
   "beads.sampling": "샘플링",
+  "beads.sampling.crisp": "선명한 픽셀",
+  "beads.sampling.lanczos": "Lanczos",
+
   "beads.sampling.structure": "가장자리 유지",
   "beads.sampling.dominant": "주요 색상",
   "beads.sampling.frequent": "가장 많은 색상",
@@ -290,6 +302,9 @@ const RUSSIAN: BeadCatalog = {
   "beads.rows": "Строки",
   "beads.aspect.keep": "Сохранять пропорции",
   "beads.sampling": "Выборка",
+  "beads.sampling.crisp": "Чёткий пиксель",
+  "beads.sampling.lanczos": "Lanczos",
+
   "beads.sampling.structure": "Сохранять края",
   "beads.sampling.dominant": "Основные цвета",
   "beads.sampling.frequent": "Самый частый цвет",
@@ -359,6 +374,9 @@ const BRAZILIAN_PORTUGUESE: BeadCatalog = {
   "beads.rows": "Linhas",
   "beads.aspect.keep": "Manter proporção",
   "beads.sampling": "Amostragem",
+  "beads.sampling.crisp": "Pixel nítido",
+  "beads.sampling.lanczos": "Lanczos",
+
   "beads.sampling.structure": "Preservar bordas",
   "beads.sampling.dominant": "Cores dominantes",
   "beads.sampling.frequent": "Cor mais frequente",
@@ -428,6 +446,9 @@ const SPANISH: BeadCatalog = {
   "beads.rows": "Filas",
   "beads.aspect.keep": "Mantener proporción",
   "beads.sampling": "Muestreo",
+  "beads.sampling.crisp": "Píxel nítido",
+  "beads.sampling.lanczos": "Lanczos",
+
   "beads.sampling.structure": "Conservar bordes",
   "beads.sampling.dominant": "Colores dominantes",
   "beads.sampling.frequent": "Color más frecuente",

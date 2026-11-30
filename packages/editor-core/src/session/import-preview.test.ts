@@ -629,10 +629,11 @@ describe("adaptive import processing", () => {
       await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(preview));
       expect(session.getSnapshot().pixelationOptions).toMatchObject({
         mode: PixelationMode.Convert,
-        prepass: OutlinePrepass.PixeloeLines,
+        kuwahara: true,
+        prepass: OutlinePrepass.None,
         lineGuide: defaultPixelationSettings(source).lineGuide,
         colorPicker: CellColorPicker.Contrast,
-        reduceColors: false,
+        reduceColors: true,
       });
       expect(pixelate).toHaveBeenCalledTimes(1);
     } finally {
@@ -665,12 +666,14 @@ describe("adaptive import processing", () => {
       });
       await session.setImportAlgorithm(PixelationAlgorithm.Resize);
       expect(session.getSnapshot().pixelationOptions).toMatchObject({
-        prepass: OutlinePrepass.PixeloeLines,
+        kuwahara: true,
+        prepass: OutlinePrepass.None,
         colorPicker: CellColorPicker.Contrast,
-        reduceColors: false,
+        reduceColors: true,
       });
       await session.setImportAlgorithm(PixelationAlgorithm.UniformGrid);
       expect(session.getSnapshot().pixelationOptions).toMatchObject({
+        kuwahara: false,
         prepass: OutlinePrepass.None,
         colorPicker: CellColorPicker.Median,
         reduceColors: false,
@@ -681,6 +684,7 @@ describe("adaptive import processing", () => {
   });
 
   test.each([
+    { kuwahara: false },
     { prepass: OutlinePrepass.None },
     { lineGuide: LineGuideMode.Union },
     { colorPicker: CellColorPicker.Median },
@@ -743,9 +747,10 @@ describe("adaptive import processing", () => {
         targetWidth: 3,
         targetHeight: 3,
         mode: PixelationMode.Convert,
-        prepass: OutlinePrepass.PixeloeLines,
+        kuwahara: true,
+        prepass: OutlinePrepass.None,
         colorPicker: CellColorPicker.Contrast,
-        reduceColors: false,
+        reduceColors: true,
       });
     } finally {
       session.dispose();
@@ -764,13 +769,13 @@ describe("adaptive import processing", () => {
     try {
       await session.requestImport({ source: "first", name: "first.png" });
       await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(preview));
-      session.setPixelationOptions({ prepass: OutlinePrepass.None });
+      session.setPixelationOptions({ kuwahara: false });
       await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(preview));
-      expect(session.getSnapshot().pixelationOptions.prepass).toBe(OutlinePrepass.None);
+      expect(session.getSnapshot().pixelationOptions.kuwahara).toBe(false);
       session.cancelImport();
       await session.requestImport({ source: "next", name: "next.png" });
       await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(preview));
-      expect(session.getSnapshot().pixelationOptions.prepass).toBe(OutlinePrepass.PixeloeLines);
+      expect(session.getSnapshot().pixelationOptions.kuwahara).toBe(true);
     } finally {
       session.dispose();
     }

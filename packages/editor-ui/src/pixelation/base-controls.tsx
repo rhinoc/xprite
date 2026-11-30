@@ -2,6 +2,12 @@ import { useState, type ReactNode } from "react";
 
 import type { PaletteTranslate } from "$/palette/model";
 import {
+  buildStrategyTransition,
+  PIXELATION_STRATEGIES,
+  PixelationStrategy,
+  resolvePixelationStrategy,
+} from "$/pixelation/algorithm-strategy";
+import {
   ALGORITHM_LABELS,
   COLOR_MODE_LABELS,
   DITHER_LABELS,
@@ -10,6 +16,7 @@ import {
   LINE_GUIDE_LABELS,
   PICKER_LABELS,
   PREPASS_LABELS,
+  STRATEGY_LABELS,
   type PixelationLabel as Label,
 } from "$/pixelation/base-labels";
 import {
@@ -43,6 +50,8 @@ const FIELD_WIDTH = 112;
 
 /** The base controls every pixelation surface (import dialog, pixelate tool, beads tool) shares. */
 export enum PixelationSlot {
+  /** Unified algorithm selector (Kuwahara 2-Means, PixelOE + XDoG, Lanczos, Grid Recovery, ...). */
+  Strategy = "strategy",
   Algorithm = "algorithm",
   /** Only for Fixed grid: which detector reads its lattice. */
   GridSource = "grid-source",
@@ -59,6 +68,8 @@ export enum PixelationSlot {
   Palette = "palette",
   /** The palette preset menu button; tool pages put it right after the colour count. */
   PaletteMenu = "palette-menu",
+  /** Cel-shading simplification pre-pass (Anisotropic Kuwahara + clarity). */
+  Kuwahara = "kuwahara",
   /** Outline pre-pass: None / PixelOE / PixelOE + lines. */
   Prepass = "prepass",
   /** Only for the PixelOE + lines pre-pass. */
@@ -138,7 +149,37 @@ export function usePixelationBase(
   });
   const limited = settings.reduceColors;
   const method = pixelationMethodOf(algorithm);
+  const strategy = resolvePixelationStrategy(settings, grid);
   return {
+    [PixelationSlot.Strategy]: {
+      visible: show(PixelationSlot.Strategy),
+      label: t(LABELS.strategy),
+      render: (placement, pixelWidth) => (
+        <Combobox
+          pixelWidth={pixelWidth ?? FIELD_WIDTH}
+          {...placement}
+          aria-label={t(LABELS.strategy)}
+          value={strategy}
+          disabled={busy}
+          options={PIXELATION_STRATEGIES.map((id) => ({
+            value: id,
+            label: t(STRATEGY_LABELS[id]),
+          }))}
+          onValueChange={(value) => {
+            const next = value as PixelationStrategy;
+            if (next === strategy) return;
+            const transition = buildStrategyTransition(next, settings, grid);
+            onChange(transition.settings);
+            if (transition.algorithm) {
+              onAlgorithm(
+                transition.algorithm,
+                transition.algorithm === PixelationAlgorithm.CustomSize ? outputSize : undefined,
+              );
+            }
+          }}
+        />
+      ),
+    },
     [PixelationSlot.Algorithm]: {
       visible: show(PixelationSlot.Algorithm),
       label: t(LABELS.algorithm),
@@ -295,6 +336,20 @@ export function usePixelationBase(
             label: t(DITHER_LABELS[id]),
           }))}
           onValueChange={(value) => onChange({ dither: value as PixelationDither })}
+        />
+      ),
+    },
+    [PixelationSlot.Kuwahara]: {
+      visible: show(PixelationSlot.Kuwahara),
+      label: null,
+      render: (placement) => (
+        <Checkbox
+          {...placement}
+          label={t(LABELS.kuwahara)}
+          checked={settings.kuwahara}
+          // Only applies to image conversion / Custom size; real grid recovery restores source pixels.
+          disabled={busy || (!!grid?.reliable && grid.algorithm !== PixelationAlgorithm.CustomSize)}
+          onCheckedChange={(kuwahara) => onChange({ kuwahara })}
         />
       ),
     },
