@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import {
   buildStrategyTransition,
+  isGridDetectionMissing,
   isRealGrid,
   PixelationStrategy,
   resolveConvertStrategy,
@@ -54,7 +55,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 export function PixelationBaseControls({
   children,
   ...props
-}: PixelationBaseProps & { children?: ReactNode }) {
+}: PixelationBaseProps & { children?: ReactNode | ((workMode: PixelationWorkMode) => ReactNode) }) {
   const base = usePixelationBase(props);
   const { translate, settings, grid, sourceSize, busy = false, onChange, onAlgorithm } = props;
   const [manualMode, setManualMode] = useState<PixelationWorkMode | null>(null);
@@ -136,7 +137,7 @@ export function PixelationBaseControls({
                 {field(PixelationSlot.Width, SIZE_WIDTH)}
                 {field(PixelationSlot.Height, SIZE_WIDTH)}
                 {field(PixelationSlot.ColorPicker)}
-                {!detectedGrid && !busy && (
+                {isGridDetectionMissing(grid, props.algorithm) && !busy && (
                   <Text
                     variant={TextVariant.Control}
                     text={translate(LABELS.noGridDetected.text)}
@@ -179,7 +180,7 @@ export function PixelationBaseControls({
           )}
         </Group>
       )}
-      {children}
+      {typeof children === "function" ? children(workMode) : children}
     </div>
   );
 }

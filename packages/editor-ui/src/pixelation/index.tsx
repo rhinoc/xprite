@@ -1,5 +1,6 @@
 export {
   buildStrategyTransition,
+  isGridDetectionMissing,
   isRealGrid,
   PIXELATION_CONVERT_STRATEGIES,
   PIXELATION_STRATEGIES,

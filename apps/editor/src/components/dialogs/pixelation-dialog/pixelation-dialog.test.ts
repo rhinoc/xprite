@@ -326,8 +326,68 @@ describe("pixelation dialog rendering", () => {
     );
 
     const fixHtml = renderMode("fix-pixel-art", null);
-    assert.match(fixHtml, /aria-label="(?:Fix pixel art|修复像素画)"[^>]*aria-pressed="true"/);
+    assert.match(fixHtml, /aria-label="(?:Fix pixel art|像素修复)"[^>]*aria-pressed="true"/);
     assert.match(fixHtml, /aria-label="(?:Pixelate|像素化)"[^>]*aria-pressed="false"/);
+    assert.match(fixHtml, /No pixel grid detected|未检测到像素网格/);
+
+    const renderFixWithAlgorithm = (
+      algorithm: PixelationAlgorithm,
+      grid: typeof reliableGrid | null,
+    ) => {
+      const pixels = makePixels(32, 32);
+      const workflow: Parameters<typeof PixelationDialog>[0]["workflow"] = {
+        pending: {
+          sourcePalette: [],
+          grid,
+          algorithm,
+          pixels,
+          name: "sprite.png",
+          width: 32,
+          height: 32,
+          classification: PixelArtClassification.LikelyPixelArt,
+          frameCount: 1,
+          previewFrame: 0,
+        },
+        pixelationOptions: defaultPixelationSettings({ width: 32, height: 32 }),
+        pixelationPreview: pixels,
+        pixelationPreviewing: false,
+        pixelationError: null,
+        setPixelationOptions() {},
+        setImportAlgorithm() {},
+        setImportPreviewFrame() {},
+        setFilePreferences() {},
+        getFilePreferences: () => ({
+          ...DEFAULT_FILE_PREFERENCES,
+          importLastAction: "fix-pixel-art",
+        }),
+        busy: false,
+        discardEmptyImport() {},
+        acceptOriginalImport() {},
+        acceptPixelatedImport() {},
+      };
+      return renderToString(
+        React.createElement(
+          EditorPlatformProvider,
+          { ports: TEST_PLATFORM_PORTS },
+          React.createElement(
+            UIProvider,
+            { theme: asepriteTheme, initialTheme, translateKey: (key: string) => key },
+            React.createElement(
+              SceneBoundsContext.Provider,
+              { value: { x: 0, y: 0, width: 1280, height: 900 } },
+              React.createElement(PixelationDialog, { workflow }),
+            ),
+          ),
+        ),
+      );
+    };
+    const customSizeHtml = renderFixWithAlgorithm(PixelationAlgorithm.CustomSize, {
+      ...reliableGrid,
+      algorithm: PixelationAlgorithm.CustomSize,
+    });
+    assert.doesNotMatch(customSizeHtml, /No pixel grid detected|未检测到像素网格/);
+    const resizeHtml = renderFixWithAlgorithm(PixelationAlgorithm.Resize, null);
+    assert.doesNotMatch(resizeHtml, /No pixel grid detected|未检测到像素网格/);
   });
 
   it("shows batch progress and apply-to-remaining checkbox during multi-file batch import", async () => {

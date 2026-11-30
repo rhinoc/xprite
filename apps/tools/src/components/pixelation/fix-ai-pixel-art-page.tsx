@@ -53,12 +53,15 @@ export function FixAiPixelArtPage({ manager }: { manager: PixelationManager }) {
             onChange={manager.changeSettings}
             onAlgorithm={(algorithm, size) => void manager.changeAlgorithm(algorithm, size)}
           >
-            <PixelationExtraControls
-              settings={state.settings}
-              grid={state.grid ?? undefined}
-              disabled={busy}
-              onChange={manager.changeSettings}
-            />
+            {(workMode) => (
+              <PixelationExtraControls
+                mode={workMode}
+                settings={state.settings}
+                grid={state.grid ?? undefined}
+                disabled={busy}
+                onChange={manager.changeSettings}
+              />
+            )}
           </PixelationBaseControls>
         ),
         exportFormats: [

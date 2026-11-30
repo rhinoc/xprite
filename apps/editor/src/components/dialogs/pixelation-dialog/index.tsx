@@ -40,7 +40,7 @@ import {
 import type { useEditorWorkflows } from "$/managers/workspace/use-editor-workflows";
 import {
   buildStrategyTransition,
-  isRealGrid,
+  isGridDetectionMissing,
   PixelationSlot,
   PixelationStrategy,
   pixelationLabelKey,
@@ -101,6 +101,7 @@ const HIDDEN_SLOTS: ReadonlySet<PixelationSlot> = new Set([
 /** Width of the Limit colors checkbox in its row; the colour count sits to its right. */
 const LIMIT_SHARE = 0.55;
 const COUNT_LABEL_SHARE = 0.2;
+const DEFAULT_CONVERT_COLORS = 18;
 
 export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   useUiLanguage();
@@ -114,6 +115,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   const [pickingColor, setPickingColor] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const parameterViewport = useRef<HTMLDivElement>(null);
+  const limitColorsCustomizedRef = useRef(false);
   const parameterSize = useElementSize(parameterViewport);
   const importBatch = workflow.importBatch ?? null;
   const remainingBatchCount =
@@ -145,11 +147,21 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     busy: workflow.busy,
     hidden: HIDDEN_SLOTS,
     translate: (text, values) => tUiSource(pixelationLabelKey(text), values),
-    onChange: workflow.setPixelationOptions,
+    onChange: (patch) => {
+      if (
+        patch.reduceColors !== undefined ||
+        patch.maxColors !== undefined ||
+        patch.palette !== undefined ||
+        patch.paletteColorMode !== undefined ||
+        patch.dither !== undefined
+      ) {
+        limitColorsCustomizedRef.current = true;
+      }
+      workflow.setPixelationOptions(patch);
+    },
     onAlgorithm: (algorithm, size) => void workflow.setImportAlgorithm(algorithm, size),
   });
 
-  const detectedGrid = isRealGrid(pending?.grid);
   const chosen: PixelationDialogMode = action ?? workflow.getFilePreferences().importLastAction;
   const isFix = chosen === "fix-pixel-art";
   const isPixelate = chosen === "pixelate";
@@ -232,7 +244,9 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     ? tUi("import.dialog.no.grid.detected")
     : workflow.pixelationError
       ? tUiSource(workflow.pixelationError)
-      : isFix && !detectedGrid && !workflow.pixelationPreviewing
+      : isFix &&
+          isGridDetectionMissing(pending.grid, selectedAlgorithm) &&
+          !workflow.pixelationPreviewing
         ? tUi("import.dialog.no.grid.detected")
         : null;
   const message = pixelate ? pixelateMessage : null;
@@ -477,7 +491,15 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                     pending.grid,
                     isFix,
                   );
-                  workflow.setPixelationOptions(transition.settings);
+                  const modeColorDefaults = limitColorsCustomizedRef.current
+                    ? {}
+                    : value === "fix-pixel-art"
+                      ? { reduceColors: false }
+                      : { reduceColors: true, maxColors: DEFAULT_CONVERT_COLORS };
+                  workflow.setPixelationOptions({
+                    ...transition.settings,
+                    ...modeColorDefaults,
+                  });
                   if (transition.algorithm) {
                     const outputSize = pending.grid?.reliable
                       ? { width: pending.grid.width, height: pending.grid.height }

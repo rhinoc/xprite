@@ -63,6 +63,17 @@ export function isRealGrid(grid?: PixelGridAnalysis | null): boolean {
   return Boolean(grid?.reliable && grid.algorithm !== PixelationAlgorithm.CustomSize);
 }
 
+/** True only when a grid-detecting algorithm ran (or is selected) and found no reliable grid. */
+export function isGridDetectionMissing(
+  grid: PixelGridAnalysis | null | undefined,
+  algorithm: PixelationAlgorithm,
+): boolean {
+  if (algorithm === PixelationAlgorithm.CustomSize || algorithm === PixelationAlgorithm.Resize) {
+    return false;
+  }
+  return !grid?.reliable;
+}
+
 /** Derive the active conversion algorithm (never GridRecovery) from `PixelationSettings`. */
 export function resolveConvertStrategy(settings: Readonly<PixelationSettings>): PixelationStrategy {
   if (settings.prepass === OutlinePrepass.PixeloeLines) return PixelationStrategy.PixeloeXdog;

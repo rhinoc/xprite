@@ -1,6 +1,12 @@
 import { ToolField, ToolGroup } from "$/components/shared/tool-group";
 import { useToolTranslation } from "$/managers/locale/tool-language";
-import { resolvePixelationStrategy, strategyCapabilities } from "@xprite/editor-ui";
+import {
+  PixelationStrategy,
+  resolveConvertStrategy,
+  resolvePixelationStrategy,
+  strategyCapabilities,
+  type PixelationWorkMode,
+} from "@xprite/editor-ui";
 import type { PixelGridAnalysis, PixelationSettings } from "@xprite/pixelate";
 import { Checkbox, Input } from "@xprite/ui";
 
@@ -15,16 +21,22 @@ const NUMBER_WIDTH = 44;
 export function PixelationExtraControls({
   settings,
   grid,
+  mode,
   disabled,
   onChange,
 }: {
   settings: Readonly<PixelationSettings>;
   grid?: PixelGridAnalysis;
+  mode?: PixelationWorkMode;
   disabled: boolean;
   onChange(patch: Partial<PixelationSettings>): void;
 }) {
   const t = useToolTranslation();
-  const strategy = resolvePixelationStrategy(settings, grid);
+  const strategy = mode
+    ? mode === "fix-pixel-art"
+      ? PixelationStrategy.GridRecovery
+      : resolveConvertStrategy(settings)
+    : resolvePixelationStrategy(settings, grid);
   const caps = strategyCapabilities(strategy);
   return (
     <>
