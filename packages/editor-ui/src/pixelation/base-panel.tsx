@@ -107,8 +107,8 @@ export function PixelationBaseControls({
   const bare = (slot: PixelationSlot) =>
     base[slot].visible ? <span key={slot}>{base[slot].render()}</span> : null;
   const modeOptions: readonly { value: PixelationWorkMode; label: string }[] = [
-    { value: "fix-pixel-art", label: translate(LABELS.fixPixelArt.text) },
     { value: "pixelate", label: translate(LABELS.pixelateMode.text) },
+    { value: "fix-pixel-art", label: translate(LABELS.fixPixelArt.text) },
   ];
 
   return (

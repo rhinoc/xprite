@@ -36,8 +36,8 @@ export function ImportMode({
   const options: readonly { value: PixelationDialogMode; label: string }[] = showFixPixelArt
     ? [
         { value: "import-as-is", label: tUi("import.dialog.import.as.is") },
-        { value: "fix-pixel-art", label: tUi("import.dialog.fix.pixel.art") },
         { value: "pixelate", label: tUi("import.dialog.pixelate") },
+        { value: "fix-pixel-art", label: tUi("import.dialog.fix.pixel.art") },
       ]
     : [
         { value: "import-as-is", label: tUi("import.dialog.import.as.is") },

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
-  "capturedAt": "2026-11-30T08:51:56.448Z",
+  "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
+  "capturedAt": "2026-11-30T09:09:48.555Z",
   "captureComplete": true,
   "sourceHashes": {
     ".husky/pre-push": "1657bd0a3d7f3378dddf3d2b9ffbab957f5b2322be5734fde6255944bfd1f7f6",
@@ -254,7 +254,7 @@
     "apps/editor/src/components/dialogs/pixelation-dialog/import-advanced.tsx": "20b695c951b41cae7805da59d876e862f26202b085c6572f0c7e0e709d3b672e",
     "apps/editor/src/components/dialogs/pixelation-dialog/import-compare.module.css": "1d77ec47220aadfa9064c5fd538b8e8112c40d3e1b2742932a9c47fa9902ad80",
     "apps/editor/src/components/dialogs/pixelation-dialog/import-compare.tsx": "d7ef9f750e2fb12bf8288f4f29f5a9b4614dccaf57edd455326093291b9d752e",
-    "apps/editor/src/components/dialogs/pixelation-dialog/import-mode.tsx": "7ab1ec017aecd2edcb95a9202a0a8449086c9810341669ebabe15ca023935fc1",
+    "apps/editor/src/components/dialogs/pixelation-dialog/import-mode.tsx": "4e4aec9cb25c9d022186da6e81b4de7c5a0b4fac56a0292fa613fbf0b20ac9f6",
     "apps/editor/src/components/dialogs/pixelation-dialog/index.tsx": "64e63fc3b17783b2041400e0276fcfa721985059031a3e44f5db1b53fac2d6a7",
     "apps/editor/src/components/dialogs/pixelation-dialog/pixelation-dialog-layout.ts": "ae4dfd0c7249841a96ba62995865a0d9a8f73b20d89bb00e5e041fc9aeb81cc1",
     "apps/editor/src/components/dialogs/pixelation-dialog/pixelation-dialog.module.css": "568c9dc557d569e3120d1107b4655135d1319eb7114aad4bdd3ada5f02ddc46c",
@@ -1851,7 +1851,7 @@
     "packages/editor-ui/src/pixelation/base-controls.tsx": "09b043910f5e430bc52d0fca2a33df73900abd99a2e656a3f6867c997d5cf1db",
     "packages/editor-ui/src/pixelation/base-labels.test.ts": "9daed5c69550e3336c6f6e2f3fa8cac0ce91d70a528eb90e73138ad18defaf6b",
     "packages/editor-ui/src/pixelation/base-labels.ts": "b57dcbb4ebfdae36fd9c10fb498a5b3a72105d60c780f837be3646045a4e809e",
-    "packages/editor-ui/src/pixelation/base-panel.tsx": "9d0c053bcc2173e03ededb4e2c17f97b51d7c1bab8664cfb37aa92bc7cdc62c7",
+    "packages/editor-ui/src/pixelation/base-panel.tsx": "1fbe2ca51a08a3c0103cd9211d758e505f018584bef2c1ace4dea7798f1d2de2",
     "packages/editor-ui/src/pixelation/index.tsx": "d526749b530ed5afaa20ab4edadc54e14b769afc74462610278f5c228420ff4d",
     "packages/editor-ui/src/pixelation/palette-control.tsx": "53d68a1d74f1e1752b9a5d365b91781cc608c46ff9fbc421b0908ed27105c9f2",
     "packages/editor-ui/src/pixelation/pixelation.module.css": "a7fc8d1636cdc7181ffb819c97a632f7ae67eb5c58ca6d26767ceba566dd99bb",
@@ -2474,7 +2474,7 @@
     "scripts/visual-audit/site/sources.mjs": "19e78a016dc040ea7ee423018fdab627b358eb07ca0be634355804deae975d59",
     "scripts/visual-audit/tools-startup/scenes.mjs": "e89349826077317c5bd49516bbc56a4d7d219eb554d06bb286580159e672775a"
   },
-  "sourceDigest": "cb5190a9f01c439f68880f8744b405c91547c2dc1b2149de10132fd9807995d2",
+  "sourceDigest": "4d6444a8b41aaa2bdac7ded9ed3e20acaa2a2f57c3f9d250a7d4983360739bac",
   "scenes": [
     "about-zh-CN-wide-light",
     "about-zh-CN-compact-light",
@@ -2523,7 +2523,7 @@
   "cases": [
     {
       "id": "about-zh-CN-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-zh-CN-wide-light.png",
       "contract": {
         "id": "about-zh-CN-wide-light",
@@ -2559,7 +2559,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:57.513Z",
+        "capturedAt": "2026-11-30T09:09:49.600Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -2623,7 +2623,7 @@
     },
     {
       "id": "about-features-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-features-zh-CN-compact-dark.png",
       "contract": {
         "id": "about-features-zh-CN-compact-dark",
@@ -2659,7 +2659,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:57.705Z",
+        "capturedAt": "2026-11-30T09:09:49.761Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2723,7 +2723,7 @@
     },
     {
       "id": "compare-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-zh-CN-compact-dark",
@@ -2759,7 +2759,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:57.850Z",
+        "capturedAt": "2026-11-30T09:09:49.904Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2823,7 +2823,7 @@
     },
     {
       "id": "compare-aseprite-online-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-aseprite-online-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-aseprite-online-zh-CN-compact-dark",
@@ -2859,7 +2859,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.010Z",
+        "capturedAt": "2026-11-30T09:09:50.044Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2923,7 +2923,7 @@
     },
     {
       "id": "compare-piskel-alternatives-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-piskel-alternatives-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-piskel-alternatives-zh-CN-compact-dark",
@@ -2959,7 +2959,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.156Z",
+        "capturedAt": "2026-11-30T09:09:50.202Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3023,7 +3023,7 @@
     },
     {
       "id": "features-aseprite-projects-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-aseprite-projects-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-aseprite-projects-zh-CN-compact-dark",
@@ -3059,7 +3059,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.314Z",
+        "capturedAt": "2026-11-30T09:09:50.364Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3123,7 +3123,7 @@
     },
     {
       "id": "features-drawing-process-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-drawing-process-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-drawing-process-zh-CN-compact-dark",
@@ -3159,7 +3159,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.455Z",
+        "capturedAt": "2026-11-30T09:09:50.521Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3223,7 +3223,7 @@
     },
     {
       "id": "features-frame-animation-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-frame-animation-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-frame-animation-zh-CN-compact-dark",
@@ -3259,7 +3259,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.600Z",
+        "capturedAt": "2026-11-30T09:09:50.678Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3323,7 +3323,7 @@
     },
     {
       "id": "features-share-artwork-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-share-artwork-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-share-artwork-zh-CN-compact-dark",
@@ -3359,7 +3359,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.744Z",
+        "capturedAt": "2026-11-30T09:09:50.829Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3423,7 +3423,7 @@
     },
     {
       "id": "features-touch-drawing-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-touch-drawing-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-touch-drawing-zh-CN-compact-dark",
@@ -3459,7 +3459,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.870Z",
+        "capturedAt": "2026-11-30T09:09:50.986Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3523,7 +3523,7 @@
     },
     {
       "id": "help-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "help-zh-CN-compact-dark.png",
       "contract": {
         "id": "help-zh-CN-compact-dark",
@@ -3559,7 +3559,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:59.031Z",
+        "capturedAt": "2026-11-30T09:09:51.160Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3623,7 +3623,7 @@
     },
     {
       "id": "tools-viewer-empty-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-viewer-empty-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-empty-en-wide-light",
@@ -3660,7 +3660,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:59.244Z",
+        "capturedAt": "2026-11-30T09:09:51.357Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -3724,7 +3724,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
@@ -3761,7 +3761,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:59.451Z",
+        "capturedAt": "2026-11-30T09:09:51.539Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3825,7 +3825,7 @@
     },
     {
       "id": "tools-pixelate-empty-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-pixelate-empty-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-empty-en-wide-light",
@@ -3862,7 +3862,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:59.617Z",
+        "capturedAt": "2026-11-30T09:09:51.717Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -3926,7 +3926,7 @@
     },
     {
       "id": "tools-normal-map-empty-en-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-normal-map-empty-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-empty-en-compact-dark",
@@ -3963,7 +3963,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:59.772Z",
+        "capturedAt": "2026-11-30T09:09:51.871Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4027,7 +4027,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-empty-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-animal-crossing-qr-empty-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-empty-en-wide-light",
@@ -4064,7 +4064,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:59.947Z",
+        "capturedAt": "2026-11-30T09:09:52.036Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4128,7 +4128,7 @@
     },
     {
       "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-fuse-beads-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
@@ -4165,7 +4165,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:00.109Z",
+        "capturedAt": "2026-11-30T09:09:52.227Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4229,7 +4229,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-fix-ai-pixel-art-empty-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
@@ -4266,7 +4266,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:00.276Z",
+        "capturedAt": "2026-11-30T09:09:52.389Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4330,7 +4330,7 @@
     },
     {
       "id": "files-window-tools-pixelate-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "files-window-tools-pixelate-en-wide-light.png",
       "contract": {
         "id": "files-window-tools-pixelate-en-wide-light",
@@ -4373,7 +4373,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:00.572Z",
+        "capturedAt": "2026-11-30T09:09:52.652Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4444,7 +4444,7 @@
     },
     {
       "id": "about-features-en-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-features-en-compact-dark.png",
       "contract": {
         "id": "about-features-en-compact-dark",
@@ -4480,7 +4480,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:00.722Z",
+        "capturedAt": "2026-11-30T09:09:52.799Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4544,7 +4544,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "feature-window-features-draw-pixel-art-zh-CN-compact-dark.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
@@ -4587,7 +4587,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:00.944Z",
+        "capturedAt": "2026-11-30T09:09:53.055Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4658,7 +4658,7 @@
     },
     {
       "id": "site-footer-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "site-footer-zh-CN-compact-dark.png",
       "contract": {
         "id": "site-footer-zh-CN-compact-dark",
@@ -4691,7 +4691,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:01.096Z",
+        "capturedAt": "2026-11-30T09:09:53.213Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4748,7 +4748,7 @@
     },
     {
       "id": "about-zh-CN-compact-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-zh-CN-compact-light.png",
       "contract": {
         "id": "about-zh-CN-compact-light",
@@ -4784,7 +4784,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:57.525Z",
+        "capturedAt": "2026-11-30T09:09:49.593Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4848,7 +4848,7 @@
     },
     {
       "id": "about-how-it-works-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-how-it-works-en-wide-light.png",
       "contract": {
         "id": "about-how-it-works-en-wide-light",
@@ -4884,7 +4884,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:57.738Z",
+        "capturedAt": "2026-11-30T09:09:49.771Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4948,7 +4948,7 @@
     },
     {
       "id": "compare-aseprite-on-ipad-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-aseprite-on-ipad-en-wide-light.png",
       "contract": {
         "id": "compare-aseprite-on-ipad-en-wide-light",
@@ -4984,7 +4984,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:57.916Z",
+        "capturedAt": "2026-11-30T09:09:49.948Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5048,7 +5048,7 @@
     },
     {
       "id": "compare-fix-ai-pixel-art-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-fix-ai-pixel-art-en-wide-light.png",
       "contract": {
         "id": "compare-fix-ai-pixel-art-en-wide-light",
@@ -5084,7 +5084,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.108Z",
+        "capturedAt": "2026-11-30T09:09:50.117Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5148,7 +5148,7 @@
     },
     {
       "id": "compare-wplace-palette-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-wplace-palette-en-wide-light.png",
       "contract": {
         "id": "compare-wplace-palette-en-wide-light",
@@ -5184,7 +5184,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.274Z",
+        "capturedAt": "2026-11-30T09:09:50.267Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5248,7 +5248,7 @@
     },
     {
       "id": "features-draw-pixel-art-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-draw-pixel-art-en-wide-light.png",
       "contract": {
         "id": "features-draw-pixel-art-en-wide-light",
@@ -5284,7 +5284,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.419Z",
+        "capturedAt": "2026-11-30T09:09:50.416Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5348,7 +5348,7 @@
     },
     {
       "id": "features-export-images-and-animation-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-export-images-and-animation-en-wide-light.png",
       "contract": {
         "id": "features-export-images-and-animation-en-wide-light",
@@ -5384,7 +5384,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.565Z",
+        "capturedAt": "2026-11-30T09:09:50.559Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5448,7 +5448,7 @@
     },
     {
       "id": "features-layers-and-colors-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-layers-and-colors-en-wide-light.png",
       "contract": {
         "id": "features-layers-and-colors-en-wide-light",
@@ -5484,7 +5484,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.692Z",
+        "capturedAt": "2026-11-30T09:09:50.715Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5548,7 +5548,7 @@
     },
     {
       "id": "features-tilemaps-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-tilemaps-en-wide-light.png",
       "contract": {
         "id": "features-tilemaps-en-wide-light",
@@ -5584,7 +5584,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.840Z",
+        "capturedAt": "2026-11-30T09:09:50.846Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5648,7 +5648,7 @@
     },
     {
       "id": "features-workspace-layout-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-workspace-layout-en-wide-light.png",
       "contract": {
         "id": "features-workspace-layout-en-wide-light",
@@ -5684,7 +5684,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:58.983Z",
+        "capturedAt": "2026-11-30T09:09:50.994Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5748,7 +5748,7 @@
     },
     {
       "id": "privacy-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "privacy-en-wide-light.png",
       "contract": {
         "id": "privacy-en-wide-light",
@@ -5784,7 +5784,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:59.130Z",
+        "capturedAt": "2026-11-30T09:09:51.149Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5848,7 +5848,7 @@
     },
     {
       "id": "tools-viewer-loaded-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-viewer-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-loaded-en-wide-light",
@@ -5890,7 +5890,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:59.410Z",
+        "capturedAt": "2026-11-30T09:09:51.432Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5961,7 +5961,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
@@ -6003,7 +6003,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:51:59.851Z",
+        "capturedAt": "2026-11-30T09:09:51.894Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6074,7 +6074,7 @@
     },
     {
       "id": "tools-pixelate-loaded-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-pixelate-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-loaded-en-wide-light",
@@ -6116,7 +6116,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:03.925Z",
+        "capturedAt": "2026-11-30T09:09:56.029Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6144,7 +6144,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "172400efad2eab6e1e6aebc169048fcb6361a7c58a2ef6ab96446fbf30123960",
+        "sha256": "021a821df27bffd8d5e29ce62ae4dc553d00c41e99966e47644be7968cedc475",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6187,7 +6187,7 @@
     },
     {
       "id": "tools-normal-map-loaded-en-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-normal-map-loaded-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-loaded-en-compact-dark",
@@ -6229,7 +6229,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:04.381Z",
+        "capturedAt": "2026-11-30T09:09:56.487Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6300,7 +6300,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-loaded-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-animal-crossing-qr-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-loaded-en-wide-light",
@@ -6342,7 +6342,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:04.705Z",
+        "capturedAt": "2026-11-30T09:09:56.810Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6413,7 +6413,7 @@
     },
     {
       "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-fuse-beads-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
@@ -6455,7 +6455,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:05.216Z",
+        "capturedAt": "2026-11-30T09:09:57.301Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6526,7 +6526,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-fix-ai-pixel-art-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
@@ -6568,7 +6568,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:10.809Z",
+        "capturedAt": "2026-11-30T09:10:02.361Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6596,7 +6596,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "d17ab45c6c620db6b7957326a5ed632232e258ed1f589a562df1924195a90a65",
+        "sha256": "d21c941855776b6894462ca0bfae60a24771bced0e2021d06ec9e9f97f397b12",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6639,7 +6639,7 @@
     },
     {
       "id": "files-window-tools-viewer-zh-CN-wide-dark",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "files-window-tools-viewer-zh-CN-wide-dark.png",
       "contract": {
         "id": "files-window-tools-viewer-zh-CN-wide-dark",
@@ -6682,7 +6682,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:11.077Z",
+        "capturedAt": "2026-11-30T09:10:02.609Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6753,7 +6753,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "feature-window-features-draw-pixel-art-en-wide-light.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-en-wide-light",
@@ -6795,7 +6795,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:11.299Z",
+        "capturedAt": "2026-11-30T09:10:02.832Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6866,7 +6866,7 @@
     },
     {
       "id": "site-footer-en-wide-light",
-      "runId": "1ce5d395-70e5-465c-8d8f-677eae648d8c",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "site-footer-en-wide-light.png",
       "contract": {
         "id": "site-footer-en-wide-light",
@@ -6899,7 +6899,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T08:52:11.437Z",
+        "capturedAt": "2026-11-30T09:10:02.969Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
