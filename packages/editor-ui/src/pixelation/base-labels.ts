@@ -14,6 +14,12 @@ export interface PixelationLabel {
   key?: string;
 }
 export const LABELS = {
+  fixPixelArt: { text: "Fix pixel art", key: "import.dialog.fix.pixel.art" },
+  pixelateMode: { text: "Pixelate", key: "import.dialog.pixelate" },
+  noGridDetected: {
+    text: "No pixel grid detected. Try another detector or switch to Pixelate.",
+    key: "import.dialog.no.grid.detected",
+  },
   strategy: { text: "Algorithm:", key: "import.dialog.strategy" },
   algorithm: { text: "Find pixels by:", key: "import.dialog.algorithm" },
   gridSource: { text: "Read grid from:", key: "import.dialog.grid-source" },
@@ -105,10 +111,7 @@ export const STRATEGY_LABELS: Readonly<Record<PixelationStrategy, PixelationLabe
   [PixelationStrategy.Dominant]: { text: "Dominant", key: "import.strategy.dominant" },
   [PixelationStrategy.Box]: { text: "Box", key: "import.strategy.box" },
   [PixelationStrategy.Nearest]: PICKER_LABELS[CellColorPicker.Nearest],
-  [PixelationStrategy.GridRecovery]: {
-    text: "Grid Recovery",
-    key: "import.strategy.grid-recovery",
-  },
+  [PixelationStrategy.GridRecovery]: LABELS.fixPixelArt,
 };
 const ALL_LABELS: readonly PixelationLabel[] = Array.from(
   new Map(

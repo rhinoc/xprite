@@ -3,9 +3,9 @@ import { useState, type ReactNode } from "react";
 import type { PaletteTranslate } from "$/palette/model";
 import {
   buildStrategyTransition,
-  PIXELATION_STRATEGIES,
+  PIXELATION_CONVERT_STRATEGIES,
   PixelationStrategy,
-  resolvePixelationStrategy,
+  resolveConvertStrategy,
 } from "$/pixelation/algorithm-strategy";
 import {
   ALGORITHM_LABELS,
@@ -32,6 +32,7 @@ import {
   PIXELATION_SIZES,
   PixelationAlgorithm,
   PixelationDither,
+  PixelationMode,
   getAllColorPickers,
   getGridSources,
   getListedAlgorithms,
@@ -149,7 +150,7 @@ export function usePixelationBase(
   });
   const limited = settings.reduceColors;
   const method = pixelationMethodOf(algorithm);
-  const strategy = resolvePixelationStrategy(settings, grid);
+  const strategy = resolveConvertStrategy(settings);
   return {
     [PixelationSlot.Strategy]: {
       visible: show(PixelationSlot.Strategy),
@@ -161,13 +162,13 @@ export function usePixelationBase(
           aria-label={t(LABELS.strategy)}
           value={strategy}
           disabled={busy}
-          options={PIXELATION_STRATEGIES.map((id) => ({
+          options={PIXELATION_CONVERT_STRATEGIES.map((id) => ({
             value: id,
             label: t(STRATEGY_LABELS[id]),
           }))}
           onValueChange={(value) => {
             const next = value as PixelationStrategy;
-            if (next === strategy) return;
+            if (next === strategy && settings.mode === PixelationMode.Convert) return;
             const transition = buildStrategyTransition(next, settings, grid);
             onChange(transition.settings);
             if (transition.algorithm) {

@@ -75,7 +75,7 @@ describe("pixelate tool preview", () => {
     expect(manager.getSnapshot().settings.mode).toBe(PixelationMode.Convert);
     manager.dispose();
   });
-  it("opens pixel art on PixelOE + lines too, and calls it restored only with None", async () => {
+  it("opens detected pixel art directly in grid-recovery restore mode without a hidden PixelOE pre-pass", async () => {
     const detectGrid = async () => ({
       width: 4,
       height: 3,
@@ -90,13 +90,13 @@ describe("pixelate tool preview", () => {
     await manager.open(new File([], "art.png"));
     expect(manager.getSnapshot().settings).toMatchObject({
       mode: PixelationMode.RecoverGrid,
-      prepass: OutlinePrepass.PixeloeLines,
+      prepass: OutlinePrepass.None,
       colorPicker: CellColorPicker.TwoStage,
       reduceColors: true,
     });
-    expect(restoresPixels(manager.getSnapshot())).toBe(false);
-    manager.changeSettings({ prepass: OutlinePrepass.None });
     expect(restoresPixels(manager.getSnapshot())).toBe(true);
+    manager.changeSettings({ prepass: OutlinePrepass.PixeloeLines });
+    expect(restoresPixels(manager.getSnapshot())).toBe(false);
     manager.dispose();
   });
   it("keeps the automatic palette for the menu while a preset is loaded at the same settings", async () => {

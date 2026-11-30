@@ -158,13 +158,18 @@ export class PixelationManager {
       if (this.closed || request !== this.request) return;
       const grid = await this.port.detectGrid(source);
       if (this.closed || request !== this.request) return;
+      const initial = defaultPixelationSettings(source, grid);
       this.publish({
         source,
         identity: this.state.identity + 1,
         algorithm: PixelationAlgorithm.Auto,
         grid,
         name: file.name,
-        settings: this.withPreferredPalette(defaultPixelationSettings(source, grid)),
+        settings: this.withPreferredPalette(
+          grid.reliable && grid.algorithm !== PixelationAlgorithm.CustomSize
+            ? { ...initial, prepass: OutlinePrepass.None }
+            : initial,
+        ),
         loading: false,
       });
       await this.convert();

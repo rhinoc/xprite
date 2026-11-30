@@ -68,8 +68,8 @@ export function computePixelationParameterHeight({
   height += ROW_HEIGHT + GAP; // Advanced toggle row
   if (showAdvanced) {
     if (isGrid) {
-      // Find pixels by + Pixel color (+ optional Read grid from)
-      height += (FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP) * 2;
+      // Pixel color (+ optional Read grid from); Find pixels by sits above Advanced.
+      height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
       if (showGridSource) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
     } else {
       if (showLineGuide) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;

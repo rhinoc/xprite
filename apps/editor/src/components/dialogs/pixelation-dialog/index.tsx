@@ -4,7 +4,10 @@ import { useSceneBounds } from "$/components/canvas/scene-bounds";
 import { EditorDialog } from "$/components/dialogs/overlay";
 import { ImportAdvanced } from "$/components/dialogs/pixelation-dialog/import-advanced";
 import { ImportCompare } from "$/components/dialogs/pixelation-dialog/import-compare";
-import { ImportMode } from "$/components/dialogs/pixelation-dialog/import-mode";
+import {
+  ImportMode,
+  type PixelationDialogMode,
+} from "$/components/dialogs/pixelation-dialog/import-mode";
 import {
   computePixelationDialogHeight,
   computePixelationPreviewHeight,
@@ -30,16 +33,18 @@ import {
   type RemoveBackgroundSettings,
 } from "$/managers/import/remove-background";
 import {
-  type ImportAction,
   isRememberedPixelationAlgorithm,
   OutlinePrepass,
   PixelationAlgorithm,
 } from "$/managers/preferences/file-preferences";
 import type { useEditorWorkflows } from "$/managers/workspace/use-editor-workflows";
 import {
+  buildStrategyTransition,
+  isRealGrid,
   PixelationSlot,
+  PixelationStrategy,
   pixelationLabelKey,
-  resolvePixelationStrategy,
+  resolveConvertStrategy,
   strategyCapabilities,
   usePixelationBase,
 } from "@xprite/editor-ui";
@@ -101,7 +106,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   useUiLanguage();
   const pending = workflow.pending;
   const sceneBounds = useSceneBounds();
-  const [action, setAction] = useState<ImportAction | null>(null);
+  const [action, setAction] = useState<PixelationDialogMode | null>(null);
   const [rememberChoice, setRememberChoice] = useState(false);
   const [applyToRemaining, setApplyToRemaining] = useState(false);
   const [advanced, setAdvanced] = useState(false);
@@ -144,12 +149,17 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     onAlgorithm: (algorithm, size) => void workflow.setImportAlgorithm(algorithm, size),
   });
 
-  const chosen: ImportAction =
+  const detectedGrid = isRealGrid(pending?.grid);
+  const chosen: PixelationDialogMode =
     action ??
     (workflow.getFilePreferences().importLastAction === "import-as-is"
       ? "import-as-is"
-      : "pixelate");
-  const pixelate = chosen === "pixelate";
+      : detectedGrid
+        ? "fix-pixel-art"
+        : "pixelate");
+  const isFix = chosen === "fix-pixel-art";
+  const isPixelate = chosen === "pixelate";
+  const pixelate = isFix || isPixelate;
   const removeBgOptions = useMemo(
     () => ({
       mode: removeBg.mode,
@@ -188,7 +198,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     if (!canImport) return;
     workflow.setFilePreferences({
       ...workflow.getFilePreferences(),
-      importLastAction: chosen,
+      importLastAction: chosen === "import-as-is" ? "import-as-is" : "pixelate",
       // "Resize only" is a one-off choice; persisting it would silently shrink later imports.
       ...(isRememberedPixelationAlgorithm(selectedAlgorithm)
         ? { importPixelationAlgorithm: selectedAlgorithm }
@@ -211,16 +221,20 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     else workflow.acceptOriginalImport(transform, commitOptions);
   };
 
-  const strategy = resolvePixelationStrategy(workflow.pixelationOptions, pending.grid);
-  const caps = strategyCapabilities(strategy);
-  const showGridSource = showAdvanced && caps.isGrid && base[PixelationSlot.GridSource].visible;
+  const convertStrategy = resolveConvertStrategy(workflow.pixelationOptions);
+  const caps = strategyCapabilities(isFix ? PixelationStrategy.GridRecovery : convertStrategy);
+  const showGridSource = showAdvanced && isFix && base[PixelationSlot.GridSource].visible;
   const showLineGuide =
     showAdvanced && caps.showLineGuide && base[PixelationSlot.LineGuide].visible;
   const showKuwahara = showAdvanced && caps.showKuwahara;
   const showOutlineStrength = showAdvanced && caps.showOutlineStrength;
   const showDither = showAdvanced && workflow.pixelationOptions.reduceColors;
   const hasMultiFrame = pending.frameCount > 1;
-  const pixelateMessage = workflow.pixelationError ? tUiSource(workflow.pixelationError) : null;
+  const pixelateMessage = workflow.pixelationError
+    ? tUiSource(workflow.pixelationError)
+    : isFix && !detectedGrid && !workflow.pixelationPreviewing
+      ? tUi("import.dialog.no.grid.detected")
+      : null;
   const message = pixelate ? pixelateMessage : null;
   const viewportHeight =
     typeof window === "undefined" ? 0 : Math.floor(viewportContentSize(window).height / UI_SCALE_Y);
@@ -299,17 +313,15 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
         const optionY = y;
         y += OPTION_HEIGHT + GAP;
         const hintBounds = message ? at(HINT_HEIGHT, GAP) : null;
-        const strategyLabel = pixelate ? at(FIELD_LABEL_HEIGHT) : null;
-        const strategyCombo = pixelate ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const primaryLabel = pixelate ? at(FIELD_LABEL_HEIGHT) : null;
+        const primaryCombo = pixelate ? at(FIELD_ROW_HEIGHT, GAP) : null;
         const sizeLabel = pixelate ? at(FIELD_LABEL_HEIGHT) : null;
         const sizeRow = pixelate ? at(FIELD_ROW_HEIGHT, GAP) : null;
         const advancedRow = at(ROW_HEIGHT, GAP);
-        const algorithmLabel = showAdvanced && caps.isGrid ? at(FIELD_LABEL_HEIGHT) : null;
-        const algorithmCombo = showAdvanced && caps.isGrid ? at(FIELD_ROW_HEIGHT, GAP) : null;
         const gridSourceLabel = showGridSource ? at(FIELD_LABEL_HEIGHT) : null;
         const gridSourceCombo = showGridSource ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        const pickerLabel = showAdvanced && caps.isGrid ? at(FIELD_LABEL_HEIGHT) : null;
-        const pickerCombo = showAdvanced && caps.isGrid ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const pickerLabel = showAdvanced && isFix ? at(FIELD_LABEL_HEIGHT) : null;
+        const pickerCombo = showAdvanced && isFix ? at(FIELD_ROW_HEIGHT, GAP) : null;
         const lineGuideLabel = showLineGuide ? at(FIELD_LABEL_HEIGHT) : null;
         const lineGuideCombo = showLineGuide ? at(FIELD_ROW_HEIGHT, GAP) : null;
         const kuwaharaRow = showKuwahara ? at(ROW_HEIGHT, GAP) : null;
@@ -446,13 +458,39 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
               />
               <ImportMode
                 value={chosen}
+                showFixPixelArt
                 disabled={workflow.busy}
                 bounds={{ x: client.x, y: client.y + optionY, width, height: OPTION_HEIGHT }}
                 relativeTo={client}
                 onChange={(value) => {
                   setAction(value);
-                  if (value === "pixelate") setRememberChoice(false);
-                  else setAdvanced(false);
+                  if (value === "import-as-is") {
+                    setAdvanced(false);
+                    return;
+                  }
+                  setRememberChoice(false);
+                  const targetStrategy =
+                    value === "fix-pixel-art" ? PixelationStrategy.GridRecovery : convertStrategy;
+                  const transition = buildStrategyTransition(
+                    targetStrategy,
+                    workflow.pixelationOptions,
+                    pending.grid,
+                  );
+                  workflow.setPixelationOptions(transition.settings);
+                  if (transition.algorithm) {
+                    const outputSize = pending.grid?.reliable
+                      ? { width: pending.grid.width, height: pending.grid.height }
+                      : {
+                          width: workflow.pixelationOptions.targetWidth,
+                          height: workflow.pixelationOptions.targetHeight,
+                        };
+                    void workflow.setImportAlgorithm(
+                      transition.algorithm,
+                      transition.algorithm === PixelationAlgorithm.CustomSize
+                        ? outputSize
+                        : undefined,
+                    );
+                  }
                 }}
               />
               {message && hintBounds && (
@@ -464,16 +502,18 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                   relativeTo={client}
                 />
               )}
-              {strategyLabel && strategyCombo && (
+              {primaryLabel && primaryCombo && (
                 <>
                   <Text
                     variant={TextVariant.Control}
-                    text={base[PixelationSlot.Strategy].label ?? ""}
-                    bounds={strategyLabel}
+                    text={
+                      base[isFix ? PixelationSlot.Algorithm : PixelationSlot.Strategy].label ?? ""
+                    }
+                    bounds={primaryLabel}
                     relativeTo={client}
                   />
-                  {base[PixelationSlot.Strategy].render({
-                    bounds: strategyCombo,
+                  {base[isFix ? PixelationSlot.Algorithm : PixelationSlot.Strategy].render({
+                    bounds: primaryCombo,
                     relativeTo: client,
                   })}
                 </>
@@ -527,20 +567,6 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                     height: advancedRow.height,
                   }}
                 />
-              )}
-              {algorithmLabel && algorithmCombo && (
-                <>
-                  <Text
-                    variant={TextVariant.Control}
-                    text={base[PixelationSlot.Algorithm].label ?? ""}
-                    bounds={algorithmLabel}
-                    relativeTo={client}
-                  />
-                  {base[PixelationSlot.Algorithm].render({
-                    bounds: algorithmCombo,
-                    relativeTo: client,
-                  })}
-                </>
               )}
               {gridSourceLabel && gridSourceCombo && (
                 <>
