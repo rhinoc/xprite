@@ -12,6 +12,7 @@ import {
   developmentServerIdentity,
   developmentSiteProxy,
 } from "../../infra/dev-site.ts";
+import { importMetaPackageUrl } from "../../infra/import-meta-package-url.ts";
 import { packageLocalAliases } from "../../infra/package-local-aliases.ts";
 import { publicPackageAssets } from "../../infra/public-package-assets.ts";
 import { ssgScopedName } from "../../infra/react-ssg-style-names.ts";
@@ -51,6 +52,7 @@ export default defineConfig(({ command }) => ({
   plugins: [
     contentVersionedOutput({ sharedFontDirectory: "ssg-assets" }),
     developmentServerIdentity(DevelopmentApp.Tools, repositoryRoot),
+    importMetaPackageUrl(),
     packageLocalAliases(),
     siteHtml(),
     publicPackageAssets(import.meta.url, "@xprite/site-assets", ["menu-icon.svg"]),
@@ -163,6 +165,10 @@ export default defineConfig(({ command }) => ({
     proxy: developmentSiteProxy(DevelopmentApp.Tools),
   },
   preview: { host: "0.0.0.0", port: PREVIEW_PORT, strictPort: true },
+  worker: {
+    format: "es",
+    plugins: () => [importMetaPackageUrl(), packageLocalAliases()],
+  },
   build: {
     outDir: resolve(root, "dist"),
     emptyOutDir: true,

@@ -29,7 +29,7 @@ export function PixelationExtraControls({
   return (
     <>
       {caps.isGrid && (
-        <ToolGroup title={t("Grid Recovery")}>
+        <ToolGroup title={t("Fix pixel art")}>
           <Checkbox
             label={t("Automatic grid")}
             checked={settings.autoGrid}

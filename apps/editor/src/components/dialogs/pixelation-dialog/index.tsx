@@ -230,11 +230,17 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   const showOutlineStrength = showAdvanced && caps.showOutlineStrength;
   const showDither = showAdvanced && workflow.pixelationOptions.reduceColors;
   const hasMultiFrame = pending.frameCount > 1;
-  const pixelateMessage = workflow.pixelationError
-    ? tUiSource(workflow.pixelationError)
-    : isFix && !detectedGrid && !workflow.pixelationPreviewing
-      ? tUi("import.dialog.no.grid.detected")
-      : null;
+  const noGridError =
+    isFix &&
+    workflow.pixelationError ===
+      "No consistent pixel grid was detected. Turn off Automatic grid and choose cell sizes.";
+  const pixelateMessage = noGridError
+    ? tUi("import.dialog.no.grid.detected")
+    : workflow.pixelationError
+      ? tUiSource(workflow.pixelationError)
+      : isFix && !detectedGrid && !workflow.pixelationPreviewing
+        ? tUi("import.dialog.no.grid.detected")
+        : null;
   const message = pixelate ? pixelateMessage : null;
   const viewportHeight =
     typeof window === "undefined" ? 0 : Math.floor(viewportContentSize(window).height / UI_SCALE_Y);

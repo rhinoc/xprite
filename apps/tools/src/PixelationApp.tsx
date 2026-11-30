@@ -14,6 +14,7 @@ import type { UiThemeSnapshot } from "@xprite/ui/assets";
 export function createPixelationApplication(initialTheme?: UiThemeSnapshot) {
   const manager = new PixelationManager(createBrowserPixelationPort(), {
     paletteSlug: paletteSlugFromSearch(window.location.search),
+    detectOnOpen: false,
   });
   const host = new ToolHostManager(browserToolHost);
   const desktop = createBrowserDesktop({
