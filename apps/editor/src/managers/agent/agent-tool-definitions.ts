@@ -857,7 +857,7 @@ export const AGENT_TOOL_DEFINITIONS: readonly AgentToolDefinition[] = [
           {
             method: {
               type: "string",
-              enum: ["nearest", "box", "most-frequent", "dominant", "structure", "two-stage"],
+              enum: ["crisp", "lanczos", "structure", "dominant", "box", "nearest"],
             },
             colorPicker: {
               type: "string",

@@ -44,7 +44,6 @@ export const TOOL_KOREAN_TEXT: Readonly<Record<string, string>> = {
   Lanczos: "란초스",
   "Preserve edges": "가장자리 유지",
   "Dominant colors": "주요 색상",
-  "Most frequent color": "가장 많은 색상",
   "Box average": "영역 평균",
   "Nearest-neighbor": "최근접 이웃",
   Pixels: "픽셀",

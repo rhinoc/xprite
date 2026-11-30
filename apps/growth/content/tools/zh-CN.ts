@@ -58,7 +58,6 @@ export const TOOL_CHINESE_TEXT: Readonly<Record<string, string>> = {
   Sampling: "采样方式",
   "Nearest-neighbor": "最近邻",
   "Box average": "区域平均",
-  "Most frequent color": "出现最多的颜色",
   "Dominant colors": "局部主色",
   "Algorithm:": "算法：",
   "Bayer 8×8": "Bayer 8×8",

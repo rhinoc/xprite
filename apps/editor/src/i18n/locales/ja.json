@@ -2477,7 +2477,6 @@
   "ui.export.registry.duplicate": "エクスポーターが重複しています。",
   "ui.export.registry.missing": "エクスポーター一覧がありません。",
   "ui.export.unavailable": "このエクスポーターは使用できません。",
-  "ui.most.frequent.color": "最頻色",
   "ui.export.beads.png": "PNG",
   "ui.export.beads.boards.limit": "ボードが多すぎます（{count}、最大 {max}）。",
   "ui.export.beads.board.size.invalid": "ボードサイズ: {min}–{max}",

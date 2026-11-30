@@ -44,7 +44,6 @@ export const TOOL_SPANISH_TEXT: Readonly<Record<string, string>> = {
   Lanczos: "Lanczos (suave)",
   "Preserve edges": "Conservar bordes",
   "Dominant colors": "Colores dominantes",
-  "Most frequent color": "Color más frecuente",
   "Box average": "Promedio de área",
   "Nearest-neighbor": "Vecino más cercano",
   Pixels: "Píxeles",

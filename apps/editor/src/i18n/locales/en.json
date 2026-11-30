@@ -2415,7 +2415,6 @@
   "ui.cell.sizes.are.measured.in.the.original.image": "Cell sizes are measured in the original image.",
   "ui.preserve.edges": "Preserve edges",
   "ui.dominant.colors": "Dominant colors",
-  "ui.most.frequent.color": "Most frequent color",
   "ui.outline.protection": "Outline protection",
   "ui.limit.colors": "Limit colors",
   "ui.no.consistent.pixel.grid.was.detected.turn.off.automatic.grid.and.choose.cell.sizes": "No consistent pixel grid was detected. Turn off Automatic grid and choose cell sizes.",

@@ -44,7 +44,6 @@ export const TOOL_RUSSIAN_TEXT: Readonly<Record<string, string>> = {
   Lanczos: "Ланцош",
   "Preserve edges": "Сохранять края",
   "Dominant colors": "Основные цвета",
-  "Most frequent color": "Самый частый цвет",
   "Box average": "Среднее по области",
   "Nearest-neighbor": "Ближайший сосед",
   Pixels: "Пиксели",

@@ -2415,7 +2415,6 @@
   "ui.cell.sizes.are.measured.in.the.original.image": "格子大小以原图像素为单位。",
   "ui.preserve.edges": "保留边缘",
   "ui.dominant.colors": "局部主色",
-  "ui.most.frequent.color": "出现最多的颜色",
   "ui.outline.protection": "轮廓保护",
   "ui.limit.colors": "限制颜色",
   "ui.no.consistent.pixel.grid.was.detected.turn.off.automatic.grid.and.choose.cell.sizes": "未检测到一致的像素网格。请关闭自动检测网格，手动设置格子大小。",

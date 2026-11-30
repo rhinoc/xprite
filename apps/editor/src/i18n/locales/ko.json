@@ -2477,7 +2477,6 @@
   "ui.export.registry.duplicate": "내보내기 도구가 중복 등록되었습니다.",
   "ui.export.registry.missing": "내보내기 도구 목록을 찾을 수 없습니다.",
   "ui.export.unavailable": "이 내보내기 도구를 사용할 수 없습니다.",
-  "ui.most.frequent.color": "가장 많이 나타나는 색",
   "ui.export.beads.png": "PNG",
   "ui.export.beads.boards.limit": "보드가 너무 많습니다({count}, 최대 {max}).",
   "ui.export.beads.board.size.invalid": "보드 크기: {min}–{max}",

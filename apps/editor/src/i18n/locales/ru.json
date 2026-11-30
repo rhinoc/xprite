@@ -2477,7 +2477,6 @@
   "ui.export.registry.duplicate": "Обнаружена повторная регистрация экспортера.",
   "ui.export.registry.missing": "Реестр экспортеров не найден.",
   "ui.export.unavailable": "Этот экспортер недоступен.",
-  "ui.most.frequent.color": "Наиболее частый цвет",
   "ui.export.beads.png": "PNG",
   "ui.export.beads.boards.limit": "Слишком много планшетов ({count}, макс. {max}).",
   "ui.export.beads.board.size.invalid": "Размер планшета: {min}–{max}.",

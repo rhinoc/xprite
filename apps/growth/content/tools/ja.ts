@@ -44,7 +44,6 @@ export const TOOL_JAPANESE_TEXT: Readonly<Record<string, string>> = {
   Lanczos: "ランチョス",
   "Preserve edges": "輪郭を保持",
   "Dominant colors": "主要色",
-  "Most frequent color": "最頻色",
   "Box average": "領域平均",
   "Nearest-neighbor": "ニアレストネイバー",
   Pixels: "ピクセル",

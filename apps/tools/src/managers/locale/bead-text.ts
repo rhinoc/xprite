@@ -16,7 +16,6 @@ const ENGLISH = {
 
   "beads.sampling.structure": "Preserve edges",
   "beads.sampling.dominant": "Dominant colors",
-  "beads.sampling.frequent": "Most frequent color",
   "beads.sampling.box": "Box average",
   "beads.sampling.nearest": "Nearest-neighbor",
   "beads.board.columns": "Board columns",
@@ -91,7 +90,6 @@ const SIMPLIFIED_CHINESE: BeadCatalog = {
 
   "beads.sampling.structure": "保留边缘",
   "beads.sampling.dominant": "局部主色",
-  "beads.sampling.frequent": "出现最多的颜色",
   "beads.sampling.box": "区域平均",
   "beads.sampling.nearest": "最近邻",
   "beads.board.columns": "底板列数",
@@ -162,7 +160,6 @@ const JAPANESE: BeadCatalog = {
 
   "beads.sampling.structure": "輪郭を保持",
   "beads.sampling.dominant": "主要色",
-  "beads.sampling.frequent": "最頻色",
   "beads.sampling.box": "領域平均",
   "beads.sampling.nearest": "ニアレストネイバー",
   "beads.board.columns": "ボードの列数",
@@ -235,7 +232,6 @@ const KOREAN: BeadCatalog = {
 
   "beads.sampling.structure": "가장자리 유지",
   "beads.sampling.dominant": "주요 색상",
-  "beads.sampling.frequent": "가장 많은 색상",
   "beads.sampling.box": "영역 평균",
   "beads.sampling.nearest": "최근접 이웃",
   "beads.board.columns": "보드 열 수",
@@ -307,7 +303,6 @@ const RUSSIAN: BeadCatalog = {
 
   "beads.sampling.structure": "Сохранять края",
   "beads.sampling.dominant": "Основные цвета",
-  "beads.sampling.frequent": "Самый частый цвет",
   "beads.sampling.box": "Среднее по области",
   "beads.sampling.nearest": "Ближайший сосед",
   "beads.board.columns": "Столбцы планшета",
@@ -379,7 +374,6 @@ const BRAZILIAN_PORTUGUESE: BeadCatalog = {
 
   "beads.sampling.structure": "Preservar bordas",
   "beads.sampling.dominant": "Cores dominantes",
-  "beads.sampling.frequent": "Cor mais frequente",
   "beads.sampling.box": "Média da área",
   "beads.sampling.nearest": "Vizinho mais próximo",
   "beads.board.columns": "Colunas da placa",
@@ -451,7 +445,6 @@ const SPANISH: BeadCatalog = {
 
   "beads.sampling.structure": "Conservar bordes",
   "beads.sampling.dominant": "Colores dominantes",
-  "beads.sampling.frequent": "Color más frecuente",
   "beads.sampling.box": "Promedio de área",
   "beads.sampling.nearest": "Vecino más cercano",
   "beads.board.columns": "Columnas de la placa",

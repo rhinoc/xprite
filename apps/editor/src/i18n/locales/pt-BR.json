@@ -2477,7 +2477,6 @@
   "ui.export.registry.duplicate": "Há exportadores duplicados.",
   "ui.export.registry.missing": "O registro de exportadores não foi encontrado.",
   "ui.export.unavailable": "Este exportador não está disponível.",
-  "ui.most.frequent.color": "Cor mais frequente",
   "ui.export.beads.png": "PNG",
   "ui.export.beads.boards.limit": "Placas demais ({count}, máx. {max}).",
   "ui.export.beads.board.size.invalid": "Tamanho da placa: {min}–{max}.",
