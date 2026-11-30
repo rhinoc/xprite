@@ -56,7 +56,6 @@ export function PixelationBaseControls({
   children,
   ...props
 }: PixelationBaseProps & { children?: ReactNode | ((workMode: PixelationWorkMode) => ReactNode) }) {
-  const base = usePixelationBase(props);
   const { translate, settings, grid, sourceSize, busy = false, onChange, onAlgorithm } = props;
   const [manualMode, setManualMode] = useState<PixelationWorkMode | null>(null);
   useEffect(() => {
@@ -72,6 +71,18 @@ export function PixelationBaseControls({
   const isFixMode = workMode === "fix-pixel-art";
   const convertStrategy = resolveConvertStrategy(settings);
   const caps = strategyCapabilities(isFixMode ? PixelationStrategy.GridRecovery : convertStrategy);
+  const base = usePixelationBase({
+    ...props,
+    onAlgorithm: (algorithm, size) => {
+      if (
+        manualMode === null &&
+        (algorithm === PixelationAlgorithm.CustomSize || algorithm === PixelationAlgorithm.Resize)
+      ) {
+        setManualMode(workMode);
+      }
+      onAlgorithm(algorithm, size);
+    },
+  });
   const usesStrategy = base[PixelationSlot.Strategy].visible;
   const outputSize = grid?.reliable
     ? { width: grid.width, height: grid.height }
