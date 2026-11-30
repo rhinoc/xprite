@@ -89,6 +89,7 @@ export function importPreferenceOf(prefs: FilePreferences) {
       !prefs.importAsk && prefs.importLastAction === "import-as-is"
         ? ("always-import-as-is" as const)
         : ("always-ask" as const),
+    action: prefs.importLastAction,
     algorithm: prefs.importPixelationAlgorithm,
     colorPicker: prefs.importColorPicker,
   };

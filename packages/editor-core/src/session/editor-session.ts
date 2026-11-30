@@ -157,6 +157,7 @@ export class EditorSession<Source> {
   private previewVersion = 0;
   private algorithmVersion = 0;
   private analyzedAlgorithmVersion = -1;
+  private deferAnalysis = false;
   private gridOptionsCustomized = false;
   private processingOptionsCustomized = false;
   private importSize: PixelationSize | undefined;
@@ -267,6 +268,7 @@ export class EditorSession<Source> {
     ++this.previewVersion;
     ++this.algorithmVersion;
     this.analyzedAlgorithmVersion = -1;
+    this.deferAnalysis = false;
     this.gridOptionsCustomized = false;
     this.processingOptionsCustomized = false;
     this.importSize = undefined;
@@ -694,6 +696,8 @@ export class EditorSession<Source> {
         candidate.recentIdentity ?? null,
         candidate.recentAlias ?? null,
       );
+    const deferPreview = pref?.action === "import-as-is";
+    this.deferAnalysis = deferPreview;
     this.candidate = candidate;
     this.publish({
       busy: false,
@@ -713,9 +717,10 @@ export class EditorSession<Source> {
       pixelationOptions: this.defaultOptions(candidate),
       pixelationPreview: null,
       pixelationPalette: [],
+      pixelationPreviewing: false,
       pixelationError: null,
     });
-    void this.previewPixelation();
+    if (!deferPreview) void this.previewPixelation();
     return SessionOutcome.Pending;
   }
   private askReplacement(intent: Replacement<Source>) {
@@ -820,6 +825,7 @@ export class EditorSession<Source> {
     if (!getAllAlgorithms().includes(algorithm)) return;
     if (
       pending.algorithm === algorithm &&
+      this.analyzedAlgorithmVersion === this.algorithmVersion &&
       this.importSize?.width === size?.width &&
       this.importSize?.height === size?.height &&
       !this.state.pixelationError
@@ -828,6 +834,8 @@ export class EditorSession<Source> {
       return;
     }
     ++this.algorithmVersion;
+    if (algorithm !== PixelationAlgorithm.CustomSize && algorithm !== PixelationAlgorithm.Resize)
+      this.deferAnalysis = false;
     this.gridOptionsCustomized = false;
     this.importSize = size ? { ...size } : undefined;
     this.candidate = { ...candidate, grid: undefined };
@@ -929,7 +937,10 @@ export class EditorSession<Source> {
       generation = this.generation;
     try {
       const pending = this.state.pendingImport;
-      if (pending && this.analyzedAlgorithmVersion !== algorithmVersion) {
+      const skipDeferredAnalysis =
+        this.deferAnalysis && this.state.pixelationOptions.mode === PixelationMode.Convert;
+      if (pending && !skipDeferredAnalysis && this.analyzedAlgorithmVersion !== algorithmVersion) {
+        this.deferAnalysis = false;
         const analysis = await this.analyzeImport(
           candidate,
           pending.algorithm,

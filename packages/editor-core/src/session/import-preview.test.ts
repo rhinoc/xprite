@@ -780,4 +780,48 @@ describe("adaptive import processing", () => {
       session.dispose();
     }
   });
+
+  test("import-as-is defers grid analysis on open and during Convert pixelation until grid recovery is requested", async () => {
+    const source = createBlankImage(8, 8);
+    const convertPreview = createBlankImage(4, 4);
+    const gridPreview = createBlankImage(2, 2);
+    const analyze = vi.fn(async () => analysisFor(source, PixelationAlgorithm.Auto, true));
+    const pixelate = vi.fn(async (_pixels, options) =>
+      options.mode === PixelationMode.RecoverGrid ? gridPreview : convertPreview,
+    );
+    const session = new EditorSession(originalEditor(), {
+      decode: async () => source,
+      analyze,
+      pixelate,
+      write,
+      getImportPreference: () => ({
+        choice: "always-ask",
+        action: "import-as-is",
+        algorithm: PixelationAlgorithm.Auto,
+      }),
+    });
+    try {
+      expect(await session.requestImport({ source: "photo", name: "photo.png" })).toBe(
+        SessionOutcome.Pending,
+      );
+      expect(session.getSnapshot().pixelationPreviewing).toBe(false);
+      expect(analyze).not.toHaveBeenCalled();
+      expect(pixelate).not.toHaveBeenCalled();
+
+      // Switching to Pixelate (Convert) renders directly without running Auto grid detection.
+      session.setPixelationOptions({ mode: PixelationMode.Convert, targetWidth: 4 });
+      await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(convertPreview));
+      expect(analyze).not.toHaveBeenCalled();
+      expect(pixelate).toHaveBeenCalledTimes(1);
+
+      // Switching to Fix pixel art runs Auto grid detection on demand and applies the recovered grid.
+      session.setPixelationOptions({ mode: PixelationMode.RecoverGrid, kuwahara: false });
+      await session.setImportAlgorithm(PixelationAlgorithm.Auto);
+      await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(gridPreview));
+      expect(analyze).toHaveBeenCalledTimes(1);
+      expect(session.getSnapshot().pendingImport?.grid?.reliable).toBe(true);
+    } finally {
+      session.dispose();
+    }
+  });
 });

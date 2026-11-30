@@ -37,6 +37,7 @@ describe("remembered import picks", () => {
     });
     expect(importPreferenceOf(base)).toEqual({
       choice: "always-ask",
+      action: "pixelate",
       algorithm: "edge-grid",
       colorPicker: "average",
     });
