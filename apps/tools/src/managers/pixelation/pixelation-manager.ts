@@ -73,6 +73,9 @@ export class PixelationManager {
   private closed = false;
   /** The image and settings (palette aside) `palettePreview` was picked at. */
   private automaticKey = "";
+  /** Cached grid analyses for the currently opened image, keyed by algorithm + optional size. */
+  private gridCache = new Map<string, PixelGridAnalysis>();
+  private readonly detectOnOpen: boolean;
   /**
    * When `?palette=` resolves to a bundled preset, keep selecting it on each open until the user
    * picks another palette (or Automatic).
@@ -80,8 +83,9 @@ export class PixelationManager {
   private preferredPalette: { colors: Rgba[]; name: string } | null = null;
   constructor(
     private readonly port: PixelationPort,
-    options?: { paletteSlug?: string | null },
+    options?: { paletteSlug?: string | null; detectOnOpen?: boolean },
   ) {
+    this.detectOnOpen = options?.detectOnOpen ?? true;
     this.navigation = new ToolViewport(port.readWheel);
     this.refreshPalettes();
     this.applyPaletteSlug(options?.paletteSlug ?? null);
@@ -139,10 +143,14 @@ export class PixelationManager {
     this.state = { ...this.state, ...patch };
     for (const listener of this.listeners) listener();
   }
+  private gridCacheKey(algorithm: PixelationAlgorithm, size?: PixelationSize) {
+    return `${algorithm}:${size?.width ?? ""}x${size?.height ?? ""}`;
+  }
   /** Leave the current image and show the opening state; returns the request it belongs to. */
   private startOpening() {
     const request = ++this.request;
     ++this.conversion;
+    this.gridCache.clear();
     this.port.prepare();
     this.publish({ loading: true, converting: false, result: null, error: null });
     return request;
@@ -156,15 +164,23 @@ export class PixelationManager {
     try {
       const source = await this.port.read(file);
       if (this.closed || request !== this.request) return;
-      const grid = await this.port.detectGrid(source);
+      const grid = this.detectOnOpen ? await this.port.detectGrid(source) : null;
       if (this.closed || request !== this.request) return;
+      if (grid) {
+        this.gridCache.set(this.gridCacheKey(PixelationAlgorithm.Auto), grid);
+      }
+      const initial = defaultPixelationSettings(source, grid ?? undefined);
       this.publish({
         source,
         identity: this.state.identity + 1,
-        algorithm: PixelationAlgorithm.Auto,
+        algorithm: this.detectOnOpen ? PixelationAlgorithm.Auto : PixelationAlgorithm.CustomSize,
         grid,
         name: file.name,
-        settings: this.withPreferredPalette(defaultPixelationSettings(source, grid)),
+        settings: this.withPreferredPalette(
+          grid?.reliable && grid.algorithm !== PixelationAlgorithm.CustomSize
+            ? { ...initial, prepass: OutlinePrepass.None }
+            : initial,
+        ),
         loading: false,
       });
       await this.convert();
@@ -232,8 +248,11 @@ export class PixelationManager {
     const conversion = ++this.conversion;
     this.publish({ algorithm, converting: true, result: null, error: null });
     try {
-      const grid = await this.port.detectGrid(source, algorithm, size);
+      const cacheKey = this.gridCacheKey(algorithm, size);
+      const cached = this.gridCache.get(cacheKey);
+      const grid = cached ?? (await this.port.detectGrid(source, algorithm, size));
       if (this.closed || request !== this.request) return;
+      if (!cached) this.gridCache.set(cacheKey, grid);
       this.publish({
         grid,
         settings: applyPixelationGrid(this.state.settings, grid, source),
@@ -324,6 +343,7 @@ export class PixelationManager {
     if (this.closed) return;
     ++this.request;
     ++this.conversion;
+    this.gridCache.clear();
     this.publish({
       algorithm: PixelationAlgorithm.Auto,
       grid: null,
@@ -342,6 +362,7 @@ export class PixelationManager {
     this.closed = true;
     ++this.request;
     ++this.conversion;
+    this.gridCache.clear();
     this.port.dispose();
     this.listeners.clear();
   }

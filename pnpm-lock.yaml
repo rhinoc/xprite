@@ -152,8 +152,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0
       '@xprite/pixelate':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.2.2
+        version: 0.2.2
       '@xprite/site-assets':
         specifier: workspace:*
         version: link:../growth/public
@@ -222,8 +222,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/palette-assets
       '@xprite/pixelate':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.2.2
+        version: 0.2.2
       '@xprite/site-assets':
         specifier: workspace:*
         version: link:../growth/public
@@ -265,8 +265,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/editor-ui
       '@xprite/pixelate':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.2.2
+        version: 0.2.2
       '@xprite/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -326,8 +326,8 @@ importers:
         specifier: 0.1.1
         version: 0.1.1
       '@xprite/pixelate':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.2.2
+        version: 0.2.2
       '@xprite/site-assets':
         specifier: workspace:*
         version: link:../growth/public
@@ -365,8 +365,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0
       '@xprite/pixelate':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.2.2
+        version: 0.2.2
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
@@ -386,8 +386,8 @@ importers:
         specifier: workspace:*
         version: link:../palette-assets
       '@xprite/pixelate':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.2.2
+        version: 0.2.2
       '@xprite/ui':
         specifier: workspace:*
         version: link:../ui
@@ -2170,8 +2170,8 @@ packages:
     resolution: {integrity: sha512-vJCgWVjaCks3MgGuLRi+dV4H/+iGA5RChjZ0e2iIRE7aneWs5x99/VuyBbv8AALZ1edLv3OqPXb6hr9RorXm2Q==}
     engines: {node: '>=20'}
 
-  '@xprite/pixelate@0.2.0':
-    resolution: {integrity: sha512-IUVVF3sBn5EDY225Y006gTTWILF2F/jlfukkAlMp1k835jmG0pLVKwG0jDb/clUIch3McYsXCbftnRt8oVm/9g==}
+  '@xprite/pixelate@0.2.2':
+    resolution: {integrity: sha512-yJg7saJxM0G/yBillK2jN0qWyB3icWCyClawn52BWYkoH6LjgwlmwvXSRQZM66GyQA09uV4zjtSNZAPur+zJhg==}
     engines: {node: '>=20'}
 
   '@xtuc/ieee754@1.2.0':
@@ -5060,7 +5060,7 @@ snapshots:
     dependencies:
       '@xprite/lighter': 0.1.2
 
-  '@xprite/pixelate@0.2.0': {}
+  '@xprite/pixelate@0.2.2': {}
 
   '@xtuc/ieee754@1.2.0': {}
 

@@ -24,7 +24,9 @@ export enum PixelationStrategy {
   GridRecovery = "grid-recovery",
 }
 
-export const PIXELATION_STRATEGIES: readonly PixelationStrategy[] = [
+export type PixelationWorkMode = "fix-pixel-art" | "pixelate";
+
+export const PIXELATION_CONVERT_STRATEGIES: readonly PixelationStrategy[] = [
   PixelationStrategy.Kuwahara2Means,
   PixelationStrategy.PixeloeXdog,
   PixelationStrategy.Pixeloe,
@@ -33,6 +35,10 @@ export const PIXELATION_STRATEGIES: readonly PixelationStrategy[] = [
   PixelationStrategy.Dominant,
   PixelationStrategy.Box,
   PixelationStrategy.Nearest,
+];
+
+export const PIXELATION_STRATEGIES: readonly PixelationStrategy[] = [
+  ...PIXELATION_CONVERT_STRATEGIES,
   PixelationStrategy.GridRecovery,
 ];
 
@@ -57,14 +63,19 @@ export function isRealGrid(grid?: PixelGridAnalysis | null): boolean {
   return Boolean(grid?.reliable && grid.algorithm !== PixelationAlgorithm.CustomSize);
 }
 
-/** Derive the active strategy from the underlying `PixelationSettings` and detected grid. */
-export function resolvePixelationStrategy(
-  settings: Readonly<PixelationSettings>,
-  grid?: PixelGridAnalysis | null,
-): PixelationStrategy {
-  if (settings.mode === PixelationMode.RecoverGrid) {
-    if (isRealGrid(grid) || !settings.autoGrid) return PixelationStrategy.GridRecovery;
+/** True only when a grid-detecting algorithm ran (or is selected) and found no reliable grid. */
+export function isGridDetectionMissing(
+  grid: PixelGridAnalysis | null | undefined,
+  algorithm: PixelationAlgorithm,
+): boolean {
+  if (algorithm === PixelationAlgorithm.CustomSize || algorithm === PixelationAlgorithm.Resize) {
+    return false;
   }
+  return !grid?.reliable;
+}
+
+/** Derive the active conversion algorithm (never GridRecovery) from `PixelationSettings`. */
+export function resolveConvertStrategy(settings: Readonly<PixelationSettings>): PixelationStrategy {
   if (settings.prepass === OutlinePrepass.PixeloeLines) return PixelationStrategy.PixeloeXdog;
   if (settings.prepass === OutlinePrepass.Pixeloe) return PixelationStrategy.Pixeloe;
   switch (settings.method) {
@@ -84,6 +95,17 @@ export function resolvePixelationStrategy(
   }
 }
 
+/** Derive the active strategy from the underlying `PixelationSettings` and detected grid. */
+export function resolvePixelationStrategy(
+  settings: Readonly<PixelationSettings>,
+  grid?: PixelGridAnalysis | null,
+): PixelationStrategy {
+  if (settings.mode === PixelationMode.RecoverGrid) {
+    if (isRealGrid(grid) || !settings.autoGrid) return PixelationStrategy.GridRecovery;
+  }
+  return resolveConvertStrategy(settings);
+}
+
 export interface StrategyTransition {
   settings: Partial<PixelationSettings>;
   /** Set when transitioning into or out of real grid recovery. */
@@ -95,6 +117,7 @@ export function buildStrategyTransition(
   strategy: PixelationStrategy,
   current: Readonly<PixelationSettings>,
   grid?: PixelGridAnalysis | null,
+  leavingGridMode = false,
 ): StrategyTransition {
   if (strategy === PixelationStrategy.GridRecovery) {
     return {
@@ -109,7 +132,8 @@ export function buildStrategyTransition(
     };
   }
 
-  const leaveGrid = isRealGrid(grid) || current.mode === PixelationMode.RecoverGrid;
+  const leaveGrid =
+    leavingGridMode || isRealGrid(grid) || current.mode === PixelationMode.RecoverGrid;
   const algorithm = leaveGrid ? PixelationAlgorithm.CustomSize : undefined;
 
   switch (strategy) {

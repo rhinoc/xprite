@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
-  "capturedAt": "2026-11-30T06:54:45.880Z",
+  "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
+  "capturedAt": "2026-11-30T09:09:48.555Z",
   "captureComplete": true,
   "sourceHashes": {
     ".husky/pre-push": "1657bd0a3d7f3378dddf3d2b9ffbab957f5b2322be5734fde6255944bfd1f7f6",
@@ -45,7 +45,7 @@
     "apps/editor/assets/public/sw.test.ts": "d819ba46acde51ff45d8621bbbcbb9b4fcfa28c392a44e602fa9c4b0b325c83d",
     "apps/editor/assets/support/wechat-qr.webp": "ce1ac0a85e621e476efe9374bfbc49909573444c7d0c0db51819bdd6bc59ea78",
     "apps/editor/index.html": "22bf2b15decedb344a96fcf4ea8aa6debce321b5fda8ffe74eb50784c2c0df9b",
-    "apps/editor/package.json": "9db2bd29d3d293bd9877a269d4cfd122f83978510f1ec7f2578be95cad1279db",
+    "apps/editor/package.json": "1d432dcf8237f272a9419e982b132e042eb48e4b5387e912c39dd11ab5d5dd7d",
     "apps/editor/src/App.tsx": "05712c398b08375f284fa874b40e51a1c17fa4bfd03fccf504fddff226eb1ac0",
     "apps/editor/src/adapters/agent/browser-agent-tools.ts": "d9331f13fda8d96c1c00c815f2b4f96be8b9b1832eeaf7437c38c4b9d07a4d4e",
     "apps/editor/src/adapters/agent/preview-directory.ts": "e9258789867ab6b3e557211ab1d6b5a4f079d8daffe98559a076d0240c113c0c",
@@ -254,9 +254,9 @@
     "apps/editor/src/components/dialogs/pixelation-dialog/import-advanced.tsx": "20b695c951b41cae7805da59d876e862f26202b085c6572f0c7e0e709d3b672e",
     "apps/editor/src/components/dialogs/pixelation-dialog/import-compare.module.css": "1d77ec47220aadfa9064c5fd538b8e8112c40d3e1b2742932a9c47fa9902ad80",
     "apps/editor/src/components/dialogs/pixelation-dialog/import-compare.tsx": "d7ef9f750e2fb12bf8288f4f29f5a9b4614dccaf57edd455326093291b9d752e",
-    "apps/editor/src/components/dialogs/pixelation-dialog/import-mode.tsx": "a12b94a20b054c5a23a5fcbe6d932346ba8bc248115bde136d88176c8d07fcfa",
-    "apps/editor/src/components/dialogs/pixelation-dialog/index.tsx": "e5246f92e5627ba7ba6b173701924c8da1c39ab0aefeb0fa896f6bb8532c3091",
-    "apps/editor/src/components/dialogs/pixelation-dialog/pixelation-dialog-layout.ts": "a434c08fa280644f5b04d1782ac03704138097e4c963d1964ba54643fa7ffdef",
+    "apps/editor/src/components/dialogs/pixelation-dialog/import-mode.tsx": "4e4aec9cb25c9d022186da6e81b4de7c5a0b4fac56a0292fa613fbf0b20ac9f6",
+    "apps/editor/src/components/dialogs/pixelation-dialog/index.tsx": "64e63fc3b17783b2041400e0276fcfa721985059031a3e44f5db1b53fac2d6a7",
+    "apps/editor/src/components/dialogs/pixelation-dialog/pixelation-dialog-layout.ts": "ae4dfd0c7249841a96ba62995865a0d9a8f73b20d89bb00e5e041fc9aeb81cc1",
     "apps/editor/src/components/dialogs/pixelation-dialog/pixelation-dialog.module.css": "568c9dc557d569e3120d1107b4655135d1319eb7114aad4bdd3ada5f02ddc46c",
     "apps/editor/src/components/dialogs/pixelation-dialog/pixelation-dialog.test.ts": "9476f8569f7ac78719ed23e3b5dd10ab3185ada156ac13fd0be0551b08052ed7",
     "apps/editor/src/components/dialogs/preferences-dialog/index.tsx": "429be3a417981273940e681564637de693aaef238c743644e0d9373b937e1949",
@@ -457,13 +457,13 @@
     "apps/editor/src/host-contracts.ts": "081f9b1f40a289f9f24570c6eeeda8e0608d48d85ed09339a67e814c112218e1",
     "apps/editor/src/i18n/index.test.ts": "c81ee3ef21a74841ad8567dd6a25ab0a58a60dbe6ef2b1ee8d1d9f6fa7e10def",
     "apps/editor/src/i18n/index.ts": "04d6df473302327bc55c3386b6b5f05be1da11bc51ce660c01414999c9ef3a98",
-    "apps/editor/src/i18n/locales/en.json": "43a290d53d472d3f912af3f7366dff9b5ea8762e2d8ae4c1dca3e2d94d5619c6",
-    "apps/editor/src/i18n/locales/es.json": "e881221b7e2728d1ff3d939992e3cbf0e10f86c5a90e50b4c8755d0b25171037",
-    "apps/editor/src/i18n/locales/ja.json": "443bc90d755033a158b6ca7144b019cea6bfd7cbc755c65973fe943792a967e5",
-    "apps/editor/src/i18n/locales/ko.json": "a75993e30f00f4d1c7c795b5a0af141806e29204a010953526871d39424dee13",
-    "apps/editor/src/i18n/locales/pt-BR.json": "9f66e9b695ea838872a92ece3d68dc17940d819ab585193732f4ac6a5a31cc2d",
-    "apps/editor/src/i18n/locales/ru.json": "ce61bcfb1769b8ab44bb5465ebdd0b5d1b65cd4d1f37ca70af9d63d81794cb31",
-    "apps/editor/src/i18n/locales/zh-CN.json": "a7e6024f1f37b360e5c664ead967dfc9c1eb4f0f25c20f3cf84bc968cdb1cbd1",
+    "apps/editor/src/i18n/locales/en.json": "7e5fc97755c94bc6bce51c9a2ade1d26588566e9880d4dcbe98bd738a0188bd9",
+    "apps/editor/src/i18n/locales/es.json": "16af7b458b19155ab9508223c145599a04c2c7dd650f2356b46bf653b046d5f4",
+    "apps/editor/src/i18n/locales/ja.json": "a2ee4dd437a97b97516265cee0e381230400d7c8a441d07a8ed2fbfe310e70a9",
+    "apps/editor/src/i18n/locales/ko.json": "7cfdfa117474608fe91d9a71c52e396663a48afc2bf721ca8063a55688b0d7ca",
+    "apps/editor/src/i18n/locales/pt-BR.json": "2919f758fb6498859cce7a5a2ad500d4e5f762c6d9e08c5bd93698cbc825a79f",
+    "apps/editor/src/i18n/locales/ru.json": "7c049a9ac07828037e34f91b5df654b056ee47c34a8ea7324abebd9c8caf6dcf",
+    "apps/editor/src/i18n/locales/zh-CN.json": "caa926c9f5a3d9201cc551bbff222b063149335bc8970dbd5ef93e3efe10f9ba",
     "apps/editor/src/main.tsx": "3a4e5c4dabc41f96742b7218ee0150eaef9b5cb04908d37c07723ed4d9b8a5ce",
     "apps/editor/src/managers/agent/agent-aseprite-export.test.ts": "f5d79538616873def82971a03766df6ecacc2bb5801f08c1a5253171427ceaac",
     "apps/editor/src/managers/agent/agent-batch-and-diagnostics.test.ts": "0437a93c16311e415513ecb0f24d2a7b0fe6b1a294f4d6031f1fb0beb0f05a09",
@@ -471,7 +471,7 @@
     "apps/editor/src/managers/agent/agent-preview.test.ts": "ed666c3670572860ec3c18698ae6e72b467a6bfe0e8e27b6f09c7db2eeceb123",
     "apps/editor/src/managers/agent/agent-preview.ts": "b40d9e2ab8cc7382a5913dea651da744a95c6c575effefb35097e700a9fdcb88",
     "apps/editor/src/managers/agent/agent-session-parity.test.ts": "afcffed31690bb6bef946afae60fd155cbffa25ddb27ddd16d3494fe49af1634",
-    "apps/editor/src/managers/agent/agent-tool-definitions.ts": "9b3ff73231e57b99ff4517e32e58d12f6e210e033954517426c0a3798ef86889",
+    "apps/editor/src/managers/agent/agent-tool-definitions.ts": "555f6e77aab0283a8e0c30ba4cfd47ad0853da7d09d1763e21d262d82eef2865",
     "apps/editor/src/managers/agent/agent-tools-manager.ts": "156046066ad01692bbdaefe444a006bf526cace61d1fec7713e6c29cd3e663e1",
     "apps/editor/src/managers/canvas/canvas-manager.ts": "15fa8fdacb1b7126ec018eb751d320d857a5dd64b750f6063cd04ae74f4e418b",
     "apps/editor/src/managers/canvas/canvas-presentation.ts": "f658c23768fde3e535f456b5ada488d1467833f14984026925b4ee744671fab5",
@@ -819,7 +819,7 @@
     "apps/editor/src/vite-env.d.ts": "b30f36e66784e9f443bbe79c3008cc9b67d58d9167b74a17fd8c612fede85fb1",
     "apps/editor/tsconfig.json": "cd0d145f336b0875203b1f574754e4a319e211357d4656ea6c53df505c504fec",
     "apps/editor/tsconfig.node.json": "285cdbd9e55a38d0fc4f9f94a8217931355e031be3514af2700505be78a8fde6",
-    "apps/editor/vite.config.ts": "4d06cbb48d77f1125d987fd57ac52a388904745ca00a0d83f329378747e75071",
+    "apps/editor/vite.config.ts": "37ffa66da0103e44bbfd50b780a03ee4b6757e344e355ee48fbb70a605cbd531",
     "apps/growth/build/font-faces.test.ts": "046637396bb36f031a83d9f7fda484646b49014bad0364da5d83c8ced00911f7",
     "apps/growth/build/font-faces.ts": "b50dc82b6cce7641205a0002538c25e537ac57c6083910efd394feab7c3be8f8",
     "apps/growth/build/pages/article-pages.test.ts": "eac8e07ffba77ee80fe8bf5b342c81a05f6269d7fe69d67489792d779aadf5b6",
@@ -1055,20 +1055,20 @@
     "apps/growth/content/site/pages.ts": "7a4369493d481e25a247a0ace6526947bfeb27855fb2fd06bf62969a245491b7",
     "apps/growth/content/tools/animal-crossing-help.ts": "356c5f93acfa84a0a25118fe80ec2a8f4ed294147f9b5ed7ed24b47ffd945d6f",
     "apps/growth/content/tools/beads-help.ts": "0384be1c90d0680d25b6f646097086866b3943b533ff69933af47eadfa2c2f73",
-    "apps/growth/content/tools/es.ts": "20a1480f02055f001ec5622b49e03b0dd69e8ccd7613a4f96f9f21db8b677a37",
+    "apps/growth/content/tools/es.ts": "eac16a8665e66144ea5fbafb8ea4b92e514292bbd4c7670e6208f08cdcb88068",
     "apps/growth/content/tools/fix-ai-pixel-art-help.ts": "6658ddebe77b2e7534de9580ffe3a09958286da3756385eea310795134f280b5",
     "apps/growth/content/tools/gif-sheet-help.ts": "f5a4255a521704a4973320a220cab803a98783a2638b0ca88651868d2be30e07",
     "apps/growth/content/tools/help.ts": "7c7d6fe861699bbf62dd46a510253400d256a4f4897a17017136a848cf4e5b3b",
     "apps/growth/content/tools/index.ts": "6b07dcb0fe1e972f27f156aa825d7ca01df30145c8d052612a19707451829e28",
-    "apps/growth/content/tools/ja.ts": "337fc2da5bacc52b2cd3b5e8a52f0f6e493345a7b226555e9816dc7d77e35da3",
-    "apps/growth/content/tools/ko.ts": "9bcb9b0db6b123023ae9b6d13e7f472b247247986969316ef08b3b43398da82e",
+    "apps/growth/content/tools/ja.ts": "1780949f10cb2f086d0ed318155f71034550dc33aa7dfa654b1c1dc59ccfa9a5",
+    "apps/growth/content/tools/ko.ts": "0fd9ae52e200233443770513402f7333da40ff81e5a3333c4f4929680674b521",
     "apps/growth/content/tools/normal-map-help.ts": "78eae8bd27b3149769ffcf87f9c546a2d4d140fcfa8ba84734a27488032ba61d",
     "apps/growth/content/tools/pixelate-help.ts": "7789b266430722e806935199f373a34f5da6ffeec9e6c00935d13b4d69b8f54a",
-    "apps/growth/content/tools/pt-BR.ts": "586ccde79360d96a86bf4ffc35cce8e0f2a3ef8bb7ce17613ad7b165a5b436ed",
-    "apps/growth/content/tools/ru.ts": "213a810ab96a84858d78d7b843ef3ec0a598f20836b6de3903a86895be2a48cc",
+    "apps/growth/content/tools/pt-BR.ts": "05085c3e39c2e2a327dd3b0b5c174c2b62979fd6c4ff8447a424899a9e180425",
+    "apps/growth/content/tools/ru.ts": "40ccabfdd70dd40cba1390145d264548c435b7276f65f22228aa212e21b4dc2b",
     "apps/growth/content/tools/seo-copy.ts": "35621de6c80cbc9ebdbd5074ab39037a13e0930a853834625778364a47b7bbed",
     "apps/growth/content/tools/viewer-help.ts": "55a4010553641c390e64654bfb403e41f4c56727abb8181b838064feaf833700",
-    "apps/growth/content/tools/zh-CN.ts": "e38720b1eacdee4514a39a845be0bf665f9273880b658c065cfe379211f6ca3d",
+    "apps/growth/content/tools/zh-CN.ts": "3690f0a572024cba400c371be9ac224083010da76613b85e9826b7169b0a0913",
     "apps/growth/public/favicon-32.png": "a63bfbf0275dbffcf715eb4295da8179464a829ac39bcebe1d42320b64ee3a52",
     "apps/growth/public/icon.svg": "f31b3da31c46e16a1362cda29d53646c94b640fb9b6294cc80398ef6dc4800af",
     "apps/growth/public/menu-icon.svg": "40099468bf636c55642bc6898c578f81fb517b0e812a07840dd80c47acaff01f",
@@ -1255,7 +1255,7 @@
     "apps/tools/src/components/beads/bead-materials.tsx": "414e191f5aed756638fae590cb1bf70bf88de43ce11bab674f9e266edf2440eb",
     "apps/tools/src/components/beads/bead-page.tsx": "4e51112fc6f13d2b74d08c8d3c2fc16f9419f9b48ac543e6e430248db60beec8",
     "apps/tools/src/components/beads/bead-preview-grid.tsx": "05d785c5cd2c11841d3844f446c42851cd300215b144bc4f0e3a7d437c31f1ce",
-    "apps/tools/src/components/beads/bead-settings.tsx": "7043dca76c86e142649a63263b315686163c6225636822186e74b6deca24add3",
+    "apps/tools/src/components/beads/bead-settings.tsx": "7e476608168b4d706f4680d108e0cbdf43fa3f1c4554c20c62b3cb3c65e6ba65",
     "apps/tools/src/components/beads/beads.module.css": "5a13b1abf6b8b64a561cdd87de87b0a78daa9e0cdfcf1a1f5c5d78390b640111",
     "apps/tools/src/components/files/files-context.tsx": "f66e7c2098f86e548f8efca0966d86c17abc32a49a0dada85fe37065831075df",
     "apps/tools/src/components/files/files-info.tsx": "70497f71d0dc3f78a7278bd9695f564c4a5507fabcc041980bb1aee4ce2a849c",
@@ -1319,15 +1319,15 @@
     "apps/tools/src/managers/gif-sheet/gif-sheet-manager.test.ts": "8abf1834bb2f232a123342ea217c3cc5a3bf6d88316e00663e224a2776ccc9f7",
     "apps/tools/src/managers/gif-sheet/gif-sheet-manager.ts": "c35c7b5b3dcd9932f5d2298237d9f98a2c1bc92119d016e13354b8534aeb869f",
     "apps/tools/src/managers/locale/bead-text.test.ts": "127640410c4557d5f7f50343f6cccb0e1993fc828c8b1dcaaadb3ae141e15c00",
-    "apps/tools/src/managers/locale/bead-text.ts": "029cb2bb22258a9cede53c3aef6f9a8567a912a37785df3fb1de63ae0b5abb52",
+    "apps/tools/src/managers/locale/bead-text.ts": "644fee9a34a2e2dff9bf4866710aaf31c0feb7d78a448ccd662783360b715955",
     "apps/tools/src/managers/locale/files-text.test.ts": "b520b849816cf886b971e8e6d25bded917a560d228cd5aa1506b240ee5f22e25",
     "apps/tools/src/managers/locale/files-text.ts": "e1bba9934a49671d00dbc9616f77c95b89aa71114443ec1b661f27341dc037cf",
     "apps/tools/src/managers/locale/tool-language.tsx": "3a34a838a91912fbd357a88b0f0d7e0ce43ab479808c4cde7c874eafddbd1f36",
     "apps/tools/src/managers/normal-map/normal-map-manager.ts": "9282c2e0b3f4f572608c944b6ff7df603e5a8b7b0c1f9c67bd9997020fbd9fc5",
     "apps/tools/src/managers/pixelation/palette-query.test.ts": "5ee14ead760c60f19a518551aa66164f54627e9203b6817b71fad11ebb52ba9a",
     "apps/tools/src/managers/pixelation/palette-query.ts": "ab79abf1f220cef1ddb7df6195666734fe729d756c78f76fff9fe7a6038f6b48",
-    "apps/tools/src/managers/pixelation/pixelation-manager.test.ts": "2073d28e9b0badfa4b9e98a2a0c8bd34d8dda12c669bb6eaa4e2fe5eb4937c01",
-    "apps/tools/src/managers/pixelation/pixelation-manager.ts": "ab71c9d7525caa7f37d5517533776f64d6e77839fbf70e84e4f068d04be05395",
+    "apps/tools/src/managers/pixelation/pixelation-manager.test.ts": "23d35cc16e25aaef8b797f60d3afa114b4f65acb891325e5ed64ee6d961e481f",
+    "apps/tools/src/managers/pixelation/pixelation-manager.ts": "8a43d91af4da6e88bcd5481a04f81f997178ab8cf7500546c5a5d13cf2ba05e7",
     "apps/tools/src/managers/ports/animal-crossing-ground.ts": "420ec1668836086eac873cce557aa43abc10d426f35dba57cbd6364be79467bc",
     "apps/tools/src/managers/ports/animal-crossing.ts": "c596e13815e2829dd071e70ccedd382b2d1037390d86980be3a751bc6f1cbf9a",
     "apps/tools/src/managers/ports/beads.ts": "8cfef2ba6d00b0f4c7133e61964f019de05c6825afd93a00cb8e81c78dae19cc",
@@ -1342,7 +1342,7 @@
     "apps/tools/src/managers/preview/tool-viewport.ts": "60fcc89d5b2836044ca276288ac79e761eb4060ead93ea283d38577498af0c68",
     "apps/tools/src/managers/telemetry/tool-telemetry.ts": "75ec84dddbe17243346b1ad979c58a2c9ac8779818d0c8c9574b8da4a513f3bd",
     "apps/tools/src/managers/tools/tool-catalog.ts": "b42fe81123083c62251c478dd8e78aae11e8749eb9521c36226805ac27a05897",
-    "apps/tools/src/managers/tools/tool-flow-text.test.ts": "111d8ee7c949a90a65eaa8987f3aeb38548c4fd492a225cfa8ba4289842e4af0",
+    "apps/tools/src/managers/tools/tool-flow-text.test.ts": "a5f1c70b94e8293bd22b1676c0a0f023627f72f544474433a7b65293eb13787e",
     "apps/tools/src/managers/tools/tool-host-manager.ts": "74cd3c762a94617a35312d55ff8756148500071a94014ce079bfaac0988b6c41",
     "apps/tools/src/managers/viewer/compare-attribution.ts": "e348902018dcdad82a14446e3a0c8e813366e701bfd7f5d04f318e330b9dc1c4",
     "apps/tools/src/managers/viewer/frame-cache.test.ts": "c68c19d22ff1312e398747f7c945f183a87df2b9388a6bdf2d83db387299d66f",
@@ -1356,7 +1356,7 @@
     "apps/tools/src/pixelation-main.tsx": "6d95ef17c9b641cf16abdf54c2e6100c07475b00e3b4d70d5da5cfbaefd11eee",
     "apps/tools/src/ssg.tsx": "204fef8a1f3bd71301570318dce59ec9a8a4fbe9eba04647c5d6d64db02b3560",
     "apps/tools/src/tool-application-root.tsx": "5d01cbbeb4e274a8bb177557568329fad443182c2777451f8f6458c64c904c13",
-    "apps/tools/vite.config.ts": "98b04a74cc1ca84cc798f9d7948f6103e52e08f584fcdda77a9abb97039212ef",
+    "apps/tools/vite.config.ts": "152af3fa305017d0a8b01e1cc1a7620fddf3567f2234381e92b6a3d1ab9a6d35",
     "infra/content-versions.test.ts": "5d85162f2238075e5af514e8cff2f38374049d9b69a60bcb5cd106376c8b40e2",
     "infra/content-versions.ts": "1237d6b09b58c4fde2cfe1ee06f9d14f23720a8bcc0d68620d446268dc768fe6",
     "infra/dependency-cruiser-known-violations.json": "9030078df566932a81c9dfe714bc502cd6237b3f8956cdfc294c5325f197e37f",
@@ -1429,7 +1429,7 @@
     "packages/bedrock/browser/worker-request-channel.test.ts": "5fab8116c5d1d935d4818d5462d11b8f1ac1d0d457724e20a2901f65eb09ac3f",
     "packages/bedrock/browser/worker-request-channel.ts": "fa42d07f34a63c4b23d50403d15a20e0518e0063a9f17fccb760c49cdda43247",
     "packages/bedrock/package.json": "3ebaaf7f410dfce62460724153ceab6098eeedd1ee5fc7420ea026de59dbbdae",
-    "packages/editor-core/package.json": "03569aa964752ae1a8edc95db32950674096971871b1286ce1085f537e62ae89",
+    "packages/editor-core/package.json": "88fe9f0b9873d7a361da3fe0f5c2867bddb0749f1e2cb96a9191136db80c033f",
     "packages/editor-core/src/base/clone.ts": "517873c7c4124130b9f20ba9a1b360fa099efe5aec1870cea0bd8324f61b4a8b",
     "packages/editor-core/src/base/errors.ts": "3378fe077cba633e48bd4dffd62ec86860fcd71b58da8bb5700359f16eb4307e",
     "packages/editor-core/src/base/image-limits.ts": "5806c0e1f8a63c3ca269d363b7db8dd1c6b786b300ad0da2a0c8ff7e7f4ae2bd",
@@ -1826,7 +1826,7 @@
     "packages/editor-core/src/timeline/timeline.ts": "836f1f8a9e71eebb27f9f14c02f8e94b20c7dd2ca71dad9998a2ac67653fda56",
     "packages/editor-core/src/timeline/types.ts": "e1288dd3a6e1d761f5336533d3e2ca87a358027ebf10c5ff6fdbf3ce9f8e8cf2",
     "packages/editor-core/src/timeline/viewport-renderer.ts": "1538c1fdd40810137228fc6ade348e373d45b85e41de7d020d2f50f4c8998d88",
-    "packages/editor-ui/package.json": "5f43ffc56001c6ebdd509835b4f80880788fe502841a8b37cbb05ecfb2084732",
+    "packages/editor-ui/package.json": "3b16cf57c2ebc4f05fe9cb75c69950f1c5c5bf5e971eed8473fb0eab04665473",
     "packages/editor-ui/src/animal-crossing/grid-overlay.module.css": "cb9cacfcd56d6745dc461683d9e37b9d3b23f43c633efc3445e6d6c2597665e3",
     "packages/editor-ui/src/animal-crossing/grid-overlay.tsx": "3f55c7ceeeb79c9edc96b2f13e651e7057c35e1a7faef6b4b1087b6839fc451f",
     "packages/editor-ui/src/animal-crossing/index.ts": "7a1ec4b3f9a80c86ea1dbb5588af7e20c0747df913d6d346106808ade727b209",
@@ -1847,12 +1847,12 @@
     "packages/editor-ui/src/palette/palette-preset-popup.tsx": "49e5d586eefa98b25977b0cd070b75c6baeecba4498a78431a5dc7cbac26984f",
     "packages/editor-ui/src/palette/preset-menu.test.ts": "fe538855d07d6ff5e68c2a98a9dd376fe0b8a6463f391dae2799e2e9e4695d92",
     "packages/editor-ui/src/palette/preset-menu.ts": "a5f7ead4afc6cd2658fc67ce7f31dcca4093774f7a85e9e3a295da95f143c6d3",
-    "packages/editor-ui/src/pixelation/algorithm-strategy.ts": "f19dd32a671dec2385a957d80d3022231e8c4a6faa93ae9e49c5ca1c44b0fcf6",
-    "packages/editor-ui/src/pixelation/base-controls.tsx": "235c4a6ae2a86fad2fdfd6c947ce4fae7149d95d40af703bb7ac28578a7e7734",
+    "packages/editor-ui/src/pixelation/algorithm-strategy.ts": "0166dc9820c7f7cc7abb743d5965a38551c2f18ac435e7b68edb24bf1e0d474e",
+    "packages/editor-ui/src/pixelation/base-controls.tsx": "09b043910f5e430bc52d0fca2a33df73900abd99a2e656a3f6867c997d5cf1db",
     "packages/editor-ui/src/pixelation/base-labels.test.ts": "9daed5c69550e3336c6f6e2f3fa8cac0ce91d70a528eb90e73138ad18defaf6b",
-    "packages/editor-ui/src/pixelation/base-labels.ts": "0cb0b71fde6484740fd2879719a59819fd6c09e8a25728d05bedf5158df78f18",
-    "packages/editor-ui/src/pixelation/base-panel.tsx": "b48edd234cba4490ad40e789f0b1b7502023e821fda96611108fb6cc33c74f91",
-    "packages/editor-ui/src/pixelation/index.tsx": "c421da3c372236a3a215013fa391d2298989add85b9e5b5e20fd0ed32f4aa6d6",
+    "packages/editor-ui/src/pixelation/base-labels.ts": "b57dcbb4ebfdae36fd9c10fb498a5b3a72105d60c780f837be3646045a4e809e",
+    "packages/editor-ui/src/pixelation/base-panel.tsx": "1fbe2ca51a08a3c0103cd9211d758e505f018584bef2c1ace4dea7798f1d2de2",
+    "packages/editor-ui/src/pixelation/index.tsx": "d526749b530ed5afaa20ab4edadc54e14b769afc74462610278f5c228420ff4d",
     "packages/editor-ui/src/pixelation/palette-control.tsx": "53d68a1d74f1e1752b9a5d365b91781cc608c46ff9fbc421b0908ed27105c9f2",
     "packages/editor-ui/src/pixelation/pixelation.module.css": "a7fc8d1636cdc7181ffb819c97a632f7ae67eb5c58ca6d26767ceba566dd99bb",
     "packages/editor-ui/src/timeline/cel-artwork.ts": "8f3e43c17d957f235fe500d7c135130bbf8c973fa02a9d1bcecfbda8ec148101",
@@ -2463,7 +2463,7 @@
     "packages/ui/src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
     "packages/ui/tsconfig.json": "39f1ea9304624e1f2f25ce3ed5e661f6afbfbc2fac1895408555e921338fcb38",
     "packages/ui/vite.config.ts": "4461c02d22002cacb254e22f7cc6499851e6a2029683e1495457cac8c7eb8368",
-    "pnpm-lock.yaml": "dd6ee17dc6967c4151201aeca3ca406473afcc5af25fa2860d5fcadffb0cec5a",
+    "pnpm-lock.yaml": "254e57d76e04b6fa7e0fefa5cfe915364f6505ce2e891b2d0886aa820f777f3f",
     "scripts/base/screenshot.mjs": "2c0602e865621023a5a3203e7cedce7c95c43ccd986b3a7f58082868c9c981df",
     "scripts/visual-audit/site/README.md": "b952c6ed5f1c2e957e089f51aa239615b0590ef39a88d802695ad435881a3720",
     "scripts/visual-audit/site/audit.mjs": "f9ba7c65d14df16bfb01d6bcae061aad5a83cbba63deac0f3b2027e6bf492545",
@@ -2474,7 +2474,7 @@
     "scripts/visual-audit/site/sources.mjs": "19e78a016dc040ea7ee423018fdab627b358eb07ca0be634355804deae975d59",
     "scripts/visual-audit/tools-startup/scenes.mjs": "e89349826077317c5bd49516bbc56a4d7d219eb554d06bb286580159e672775a"
   },
-  "sourceDigest": "380fd7ed07e173ba0c2f1500b1ada965d129262758c02e4eab573361c4e3dac0",
+  "sourceDigest": "4d6444a8b41aaa2bdac7ded9ed3e20acaa2a2f57c3f9d250a7d4983360739bac",
   "scenes": [
     "about-zh-CN-wide-light",
     "about-zh-CN-compact-light",
@@ -2523,7 +2523,7 @@
   "cases": [
     {
       "id": "about-zh-CN-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-zh-CN-wide-light.png",
       "contract": {
         "id": "about-zh-CN-wide-light",
@@ -2559,7 +2559,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:46.971Z",
+        "capturedAt": "2026-11-30T09:09:49.600Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -2623,7 +2623,7 @@
     },
     {
       "id": "about-features-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-features-zh-CN-compact-dark.png",
       "contract": {
         "id": "about-features-zh-CN-compact-dark",
@@ -2659,7 +2659,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.144Z",
+        "capturedAt": "2026-11-30T09:09:49.761Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2723,7 +2723,7 @@
     },
     {
       "id": "compare-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-zh-CN-compact-dark",
@@ -2759,7 +2759,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.342Z",
+        "capturedAt": "2026-11-30T09:09:49.904Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2823,7 +2823,7 @@
     },
     {
       "id": "compare-aseprite-online-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-aseprite-online-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-aseprite-online-zh-CN-compact-dark",
@@ -2859,7 +2859,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.499Z",
+        "capturedAt": "2026-11-30T09:09:50.044Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2923,7 +2923,7 @@
     },
     {
       "id": "compare-piskel-alternatives-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-piskel-alternatives-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-piskel-alternatives-zh-CN-compact-dark",
@@ -2959,7 +2959,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.642Z",
+        "capturedAt": "2026-11-30T09:09:50.202Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3023,7 +3023,7 @@
     },
     {
       "id": "features-aseprite-projects-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-aseprite-projects-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-aseprite-projects-zh-CN-compact-dark",
@@ -3059,7 +3059,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.802Z",
+        "capturedAt": "2026-11-30T09:09:50.364Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3123,7 +3123,7 @@
     },
     {
       "id": "features-drawing-process-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-drawing-process-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-drawing-process-zh-CN-compact-dark",
@@ -3159,7 +3159,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.941Z",
+        "capturedAt": "2026-11-30T09:09:50.521Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3223,7 +3223,7 @@
     },
     {
       "id": "features-frame-animation-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-frame-animation-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-frame-animation-zh-CN-compact-dark",
@@ -3259,7 +3259,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.100Z",
+        "capturedAt": "2026-11-30T09:09:50.678Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3323,7 +3323,7 @@
     },
     {
       "id": "features-share-artwork-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-share-artwork-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-share-artwork-zh-CN-compact-dark",
@@ -3359,7 +3359,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.257Z",
+        "capturedAt": "2026-11-30T09:09:50.829Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3423,7 +3423,7 @@
     },
     {
       "id": "features-touch-drawing-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-touch-drawing-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-touch-drawing-zh-CN-compact-dark",
@@ -3459,7 +3459,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.417Z",
+        "capturedAt": "2026-11-30T09:09:50.986Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3523,7 +3523,7 @@
     },
     {
       "id": "help-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "help-zh-CN-compact-dark.png",
       "contract": {
         "id": "help-zh-CN-compact-dark",
@@ -3559,7 +3559,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.595Z",
+        "capturedAt": "2026-11-30T09:09:51.160Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3623,7 +3623,7 @@
     },
     {
       "id": "tools-viewer-empty-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-viewer-empty-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-empty-en-wide-light",
@@ -3660,7 +3660,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.808Z",
+        "capturedAt": "2026-11-30T09:09:51.357Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -3724,7 +3724,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
@@ -3761,7 +3761,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:49.015Z",
+        "capturedAt": "2026-11-30T09:09:51.539Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3825,7 +3825,7 @@
     },
     {
       "id": "tools-pixelate-empty-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-pixelate-empty-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-empty-en-wide-light",
@@ -3862,7 +3862,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:49.179Z",
+        "capturedAt": "2026-11-30T09:09:51.717Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -3926,7 +3926,7 @@
     },
     {
       "id": "tools-normal-map-empty-en-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-normal-map-empty-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-empty-en-compact-dark",
@@ -3963,7 +3963,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:49.333Z",
+        "capturedAt": "2026-11-30T09:09:51.871Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4027,7 +4027,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-empty-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-animal-crossing-qr-empty-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-empty-en-wide-light",
@@ -4064,7 +4064,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:49.533Z",
+        "capturedAt": "2026-11-30T09:09:52.036Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4128,7 +4128,7 @@
     },
     {
       "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-fuse-beads-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
@@ -4165,7 +4165,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:49.692Z",
+        "capturedAt": "2026-11-30T09:09:52.227Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4229,7 +4229,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-fix-ai-pixel-art-empty-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
@@ -4266,7 +4266,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:49.837Z",
+        "capturedAt": "2026-11-30T09:09:52.389Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4330,7 +4330,7 @@
     },
     {
       "id": "files-window-tools-pixelate-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "files-window-tools-pixelate-en-wide-light.png",
       "contract": {
         "id": "files-window-tools-pixelate-en-wide-light",
@@ -4373,7 +4373,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:50.117Z",
+        "capturedAt": "2026-11-30T09:09:52.652Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4444,7 +4444,7 @@
     },
     {
       "id": "about-features-en-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-features-en-compact-dark.png",
       "contract": {
         "id": "about-features-en-compact-dark",
@@ -4480,7 +4480,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:50.269Z",
+        "capturedAt": "2026-11-30T09:09:52.799Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4544,7 +4544,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "feature-window-features-draw-pixel-art-zh-CN-compact-dark.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
@@ -4587,7 +4587,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:50.508Z",
+        "capturedAt": "2026-11-30T09:09:53.055Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4658,7 +4658,7 @@
     },
     {
       "id": "site-footer-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "site-footer-zh-CN-compact-dark.png",
       "contract": {
         "id": "site-footer-zh-CN-compact-dark",
@@ -4691,7 +4691,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:50.693Z",
+        "capturedAt": "2026-11-30T09:09:53.213Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4748,7 +4748,7 @@
     },
     {
       "id": "about-zh-CN-compact-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-zh-CN-compact-light.png",
       "contract": {
         "id": "about-zh-CN-compact-light",
@@ -4784,7 +4784,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:46.973Z",
+        "capturedAt": "2026-11-30T09:09:49.593Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4848,7 +4848,7 @@
     },
     {
       "id": "about-how-it-works-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "about-how-it-works-en-wide-light.png",
       "contract": {
         "id": "about-how-it-works-en-wide-light",
@@ -4884,7 +4884,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.167Z",
+        "capturedAt": "2026-11-30T09:09:49.771Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4948,7 +4948,7 @@
     },
     {
       "id": "compare-aseprite-on-ipad-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-aseprite-on-ipad-en-wide-light.png",
       "contract": {
         "id": "compare-aseprite-on-ipad-en-wide-light",
@@ -4984,7 +4984,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.393Z",
+        "capturedAt": "2026-11-30T09:09:49.948Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5048,7 +5048,7 @@
     },
     {
       "id": "compare-fix-ai-pixel-art-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-fix-ai-pixel-art-en-wide-light.png",
       "contract": {
         "id": "compare-fix-ai-pixel-art-en-wide-light",
@@ -5084,7 +5084,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.550Z",
+        "capturedAt": "2026-11-30T09:09:50.117Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5148,7 +5148,7 @@
     },
     {
       "id": "compare-wplace-palette-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "compare-wplace-palette-en-wide-light.png",
       "contract": {
         "id": "compare-wplace-palette-en-wide-light",
@@ -5184,7 +5184,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.700Z",
+        "capturedAt": "2026-11-30T09:09:50.267Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5248,7 +5248,7 @@
     },
     {
       "id": "features-draw-pixel-art-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-draw-pixel-art-en-wide-light.png",
       "contract": {
         "id": "features-draw-pixel-art-en-wide-light",
@@ -5284,7 +5284,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.839Z",
+        "capturedAt": "2026-11-30T09:09:50.416Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5348,7 +5348,7 @@
     },
     {
       "id": "features-export-images-and-animation-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-export-images-and-animation-en-wide-light.png",
       "contract": {
         "id": "features-export-images-and-animation-en-wide-light",
@@ -5384,7 +5384,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:47.973Z",
+        "capturedAt": "2026-11-30T09:09:50.559Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5448,7 +5448,7 @@
     },
     {
       "id": "features-layers-and-colors-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-layers-and-colors-en-wide-light.png",
       "contract": {
         "id": "features-layers-and-colors-en-wide-light",
@@ -5484,7 +5484,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.107Z",
+        "capturedAt": "2026-11-30T09:09:50.715Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5548,7 +5548,7 @@
     },
     {
       "id": "features-tilemaps-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-tilemaps-en-wide-light.png",
       "contract": {
         "id": "features-tilemaps-en-wide-light",
@@ -5584,7 +5584,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.279Z",
+        "capturedAt": "2026-11-30T09:09:50.846Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5648,7 +5648,7 @@
     },
     {
       "id": "features-workspace-layout-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "features-workspace-layout-en-wide-light.png",
       "contract": {
         "id": "features-workspace-layout-en-wide-light",
@@ -5684,7 +5684,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.408Z",
+        "capturedAt": "2026-11-30T09:09:50.994Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5748,7 +5748,7 @@
     },
     {
       "id": "privacy-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "privacy-en-wide-light.png",
       "contract": {
         "id": "privacy-en-wide-light",
@@ -5784,7 +5784,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.537Z",
+        "capturedAt": "2026-11-30T09:09:51.149Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5848,7 +5848,7 @@
     },
     {
       "id": "tools-viewer-loaded-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-viewer-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-loaded-en-wide-light",
@@ -5890,7 +5890,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:48.860Z",
+        "capturedAt": "2026-11-30T09:09:51.432Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5961,7 +5961,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
@@ -6003,7 +6003,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:49.322Z",
+        "capturedAt": "2026-11-30T09:09:51.894Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6074,7 +6074,7 @@
     },
     {
       "id": "tools-pixelate-loaded-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-pixelate-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-loaded-en-wide-light",
@@ -6116,7 +6116,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:53.405Z",
+        "capturedAt": "2026-11-30T09:09:56.029Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6144,7 +6144,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "69e96814e1634a2f2fd15aa5786114f730aeff95b0ad2cc6622fac14dae9777d",
+        "sha256": "021a821df27bffd8d5e29ce62ae4dc553d00c41e99966e47644be7968cedc475",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6187,7 +6187,7 @@
     },
     {
       "id": "tools-normal-map-loaded-en-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-normal-map-loaded-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-loaded-en-compact-dark",
@@ -6229,7 +6229,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:53.862Z",
+        "capturedAt": "2026-11-30T09:09:56.487Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6300,7 +6300,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-loaded-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-animal-crossing-qr-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-loaded-en-wide-light",
@@ -6342,7 +6342,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:54.170Z",
+        "capturedAt": "2026-11-30T09:09:56.810Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6413,7 +6413,7 @@
     },
     {
       "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-fuse-beads-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
@@ -6455,7 +6455,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:54:54.666Z",
+        "capturedAt": "2026-11-30T09:09:57.301Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6526,7 +6526,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "tools-fix-ai-pixel-art-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
@@ -6568,7 +6568,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:55:02.261Z",
+        "capturedAt": "2026-11-30T09:10:02.361Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6596,7 +6596,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "53c98276b343fe794bb939e16bef14e0749e849da6f7ee42718b963b5796bedd",
+        "sha256": "d21c941855776b6894462ca0bfae60a24771bced0e2021d06ec9e9f97f397b12",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6639,7 +6639,7 @@
     },
     {
       "id": "files-window-tools-viewer-zh-CN-wide-dark",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "files-window-tools-viewer-zh-CN-wide-dark.png",
       "contract": {
         "id": "files-window-tools-viewer-zh-CN-wide-dark",
@@ -6682,7 +6682,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:55:02.527Z",
+        "capturedAt": "2026-11-30T09:10:02.609Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6753,7 +6753,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "feature-window-features-draw-pixel-art-en-wide-light.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-en-wide-light",
@@ -6795,7 +6795,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:55:02.751Z",
+        "capturedAt": "2026-11-30T09:10:02.832Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6866,7 +6866,7 @@
     },
     {
       "id": "site-footer-en-wide-light",
-      "runId": "df27cb62-4ef5-403b-9925-71a6bb536bfc",
+      "runId": "6318b84f-8188-48e0-8147-8f5cacef5d75",
       "file": "site-footer-en-wide-light.png",
       "contract": {
         "id": "site-footer-en-wide-light",
@@ -6899,7 +6899,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-11-30T06:55:02.896Z",
+        "capturedAt": "2026-11-30T09:10:02.969Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,

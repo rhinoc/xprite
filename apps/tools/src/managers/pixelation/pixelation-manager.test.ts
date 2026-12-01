@@ -75,7 +75,7 @@ describe("pixelate tool preview", () => {
     expect(manager.getSnapshot().settings.mode).toBe(PixelationMode.Convert);
     manager.dispose();
   });
-  it("opens pixel art on PixelOE + lines too, and calls it restored only with None", async () => {
+  it("opens detected pixel art directly in grid-recovery restore mode without a hidden PixelOE pre-pass", async () => {
     const detectGrid = async () => ({
       width: 4,
       height: 3,
@@ -90,13 +90,13 @@ describe("pixelate tool preview", () => {
     await manager.open(new File([], "art.png"));
     expect(manager.getSnapshot().settings).toMatchObject({
       mode: PixelationMode.RecoverGrid,
-      prepass: OutlinePrepass.PixeloeLines,
+      prepass: OutlinePrepass.None,
       colorPicker: CellColorPicker.TwoStage,
       reduceColors: true,
     });
-    expect(restoresPixels(manager.getSnapshot())).toBe(false);
-    manager.changeSettings({ prepass: OutlinePrepass.None });
     expect(restoresPixels(manager.getSnapshot())).toBe(true);
+    manager.changeSettings({ prepass: OutlinePrepass.PixeloeLines });
+    expect(restoresPixels(manager.getSnapshot())).toBe(false);
     manager.dispose();
   });
   it("keeps the automatic palette for the menu while a preset is loaded at the same settings", async () => {
@@ -221,6 +221,55 @@ describe("pixelate tool preview", () => {
     manager.clear();
     await manager.open(new File([], "c.png"));
     expect(manager.getSnapshot().settings.palette).toBeNull();
+    manager.dispose();
+  });
+  it("caches grid detection per algorithm for the current image and clears it on next open", async () => {
+    const detectGrid = vi.fn(async (_image, algorithm = PixelationAlgorithm.Auto, size) => ({
+      width: size?.width ?? 4,
+      height: size?.height ?? 3,
+      cellWidth: 2,
+      cellHeight: 2,
+      offsetX: 0,
+      offsetY: 0,
+      confidence: 1,
+      reliable: true,
+      algorithm,
+    }));
+    const manager = new PixelationManager({ ...port(), detectGrid: detectGrid as never });
+    await manager.open(new File([], "art.png"));
+    expect(detectGrid).toHaveBeenCalledTimes(1);
+    await manager.changeAlgorithm(PixelationAlgorithm.CustomSize, { width: 4, height: 3 });
+    expect(detectGrid).toHaveBeenCalledTimes(2);
+    // Switching back to Auto reuses the cached detection for the same image.
+    await manager.changeAlgorithm(PixelationAlgorithm.Auto);
+    expect(detectGrid).toHaveBeenCalledTimes(2);
+    // Opening a new file clears the per-image cache.
+    await manager.open(new File([], "art-2.png"));
+    expect(detectGrid).toHaveBeenCalledTimes(3);
+    manager.dispose();
+  });
+  it("skips blocking grid detection on open when detectOnOpen is false and runs it on demand", async () => {
+    const detectGrid = vi.fn(async () => ({
+      width: 4,
+      height: 3,
+      cellWidth: 2,
+      cellHeight: 2,
+      offsetX: 0,
+      offsetY: 0,
+      confidence: 1,
+      reliable: true,
+      algorithm: PixelationAlgorithm.Auto,
+    }));
+    const manager = new PixelationManager(
+      { ...port(), detectGrid: detectGrid as never },
+      { detectOnOpen: false },
+    );
+    await manager.open(new File([], "photo.png"));
+    expect(detectGrid).not.toHaveBeenCalled();
+    expect(manager.getSnapshot().settings.mode).toBe(PixelationMode.Convert);
+    await manager.changeAlgorithm(PixelationAlgorithm.Auto);
+    expect(detectGrid).toHaveBeenCalledTimes(1);
+    expect(manager.getSnapshot().settings.mode).toBe(PixelationMode.RecoverGrid);
     manager.dispose();
   });
 });

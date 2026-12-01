@@ -1,12 +1,34 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-import { resolvePixelationStrategy, strategyCapabilities } from "$/pixelation/algorithm-strategy";
+import {
+  buildStrategyTransition,
+  isGridDetectionMissing,
+  isRealGrid,
+  PixelationStrategy,
+  resolveConvertStrategy,
+  strategyCapabilities,
+  type PixelationWorkMode,
+} from "$/pixelation/algorithm-strategy";
 import {
   PixelationSlot,
   usePixelationBase,
   type PixelationBaseProps,
 } from "$/pixelation/base-controls";
-import { ContentLayout, ContentPadding, Field, FieldLayout, Panel } from "@xprite/ui";
+import { LABELS } from "$/pixelation/base-labels";
+import { PixelationAlgorithm, PixelationMode } from "@xprite/pixelate";
+import {
+  Checkbox,
+  CheckboxMode,
+  CheckboxShape,
+  ContentLayout,
+  ContentPadding,
+  ControlFlow,
+  Field,
+  FieldLayout,
+  Panel,
+  Text,
+  TextVariant,
+} from "@xprite/ui";
 
 import styles from "$/pixelation/pixelation.module.css";
 
@@ -33,12 +55,54 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 export function PixelationBaseControls({
   children,
   ...props
-}: PixelationBaseProps & { children?: ReactNode }) {
-  const base = usePixelationBase(props);
-  const { translate, settings, grid } = props;
-  const strategy = resolvePixelationStrategy(settings, grid);
-  const caps = strategyCapabilities(strategy);
+}: PixelationBaseProps & { children?: ReactNode | ((workMode: PixelationWorkMode) => ReactNode) }) {
+  const { translate, settings, grid, sourceSize, busy = false, onChange, onAlgorithm } = props;
+  const [manualMode, setManualMode] = useState<PixelationWorkMode | null>(null);
+  useEffect(() => {
+    setManualMode(null);
+  }, [sourceSize.width, sourceSize.height]);
+
+  const detectedGrid = isRealGrid(grid);
+  const derivedMode: PixelationWorkMode =
+    settings.mode === PixelationMode.RecoverGrid && (detectedGrid || !settings.autoGrid)
+      ? "fix-pixel-art"
+      : "pixelate";
+  const workMode: PixelationWorkMode = manualMode ?? derivedMode;
+  const isFixMode = workMode === "fix-pixel-art";
+  const convertStrategy = resolveConvertStrategy(settings);
+  const caps = strategyCapabilities(isFixMode ? PixelationStrategy.GridRecovery : convertStrategy);
+  const base = usePixelationBase({
+    ...props,
+    onAlgorithm: (algorithm, size) => {
+      if (
+        manualMode === null &&
+        (algorithm === PixelationAlgorithm.CustomSize || algorithm === PixelationAlgorithm.Resize)
+      ) {
+        setManualMode(workMode);
+      }
+      onAlgorithm(algorithm, size);
+    },
+  });
   const usesStrategy = base[PixelationSlot.Strategy].visible;
+  const outputSize = grid?.reliable
+    ? { width: grid.width, height: grid.height }
+    : { width: settings.targetWidth, height: settings.targetHeight };
+
+  const switchMode = (next: PixelationWorkMode) => {
+    if (next === workMode) return;
+    setManualMode(next);
+    const targetStrategy =
+      next === "fix-pixel-art" ? PixelationStrategy.GridRecovery : convertStrategy;
+    const transition = buildStrategyTransition(targetStrategy, settings, grid, isFixMode);
+    onChange(transition.settings);
+    if (transition.algorithm) {
+      onAlgorithm(
+        transition.algorithm,
+        transition.algorithm === PixelationAlgorithm.CustomSize ? outputSize : undefined,
+      );
+    }
+  };
+
   const field = (slot: PixelationSlot, pixelWidth?: number) => {
     const view = base[slot];
     return view.visible ? (
@@ -54,19 +118,52 @@ export function PixelationBaseControls({
   };
   const bare = (slot: PixelationSlot) =>
     base[slot].visible ? <span key={slot}>{base[slot].render()}</span> : null;
+  const modeOptions: readonly { value: PixelationWorkMode; label: string }[] = [
+    { value: "pixelate", label: translate(LABELS.pixelateMode.text) },
+    { value: "fix-pixel-art", label: translate(LABELS.fixPixelArt.text) },
+  ];
+
   return (
     <div className={styles.controls}>
       <Group title={translate("Pixels")}>
         {usesStrategy ? (
           <>
-            {field(PixelationSlot.Strategy, 136)}
-            {field(PixelationSlot.Width, SIZE_WIDTH)}
-            {field(PixelationSlot.Height, SIZE_WIDTH)}
-            {caps.isGrid && field(PixelationSlot.Algorithm)}
-            {caps.isGrid && field(PixelationSlot.GridSource)}
-            {caps.isGrid && field(PixelationSlot.ColorPicker)}
-            {caps.showLineGuide && field(PixelationSlot.LineGuide)}
-            {caps.showKuwahara && bare(PixelationSlot.Kuwahara)}
+            <ControlFlow style={{ gap: 8, flexWrap: "nowrap" }}>
+              {modeOptions.map((option) => (
+                <Checkbox
+                  key={option.value}
+                  mode={CheckboxMode.Radio}
+                  shape={CheckboxShape.Round}
+                  label={option.label}
+                  checked={workMode === option.value}
+                  disabled={busy}
+                  onCheckedChange={() => switchMode(option.value)}
+                />
+              ))}
+            </ControlFlow>
+            {isFixMode ? (
+              <>
+                {field(PixelationSlot.Algorithm)}
+                {field(PixelationSlot.GridSource)}
+                {field(PixelationSlot.Width, SIZE_WIDTH)}
+                {field(PixelationSlot.Height, SIZE_WIDTH)}
+                {field(PixelationSlot.ColorPicker)}
+                {isGridDetectionMissing(grid, props.algorithm) && !busy && (
+                  <Text
+                    variant={TextVariant.Control}
+                    text={translate(LABELS.noGridDetected.text)}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                {field(PixelationSlot.Strategy, 136)}
+                {field(PixelationSlot.Width, SIZE_WIDTH)}
+                {field(PixelationSlot.Height, SIZE_WIDTH)}
+                {caps.showLineGuide && field(PixelationSlot.LineGuide)}
+                {caps.showKuwahara && bare(PixelationSlot.Kuwahara)}
+              </>
+            )}
           </>
         ) : (
           <>
@@ -94,7 +191,7 @@ export function PixelationBaseControls({
           )}
         </Group>
       )}
-      {children}
+      {typeof children === "function" ? children(workMode) : children}
     </div>
   );
 }

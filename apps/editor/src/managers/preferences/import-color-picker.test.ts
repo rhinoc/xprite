@@ -27,6 +27,11 @@ describe("remembered import picks", () => {
       importLastAction: "pixelate",
     });
     expect([stuckPixelate.importAsk, stuckPixelate.importLastAction]).toEqual([true, "pixelate"]);
+    const fixPixelArt = normalizeFilePreferences({
+      importAsk: false,
+      importLastAction: "fix-pixel-art",
+    });
+    expect([fixPixelArt.importAsk, fixPixelArt.importLastAction]).toEqual([true, "fix-pixel-art"]);
     expect(normalizeFilePreferences({ importDialogChoice: "always-ask" }).importAsk).toBe(true);
   });
   it("gives the session always-import-as-is only when asking is off for originals", () => {
@@ -37,6 +42,7 @@ describe("remembered import picks", () => {
     });
     expect(importPreferenceOf(base)).toEqual({
       choice: "always-ask",
+      action: "pixelate",
       algorithm: "edge-grid",
       colorPicker: "average",
     });

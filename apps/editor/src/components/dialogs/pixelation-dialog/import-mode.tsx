@@ -2,24 +2,52 @@ import { tUi } from "$/i18n";
 import type { ImportAction } from "$/managers/preferences/file-preferences";
 import { Button, ControlFlow, FontRole, type ControlPlacement } from "@xprite/ui";
 
-/** Import choice shared by a still image and a sequence of video frames. */
+export type PixelationDialogMode = ImportAction | "fix-pixel-art";
+
+export function ImportMode(
+  props: {
+    value: PixelationDialogMode;
+    showFixPixelArt: true;
+    disabled?: boolean;
+    onChange(value: PixelationDialogMode): void;
+  } & ControlPlacement,
+): React.ReactElement;
+export function ImportMode(
+  props: {
+    value: ImportAction;
+    showFixPixelArt?: false;
+    disabled?: boolean;
+    onChange(value: ImportAction): void;
+  } & ControlPlacement,
+): React.ReactElement;
+/** Import choice shared by a still image (3 modes) and a sequence of video frames (2 modes). */
 export function ImportMode({
   value,
+  showFixPixelArt = false,
   disabled,
   onChange,
   ...placement
 }: {
-  value: ImportAction;
+  value: PixelationDialogMode;
+  showFixPixelArt?: boolean;
   disabled?: boolean;
-  onChange(value: ImportAction): void;
+  onChange(value: never): void;
 } & ControlPlacement) {
-  const options: readonly { value: ImportAction; label: string }[] = [
-    { value: "pixelate", label: tUi("import.dialog.pixelate") },
-    { value: "import-as-is", label: tUi("import.dialog.import.as.is") },
-  ];
+  const options: readonly { value: PixelationDialogMode; label: string }[] = showFixPixelArt
+    ? [
+        { value: "import-as-is", label: tUi("import.dialog.import.as.is") },
+        { value: "pixelate", label: tUi("import.dialog.pixelate") },
+        { value: "fix-pixel-art", label: tUi("import.dialog.fix.pixel.art") },
+      ]
+    : [
+        { value: "import-as-is", label: tUi("import.dialog.import.as.is") },
+        { value: "pixelate", label: tUi("import.dialog.pixelate") },
+      ];
+  const count = options.length;
   const buttons = options.map((option, index) => {
     const bounds = placement.bounds;
-    const half = bounds ? Math.round(bounds.width / 2) : 0;
+    const start = bounds ? Math.round((bounds.width * index) / count) : 0;
+    const end = bounds ? Math.round((bounds.width * (index + 1)) / count) : 0;
     return (
       <Button
         key={option.value}
@@ -27,14 +55,14 @@ export function ImportMode({
           ? {
               bounds: {
                 ...bounds,
-                x: bounds.x + index * half,
-                width: index ? bounds.width - half : half + 1,
+                x: bounds.x + start,
+                width: index < count - 1 ? end - start + 1 : end - start,
               },
               relativeTo: placement.relativeTo,
             }
           : {
               pixelSize: placement.pixelSize
-                ? { ...placement.pixelSize, width: placement.pixelSize.width / 2 }
+                ? { ...placement.pixelSize, width: placement.pixelSize.width / count }
                 : undefined,
             })}
         text={option.label}
@@ -45,7 +73,8 @@ export function ImportMode({
         font={FontRole.Compact}
         part="buttonset_item_normal"
         hotPart="buttonset_item_hot"
-        onClick={() => onChange(option.value)}
+        selectedPart="buttonset_item_pushed"
+        onClick={() => (onChange as (next: PixelationDialogMode) => void)(option.value)}
       />
     );
   });

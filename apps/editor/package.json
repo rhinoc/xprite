@@ -22,7 +22,7 @@
     "@xprite/growth-content": "workspace:*",
     "@xprite/palette-assets": "workspace:*",
     "@xprite/phase": "^0.1.0",
-    "@xprite/pixelate": "0.2.0",
+    "@xprite/pixelate": "0.2.2",
     "@xprite/site-assets": "workspace:*",
     "@xprite/site-shell": "workspace:*",
     "@xprite/ui": "workspace:*",

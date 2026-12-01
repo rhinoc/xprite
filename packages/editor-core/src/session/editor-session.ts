@@ -157,6 +157,7 @@ export class EditorSession<Source> {
   private previewVersion = 0;
   private algorithmVersion = 0;
   private analyzedAlgorithmVersion = -1;
+  private deferAnalysis = false;
   private gridOptionsCustomized = false;
   private processingOptionsCustomized = false;
   private importSize: PixelationSize | undefined;
@@ -267,6 +268,7 @@ export class EditorSession<Source> {
     ++this.previewVersion;
     ++this.algorithmVersion;
     this.analyzedAlgorithmVersion = -1;
+    this.deferAnalysis = false;
     this.gridOptionsCustomized = false;
     this.processingOptionsCustomized = false;
     this.importSize = undefined;
@@ -694,14 +696,38 @@ export class EditorSession<Source> {
         candidate.recentIdentity ?? null,
         candidate.recentAlias ?? null,
       );
+    const deferPreview = pref?.action === "import-as-is";
+    const deferAnalysis = deferPreview || pref?.action === "pixelate";
+    this.deferAnalysis = deferAnalysis;
     this.candidate = candidate;
+    const initialAlgorithm =
+      pref?.action === "pixelate" ? PixelationAlgorithm.CustomSize : this.importAlgorithm();
+    const initialOptions =
+      pref?.action === "pixelate"
+        ? defaultImportPixelationSettings(
+            candidate.pixels,
+            {
+              reliable: false,
+              confidence: 0,
+              cellWidth: 8,
+              cellHeight: 8,
+              width: Math.max(1, Math.round(candidate.pixels.width / 8)),
+              height: Math.max(1, Math.round(candidate.pixels.height / 8)),
+              offsetX: 0,
+              offsetY: 0,
+            },
+            this.importColorPicker(),
+          )
+        : pref?.action === "fix-pixel-art"
+          ? { ...this.defaultOptions(candidate), mode: PixelationMode.RecoverGrid }
+          : this.defaultOptions(candidate);
     this.publish({
       busy: false,
       replacement: null,
       pendingImport: {
         sourcePalette: candidate.sourcePalette,
         grid: candidate.grid ?? null,
-        algorithm: this.importAlgorithm(),
+        algorithm: initialAlgorithm,
         pixels: candidate.pixels,
         name: candidate.name,
         width: candidate.pixels.width,
@@ -710,12 +736,13 @@ export class EditorSession<Source> {
         frameCount: candidate.project?.timeline.frames.length ?? 1,
         previewFrame: 0,
       },
-      pixelationOptions: this.defaultOptions(candidate),
+      pixelationOptions: initialOptions,
       pixelationPreview: null,
       pixelationPalette: [],
+      pixelationPreviewing: false,
       pixelationError: null,
     });
-    void this.previewPixelation();
+    if (!deferPreview) void this.previewPixelation();
     return SessionOutcome.Pending;
   }
   private askReplacement(intent: Replacement<Source>) {
@@ -820,6 +847,7 @@ export class EditorSession<Source> {
     if (!getAllAlgorithms().includes(algorithm)) return;
     if (
       pending.algorithm === algorithm &&
+      this.analyzedAlgorithmVersion === this.algorithmVersion &&
       this.importSize?.width === size?.width &&
       this.importSize?.height === size?.height &&
       !this.state.pixelationError
@@ -828,6 +856,8 @@ export class EditorSession<Source> {
       return;
     }
     ++this.algorithmVersion;
+    if (algorithm !== PixelationAlgorithm.CustomSize && algorithm !== PixelationAlgorithm.Resize)
+      this.deferAnalysis = false;
     this.gridOptionsCustomized = false;
     this.importSize = size ? { ...size } : undefined;
     this.candidate = { ...candidate, grid: undefined };
@@ -929,7 +959,10 @@ export class EditorSession<Source> {
       generation = this.generation;
     try {
       const pending = this.state.pendingImport;
-      if (pending && this.analyzedAlgorithmVersion !== algorithmVersion) {
+      const skipDeferredAnalysis =
+        this.deferAnalysis && this.state.pixelationOptions.mode === PixelationMode.Convert;
+      if (pending && !skipDeferredAnalysis && this.analyzedAlgorithmVersion !== algorithmVersion) {
+        this.deferAnalysis = false;
         const analysis = await this.analyzeImport(
           candidate,
           pending.algorithm,

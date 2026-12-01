@@ -1,10 +1,14 @@
 export {
   buildStrategyTransition,
+  isGridDetectionMissing,
   isRealGrid,
+  PIXELATION_CONVERT_STRATEGIES,
   PIXELATION_STRATEGIES,
   PixelationStrategy,
+  resolveConvertStrategy,
   resolvePixelationStrategy,
   strategyCapabilities,
+  type PixelationWorkMode,
   type StrategyCapabilities,
   type StrategyTransition,
 } from "$/pixelation/algorithm-strategy";
