@@ -18,7 +18,7 @@ export const SPANISH_ARTICLES = {
     topic: "Edición en el navegador",
   },
   "aseprite-on-ipad": {
-    title: "Aseprite en iPad e iOS: una opción gratis y 3 apps | Xprite",
+    title: "Aseprite en iOS: opciones para iPhone e iPad (sin app) | Xprite",
     description:
       "No hay Aseprite para iPad. Xprite abre y guarda .aseprite gratis en Safari. Pixquare, Resprite y Pixaki Pro suman gestos de Apple Pencil y sincronía con iCloud.",
     summary:
