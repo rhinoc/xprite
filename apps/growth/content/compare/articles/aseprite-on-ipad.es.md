@@ -3,7 +3,7 @@ published: 2026-10-10
 updated: 2026-10-10
 ---
 
-# Aseprite en iPad: una opción gratis y 3 apps comparadas
+# Aseprite en iOS: opciones para iPhone e iPad (sin app)
 
 No existe una versión de Aseprite para iPad. Las descargas [oficiales](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) son solo para Windows, macOS y Ubuntu. Para seguir trabajando en un proyecto `.aseprite` en el iPad, necesitas otro editor que lea ese formato. Hay dos caminos principales:
 
