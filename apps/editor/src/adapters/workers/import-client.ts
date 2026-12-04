@@ -76,7 +76,7 @@ export class ImageImportWorkerClient {
           ? info.cause
           : new Error(info.message || "Image import worker failed");
       },
-      onStartupFailureExhausted: (error) => announceWorkerLoadFailure(error),
+      onStartupFailureExhausted: (error, info) => announceWorkerLoadFailure(error, info),
       onFatalError: (error) => options.onFatalError?.(error),
     });
   }

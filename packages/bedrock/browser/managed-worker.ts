@@ -13,7 +13,11 @@ export const DEFAULT_WORKER_STARTUP_RETRY_DELAY_MS = 1_000;
 export const DEFAULT_WORKER_STARTUP_ATTEMPTS = 2;
 
 export enum WorkerFailureKind {
-  /** Worker construction threw or an opaque error fired before any message was received. */
+  /**
+   * Worker construction threw or an opaque error fired before any message was received. With
+   * `startupScriptErrors`, an error with script details before the first answer also counts
+   * (see {@link WorkerFailureInfo.scriptError}).
+   */
   Startup = "startup",
   /** Non-opaque error event, error after the worker answered, or postMessage failure. */
   Runtime = "runtime",
@@ -52,6 +56,13 @@ export interface WorkerFailureInfo {
   readonly kind: WorkerFailureKind;
   readonly stage: WorkerFailureStage;
   readonly workerAnswered: boolean;
+  /**
+   * A startup failure whose error event carries script details: the script was delivered but
+   * threw before the worker answered, for example because a page-rewriting proxy injected
+   * `importScripts()` into a module worker. Retrying the same script cannot help, and it is not
+   * evidence of an outdated release.
+   */
+  readonly scriptError?: boolean;
   readonly event?: Event;
   readonly cause?: unknown;
   readonly message?: string;
@@ -87,6 +98,8 @@ export function classifyWorkerFailure(input: {
   workerAnswered: boolean;
   event?: Event;
   cause?: unknown;
+  /** Classify an error with script details before the first answer as a startup failure. */
+  startupScriptErrors?: boolean;
 }): WorkerFailureInfo {
   const errEvent = input.event as Partial<ErrorEvent> | undefined;
   const message = typeof errEvent?.message === "string" ? errEvent.message : undefined;
@@ -97,6 +110,7 @@ export function classifyWorkerFailure(input: {
   const cause = errEvent?.error ?? input.cause ?? input.event;
 
   let kind: WorkerFailureKind;
+  let scriptError = false;
   if (input.stage === WorkerFailureStage.Construction) {
     kind = WorkerFailureKind.Startup;
   } else if (
@@ -105,6 +119,15 @@ export function classifyWorkerFailure(input: {
     (!input.event || isOpaqueWorkerError(input.event))
   ) {
     kind = WorkerFailureKind.Startup;
+  } else if (
+    input.stage === WorkerFailureStage.Error &&
+    !input.workerAnswered &&
+    input.startupScriptErrors
+  ) {
+    // The worker answers its own request errors, so an uncaught error before its first answer
+    // means the script never became ready.
+    kind = WorkerFailureKind.Startup;
+    scriptError = true;
   } else if (input.stage === WorkerFailureStage.MessageError) {
     kind = WorkerFailureKind.Deserialization;
   } else if (input.stage === WorkerFailureStage.Timeout) {
@@ -119,6 +142,7 @@ export function classifyWorkerFailure(input: {
     kind,
     stage: input.stage,
     workerAnswered: input.workerAnswered,
+    ...(scriptError ? { scriptError } : {}),
     event: input.event,
     cause,
     message,
@@ -324,6 +348,13 @@ export interface ManagedWorkerClientOptions<
   fallbackOnUnavailable?: boolean;
   /** When `true`, a runtime/deserialization crash detaches the worker and recreates it on the next call. */
   recreateAfterRuntimeFailure?: boolean;
+  /**
+   * Treat an error event with script details that fires before the worker's first answer as a
+   * startup failure (`info.scriptError`) instead of a runtime crash. Use it for workers whose
+   * message handler answers every request error itself, so an uncaught error that early means
+   * the script itself could not run. Such failures are not retried.
+   */
+  startupScriptErrors?: boolean;
   closedError?: () => Error;
   formatError?: (info: WorkerFailureInfo, requestId?: number) => Error;
   onFatalError?: (error: Error, info: WorkerFailureInfo) => void;
@@ -600,6 +631,7 @@ export class ManagedWorkerClient<Request extends { id: number }, Response extend
       workerAnswered: this.workerAnswered,
       event,
       cause,
+      startupScriptErrors: this.options.startupScriptErrors,
     });
     this.detachWorker(worker);
     this.options.onWorkerReset?.(info);
@@ -612,6 +644,7 @@ export class ManagedWorkerClient<Request extends { id: number }, Response extend
       const canScheduleRetry =
         Boolean(this.workerFactory) &&
         this.startupAttempts < this.maxStartupAttempts &&
+        !info.scriptError &&
         !(info.stage === WorkerFailureStage.Construction && !this.retryConstructionFailure);
       if (canScheduleRetry) {
         this.scheduleStartupRetry();
@@ -947,6 +980,13 @@ export interface ManagedWorkerJobOptions<Request, Response, Result> {
   retryDelayMs?: number;
   /** Whether a throwing `workerFactory()` on attempt 1 should be retried. Defaults to `true`. */
   retryConstructionFailure?: boolean;
+  /**
+   * Treat an error event with script details that fires before the worker's first answer as a
+   * startup failure (`info.scriptError`) instead of a runtime crash. Use it for workers whose
+   * message handler answers every request error itself, so an uncaught error that early means
+   * the script itself could not run. Such failures are not retried.
+   */
+  startupScriptErrors?: boolean;
   /** Optional guard checked before retrying after a startup failure (e.g. verifying buffers weren't detached). */
   canRetry?: (info: WorkerFailureInfo) => boolean;
   /** Called once when startup attempts are exhausted. Returning an Error replaces the thrown error. */
@@ -971,6 +1011,7 @@ function runSingleShotAttempt<Request, Response, Result>(
     timeoutMs?: number;
     timeoutError?: () => Error;
     formatError: (info: WorkerFailureInfo) => Error;
+    startupScriptErrors?: boolean;
   },
   onSettled: (usable: boolean) => void,
 ): { result: Promise<Result>; cancel(): void } {
@@ -1041,6 +1082,7 @@ function runSingleShotAttempt<Request, Response, Result>(
           workerAnswered: answered,
           event,
           cause: event,
+          startupScriptErrors: options.startupScriptErrors,
         });
         fail(new SingleShotFailure(info, options.formatError(info)));
       },
@@ -1140,6 +1182,7 @@ export async function runManagedWorkerJob<Request, Response, Result>(
           timeoutMs: options.timeoutMs,
           timeoutError: options.timeoutError,
           formatError,
+          startupScriptErrors: options.startupScriptErrors,
         },
         () => worker.terminate?.(),
       );
@@ -1149,7 +1192,9 @@ export async function runManagedWorkerJob<Request, Response, Result>(
       if (reason.info.kind !== WorkerFailureKind.Startup) throw reason.error;
       lastStartupFailure = reason;
       const canRetry =
-        attempt < maxAttempts && (options.canRetry ? options.canRetry(reason.info) : true);
+        attempt < maxAttempts &&
+        !reason.info.scriptError &&
+        (options.canRetry ? options.canRetry(reason.info) : true);
       if (canRetry) {
         await waitForWorkerRetry(retryDelayMs, options.signal);
         continue;
