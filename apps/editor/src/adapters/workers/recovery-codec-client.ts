@@ -91,6 +91,8 @@ export class RecoveryCodecClient {
       retryConstructionFailure: false,
       fallbackOnUnavailable: true,
       recreateAfterRuntimeFailure: true,
+      // The worker answers its own codec errors; an earlier uncaught error means it cannot run.
+      startupScriptErrors: true,
       closedError: () => new Error("Recovery codec client is closed"),
       formatError: (info) =>
         info.kind === WorkerFailureKind.Startup
@@ -99,7 +101,7 @@ export class RecoveryCodecClient {
       onWorkerReset: () => {
         this.snapshotDelta.clear();
       },
-      onStartupFailureExhausted: (error) => announceWorkerLoadFailure(error),
+      onStartupFailureExhausted: (error, info) => announceWorkerLoadFailure(error, info),
       onFatalError: (error) => options.onFatalError?.(error),
     });
   }

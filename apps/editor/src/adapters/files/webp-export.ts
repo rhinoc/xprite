@@ -75,7 +75,7 @@ export function createBrowserWebpExportPort(
             return new Error(tUi("ui.webp.export.output.unreadable"));
           return new Error(info.message || tUi("ui.webp.export.worker.failed"));
         },
-        onStartupFailureExhausted: (error) => announceWorkerLoadFailure(error),
+        onStartupFailureExhausted: (error, info) => announceWorkerLoadFailure(error, info),
         buildRequest: () => {
           const transfer = new Set<ArrayBuffer>();
           const images: WebpWorkerFrame[] = frames.map((frame) => {
