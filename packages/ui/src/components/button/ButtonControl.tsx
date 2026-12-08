@@ -7,6 +7,7 @@ import { useTheme } from "$/base/theme/theme-context";
 import type { AtlasPartName } from "$/base/theme/theme-part";
 import { FontRole } from "$/base/theme/theme-types";
 import { cn } from "$/base/utils/cn";
+import { matchesFocusVisible } from "$/base/utils/matches-selector";
 import { ButtonContent } from "$/components/button/content/ButtonContent";
 import { ButtonAppearance, ButtonVariant, type ButtonProps } from "$/components/button/types";
 import { buttonVariants } from "$/components/button/variants";
@@ -331,7 +332,7 @@ export const ButtonControl = React.forwardRef<HTMLButtonElement, ButtonControlPr
         }}
         onFocus={(event) => {
           setFocused(
-            focusRing === FocusRingBehavior.Always || event.currentTarget.matches(":focus-visible"),
+            focusRing === FocusRingBehavior.Always || matchesFocusVisible(event.currentTarget),
           );
           onFocus?.(event);
         }}

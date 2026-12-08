@@ -38,6 +38,7 @@ import {
 } from "$/base/utils/dom-geometry";
 import { markFieldKey } from "$/base/utils/field-key";
 import { isImeKeyboardEvent } from "$/base/utils/is-ime-keyboard-event";
+import { matchesFocusVisible } from "$/base/utils/matches-selector";
 import { UINT8_MAX } from "$/base/utils/numeric-constants";
 import { surfaceLayout, DEFAULT_SURFACE_VIEWPORT } from "$/components/canvas-surface";
 import { RASTER_SCALE } from "$/components/canvas-surface/metrics";
@@ -893,7 +894,7 @@ export function Input({
         onFocus={(e) => {
           syncNativeInputScale(e.currentTarget);
           setFocused(
-            focusRing === FocusRingBehavior.Always || e.currentTarget.matches(":focus-visible"),
+            focusRing === FocusRingBehavior.Always || matchesFocusVisible(e.currentTarget),
           );
           if (selectOnFocus) e.currentTarget.select();
           updateSelection(e.currentTarget);

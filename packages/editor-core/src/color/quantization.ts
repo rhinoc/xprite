@@ -43,6 +43,19 @@ const BRANCHES = 16;
 const EXACT_LIMIT = 256;
 const HISTOGRAM_BITS = [5, 6, 5, 5] as const;
 const BLACK: Rgba = [0, 0, 0, UINT8_MAX];
+
+/** Copy iterable values into a new array without spread, which overflows the call stack on large inputs in Safari/iOS. */
+function listFrom<T>(values: Iterable<T>): T[] {
+  const list: T[] = [];
+  for (const value of values) list.push(value);
+  return list;
+}
+
+/** Append every item without `push(...items)`, which has the same stack limit. */
+function appendAll<T>(target: T[], items: readonly T[]): void {
+  for (const item of items) target.push(item);
+}
+
 interface Accumulator {
   sum: number[];
   count: number;
@@ -104,7 +117,7 @@ function octree(
     let done = false;
     while (true) {
       if (leaves.length + pending.length <= limit) {
-        leaves.push(...pending.reverse());
+        appendAll(leaves, pending.reverse());
         pending = [];
         done = true;
         break;
@@ -113,7 +126,7 @@ function octree(
         if (pending.length <= BRANCHES && limit < BRANCHES) {
           pending.sort((a, b) => b.count - a.count);
           while (pending.length > limit) add(pending[pending.length - 2]!, pending.pop()!);
-          leaves.push(...pending);
+          appendAll(leaves, pending);
           pending = [];
           done = true;
         }
@@ -134,7 +147,7 @@ function octree(
       pending.push(parent);
     }
     if (done) break;
-    leaves.push(...pending.reverse());
+    appendAll(leaves, pending.reverse());
     pending = [];
   }
   return leaves.map(mean);
@@ -293,7 +306,7 @@ export function quantizePalette(
     }
   if (algorithm !== PaletteQuantizationAlgorithm.Rgb5a3) {
     const mask = maskIndex >= 0;
-    const result = octree([...colors.values()], Math.max(0, count - Number(mask)), 7);
+    const result = octree(listFrom(colors.values()), Math.max(0, count - Number(mask)), 7);
     return mask
       ? [
           [
@@ -312,7 +325,7 @@ export function quantizePalette(
   const available = count - Number(mask);
   let result: Rgba[];
   if (colors.size <= EXACT_LIMIT && colors.size <= available)
-    result = [...colors.values()].map((sample) => sample.color);
+    result = listFrom(colors.values()).map((sample) => sample.color);
   else {
     const histogram = new Map<string, HistogramPoint>();
     for (const sample of colors.values()) {
@@ -324,7 +337,7 @@ export function quantizePalette(
       if (point) point.count += sample.count;
       else histogram.set(key, { channels, count: sample.count });
     }
-    result = medianCut([...histogram.values()], available);
+    result = medianCut(listFrom(histogram.values()), available);
   }
   if (mask) {
     if (maskIndex <= result.length)

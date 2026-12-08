@@ -88,4 +88,30 @@ describe("palette workflow state", () => {
     expect(editor.getSnapshot().palette).toEqual(colors);
     expect(editor.getSnapshot().dirty).toBe(false);
   });
+
+  it("quantizes tens of thousands of unique colors without overflowing the call stack", () => {
+    // iOS/Safari throw RangeError on push(...hugeArray) / [...hugeIterable] well below Node's limit.
+    const width = 256;
+    const height = 128;
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const at = (y * width + x) * 4;
+        data[at] = x & 255;
+        data[at + 1] = y & 255;
+        data[at + 2] = (x + y) & 255;
+        data[at + 3] = 255;
+      }
+    }
+    const frame = { width, height, data };
+    for (const algorithm of [
+      PaletteQuantizationAlgorithm.Default,
+      PaletteQuantizationAlgorithm.Octree,
+      PaletteQuantizationAlgorithm.Rgb5a3,
+    ]) {
+      const palette = quantizePalette([frame], 256, true, algorithm);
+      expect(palette.length).toBeGreaterThan(0);
+      expect(palette.length).toBeLessThanOrEqual(256);
+    }
+  });
 });

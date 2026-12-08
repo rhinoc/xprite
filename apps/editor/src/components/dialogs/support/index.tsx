@@ -34,7 +34,7 @@ import {
 } from "@xprite/ui";
 import { RASTER_SCALE } from "@xprite/ui/canvas";
 import { measurePopoverAnchor } from "@xprite/ui/popover";
-import { useElementSize } from "@xprite/ui/utils";
+import { matchesFocusVisible, useElementSize } from "@xprite/ui/utils";
 
 import styles from "$/components/dialogs/support/support.module.css";
 
@@ -174,7 +174,7 @@ export function SupportDialog({
             pointer.current = { type: event.pointerType, wasOpen: disclosure.open };
           }}
           onFocus={(event) => {
-            if (event.currentTarget.matches(":focus-visible")) disclosure.focus();
+            if (matchesFocusVisible(event.currentTarget)) disclosure.focus();
           }}
           onBlur={() => disclosure.blur()}
           onClick={() => {

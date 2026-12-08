@@ -244,7 +244,7 @@ function toArrayBufferBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
 async function inflatePng(bytes: Uint8Array, expected: number): Promise<Uint8Array> {
   const stream = new Blob([toArrayBufferBytes(bytes)])
     .stream()
-    .pipeThrough(new DecompressionStream("deflate"));
+    .pipeThrough(new globalThis.DecompressionStream("deflate"));
   const reader = stream.getReader();
   const output = new Uint8Array(expected);
   let offset = 0;
@@ -273,7 +273,7 @@ async function decodePngSource(source: PngSource): Promise<RgbaImageData> {
   }
   const stream = new Blob([toArrayBufferBytes(source.compressed)])
     .stream()
-    .pipeThrough(new DecompressionStream("deflate"));
+    .pipeThrough(new globalThis.DecompressionStream("deflate"));
   const reader = stream.getReader();
   try {
     for (;;) {
@@ -302,8 +302,12 @@ export async function decodeImageBlob(
     if (header.length < PNG_HEADER_BYTES) throw new Error("Incomplete PNG header.");
     const view = new DataView(header.buffer);
     assertImageDimensions(view.getUint32(16), view.getUint32(20), options);
-    const source = readPng(new Uint8Array(await blob.arrayBuffer()))!;
-    return decodePngSource(source);
+    // Exact PNG inflate needs DecompressionStream; Safari < 16.0 (and some WebViews) lack it.
+    // Fall through to the bitmap/canvas path so the file still opens.
+    if (typeof globalThis.DecompressionStream === "function") {
+      const source = readPng(new Uint8Array(await blob.arrayBuffer()))!;
+      return decodePngSource(source);
+    }
   }
   const bitmapDecoder = globalThis.createImageBitmap;
   let bitmapError: unknown;
