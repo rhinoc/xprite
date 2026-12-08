@@ -35,97 +35,342 @@ export function toolFaqEntries(copy: ToolSeoCopy) {
 const VIEWER_SEO_COPY: ToolSeoCopySet = {
   [PublicLanguage.English]: {
     introduction: [
-      "Turning a photo into pixel art? Use the free ",
+      "Free Aseprite file viewer online: open .ase and .aseprite files in your browser with no install or upload, inspect layers, frames, and animation tags, and export PNG or GIF. Want to edit the sprite? ",
+      { label: "Edit .aseprite files in Xprite", href: "/" },
+      ", compare ",
+      { label: "Aseprite online editors", href: "/compare/aseprite-online/" },
+      ", or see ",
+      { label: "Aseprite on iPad", href: "/compare/aseprite-on-ipad/" },
+      ". Turning a photo into pixel art? Use the free ",
       { label: "image to pixel art converter", href: "/tools/pixelate/" },
-      "—no upload—then Edit more in Xprite. Need a GIF as a sprite sheet? Use the free ",
+      "—no upload—or pack a GIF with the ",
       {
         label: "GIF to sprite sheet converter",
         href: "/tools/gif-to-sprite-sheet/",
       },
-      "—no upload.",
+      ".",
     ],
-    questions: [],
+    questions: [
+      {
+        question: "How do I open an .aseprite or .ase file online?",
+        answer: [
+          "Drop or open any .ase or .aseprite file directly in your browser—no Aseprite install or account required. Preview layers, frames, and animation tags right away.",
+        ],
+      },
+      {
+        question: "Are my Aseprite files uploaded to a server?",
+        answer: [
+          "No. Everything runs locally on your device. Your .ase and .aseprite files stay in your browser and are never uploaded.",
+        ],
+      },
+      {
+        question: "Can I convert .aseprite to PNG or GIF?",
+        answer: [
+          "Yes. Toggle layer visibility, pick a frame or animation tag, and export the current frame as PNG or an animated GIF at the original canvas size.",
+        ],
+      },
+      {
+        question: "Can I edit the .aseprite file after previewing it?",
+        answer: [
+          "Yes. Click Edit in Xprite to open the original .aseprite project with its layers, frames, and tags in the ",
+          { label: "free online pixel art editor", href: "/" },
+          ", or compare options in ",
+          { label: "Aseprite online editors", href: "/compare/aseprite-online/" },
+          ".",
+        ],
+      },
+    ],
   },
   [PublicLanguage.SimplifiedChinese]: {
     introduction: [
-      "想把照片转成像素画？使用免费的",
+      "免费的 Aseprite 文件在线查看器：无需安装或上传，在浏览器直接打开 .ase 和 .aseprite 工程，预览图层、帧和动画标签，并导出 PNG 或 GIF。需要继续修改？点",
+      { label: "在 Xprite 中编辑", href: "/" },
+      "，或查看",
+      { label: "Aseprite 在线版对比", href: "/zh-CN/compare/aseprite-online/" },
+      "与 ",
+      { label: "iPad 用 Aseprite 方案", href: "/zh-CN/compare/aseprite-on-ipad/" },
+      "。想把照片转成像素画？使用免费的",
       { label: "图片转像素画工具", href: "/zh-CN/tools/pixelate/" },
-      "——无需上传——然后在 Xprite 中继续编辑。需要把 GIF 变成精灵表？使用免费的",
+      "——无需上传——或用",
       { label: "GIF 转精灵表工具", href: "/zh-CN/tools/gif-to-sprite-sheet/" },
-      "——无需上传。",
+      "导出精灵表。",
     ],
-    questions: [],
+    questions: [
+      {
+        question: "怎么在线打开 .aseprite 或 .ase 文件？",
+        answer: [
+          "直接把 .ase 或 .aseprite 文件拖进浏览器，或点击打开文件即可预览图层、帧和动画标签，不用安装 Aseprite，也不用注册账号。",
+        ],
+      },
+      {
+        question: "Aseprite 文件会上传到服务器吗？",
+        answer: [
+          "不会。所有解析与导出都在你的设备本地完成，.ase 和 .aseprite 文件不会离开浏览器。",
+        ],
+      },
+      {
+        question: "可以把 .aseprite 导出成 PNG 或 GIF 吗？",
+        answer: [
+          "可以。你可以开关图层显隐、选择单帧或动画标签，然后按原画布尺寸导出当前帧 PNG 或 GIF 动图。",
+        ],
+      },
+      {
+        question: "预览之后还能继续编辑 .aseprite 文件吗？",
+        answer: [
+          "可以。点击「在 Xprite 中编辑」会在",
+          { label: "免费在线像素画编辑器", href: "/" },
+          "里打开原始工程并保留图层、帧和标签；也可查看",
+          { label: "Aseprite 在线版对比", href: "/zh-CN/compare/aseprite-online/" },
+          "。",
+        ],
+      },
+    ],
   },
   [PublicLanguage.Japanese]: {
     introduction: [
-      "写真をドット絵に変えたい場合は、無料の",
-      { label: "画像からドット絵への変換ツール", href: "/ja/tools/pixelate/" },
-      "（アップロード不要）を使い、Xprite で続けて編集できます。GIF をスプライトシートにしたい場合は、無料の",
+      "無料の Aseprite ファイルビューアー（オンライン）：インストール・アップロード不要でブラウザから .ase・.aseprite を開き、レイヤー・フレーム・タグを確認して PNG や GIF で書き出せます。編集を続けるには ",
+      { label: "Xprite で編集", href: "/" },
+      " を開くか、",
+      { label: "Aseprite オンライン比較", href: "/ja/compare/aseprite-online/" },
+      " や ",
+      { label: "iPad で Aseprite", href: "/ja/compare/aseprite-on-ipad/" },
+      " をご覧ください。写真をピクセル化したい場合は無料の",
+      { label: "画像 ピクセル化・ドット絵変換ツール", href: "/ja/tools/pixelate/" },
+      "、GIF をスプライトシートにしたい場合は",
       {
         label: "GIF からスプライトシートへの変換ツール",
         href: "/ja/tools/gif-to-sprite-sheet/",
       },
-      "（アップロード不要）をご利用ください。",
+      "をご利用ください。",
     ],
-    questions: [],
+    questions: [
+      {
+        question: ".aseprite や .ase ファイルをオンラインで開く方法は？",
+        answer: [
+          ".ase または .aseprite ファイルをブラウザにドロップするかファイル選択で開くだけです。Aseprite のインストールやアカウントなしで、レイヤー・フレーム・タグをすぐ確認できます。",
+        ],
+      },
+      {
+        question: "Aseprite ファイルはサーバーにアップロードされますか？",
+        answer: [
+          "いいえ。読み込みも書き出しもすべてお使いの端末内で処理され、ファイルがサーバーに送信されることはありません。",
+        ],
+      },
+      {
+        question: ".aseprite を PNG や GIF に変換できますか？",
+        answer: [
+          "はい。レイヤーの表示・非表示を切り替え、フレームやアニメーションタグを選んで元のキャンバスサイズで PNG または GIF を書き出せます。",
+        ],
+      },
+      {
+        question: "プレビュー後に .aseprite をそのまま編集できますか？",
+        answer: [
+          "はい。「Xprite で編集」をクリックすると、レイヤー・フレーム・タグを保ったまま",
+          { label: "無料のオンラインドット絵エディター", href: "/" },
+          "で開けます。詳しくは ",
+          { label: "Aseprite オンライン比較", href: "/ja/compare/aseprite-online/" },
+          " をご覧ください。",
+        ],
+      },
+    ],
   },
   [PublicLanguage.Korean]: {
     introduction: [
-      "사진을 픽셀 아트로 바꾸고 싶다면 무료 ",
-      { label: "이미지 픽셀 아트 변환기", href: "/ko/tools/pixelate/" },
-      "(업로드 불필요)로 변환한 뒤 Xprite에서 이어서 편집하세요. GIF를 스프라이트 시트로 만들고 싶다면 무료 ",
+      "무료 온라인 Aseprite 파일 뷰어: 설치나 업로드 없이 브라우저에서 .ase·.aseprite 파일을 열어 레이어, 프레임, 애니메이션 태그를 확인하고 PNG나 GIF로 내보내세요. 이어서 수정하려면 ",
+      { label: "Xprite에서 편집", href: "/" },
+      "을 열거나 ",
+      { label: "에이스프라이트 온라인 비교", href: "/ko/compare/aseprite-online/" },
+      ", ",
+      { label: "아이패드 Aseprite 비교", href: "/ko/compare/aseprite-on-ipad/" },
+      "를 참고하세요. 사진을 도트로 바꾸려면 무료 ",
+      { label: "이미지 도트 변환·픽셀화 도구", href: "/ko/tools/pixelate/" },
+      "를, GIF를 스프라이트 시트로 만들려면 ",
       {
         label: "GIF 스프라이트 시트 변환기",
         href: "/ko/tools/gif-to-sprite-sheet/",
       },
-      "(업로드 불필요)를 이용하세요.",
+      "를 이용하세요.",
     ],
-    questions: [],
+    questions: [
+      {
+        question: ".aseprite 또는 .ase 파일을 온라인에서 어떻게 여나요?",
+        answer: [
+          ".ase나 .aseprite 파일을 브라우저에 끌어 놓거나 파일 열기로 선택하세요. Aseprite 설치나 가입 없이 레이어, 프레임, 태그를 바로 미리 볼 수 있습니다.",
+        ],
+      },
+      {
+        question: "Aseprite 파일이 서버에 업로드되나요?",
+        answer: [
+          "아니요. 모든 처리와 내보내기는 기기 안에서 로컬로 이루어지며 파일이 서버로 전송되지 않습니다.",
+        ],
+      },
+      {
+        question: ".aseprite를 PNG나 GIF로 변환할 수 있나요?",
+        answer: [
+          "네. 레이어 표시 여부를 켜고 끄고 프레임이나 애니메이션 태그를 골라 원본 캔버스 크기의 PNG 또는 GIF로 내보낼 수 있습니다.",
+        ],
+      },
+      {
+        question: "미리 보기 뒤에 .aseprite 파일을 계속 편집할 수 있나요?",
+        answer: [
+          "네. Xprite에서 편집을 누르면 레이어, 프레임, 태그를 유지한 채 ",
+          { label: "무료 온라인 도트 에디터", href: "/" },
+          "에서 바로 열립니다. 브라우저 대안 비교는 ",
+          { label: "에이스프라이트 온라인 비교", href: "/ko/compare/aseprite-online/" },
+          "에서 확인하세요.",
+        ],
+      },
+    ],
   },
   [PublicLanguage.Russian]: {
     introduction: [
-      "Хотите превратить фото в пиксель-арт? Используйте бесплатный ",
+      "Бесплатный онлайн-просмотрщик файлов Aseprite: открывайте .ase и .aseprite в браузере без установки и загрузки на сервер, смотрите слои, кадры и метки, экспортируйте PNG или GIF. Нужно отредактировать спрайт? ",
+      { label: "Откройте в редакторе Xprite", href: "/" },
+      ", сравните ",
+      { label: "Aseprite онлайн", href: "/ru/compare/aseprite-online/" },
+      " или посмотрите ",
+      { label: "Aseprite на iPad", href: "/ru/compare/aseprite-on-ipad/" },
+      ". Хотите превратить фото в пиксель-арт? Используйте бесплатный ",
       {
         label: "конвертер изображения в пиксель-арт",
         href: "/ru/tools/pixelate/",
       },
-      " — без загрузки — и продолжите в Xprite. Нужен спрайт-лист из GIF? Используйте бесплатный ",
+      " или ",
       {
         label: "конвертер GIF в спрайт-лист",
         href: "/ru/tools/gif-to-sprite-sheet/",
       },
-      " — без загрузки.",
+      ".",
     ],
-    questions: [],
+    questions: [
+      {
+        question: "Как открыть файл .aseprite или .ase онлайн?",
+        answer: [
+          "Перетащите файл .ase или .aseprite в браузер или выберите его через «Открыть файл». Просматривайте слои, кадры и метки без установки Aseprite и без регистрации.",
+        ],
+      },
+      {
+        question: "Загружаются ли файлы Aseprite на сервер?",
+        answer: [
+          "Нет. Вся обработка и экспорт выполняются локально на вашем устройстве — файлы .ase и .aseprite не покидают браузер.",
+        ],
+      },
+      {
+        question: "Можно ли конвертировать .aseprite в PNG или GIF?",
+        answer: [
+          "Да. Переключайте видимость слоёв, выбирайте кадр или метку анимации и экспортируйте текущий кадр в PNG или анимацию в GIF в исходном размере холста.",
+        ],
+      },
+      {
+        question: "Можно ли отредактировать .aseprite после просмотра?",
+        answer: [
+          "Да. Нажмите «Редактировать в Xprite», чтобы открыть исходный проект со слоями, кадрами и метками в ",
+          { label: "бесплатном онлайн-редакторе пиксель-арта", href: "/" },
+          ", или посмотрите обзор ",
+          { label: "Aseprite онлайн", href: "/ru/compare/aseprite-online/" },
+          ".",
+        ],
+      },
+    ],
   },
   [PublicLanguage.BrazilianPortuguese]: {
     introduction: [
-      "Quer transformar uma foto em pixel art? Use o ",
+      "Visualizador de arquivos Aseprite online grátis: abra .ase e .aseprite no navegador sem instalar nem fazer upload, inspecione camadas, quadros e tags e exporte PNG ou GIF. Quer editar o sprite? ",
+      { label: "Edite no Xprite", href: "/" },
+      ", compare ",
+      { label: "Aseprite online", href: "/pt-BR/compare/aseprite-online/" },
+      " ou veja ",
+      { label: "Aseprite no iPad", href: "/pt-BR/compare/aseprite-on-ipad/" },
+      ". Quer transformar uma foto em pixel art? Use o ",
       {
         label: "conversor de imagem para pixel art",
         href: "/pt-BR/tools/pixelate/",
       },
-      " gratuito — sem upload — e continue no Xprite. Precisa de um GIF como sprite sheet? Use o ",
+      " gratuito ou o ",
       {
         label: "conversor de GIF para sprite sheet",
         href: "/pt-BR/tools/gif-to-sprite-sheet/",
       },
-      " gratuito — sem upload.",
+      ".",
     ],
-    questions: [],
+    questions: [
+      {
+        question: "Como abrir um arquivo .aseprite ou .ase online?",
+        answer: [
+          "Arraste ou abra qualquer arquivo .ase ou .aseprite direto no navegador, sem instalar o Aseprite nem criar conta. Veja camadas, quadros e tags na hora.",
+        ],
+      },
+      {
+        question: "Meus arquivos Aseprite são enviados para um servidor?",
+        answer: [
+          "Não. Todo o processamento acontece localmente no seu dispositivo. Seus arquivos .ase e .aseprite nunca saem do navegador.",
+        ],
+      },
+      {
+        question: "Posso converter .aseprite para PNG ou GIF?",
+        answer: [
+          "Sim. Alterne a visibilidade das camadas, escolha um quadro ou uma tag de animação e exporte o quadro atual em PNG ou um GIF animado no tamanho original.",
+        ],
+      },
+      {
+        question: "Posso editar o arquivo .aseprite depois de visualizar?",
+        answer: [
+          "Sim. Clique em Editar no Xprite para abrir o projeto original com camadas, quadros e tags no ",
+          { label: "editor de pixel art online grátis", href: "/" },
+          ", ou compare opções em ",
+          { label: "Aseprite online", href: "/pt-BR/compare/aseprite-online/" },
+          ".",
+        ],
+      },
+    ],
   },
   [PublicLanguage.Spanish]: {
     introduction: [
-      "¿Quieres convertir una foto en pixel art? Usa el ",
+      "Visor de archivos Aseprite online gratis: abre .ase y .aseprite en el navegador sin instalar ni subir nada, revisa capas, cuadros y etiquetas y exporta PNG o GIF. ¿Quieres editar el sprite? ",
+      { label: "Edita en Xprite", href: "/" },
+      ", compara ",
+      { label: "Aseprite online", href: "/es/compare/aseprite-online/" },
+      " o consulta ",
+      { label: "Aseprite en iPad", href: "/es/compare/aseprite-on-ipad/" },
+      ". ¿Quieres convertir una foto en pixel art? Usa el ",
       { label: "conversor de imagen a pixel art", href: "/es/tools/pixelate/" },
-      " gratis — sin subir nada — y sigue en Xprite. ¿Necesitas un GIF como hoja de sprites? Usa el ",
+      " gratis o el ",
       {
         label: "conversor de GIF a hoja de sprites",
         href: "/es/tools/gif-to-sprite-sheet/",
       },
-      " gratis — sin subir nada.",
+      ".",
     ],
-    questions: [],
+    questions: [
+      {
+        question: "¿Cómo abro un archivo .aseprite o .ase online?",
+        answer: [
+          "Arrastra o abre cualquier archivo .ase o .aseprite en tu navegador, sin instalar Aseprite ni crear cuenta. Previsualiza capas, cuadros y etiquetas al instante.",
+        ],
+      },
+      {
+        question: "¿Se suben mis archivos Aseprite a un servidor?",
+        answer: [
+          "No. Todo se procesa localmente en tu dispositivo. Tus archivos .ase y .aseprite nunca salen del navegador.",
+        ],
+      },
+      {
+        question: "¿Puedo convertir .aseprite a PNG o GIF?",
+        answer: [
+          "Sí. Oculta o muestra capas, elige un cuadro o una etiqueta de animación y exporta el cuadro actual como PNG o un GIF animado al tamaño original.",
+        ],
+      },
+      {
+        question: "¿Puedo editar el archivo .aseprite después de verlo?",
+        answer: [
+          "Sí. Haz clic en Editar en Xprite para abrir el proyecto original con capas, cuadros y etiquetas en el ",
+          { label: "editor de pixel art online gratis", href: "/" },
+          ", o compara opciones en ",
+          { label: "Aseprite online", href: "/es/compare/aseprite-online/" },
+          ".",
+        ],
+      },
+    ],
   },
 };
 
@@ -230,7 +475,7 @@ const PIXELATE_SEO_COPY: ToolSeoCopySet = {
   },
   [PublicLanguage.Japanese]: {
     introduction: [
-      "無料の画像からドット絵への変換ツール——写真やイラストをドット絵に変え、アップロード不要で、Xprite で続けて編集できます。すでにソフトまたはグリッドのずれた AI ドット絵がある場合は、「グリッドを復元」で",
+      "無料の画像 ピクセル化・ドット絵変換ツール——写真やイラストをブラウザ上でピクセル化してドット絵に変換、アップロード不要で PNG 保存や Xprite での続きの編集ができます。すでにソフトまたはグリッドのずれた AI ドット絵がある場合は、「グリッドを復元」で",
       {
         label: "グリッドのずれた AI ドット絵を修正",
         href: "/ja/tools/fix-ai-pixel-art/",
@@ -249,9 +494,9 @@ const PIXELATE_SEO_COPY: ToolSeoCopySet = {
     ],
     questions: [
       {
-        question: "画像からドット絵への変換ツールは無料ですか？",
+        question: "画像のピクセル化・ドット絵変換ツールは無料ですか？",
         answer: [
-          "はい。無料で、アカウントも透かしもありません。ツールを開いてブラウザで変換できます。",
+          "はい。無料で、アカウントも透かしもありません。ツールを開いてブラウザで画像をピクセル化・ドット絵変換できます。",
         ],
       },
       {
@@ -261,9 +506,9 @@ const PIXELATE_SEO_COPY: ToolSeoCopySet = {
         ],
       },
       {
-        question: "写真をドット絵に変えられますか？",
+        question: "写真をピクセル化してドット絵に変えられますか？",
         answer: [
-          "はい。それが「画像を変換」です。サイズ、方法、色数、パレットを選び、書き出す前にプレビューで確認できます。",
+          "はい。それが「画像を変換」です。サイズ、方式、色数、パレットを選び、ピクセル化した結果をプレビューで確認してから書き出せます。",
         ],
       },
       {
@@ -275,7 +520,7 @@ const PIXELATE_SEO_COPY: ToolSeoCopySet = {
       {
         question: "「AI ドット絵を修正」との違いは何ですか？",
         answer: [
-          "普通の写真やイラストをドット絵にしたい場合はこの変換ツールを使います。入力がすでにソフトまたはグリッドのずれた AI「ドット絵」で、実際のピクセルグリッドが必要な場合は",
+          "普通の写真やイラストをピクセル化してドット絵にしたい場合はこの変換ツールを使います。入力がすでにソフトまたはグリッドのずれた AI「ドット絵」で、実際のピクセルグリッドが必要な場合は",
           { label: "AI ドット絵を修正", href: "/ja/tools/fix-ai-pixel-art/" },
           "（グリッドを復元）をご利用ください。",
         ],
@@ -284,7 +529,7 @@ const PIXELATE_SEO_COPY: ToolSeoCopySet = {
   },
   [PublicLanguage.Korean]: {
     introduction: [
-      "무료 이미지 픽셀 아트 변환기—사진이나 그림을 픽셀 아트로 변환하고 업로드 없이 Xprite에서 이어서 편집하세요. 이미 부드럽거나 그리드가 어긋난 AI 픽셀 아트가 있나요? 그리드 복원으로 ",
+      "무료 이미지 도트 변환·픽셀화 도구—사진이나 그림을 브라우저에서 도트·픽셀 아트로 변환하고 업로드 없이 PNG 저장이나 Xprite에서 이어서 편집할 수 있습니다. 이미 부드럽거나 그리드가 어긋난 AI 픽셀 아트가 있나요? 그리드 복원으로 ",
       {
         label: "그리드 어긋난 AI 픽셀 아트 수정",
         href: "/ko/tools/fix-ai-pixel-art/",
@@ -303,9 +548,9 @@ const PIXELATE_SEO_COPY: ToolSeoCopySet = {
     ],
     questions: [
       {
-        question: "이미지 픽셀 아트 변환기는 무료인가요?",
+        question: "이미지 도트 변환·픽셀 아트 변환기는 무료인가요?",
         answer: [
-          "네. 무료이며 계정도 워터마크도 없습니다. 도구를 열어 브라우저에서 바로 변환하세요.",
+          "네. 무료이며 계정도 워터마크도 없습니다. 도구를 열어 브라우저에서 바로 이미지를 도트 변환·픽셀화하세요.",
         ],
       },
       {
@@ -315,9 +560,9 @@ const PIXELATE_SEO_COPY: ToolSeoCopySet = {
         ],
       },
       {
-        question: "사진을 픽셀 아트로 바꿀 수 있나요?",
+        question: "사진을 도트·픽셀 아트로 픽셀화할 수 있나요?",
         answer: [
-          "네. 그것이 「이미지 변환」입니다. 크기, 방식, 색상, 팔레트를 고른 뒤 내보내기 전에 미리 보기로 확인하세요.",
+          "네. 그것이 「이미지 변환」입니다. 크기, 방식, 색상 수, 팔레트를 고른 뒤 내보내기 전에 미리 보기로 확인하세요.",
         ],
       },
       {
@@ -329,7 +574,7 @@ const PIXELATE_SEO_COPY: ToolSeoCopySet = {
       {
         question: "「AI 픽셀 아트 수정」과 어떻게 다른가요?",
         answer: [
-          "일반 사진이나 그림을 픽셀 아트로 만들고 싶을 때 이 변환기를 사용합니다. 입력이 이미 부드럽거나 그리드가 어긋난 AI 「픽셀 아트」여서 실제 픽셀 격자가 필요하다면 ",
+          "일반 사진이나 그림을 도트·픽셀 아트로 변환할 때 이 변환기를 사용합니다. 입력이 이미 부드럽거나 그리드가 어긋난 AI 「픽셀 아트」여서 실제 픽셀 격자가 필요하다면 ",
           { label: "AI 픽셀 아트 수정", href: "/ko/tools/fix-ai-pixel-art/" },
           "(그리드 복원)을 이용하세요.",
         ],

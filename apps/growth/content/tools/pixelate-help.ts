@@ -82,13 +82,13 @@ export const PIXELATE_HELP = {
       "The preview updates with your settings. When it looks right, use Edit more to open the result in Xprite as a new project, or Export… for PNG. Free, no account, no upload. Photo → pixel art is this converter; recovering a soft AI grid is Fix AI Pixel Art.",
   },
   [PublicLanguage.Japanese]: {
-    title: "画像をドット絵化・グリッドを復元",
+    title: "画像をピクセル化・ドット絵変換・グリッド復元",
     introduction:
-      "PNG、JPEG、WebP 画像を開くか、「サンプルを開く」でツールを試せます。画像は端末内で処理され、元のファイルが上書きされることはありません。",
+      "無料のオンライン画像ピクセル化・ドット絵変換ツールです。PNG、JPEG、WebP 画像を開くか、「サンプルを開く」で試せます。処理は端末内で完結し、アップロード不要で元のファイルは上書きされません。",
     sections: [
       {
         id: PixelateHelpSection.Convert,
-        title: "画像をドット絵に変換",
+        title: "画像をピクセル化・ドット絵に変換",
         steps: [
           "「操作」で「画像を変換」を選びます。サイズのプリセットを選ぶか、「幅」と「高さ」を入力します。",
           "「方式」を選び、プレビューを元の画像と見比べます。必要に応じて色数を制限したり、パレットを選んだりします。",
@@ -118,13 +118,13 @@ export const PIXELATE_HELP = {
     closing: "プレビューは現在の設定で更新され、それぞれの結果を元の画像と見比べられます。",
   },
   [PublicLanguage.Korean]: {
-    title: "이미지 픽셀화와 격자 복원",
+    title: "이미지 도트 변환·픽셀화와 격자 복원",
     introduction:
-      "PNG, JPEG, WebP 이미지를 열거나 예제 열기로 도구를 사용해 보세요. 이미지는 기기에서 처리되며 원본 파일을 덮어쓰지 않습니다.",
+      "무료 온라인 이미지 도트 변환·픽셀화 도구입니다. PNG, JPEG, WebP 이미지를 열거나 예제 열기로 바로 사용해 보세요. 업로드는 필요 없으며 기기에서 처리되어 원본 파일이 바뀌지 않습니다.",
     sections: [
       {
         id: PixelateHelpSection.Convert,
-        title: "이미지를 픽셀 아트로 변환",
+        title: "사진·이미지를 도트(픽셀 아트)로 변환",
         steps: [
           "작업에서 이미지 변환을 선택하세요. 크기 프리셋을 고르거나 너비와 높이를 입력하세요.",
           "방식을 고르고 미리 보기를 원본과 비교하세요. 필요하면 색 수를 제한하거나 팔레트를 선택하세요.",

@@ -38,7 +38,7 @@ export const ARTICLES: readonly PublicArticle[] = [
     collection: "compare",
     slug: "aseprite-online",
     path: "/compare/aseprite-online/",
-    title: "Edit Aseprite Files Online: 4 Browser Tools | Xprite",
+    title: "Aseprite Online: Edit .aseprite Free in Browser | Xprite",
     shortTitle: {
       en: "Aseprite online",
       "zh-CN": "在线编辑 Aseprite",
@@ -49,17 +49,17 @@ export const ARTICLES: readonly PublicArticle[] = [
       es: "Aseprite online",
     },
     description:
-      "Aseprite has no web version. Compare Xprite, Novaboard, Manabit and Pixelorama for opening .aseprite online: import, saving back, sign-in and offline use.",
+      "No official Aseprite online app—edit and save .aseprite files free in your browser with Xprite (no install or account), or compare 3 browser alternatives.",
     summary:
-      "Xprite and Pixelorama save your changes back to .aseprite; Novaboard and Manabit suit drawing new animations in the browser.",
+      "Xprite edits and saves .aseprite free in the browser with no install or account; compare Pixelorama, Novaboard and Manabit.",
     topic: "Browser editing",
-    dateModified: ARTICLE_UPDATE_DATE,
+    dateModified: "2026-12-08",
   },
   {
     collection: "compare",
     slug: "aseprite-on-ipad",
     path: "/compare/aseprite-on-ipad/",
-    title: "Aseprite on iOS: iPhone & iPad Options (No App) | Xprite",
+    title: "Aseprite on iPad: Free Browser Editor & 3 Apps | Xprite",
     shortTitle: {
       en: "Aseprite on iPad",
       "zh-CN": "iPad 上的 Aseprite",
@@ -70,11 +70,11 @@ export const ARTICLES: readonly PublicArticle[] = [
       es: "Aseprite en iPad",
     },
     description:
-      "Aseprite on iPad or for iOS? Open and edit .aseprite free in Safari with Xprite. No App Store install—browser editor that saves the original format.",
+      "No official Aseprite for iPad. Edit .aseprite files free in Safari with Apple Pencil and touch—no download—or compare Pixquare, Resprite & Pixaki Pro.",
     summary:
-      "Xprite opens and saves .aseprite for free in the browser; for Apple Pencil gestures and iCloud sync, look at Pixquare, Resprite and Pixaki Pro.",
+      "Xprite opens and saves .aseprite free in Safari with Apple Pencil and touch—no download; for Pencil double-tap, squeeze and iCloud sync, compare Pixquare, Resprite and Pixaki Pro.",
     topic: "iPad and touch",
-    dateModified: "2026-10-25",
+    dateModified: "2026-12-08",
   },
   {
     collection: "compare",

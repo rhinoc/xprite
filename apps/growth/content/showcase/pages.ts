@@ -3,9 +3,9 @@ export const SHOWCASE_SITE_URL = "https://xprite.cc/";
 export const SHOWCASE_PAGES = {
   en: {
     path: "/about/",
-    title: "Pixel Art Maker & Sprite Editor Online, Free | Xprite",
+    title: "Free Pixel Art Editor Online — Open .aseprite | Xprite",
     description:
-      "Free pixel art maker and sprite editor in your browser. Draw, animate frame by frame and open .aseprite files on a computer, iPad or phone. No account.",
+      "Free online pixel art and sprite editor in your browser. Draw, animate frame by frame, and edit .aseprite files on desktop, iPad or phone—no install or account.",
   },
   "zh-CN": {
     path: "/zh-CN/about/",

@@ -1,11 +1,11 @@
 ---
 published: 2026-10-10
-updated: 2026-11-01
+updated: 2026-12-08
 ---
 
-# Aseprite on iPad and iOS — Free Browser Option
+# Aseprite on iPad: Free Browser Editor & 3 Apps
 
-There's no native Aseprite app for iPad or iOS—the [official](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) downloads are for Windows, macOS and Ubuntu only. Xprite runs in Safari as a free browser editor: open a `.aseprite` project, keep editing, and save it back. Nothing to install, no in-app purchases.
+There's no official Aseprite app for iPad or iOS—[official](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) downloads are for Windows, macOS and Ubuntu only. With Xprite in Safari, open and save `.aseprite` files free using Apple Pencil or touch—no download, no in-app purchases.
 
 Prefer a native App Store app? Pixquare, Resprite and Pixaki Pro all import `.aseprite` and support double-tap on Apple Pencil (Pixquare and Resprite also support squeeze on Apple Pencil Pro). Price isn't the only difference—the table compares the four editors feature by feature.
 
@@ -117,7 +117,7 @@ The other three apps each convert something when they import an `.aseprite` proj
   - When you export back to `.aseprite`, Resprite tilemaps become plain pixels, live styles such as outlines and shadows aren't drawn into the image, and group opacity and blend modes aren't kept
 - [Pixaki](https://pixaki.com/user-guide/export/): import and export need Pro, and exports keep layers and cels. Frame duration is the project frame rate × held frames, which differs from the millisecond durations `.aseprite` stores.
 
-PNG, GIF and sprite sheets have no layers. They're fine for delivering finished work, but save a separate `.aseprite` copy of anything you'll keep editing. If you only need an animated image, see [Aseprite to GIF](/tools/viewer/#export-gif). To just open a project in the browser, see [Edit Aseprite files online](/compare/aseprite-online/).
+PNG, GIF and sprite sheets have no layers. They're fine for delivering finished work, but save a separate `.aseprite` copy of anything you'll keep editing. If you only need an animated image, see [Aseprite to GIF](/tools/viewer/#export-gif). To open a project on any desktop browser, see [Aseprite online editors](/compare/aseprite-online/).
 
 ## FAQ
 
@@ -139,4 +139,4 @@ Yes. You can start a new canvas and draw or animate right away, and import an `.
 
 ---
 
-To open a `.aseprite` file online, use the [Aseprite Viewer](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) or [edit in Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) in Safari—import a project, then try undo, switching frames and saving.
+To open a `.aseprite` file online, use the [Aseprite file viewer online](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) or [edit in Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) in Safari—import a project, then try undo, switching frames and saving.

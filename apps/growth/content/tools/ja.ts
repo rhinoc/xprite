@@ -382,15 +382,15 @@ export const TOOL_JAPANESE_TEXT: Readonly<Record<string, string>> = {
   Search: "検索",
   "Search palettes": "パレットを検索",
   Automatic: "自動",
-  "Turn an image into pixel art": "画像をドット絵に変換",
+  "Turn an image into pixel art": "画像をピクセル化・ドット絵に変換",
   "Image to Pixel Art Converter: Free, No Upload | Xprite":
-    "画像→ドット絵変換：無料オンラインツール | Xprite",
-  "Image to pixel art": "画像をドット絵に",
+    "画像 ピクセル化・ドット絵変換：無料オンライン | Xprite",
+  "Image to pixel art": "画像ピクセル化・ドット絵変換",
   "Convert images to pixel art or recover enlarged pixel grids, with local previews.":
-    "画像をドット絵に変換したり、拡大されたピクセルグリッドを復元したりできます。プレビューは端末内で表示されます。",
+    "画像をピクセル化してドット絵に変換したり、拡大されたピクセルグリッドを復元したりできます。プレビューは端末内で表示されます。",
   "Free image to pixel art converter—no upload. Pick size, colors and palette, then Edit more in Xprite or download PNG.":
-    "無料・アップロード不要の画像→ドット絵変換。サイズ・色・パレットを選び、Xpriteで編集するかPNGを保存。",
-  "Xprite Pixel Art Converter": "Xprite 画像→ドット絵変換",
+    "写真を無料でピクセル化・ドット絵変換できるオンラインツール。アップロード不要でサイズ・色数・パレットを調整し、PNG保存やXpriteで編集できます。",
+  "Xprite Pixel Art Converter": "Xprite 画像ピクセル化・ドット絵変換",
   "Enable JavaScript to use the viewer.": "ビューアーを使うには JavaScript を有効にしてください。",
   "Enable JavaScript to convert your GIF.": "GIF を変換するには JavaScript を有効にしてください。",
   "Enable JavaScript to convert images to pixel art.":

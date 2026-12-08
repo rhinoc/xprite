@@ -6,9 +6,9 @@ import { localizedSiteHref, PUBLIC_LANGUAGES } from "./language.ts";
  * tool, so each localized address takes its English page's date.
  */
 const TOOL_LAST_MODIFIED: Readonly<Record<PublicTool["path"], string>> = {
-  "/tools/viewer/": "2026-10-28",
+  "/tools/viewer/": "2026-12-08",
   "/tools/gif-to-sprite-sheet/": "2026-10-28",
-  "/tools/pixelate/": "2026-10-29",
+  "/tools/pixelate/": "2026-12-08",
   "/tools/fix-ai-pixel-art/": "2026-10-26",
   "/tools/animal-crossing-qr/": "2026-10-22",
   "/tools/fuse-beads/": "2026-10-22",
@@ -30,9 +30,9 @@ const TOOL_PAGE_LAST_MODIFIED = Object.fromEntries(
  * a page's visible content changes, not for unrelated rebuilds.
  */
 export const SITE_LAST_MODIFIED: Readonly<Record<string, string>> = {
-  "/": "2026-10-12",
+  "/": "2026-12-08",
   ...TOOL_PAGE_LAST_MODIFIED,
-  "/about/": "2026-10-29",
+  "/about/": "2026-12-08",
   "/zh-CN/about/": "2026-10-28",
   "/help/": "2026-10-11",
   "/zh-CN/help/": "2026-10-11",
@@ -48,7 +48,7 @@ export const SITE_LAST_MODIFIED: Readonly<Record<string, string>> = {
   "/zh-CN/features/frame-animation/": "2026-10-11",
   "/features/tilemaps/": "2026-10-11",
   "/zh-CN/features/tilemaps/": "2026-10-11",
-  "/features/aseprite-projects/": "2026-10-11",
+  "/features/aseprite-projects/": "2026-12-08",
   "/zh-CN/features/aseprite-projects/": "2026-10-11",
   "/features/export-images-and-animation/": "2026-10-11",
   "/zh-CN/features/export-images-and-animation/": "2026-10-11",
