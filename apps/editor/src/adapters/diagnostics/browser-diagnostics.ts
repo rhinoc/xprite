@@ -5,6 +5,8 @@ import {
   DIAGNOSTIC_RETENTION_DAYS,
   MAX_DIAGNOSTIC_RECORDS,
   DiagnosticSource,
+  GlobalErrorScriptKind,
+  GlobalErrorStage,
   WorkspaceDiagnosticAction,
   type DiagnosticCaptureDetails,
   type DiagnosticRecord,
@@ -123,6 +125,69 @@ export function isOpaqueScriptError(event: {
   );
 }
 
+const SCRIPT_EXTENSION_PATTERN = /\.(?:[cm]?js|tsx?)$/i;
+const STACK_SCRIPT_URL_PATTERN = /(?:https?:\/\/|\/)[^\s()]*?\.(?:[cm]?js|tsx?)(?:[?#:]|$)/i;
+const STACK_ASSET_URL_PATTERN = /\/assets\/[^\s()]*?\.(?:[cm]?js|tsx?)(?:[?#:]|$)/i;
+
+function classifyGlobalErrorScript(
+  filename: string | undefined,
+  stack: string | undefined,
+  pageUrl: string | undefined,
+): GlobalErrorScriptKind {
+  if (stack && STACK_ASSET_URL_PATTERN.test(stack)) return GlobalErrorScriptKind.Asset;
+  const hasScriptFrame = Boolean(stack && STACK_SCRIPT_URL_PATTERN.test(stack));
+  if (!filename) {
+    return hasScriptFrame ? GlobalErrorScriptKind.SameOriginScript : GlobalErrorScriptKind.Unknown;
+  }
+  try {
+    const page = pageUrl ? new URL(pageUrl) : undefined;
+    const parsed = new URL(filename, page?.href);
+    if (page && parsed.origin !== page.origin) return GlobalErrorScriptKind.External;
+    if (parsed.pathname.startsWith("/assets/") && SCRIPT_EXTENSION_PATTERN.test(parsed.pathname))
+      return GlobalErrorScriptKind.Asset;
+    if (SCRIPT_EXTENSION_PATTERN.test(parsed.pathname))
+      return GlobalErrorScriptKind.SameOriginScript;
+    if (hasScriptFrame) return GlobalErrorScriptKind.SameOriginScript;
+    // Injected browser scripts (such as WKUserScript / Chrome iOS Translate) evaluated without a
+    // sourceURL inherit the document route URL (no script file extension) as their filename.
+    const lastSegment = parsed.pathname.slice(parsed.pathname.lastIndexOf("/") + 1);
+    if (!lastSegment.includes(".")) return GlobalErrorScriptKind.DocumentUrl;
+    return GlobalErrorScriptKind.SameOriginScript;
+  } catch {
+    return hasScriptFrame ? GlobalErrorScriptKind.SameOriginScript : GlobalErrorScriptKind.Unknown;
+  }
+}
+
+export function globalErrorDiagnosticDetails(
+  event: {
+    filename?: string;
+    lineno?: number;
+    colno?: number;
+    error?: unknown;
+  },
+  options: { pageUrl?: string; visibilityState?: string } = {},
+): Readonly<Record<string, unknown>> {
+  const stack =
+    event.error instanceof Error && typeof event.error.stack === "string"
+      ? event.error.stack
+      : undefined;
+  const scriptKind = classifyGlobalErrorScript(event.filename, stack, options.pageUrl);
+  return {
+    stage: GlobalErrorStage.WindowError,
+    script_kind: scriptKind,
+    has_error: event.error != null,
+    ...(typeof event.lineno === "number" && Number.isInteger(event.lineno) && event.lineno >= 0
+      ? { line: event.lineno }
+      : {}),
+    ...(typeof event.colno === "number" && Number.isInteger(event.colno) && event.colno >= 0
+      ? { column: event.colno }
+      : {}),
+    ...(options.visibilityState === "visible" || options.visibilityState === "hidden"
+      ? { visibility: options.visibilityState }
+      : {}),
+  };
+}
+
 export class BrowserDiagnostics implements DiagnosticsPort {
   private readonly store: IndexedDbDiagnosticStore;
   private pending: DiagnosticRecord[] = [];
@@ -231,11 +296,16 @@ export class BrowserDiagnostics implements DiagnosticsPort {
       if (!(event instanceof ErrorEvent)) return;
       if (isOpaqueScriptError(event)) return;
       const fallback = event.error ?? new Error(event.message || "Uncaught browser error");
+      const globalError = globalErrorDiagnosticDetails(event, {
+        pageUrl: typeof window.location?.href === "string" ? window.location.href : undefined,
+        visibilityState: typeof document !== "undefined" ? document.visibilityState : undefined,
+      });
       this.capture(fallback, DiagnosticSource.GlobalError, {
         context:
           event.filename && event.lineno
             ? `${event.filename}:${event.lineno}:${event.colno}`
             : undefined,
+        details: { globalError },
       });
     };
     const onUnhandledRejection = (event: PromiseRejectionEvent) => {

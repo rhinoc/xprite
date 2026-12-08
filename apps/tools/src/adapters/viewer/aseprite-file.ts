@@ -1,4 +1,5 @@
 import { ToolFailureCategory, ToolOperationError } from "$/managers/ports/telemetry";
+import { inflateZlibExact } from "@xprite/editor-core/base";
 import {
   AsepriteCodecError,
   decodeAsepriteProject,
@@ -12,6 +13,12 @@ const DEFLATE_FORMAT = "deflate";
 async function inflate(bytes: Uint8Array, expected: number): Promise<Uint8Array> {
   if (!Number.isSafeInteger(expected) || expected < 0 || expected > MAX_PROJECT_BYTES)
     throw new Error("The file exceeds the browser's memory limit.");
+  if (
+    typeof globalThis.DecompressionStream !== "function" ||
+    typeof globalThis.ReadableStream !== "function"
+  ) {
+    return inflateZlibExact(bytes, expected);
+  }
   const stream = new Blob([new Uint8Array(bytes).buffer])
     .stream()
     .pipeThrough(new DecompressionStream(DEFLATE_FORMAT));

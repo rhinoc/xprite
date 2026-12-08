@@ -17,7 +17,12 @@ import {
 } from "$/adapters/storage/indexeddb/recents";
 import { ImageImportWorkerClient } from "$/adapters/workers/import-client";
 import { tUi } from "$/i18n";
-import { DiagnosticSource, type DiagnosticsPort } from "$/managers/ports/diagnostics";
+import {
+  DiagnosticSource,
+  ImportRejectionReason,
+  UNSUPPORTED_IMPORT_FILE_ERROR_NAME,
+  type DiagnosticsPort,
+} from "$/managers/ports/diagnostics";
 import type { VideoImportProgress } from "$/managers/ports/video-import";
 import { loadChunk } from "$/managers/pwa/chunk-load";
 import {
@@ -27,7 +32,7 @@ import {
   type ReadableFileHandle,
   type SaveFilePickerOptions,
 } from "@xprite/bedrock/browser/file-system";
-import { ImageDimensionError } from "@xprite/bedrock/browser/images";
+import { ImageDecodeError, ImageDimensionError } from "@xprite/bedrock/browser/images";
 import { sha256Hex } from "@xprite/bedrock/browser/runtime-crypto";
 import { hasPngSignature } from "@xprite/bedrock/common/png";
 import type { PixelBuffer } from "@xprite/editor-core/base";
@@ -220,11 +225,33 @@ export class BrowserSessionPorts implements EditorSessionPorts<string> {
     try {
       // Materialise the bytes first: a stale or unreadable Blob fails here with a clear cause.
       const bytes = await source.arrayBuffer();
-      if (!bytes.byteLength) throw new Error("empty file");
+      if (!bytes.byteLength) {
+        const cause = new Error("empty file");
+        const error = new Error(tUi("ui.file.import.invalid", { name: source.name }));
+        error.name = UNSUPPORTED_IMPORT_FILE_ERROR_NAME;
+        throw Object.assign(error, {
+          cause,
+          diagnosticDetails: {
+            source: {
+              kind: "browser-file",
+              name: source.name,
+              size: source.size,
+              mimeType: source.type,
+            },
+            causeMessage: cause.message,
+            importRejection: { reason: ImportRejectionReason.EmptyFile },
+          },
+        });
+      }
       return await decodeImage(new Blob([bytes], { type: source.type }));
     } catch (reason) {
       if (reason instanceof ImageDimensionError) throw reason;
-      throw Object.assign(new Error(tUi("ui.file.import.invalid", { name: source.name })), {
+      if (reason instanceof Error && reason.name === UNSUPPORTED_IMPORT_FILE_ERROR_NAME)
+        throw reason;
+      const unsupportedFormat = reason instanceof ImageDecodeError;
+      const error = new Error(tUi("ui.file.import.invalid", { name: source.name }));
+      if (unsupportedFormat) error.name = UNSUPPORTED_IMPORT_FILE_ERROR_NAME;
+      throw Object.assign(error, {
         cause: reason,
         diagnosticDetails: {
           source: {
@@ -234,6 +261,9 @@ export class BrowserSessionPorts implements EditorSessionPorts<string> {
             mimeType: source.type,
           },
           causeMessage: reason instanceof Error ? reason.message : String(reason),
+          ...(unsupportedFormat
+            ? { importRejection: { reason: ImportRejectionReason.UnsupportedFormat } }
+            : {}),
         },
       });
     }

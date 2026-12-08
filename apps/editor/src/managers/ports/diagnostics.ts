@@ -33,11 +33,35 @@ export enum FileWriteStage {
   Write = "write",
 }
 
+export enum GlobalErrorStage {
+  WindowError = "window-error",
+}
+
+export enum GlobalErrorScriptKind {
+  Asset = "asset",
+  SameOriginScript = "same-origin-script",
+  DocumentUrl = "document-url",
+  External = "external",
+  Unknown = "unknown",
+}
+
+export enum ImportRejectionReason {
+  UnsupportedFormat = "unsupported-format",
+  EmptyFile = "empty-file",
+}
+
 /**
  * The user declined write access to a file they opened. The editor tells them; it is their
  * choice, not a defect, so it is kept in local diagnostics but not reported as an exception.
  */
 export const FILE_WRITE_PERMISSION_ERROR_NAME = "FileWritePermissionError";
+
+/**
+ * The user selected an empty file or a format this browser cannot decode as a project or image.
+ * The editor tells them; it is expected user input, not a defect, so it stays in local diagnostics
+ * and is recorded as an expected operation outcome instead of an exception.
+ */
+export const UNSUPPORTED_IMPORT_FILE_ERROR_NAME = "UnsupportedImportFileError";
 
 export enum DiagnosticSource {
   ReactBoundary = "react-boundary",
