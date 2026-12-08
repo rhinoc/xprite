@@ -64,6 +64,16 @@ describe("PNG browser imports", () => {
     expect(browserDecoder).not.toHaveBeenCalled();
   });
 
+  it("skips exact PNG inflate when DecompressionStream is missing instead of throwing ReferenceError", async () => {
+    const source = png([0, 17, 35, 71, 255], { width: 1 });
+    vi.stubGlobal("DecompressionStream", undefined);
+    vi.stubGlobal("createImageBitmap", undefined);
+    await expect(decodeImageBlob(blob(source))).rejects.toSatisfy((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      return /Unable to decode image blob/.test(message) && !/DecompressionStream/.test(message);
+    });
+  });
+
   it("expands packed palette samples and preserves tRNS alpha and working RGB", async () => {
     const source = png([0, 0b00011011], {
       width: 4,
