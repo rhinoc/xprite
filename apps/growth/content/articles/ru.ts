@@ -18,11 +18,11 @@ export const RUSSIAN_ARTICLES = {
     topic: "Редактирование в браузере",
   },
   "aseprite-on-ipad": {
-    title: "Aseprite на iPad: бесплатный способ и 3 приложения | Xprite",
+    title: "Aseprite на iPad бесплатно: в браузере и 3 аналога | Xprite",
     description:
-      "Aseprite для iPad нет. Xprite бесплатно открывает и сохраняет .aseprite прямо в Safari. Pixquare, Resprite и Pixaki Pro добавляют жесты Apple Pencil и iCloud.",
+      "Официального Aseprite для iPad нет. Редактируйте .aseprite бесплатно в Safari без установки с Apple Pencil и касанием — или сравните Pixquare, Resprite, Pixaki.",
     summary:
-      "Xprite бесплатно открывает и сохраняет .aseprite в браузере; если нужны жесты Apple Pencil и синхронизация iCloud, посмотрите Pixquare, Resprite и Pixaki Pro.",
+      "Xprite бесплатно открывает и сохраняет .aseprite в Safari с Apple Pencil и касанием без установки; для двойного касания и iCloud сравните Pixquare, Resprite и Pixaki Pro.",
     topic: "iPad и сенсорный ввод",
   },
   "piskel-alternatives": {

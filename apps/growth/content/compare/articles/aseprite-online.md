@@ -1,14 +1,14 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-08
 ---
 
-# Edit Aseprite Files Online: 4 Browser Tools Compared
+# Aseprite Online: Edit .aseprite Files in Your Browser
 
-Aseprite is desktop software. The [official](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) downloads are for Windows, macOS and Ubuntu, so opening an `.aseprite` project in a browser means using a different tool that can read the format. Xprite, Novaboard, Manabit and Pixelorama can all import `.aseprite`. They differ in how much of the project survives the import, whether you can save back to `.aseprite`, and whether you need to sign in:
+There's no official Aseprite online version—the [official](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) downloads are desktop apps for Windows, macOS and Ubuntu only. To open and edit `.aseprite` files online without installing anything, use [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) free in your browser with no account, then save back to `.aseprite`. Below we compare Xprite, Novaboard, Manabit and Pixelorama on import fidelity, saving back, sign-in and offline use:
 
-- To look at a file, or export one PNG or GIF from it: use the [Xprite viewer](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
-- To edit the file and hand it back to someone who uses Aseprite: use Xprite or Pixelorama. Both can save `.aseprite`.
+- To inspect a file or export a PNG or GIF: use the free [Aseprite file viewer online](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
+- To edit `.aseprite` files online and hand them back to desktop Aseprite: use Xprite or Pixelorama. Both save `.aseprite`.
 - To draw new animations in the browser for GIFs, videos or game assets: Novaboard and Manabit are worth a look too.
 
 |                     | Xprite                          | Novaboard                   | Manabit                             | Pixelorama                      |
@@ -26,7 +26,7 @@ Aseprite is desktop software. The [official](https://www.aseprite.org/faq/#what-
 
 When someone sends you an `.aseprite` file, you often just need to see what's in it, or grab one frame to send on. The Xprite viewer is enough for that:
 
-1. Open the [viewer](/tools/viewer/), then choose **File → Open file…**, or drag in an `.ase` or `.aseprite` file.
+1. Open the [Aseprite file viewer](/tools/viewer/), then choose **File → Open file…**, or drag in an `.ase` or `.aseprite` file.
 2. Play the animation. Under **Animation range**, pick a tag or **All frames**.
 3. Choose **File → Export animation (.gif)** for a GIF, or **Export current frame (.png)** for a single PNG.
 
@@ -80,4 +80,4 @@ The Xprite viewer processes files on your device and doesn't upload them. Projec
 
 ---
 
-To get started, [open a file in the viewer](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) or [edit it in Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online). If you only need an animated image, see [Aseprite to GIF](/tools/viewer/#export-gif). For editing on an iPad, see [Aseprite on iPad](/compare/aseprite-on-ipad/).
+To get started, open a file in the [Aseprite file viewer online](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) or [edit .aseprite files in Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online). If you only need an animated image, see [Aseprite to GIF](/tools/viewer/#export-gif). For editing on an iPad, see [Aseprite on iPad](/compare/aseprite-on-ipad/).

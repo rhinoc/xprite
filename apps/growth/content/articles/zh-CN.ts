@@ -10,19 +10,19 @@ export const CHINESE_COLLECTIONS = {
 
 export const CHINESE_ARTICLES = {
   "aseprite-online": {
-    title: "在线编辑 Aseprite：4 个浏览器工具对比 | Xprite",
+    title: "Aseprite 在线版：免费编辑 .aseprite 与 4 款工具 | Xprite",
     description:
-      "Aseprite 官方没有网页版。本文对比 Xprite、Novaboard、Manabit 和 Pixelorama：导入保留什么、能否存回 .aseprite、要不要登录、能否离线使用。",
+      "Aseprite 官方没有在线网页版。用 Xprite 在浏览器免费编辑并存回 .aseprite，免安装、免注册；同时对比 Novaboard、Manabit 和 Pixelorama。",
     summary:
-      "Xprite 和 Pixelorama 能把改动存回 .aseprite；Novaboard 和 Manabit 更适合在浏览器里从头画动画。",
+      "Xprite 在浏览器里免费打开并存回 .aseprite，免安装、免注册；同时对比 Pixelorama、Novaboard 和 Manabit。",
     topic: "浏览器编辑",
   },
   "aseprite-on-ipad": {
-    title: "iPad 上用 Aseprite：免费网页方案与 3 款 App | Xprite",
+    title: "iPad 用 Aseprite？免费免安装网页版与 3 款 App | Xprite",
     description:
-      "Aseprite 没有 iPad / iOS 版。用 Xprite 在 Safari 里免费打开并存回 .aseprite，无需安装；也可对比 Pixquare、Resprite 和 Pixaki Pro 三款 App。",
+      "Aseprite 没有官方 iPad 版。用 Xprite 在 Safari 免费编辑并存回 .aseprite，免下载安装，支持 Apple Pencil 与触控；也对比 Pixquare、Resprite 和 Pixaki Pro。",
     summary:
-      "Xprite 在浏览器里免费打开并保存 .aseprite；需要 Apple Pencil 手势和 iCloud 同步时，可以看 Pixquare、Resprite 和 Pixaki Pro。",
+      "Xprite 在 Safari 免费打开并存回 .aseprite，免下载安装，支持 Apple Pencil 和触控；需要轻点笔身和 iCloud 同步可看 Pixquare、Resprite 和 Pixaki Pro。",
     topic: "iPad 与触控",
   },
   "piskel-alternatives": {

@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 
 import { describe, it } from "vitest";
 
+import { checkStructuredData } from "../../../../infra/structured-data.ts";
 import { SHOWCASE_FAQ_COPY } from "../../content/showcase/faq.ts";
 import { showcaseSearchMetadata } from "../../content/showcase/index.ts";
 import { SHOWCASE_PAGES, SHOWCASE_SITE_URL } from "../../content/showcase/pages.ts";
 import { faqInlineText } from "../../content/site/faq.ts";
 import { PublicLanguage } from "../../content/site/language.ts";
-import { PIXELATE_TOOL } from "../../content/tools/index.ts";
+import { PIXELATE_TOOL, VIEWER_TOOL } from "../../content/tools/index.ts";
 import {
   applyEditorSearchMetadata,
   applyToolSearchMetadata,
@@ -179,6 +180,23 @@ describe("tool page search metadata", () => {
     assert.equal(faq.inLanguage, "ja");
     assert.ok(faq.mainEntity.length >= 5);
     assert.match(faq.mainEntity[0].name, /変換ツール|無料/);
+  });
+
+  it("syncs viewer SEO copy and emits FAQPage and BreadcrumbList JSON-LD", () => {
+    const viewerHtml = `<!doctype html><html lang="en"><head><link rel="canonical" href="https://xprite.cc/tools/viewer/"><meta property="og:url" content="https://xprite.cc/tools/viewer/"></head><body><p id="tool-seo-copy">Old copy</p></body></html>`;
+    const html = applyToolSearchMetadata(
+      viewerHtml,
+      VIEWER_TOOL,
+      PublicLanguage.English,
+      "1.0.0",
+      true,
+    );
+    const json = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1];
+    assert.ok(json);
+    const block = JSON.parse(json) as { "@graph": { "@type": string }[] };
+    assert.deepEqual(graphTypes(block["@graph"]), ["WebApplication", "BreadcrumbList", "FAQPage"]);
+    assert.deepEqual(checkStructuredData([{ page: "/tools/viewer/", html }]).issues, []);
+    assert.match(html, /href="\/compare\/aseprite-online\/"/);
   });
 
   it("leave preview pages without canonical or alternates", () => {

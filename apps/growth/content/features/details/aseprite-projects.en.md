@@ -10,7 +10,7 @@ Keep layers, frames and tags when opening projects. Save as `.aseprite` to conti
 
 ## Using and saving
 
-Xprite cannot run Aseprite scripts or extensions, and some projects may not be fully compatible. For previewing and PNG or GIF export, open the [Aseprite Viewer](/tools/viewer/).
+Xprite cannot run Aseprite scripts or extensions, and some projects may not be fully compatible. For quick previewing and PNG or GIF export, open the [Aseprite file viewer online](/tools/viewer/). To compare browser tools for `.aseprite` files, see [Aseprite online editors](/compare/aseprite-online/) or [Aseprite on iPad](/compare/aseprite-on-ipad/).
 
 ## Keep working
 

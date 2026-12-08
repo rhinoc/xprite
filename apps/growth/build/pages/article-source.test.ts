@@ -20,7 +20,7 @@ describe("article publication dates", () => {
   const english = readArticleDocument(article, PublicLanguage.English);
 
   it("uses Chinese frontmatter for the updated date and sitemap", () => {
-    assert.equal(chinese.dateModified, "2026-10-10");
+    assert.equal(chinese.dateModified, "2026-12-08");
     assert.equal(chinese.datePublished, "2026-10-10");
     assert.match(chinese.body.trimStart(), /^# /);
     assert.equal(chinese.body.includes("更新于"), false);
@@ -35,7 +35,7 @@ describe("article publication dates", () => {
   });
 
   it("uses English frontmatter for the English page", () => {
-    assert.equal(english.dateModified, "2026-11-01");
+    assert.equal(english.dateModified, "2026-12-08");
     assert.equal(english.datePublished, "2026-10-10");
     const page = SITE_PAGES.find((item) => item.path === ENGLISH_PATH);
     assert.equal(pageLastModified(page!), english.dateModified);
