@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BrowserSessionPorts } from "$/adapters/session/browser-session-ports";
+import {
+  ImportRejectionReason,
+  UNSUPPORTED_IMPORT_FILE_ERROR_NAME,
+} from "$/managers/ports/diagnostics";
 import {
   AsepriteCodecError,
   asepriteFromProject,
@@ -62,6 +66,50 @@ describe("Browser file import without picker type filters", () => {
       const source = ports.registerFile(new File(["plain text"], "notes.txt"));
       expect(await ports.decodeProject(source.source)).toBeNull();
       await expect(ports.decode(source.source)).rejects.toThrow(/notes\.txt/);
+    } finally {
+      ports.dispose();
+    }
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("classifies unsupported file formats and empty files as UnsupportedImportFileError while keeping user-facing messages", async () => {
+    vi.stubGlobal("createImageBitmap", async () => {
+      throw new Error("The source image could not be decoded.");
+    });
+    vi.stubGlobal(
+      "Image",
+      class {
+        onload: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        set src(_value: string) {
+          queueMicrotask(() => this.onerror?.());
+        }
+      },
+    );
+    const ports = new BrowserSessionPorts();
+    try {
+      for (const [content, name, type, reason] of [
+        [
+          '{"version":1}',
+          "palette.json",
+          "application/json",
+          ImportRejectionReason.UnsupportedFormat,
+        ],
+        ["not-a-valid-image", "clip.mp4", "video/mp4", ImportRejectionReason.UnsupportedFormat],
+        ["", "empty.png", "image/png", ImportRejectionReason.EmptyFile],
+      ] as const) {
+        const source = ports.registerFile(new File([content], name, { type }));
+        const error = await ports.decode(source.source).catch((caught: unknown) => caught);
+        expect(error).toBeInstanceOf(Error);
+        const typed = error as Error & {
+          diagnosticDetails?: { importRejection?: { reason?: string } };
+        };
+        expect(typed.name).toBe(UNSUPPORTED_IMPORT_FILE_ERROR_NAME);
+        expect(typed.message).toContain(name);
+        expect(typed.diagnosticDetails?.importRejection?.reason).toBe(reason);
+        ports.releaseSource(source.source);
+      }
     } finally {
       ports.dispose();
     }

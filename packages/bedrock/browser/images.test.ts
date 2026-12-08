@@ -1,4 +1,4 @@
-import { deflateSync } from "node:zlib";
+import { deflateSync, inflateSync } from "node:zlib";
 
 import { crc32 } from "$common/crc32";
 import { joinBytes } from "$common/join-bytes";
@@ -8,6 +8,7 @@ import {
   decodeImageBlob,
   encodeImageBlob,
   encodePngBlob,
+  ImageDecodeError,
   ImageDimensionError,
   ImageEncodingFormat,
 } from "$/images";
@@ -224,6 +225,64 @@ describe("PNG browser imports", () => {
     expect((await decodeImageBlob(source)).data).toEqual(data);
     expect(decoder).toHaveBeenCalledWith(source);
     expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("decodes PNGs with the injected inflater when DecompressionStream is unavailable", async () => {
+    vi.stubGlobal("DecompressionStream", undefined);
+    const pixels = [17, 35, 71, 128, 99, 120, 200, 0];
+    const source = png([0, ...pixels], { width: 2, height: 1 });
+    const browserDecoder = vi.fn(() => {
+      throw new Error("should use injected PNG inflater");
+    });
+    vi.stubGlobal("createImageBitmap", browserDecoder);
+    const decoded = await decodeImageBlob(blob(source), {
+      inflate: (compressed) => new Uint8Array(inflateSync(compressed)),
+    });
+    expect([decoded.width, decoded.height]).toEqual([2, 1]);
+    expect(Array.from(decoded.data)).toEqual(pixels);
+    expect(browserDecoder).not.toHaveBeenCalled();
+  });
+
+  it("falls back to browser decoding for PNGs when both DecompressionStream and inflate are absent", async () => {
+    vi.stubGlobal("DecompressionStream", undefined);
+    const data = Uint8ClampedArray.of(17, 35, 71, 255);
+    const close = vi.fn();
+    const decoder = vi.fn(async () => ({ width: 1, height: 1, close }));
+    vi.stubGlobal("createImageBitmap", decoder);
+    vi.stubGlobal(
+      "OffscreenCanvas",
+      class {
+        getContext() {
+          return { drawImage() {}, getImageData: () => ({ data }) };
+        }
+      },
+    );
+    const source = png([0, 17, 35, 71, 255]);
+    const decoded = await decodeImageBlob(blob(source));
+    expect(decoded.data).toEqual(data);
+    expect(decoder).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("throws ImageDecodeError when both createImageBitmap and Image fail to decode a non-image blob", async () => {
+    vi.stubGlobal("createImageBitmap", async () => {
+      throw new Error("The source image could not be decoded.");
+    });
+    vi.stubGlobal(
+      "Image",
+      class {
+        onload: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        set src(_value: string) {
+          queueMicrotask(() => this.onerror?.());
+        }
+      },
+    );
+    const error = await decodeImageBlob(
+      new Blob(['{"hello":"world"}'], { type: "application/json" }),
+    ).catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(ImageDecodeError);
+    expect((error as ImageDecodeError).mimeType).toBe("application/json");
   });
 });
 

@@ -10,8 +10,21 @@ import {
   EditorViewChangeTrigger,
   EditorViewChangeReason,
 } from "$/managers/editor/editor-view-transition";
-import { DiagnosticSource } from "$/managers/ports/diagnostics";
-import { TelemetryEvent, type TelemetryProperties } from "$/managers/ports/telemetry";
+import {
+  DiagnosticSource,
+  GlobalErrorScriptKind,
+  GlobalErrorStage,
+  ImportRejectionReason,
+  UNSUPPORTED_IMPORT_FILE_ERROR_NAME,
+} from "$/managers/ports/diagnostics";
+import {
+  DocumentOpenMethod,
+  TelemetryEvent,
+  TelemetryOperationAction,
+  TelemetryOperationOutcome,
+  TelemetryOperationPhase,
+  type TelemetryProperties,
+} from "$/managers/ports/telemetry";
 import { TelemetryManager } from "$/managers/telemetry/telemetry-manager";
 import { OpfsByteStore } from "@xprite/bedrock/browser/opfs";
 import { BrowserStorageError } from "@xprite/bedrock/browser/storage-error";
@@ -191,6 +204,116 @@ describe("exception telemetry", () => {
     assert.deepEqual(captured, [
       { name: "WorkerLoadError", source: DiagnosticSource.ServiceWorker },
       { name: "Error", source: DiagnosticSource.RecoveryWorker },
+    ]);
+  });
+
+  it("records unsupported import files as expected editor_operation outcomes instead of exceptions", () => {
+    const events: { event: TelemetryEvent; properties: TelemetryProperties }[] = [];
+    const exceptions: TelemetryProperties[] = [];
+    const telemetry = new TelemetryManager({
+      enabled: true,
+      capture: (event, properties) => events.push({ event, properties }),
+      captureException: (_exception, properties) => exceptions.push(properties),
+    });
+    telemetry.observeDiagnostic({
+      id: "unsupported-1",
+      timestamp: 1,
+      source: DiagnosticSource.Session,
+      name: UNSUPPORTED_IMPORT_FILE_ERROR_NAME,
+      message: "Could not open secret.json",
+      context: "import",
+      details: {
+        source: { name: "secret.json", mimeType: "application/json" },
+        importRejection: { reason: ImportRejectionReason.UnsupportedFormat },
+      },
+    });
+    telemetry.observeDiagnostic({
+      id: "unsupported-2",
+      timestamp: 2,
+      source: DiagnosticSource.Session,
+      name: UNSUPPORTED_IMPORT_FILE_ERROR_NAME,
+      message: "Could not open empty.png",
+      context: "import",
+      details: {
+        importRejection: { reason: ImportRejectionReason.EmptyFile },
+      },
+    });
+    expect(exceptions).toHaveLength(0);
+    expect(events).toEqual([
+      {
+        event: TelemetryEvent.EditorOperation,
+        properties: {
+          action: TelemetryOperationAction.OpenDocument,
+          phase: TelemetryOperationPhase.Finished,
+          outcome: TelemetryOperationOutcome.Failed,
+          open_method: DocumentOpenMethod.Import,
+          reason: ImportRejectionReason.UnsupportedFormat,
+        },
+      },
+      {
+        event: TelemetryEvent.EditorOperation,
+        properties: {
+          action: TelemetryOperationAction.OpenDocument,
+          phase: TelemetryOperationPhase.Finished,
+          outcome: TelemetryOperationOutcome.Failed,
+          open_method: DocumentOpenMethod.Import,
+          reason: ImportRejectionReason.EmptyFile,
+        },
+      },
+    ]);
+  });
+
+  it("suppresses document-URL injected global errors while forwarding structured metadata for app script errors", () => {
+    const captured: TelemetryProperties[] = [];
+    const telemetry = new TelemetryManager({
+      enabled: true,
+      capture: () => {},
+      captureException: (_exception, properties) => captured.push(properties),
+    });
+    telemetry.observeDiagnostic({
+      id: "injected",
+      timestamp: 1,
+      source: DiagnosticSource.GlobalError,
+      name: "RangeError",
+      message: "Maximum call stack size exceeded.",
+      details: {
+        globalError: {
+          stage: GlobalErrorStage.WindowError,
+          script_kind: GlobalErrorScriptKind.DocumentUrl,
+          has_error: true,
+          line: 235,
+          column: 427,
+          visibility: "hidden",
+        },
+      },
+    });
+    telemetry.observeDiagnostic({
+      id: "real-app",
+      timestamp: 2,
+      source: DiagnosticSource.GlobalError,
+      name: "RangeError",
+      message: "Maximum call stack size exceeded.",
+      details: {
+        globalError: {
+          stage: GlobalErrorStage.WindowError,
+          script_kind: GlobalErrorScriptKind.Asset,
+          has_error: true,
+          line: 12,
+          column: 34,
+          visibility: "visible",
+        },
+      },
+    });
+    expect(captured).toEqual([
+      {
+        error_source: DiagnosticSource.GlobalError,
+        global_error_stage: GlobalErrorStage.WindowError,
+        global_error_script_kind: GlobalErrorScriptKind.Asset,
+        global_error_has_error: true,
+        global_error_line: 12,
+        global_error_column: 34,
+        global_error_visibility: "visible",
+      },
     ]);
   });
 });

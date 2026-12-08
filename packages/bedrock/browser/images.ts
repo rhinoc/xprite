@@ -37,6 +37,8 @@ export interface ImageDecodeOptions {
   maxHeight?: number;
   /** Maximum number of pixels. Defaults to {@link DEFAULT_IMAGE_MAX_PIXELS}. */
   maxPixels?: number;
+  /** Optional fallback zlib inflater for PNGs when `DecompressionStream` is unavailable. */
+  inflate?: (bytes: Uint8Array, expected: number) => Uint8Array | Promise<Uint8Array>;
 }
 
 /** Error raised when an image would exceed the browser adapter's allocation limits. */
@@ -51,6 +53,21 @@ export class ImageDimensionError extends Error {
     this.height = height;
   }
 }
+
+/** Error raised when the browser cannot decode a blob as a supported image. */
+export class ImageDecodeError extends Error {
+  readonly mimeType: string;
+  readonly cause?: unknown;
+
+  constructor(mimeType: string, message: string, cause?: unknown) {
+    super(message);
+    this.name = "ImageDecodeError";
+    this.mimeType = mimeType;
+    if (cause !== undefined) this.cause = cause;
+  }
+}
+
+class BrowserImageElementDecodeError extends Error {}
 
 const PNG_HEADER_BYTES = 33;
 
@@ -69,7 +86,9 @@ function revokeObjectUrl(url: string): void {
   }
 }
 
-function limitsFor(options: ImageDecodeOptions): Required<ImageDecodeOptions> {
+function limitsFor(
+  options: ImageDecodeOptions,
+): Required<Pick<ImageDecodeOptions, "maxDimension" | "maxWidth" | "maxHeight" | "maxPixels">> {
   const maxDimension = options.maxDimension ?? DEFAULT_IMAGE_MAX_DIMENSION;
   const maxWidth = options.maxWidth ?? maxDimension;
   const maxHeight = options.maxHeight ?? maxDimension;
@@ -223,7 +242,11 @@ function loadImageFallback(blob: Blob): Promise<HTMLImageElement> {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     image.onload = () => resolve(image);
     image.onerror = () =>
-      reject(new Error("The browser Image element could not decode the image blob"));
+      reject(
+        new BrowserImageElementDecodeError(
+          "The browser Image element could not decode the image blob",
+        ),
+      );
     try {
       image.src = source;
     } catch (error) {
@@ -232,6 +255,13 @@ function loadImageFallback(blob: Blob): Promise<HTMLImageElement> {
   }).finally(() => {
     revokeObjectUrl(source);
   });
+}
+
+function supportsDeflateDecompressionStream(): boolean {
+  return (
+    typeof globalThis.DecompressionStream === "function" &&
+    typeof globalThis.ReadableStream === "function"
+  );
 }
 
 function toArrayBufferBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
@@ -302,18 +332,30 @@ export async function decodeImageBlob(
     if (header.length < PNG_HEADER_BYTES) throw new Error("Incomplete PNG header.");
     const view = new DataView(header.buffer);
     assertImageDimensions(view.getUint32(16), view.getUint32(20), options);
-    // Exact PNG inflate needs DecompressionStream; Safari < 16.0 (and some WebViews) lack it.
-    // Fall through to the bitmap/canvas path so the file still opens.
-    if (typeof globalThis.DecompressionStream === "function") {
+    // Exact PNG inflate needs DecompressionStream (or an injected inflate fallback);
+    // Safari < 16.4 (and some WebViews) lack DecompressionStream, so fall through to
+    // the bitmap/canvas path when neither is available.
+    if (supportsDeflateDecompressionStream() || options.inflate) {
       const source = readPng(new Uint8Array(await blob.arrayBuffer()))!;
-      return decodePngSource(source);
+      if (supportsDeflateDecompressionStream()) return decodePngSource(source);
+      const inflated = await options.inflate!(source.compressed, source.inflatedByteLength);
+      if (inflated.length !== source.inflatedByteLength)
+        throw new Error("PNG samples do not match the declared size.");
+      return source.decode(inflated);
     }
   }
   const bitmapDecoder = globalThis.createImageBitmap;
   let bitmapError: unknown;
+  let bitmapDecodeFailed = false;
   if (typeof bitmapDecoder === "function") {
     try {
-      const bitmap = await bitmapDecoder(blob);
+      let bitmap: ImageBitmap;
+      try {
+        bitmap = await bitmapDecoder(blob);
+      } catch (error) {
+        bitmapDecodeFailed = true;
+        throw error;
+      }
       try {
         return rasterize(bitmap, options);
       } finally {
@@ -328,10 +370,18 @@ export async function decodeImageBlob(
   try {
     return rasterize(await loadImageFallback(blob), options);
   } catch (fallbackError) {
+    if (fallbackError instanceof ImageDimensionError) throw fallbackError;
     const details = bitmapError
       ? ` createImageBitmap failed: ${describeError(bitmapError)}; fallback failed: ${describeError(fallbackError)}`
       : ` ${describeError(fallbackError)}`;
-    throw new Error(`Unable to decode image blob${blob.type ? ` (${blob.type})` : ""}.${details}`);
+    const message = `Unable to decode image blob${blob.type ? ` (${blob.type})` : ""}.${details}`;
+    if (
+      fallbackError instanceof BrowserImageElementDecodeError &&
+      (bitmapError === undefined || bitmapDecodeFailed)
+    ) {
+      throw new ImageDecodeError(blob.type, message, fallbackError);
+    }
+    throw new Error(message);
   }
 }
 
