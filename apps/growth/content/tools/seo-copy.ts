@@ -35,13 +35,13 @@ export function toolFaqEntries(copy: ToolSeoCopy) {
 const VIEWER_SEO_COPY: ToolSeoCopySet = {
   [PublicLanguage.English]: {
     introduction: [
-      "Free Aseprite file viewer online: open .ase and .aseprite files in your browser with no install or upload, inspect layers, frames, and animation tags, and export PNG or GIF. Want to edit the sprite? ",
-      { label: "Edit .aseprite files in Xprite", href: "/" },
-      ", compare ",
-      { label: "Aseprite online editors", href: "/compare/aseprite-online/" },
-      ", or see ",
+      "Free Aseprite file viewer online and .aseprite to GIF/PNG exporter: open .ase and .aseprite files in your browser with no install or upload, inspect layers, frames, and animation tags, and convert .aseprite to GIF or PNG. Looking for Aseprite online to draw or edit sprites? Open the ",
+      { label: "Xprite online pixel art editor", href: "/" },
+      " or read our ",
+      { label: "Aseprite online", href: "/compare/aseprite-online/" },
+      " browser editor guide (see also ",
       { label: "Aseprite on iPad", href: "/compare/aseprite-on-ipad/" },
-      ". Turning a photo into pixel art? Use the free ",
+      "). Turning a photo into pixel art? Use the free ",
       { label: "image to pixel art converter", href: "/tools/pixelate/" },
       "—no upload—or pack a GIF with the ",
       {
@@ -64,42 +64,42 @@ const VIEWER_SEO_COPY: ToolSeoCopySet = {
         ],
       },
       {
-        question: "Can I convert .aseprite to PNG or GIF?",
+        question: "How do I convert .aseprite to GIF or PNG online without installing Aseprite?",
         answer: [
-          "Yes. Toggle layer visibility, pick a frame or animation tag, and export the current frame as PNG or an animated GIF at the original canvas size.",
+          "Open your .ase or .aseprite file in this free browser viewer—no install or upload needed. Toggle layer visibility, pick a frame or animation tag, and export the current frame as PNG or convert the animation to GIF at the original canvas size.",
         ],
       },
       {
-        question: "Can I edit the .aseprite file after previewing it?",
+        question: "Can I use Aseprite online to edit .aseprite files in my browser?",
         answer: [
-          "Yes. Click Edit in Xprite to open the original .aseprite project with its layers, frames, and tags in the ",
+          "Aseprite has no official web app, and this page is a read-only viewer and exporter. To draw or edit .aseprite files online with layers, frames, and tags, click Edit in Xprite to launch the ",
           { label: "free online pixel art editor", href: "/" },
-          ", or compare options in ",
-          { label: "Aseprite online editors", href: "/compare/aseprite-online/" },
-          ".",
+          ", or compare 4 browser tools in our ",
+          { label: "Aseprite online", href: "/compare/aseprite-online/" },
+          " guide.",
         ],
       },
     ],
   },
   [PublicLanguage.SimplifiedChinese]: {
     introduction: [
-      "免费的 Aseprite 文件在线查看器：无需安装或上传，在浏览器直接打开 .ase 和 .aseprite 工程，预览图层、帧和动画标签，并导出 PNG 或 GIF。需要继续修改？点",
-      { label: "在 Xprite 中编辑", href: "/" },
+      "免费的在线 Aseprite 文件预览与查看器：无需安装或上传，在浏览器中直接打开 .ase 和 .aseprite 工程，预览图层、帧与动画标签，并免费将 .aseprite 导出为 PNG 或 GIF。想在线画像素画或编辑 .aseprite？打开",
+      { label: "Xprite 在线像素画编辑器", href: "/" },
       "，或查看",
       { label: "Aseprite 在线版对比", href: "/zh-CN/compare/aseprite-online/" },
       "与 ",
       { label: "iPad 用 Aseprite 方案", href: "/zh-CN/compare/aseprite-on-ipad/" },
       "。想把照片转成像素画？使用免费的",
       { label: "图片转像素画工具", href: "/zh-CN/tools/pixelate/" },
-      "——无需上传——或用",
+      "（无需上传），或用",
       { label: "GIF 转精灵表工具", href: "/zh-CN/tools/gif-to-sprite-sheet/" },
       "导出精灵表。",
     ],
     questions: [
       {
-        question: "怎么在线打开 .aseprite 或 .ase 文件？",
+        question: "怎么在线进行 Aseprite 文件预览（.aseprite / .ase）？",
         answer: [
-          "直接把 .ase 或 .aseprite 文件拖进浏览器，或点击打开文件即可预览图层、帧和动画标签，不用安装 Aseprite，也不用注册账号。",
+          "把 .ase 或 .aseprite 文件拖进浏览器，或点击打开文件即可预览图层、帧和动画标签。不用安装 Aseprite，也不用注册账号。",
         ],
       },
       {
@@ -109,19 +109,19 @@ const VIEWER_SEO_COPY: ToolSeoCopySet = {
         ],
       },
       {
-        question: "可以把 .aseprite 导出成 PNG 或 GIF 吗？",
+        question: "可以把 .aseprite 免费在线导出成 PNG 或 GIF 吗？",
         answer: [
-          "可以。你可以开关图层显隐、选择单帧或动画标签，然后按原画布尺寸导出当前帧 PNG 或 GIF 动图。",
+          "可以。不用安装 Aseprite，在浏览器里开关图层显隐、选择单帧或动画标签，就能按原画布尺寸导出当前帧 PNG 或 GIF 动图。",
         ],
       },
       {
-        question: "预览之后还能继续编辑 .aseprite 文件吗？",
+        question: "除了 Aseprite 文件预览，还能在线编辑 .aseprite 吗？",
         answer: [
-          "可以。点击「在 Xprite 中编辑」会在",
-          { label: "免费在线像素画编辑器", href: "/" },
-          "里打开原始工程并保留图层、帧和标签；也可查看",
+          "可以。当前页面用于本地预览和导出 PNG/GIF；如果需要在线绘制或修改工程，点击「在 Xprite 中编辑」会在",
+          { label: "Xprite 免费在线像素画编辑器", href: "/" },
+          "里打开原始工程并保留图层、帧和标签，也可查看",
           { label: "Aseprite 在线版对比", href: "/zh-CN/compare/aseprite-online/" },
-          "。",
+          "了解 4 款浏览器方案。",
         ],
       },
     ],

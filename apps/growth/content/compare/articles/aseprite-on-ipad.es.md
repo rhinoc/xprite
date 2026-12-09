@@ -1,16 +1,13 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-09
 ---
 
-# Aseprite en iOS: opciones para iPhone e iPad (sin app)
+# Aseprite en iPad e iOS: editor gratis en Safari y 3 apps
 
-No existe una versión de Aseprite para iPad. Las descargas [oficiales](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) son solo para Windows, macOS y Ubuntu. Para seguir trabajando en un proyecto `.aseprite` en el iPad, necesitas otro editor que lea ese formato. Hay dos caminos principales:
+No existe una app oficial de Aseprite para iPad ni iOS: las descargas [oficiales](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) son solo para Windows, macOS y Ubuntu. Con [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) en Safari puedes abrir, editar y guardar archivos `.aseprite` gratis usando Apple Pencil o los dedos, sin descargar nada ni compras dentro de la app.
 
-- Seguir dibujando gratis: abre Xprite en Safari, importa el proyecto y guárdalo de nuevo en `.aseprite` cuando termines. No hay nada que instalar ni compras dentro de la app.
-- Comprar una app para iPad: Pixquare, Resprite y Pixaki Pro importan proyectos `.aseprite` y admiten el doble toque del Apple Pencil. Los dos primeros también admiten el gesto de apretar del Apple Pencil Pro.
-
-El precio no es la única diferencia. La tabla compara los cuatro editores función por función.
+¿Prefieres una app nativa de la App Store? Pixquare, Resprite y Pixaki Pro importan proyectos `.aseprite` y admiten el doble toque del Apple Pencil (Pixquare y Resprite también admiten el gesto de apretar del Apple Pencil Pro). El precio no es la única diferencia: la tabla compara los cuatro editores función por función.
 
 |                                   | Xprite                              | Pixquare                                             | Resprite                                       | Pixaki Pro                               |
 | --------------------------------- | ----------------------------------- | ---------------------------------------------------- | ---------------------------------------------- | ---------------------------------------- |

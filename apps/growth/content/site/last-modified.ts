@@ -6,7 +6,7 @@ import { localizedSiteHref, PUBLIC_LANGUAGES } from "./language.ts";
  * tool, so each localized address takes its English page's date.
  */
 const TOOL_LAST_MODIFIED: Readonly<Record<PublicTool["path"], string>> = {
-  "/tools/viewer/": "2026-12-08",
+  "/tools/viewer/": "2026-12-09",
   "/tools/gif-to-sprite-sheet/": "2026-10-28",
   "/tools/pixelate/": "2026-12-08",
   "/tools/fix-ai-pixel-art/": "2026-10-26",
@@ -79,7 +79,7 @@ export const SITE_LAST_MODIFIED: Readonly<Record<string, string>> = {
   "/ja/features/tilemaps/": "2026-10-13",
   "/ko/features/tilemaps/": "2026-10-13",
   "/ja/features/aseprite-projects/": "2026-10-13",
-  "/ko/features/aseprite-projects/": "2026-10-13",
+  "/ko/features/aseprite-projects/": "2026-12-09",
   "/ja/features/export-images-and-animation/": "2026-10-13",
   "/ko/features/export-images-and-animation/": "2026-10-13",
   "/ja/features/touch-drawing/": "2026-10-13",
