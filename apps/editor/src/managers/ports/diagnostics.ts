@@ -48,6 +48,7 @@ export enum GlobalErrorScriptKind {
 export enum ImportRejectionReason {
   UnsupportedFormat = "unsupported-format",
   EmptyFile = "empty-file",
+  InvalidAsepriteHeader = "invalid-aseprite-header",
 }
 
 /**
@@ -62,6 +63,8 @@ export const FILE_WRITE_PERMISSION_ERROR_NAME = "FileWritePermissionError";
  * and is recorded as an expected operation outcome instead of an exception.
  */
 export const UNSUPPORTED_IMPORT_FILE_ERROR_NAME = "UnsupportedImportFileError";
+
+export const ASEPRITE_CODEC_ERROR_NAME = "AsepriteCodecError";
 
 export enum DiagnosticSource {
   ReactBoundary = "react-boundary",

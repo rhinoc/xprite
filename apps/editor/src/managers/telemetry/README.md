@@ -48,10 +48,11 @@ with `action: save` or `save_as`, `phase: finished`, `outcome: success` and
 openings and cancellations, plus export dialog openings, use `feature_used`.
 Expected timeline-paste and sprite-sheet format rejections also use `feature_used` with
 `action: rejected` and a fixed `reason`; they do not enter exception tracking.
-Expected unsupported or empty file imports keep their user-facing error dialog and local
-diagnostic record, and emit `editor_operation` with `action: open_document`, `phase: finished`,
-`outcome: failed`, `open_method: import`, and a fixed `reason` (`unsupported-format` or
-`empty-file`) instead of entering exception tracking.
+Expected unsupported, empty, or invalid-header Aseprite file imports keep their
+user-facing error dialog and local diagnostic record, and emit `editor_operation`
+with `action: open_document`, `phase: finished`, `outcome: failed`,
+`open_method: import`, and a fixed `reason` (`unsupported-format`, `empty-file`,
+or `invalid-aseprite-header`) instead of entering exception tracking.
 
 `editor_operation` uses the following fixed dimensions:
 

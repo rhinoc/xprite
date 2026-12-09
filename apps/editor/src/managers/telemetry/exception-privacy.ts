@@ -1,4 +1,4 @@
-import type { DiagnosticRecord } from "$/managers/ports/diagnostics";
+import { ASEPRITE_CODEC_ERROR_NAME, type DiagnosticRecord } from "$/managers/ports/diagnostics";
 import type { TelemetryException } from "$/managers/ports/telemetry";
 import { telemetryAsepriteIssueCode } from "$/managers/telemetry/diagnostic-telemetry";
 
@@ -29,7 +29,7 @@ export function telemetryException(
 ): TelemetryException {
   const asepriteIssueCode = telemetryAsepriteIssueCode(record);
   const asepriteMessage =
-    record.name === "AsepriteCodecError" && Array.isArray(record.details?.codecIssues)
+    record.name === ASEPRITE_CODEC_ERROR_NAME && Array.isArray(record.details?.codecIssues)
       ? `Aseprite file rejected (${asepriteIssueCode ?? "unknown"})`
       : undefined;
   const cause = asepriteMessage ? undefined : record.details?.causeMessage;

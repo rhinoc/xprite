@@ -4,6 +4,7 @@ import { SiteTelemetryEvent, type SiteTelemetryProperties } from "../managers/po
 import {
   browserPageContext,
   internalTraffic,
+  isTelemetryHostAllowed,
   watchPageNavigation,
   watchSiteLinks,
 } from "./browser-context";
@@ -198,7 +199,10 @@ export class BrowserTelemetry {
       ...(options.allowedEvents ?? []),
     ]);
     this.enabled =
-      options.production && this.token.startsWith("phc_") && navigator.doNotTrack !== "1";
+      options.production &&
+      this.token.startsWith("phc_") &&
+      navigator.doNotTrack !== "1" &&
+      isTelemetryHostAllowed(location.hostname);
     this.commonProperties = {
       ...options.visitContext,
       app_version: options.version,
