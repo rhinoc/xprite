@@ -54,7 +54,61 @@ describe("Browser file import without picker type filters", () => {
     const ports = new BrowserSessionPorts();
     try {
       const source = ports.registerFile(new File(["plain text"], "drawing.aseprite"));
-      await expect(ports.decodeProject(source.source)).rejects.toBeInstanceOf(AsepriteCodecError);
+      const error = await ports.decodeProject(source.source).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(AsepriteCodecError);
+      expect(
+        (error as { diagnosticDetails?: { importRejection?: { reason?: string } } })
+          .diagnosticDetails?.importRejection?.reason,
+      ).toBe(ImportRejectionReason.InvalidAsepriteHeader);
+    } finally {
+      ports.dispose();
+    }
+  });
+
+  it("tags non-Aseprite and empty .aseprite files as expected import rejections while leaving valid-magic codec errors untagged", async () => {
+    const ports = new BrowserSessionPorts();
+    try {
+      // 160-byte fake .aseprite file without the 0xA5E0 signature (e.g. renamed JSON/AI output).
+      const fakePayload = new Uint8Array(160).fill(0x7b);
+      const fakeSource = ports.registerFile(new File([fakePayload], "fake.aseprite"));
+      const fakeError = await ports
+        .decodeProject(fakeSource.source)
+        .catch((caught: unknown) => caught);
+      expect(fakeError).toBeInstanceOf(AsepriteCodecError);
+      expect((fakeError as Error).message).toContain("Aseprite");
+      expect(
+        (fakeError as { diagnosticDetails?: { importRejection?: { reason?: string } } })
+          .diagnosticDetails?.importRejection?.reason,
+      ).toBe(ImportRejectionReason.InvalidAsepriteHeader);
+      ports.releaseSource(fakeSource.source);
+
+      // 0-byte empty .aseprite file.
+      const emptySource = ports.registerFile(new File([""], "empty.aseprite"));
+      const emptyError = await ports
+        .decodeProject(emptySource.source)
+        .catch((caught: unknown) => caught);
+      expect(emptyError).toBeInstanceOf(AsepriteCodecError);
+      expect(
+        (emptyError as { diagnosticDetails?: { importRejection?: { reason?: string } } })
+          .diagnosticDetails?.importRejection?.reason,
+      ).toBe(ImportRejectionReason.EmptyFile);
+      ports.releaseSource(emptySource.source);
+
+      // Real Aseprite magic (0xA5E0) with corrupted frame payload stays a real codec error.
+      const validBytes = fixture();
+      const corrupted = new Uint8Array(validBytes);
+      corrupted[128 + 4] = 0x00;
+      corrupted[128 + 5] = 0x00;
+      const corruptSource = ports.registerFile(new File([corrupted], "corrupt.aseprite"));
+      const corruptError = await ports
+        .decodeProject(corruptSource.source)
+        .catch((caught: unknown) => caught);
+      expect(corruptError).toBeInstanceOf(AsepriteCodecError);
+      expect(
+        (corruptError as { diagnosticDetails?: { importRejection?: { reason?: string } } })
+          .diagnosticDetails?.importRejection,
+      ).toBeUndefined();
+      ports.releaseSource(corruptSource.source);
     } finally {
       ports.dispose();
     }

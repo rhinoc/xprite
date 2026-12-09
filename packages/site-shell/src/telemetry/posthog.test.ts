@@ -1,7 +1,8 @@
 import type { CaptureResult } from "posthog-js";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  BrowserTelemetry,
   DEFAULT_POSTHOG_API_HOST,
   SNAPSHOT_EVENT,
   resolvePostHogApiHost,
@@ -93,5 +94,60 @@ describe("session replay sanitizing", () => {
       sanitizeRecordedRequest({ name: "https://e.xprite.cc/flags?v=2#a", duration: 3 }),
     ).toEqual({ name: "https://e.xprite.cc/flags", duration: 3 });
     expect(sanitizeRecordedRequest({ name: "blob:abc" })).toEqual({ name: "" });
+  });
+});
+
+describe("BrowserTelemetry host gating", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function stubBrowserHost(hostname: string) {
+    const addEventListener = vi.fn();
+    vi.stubGlobal("location", {
+      origin: `https://${hostname}`,
+      hostname,
+      pathname: "/editor",
+    });
+    vi.stubGlobal("navigator", { doNotTrack: "0" });
+    vi.stubGlobal("window", {
+      isSecureContext: true,
+      addEventListener,
+      removeEventListener: vi.fn(),
+    });
+    vi.stubGlobal("document", {
+      readyState: "loading",
+      referrer: "",
+      addEventListener: vi.fn(),
+    });
+    vi.stubGlobal("history", {
+      pushState: vi.fn(),
+      replaceState: vi.fn(),
+    });
+    return { addEventListener };
+  }
+
+  const productionOptions = {
+    production: true,
+    token: "phc_test_token_123",
+    region: "US",
+    version: "0.1.36",
+    release: "393479c83",
+  };
+
+  it("disables capture on EdgeOne preview and localhost origins even with production flags", () => {
+    for (const host of ["xprite-dpovjmxrxyjk.edgeone.dev", "127.0.0.1", "localhost"]) {
+      const { addEventListener } = stubBrowserHost(host);
+      const telemetry = new BrowserTelemetry(productionOptions);
+      expect(telemetry.enabled, host).toBe(false);
+      expect(addEventListener).not.toHaveBeenCalled();
+    }
+  });
+
+  it("enables capture on official xprite.cc and itch.io production hosts", () => {
+    for (const host of ["xprite.cc", "html.itch.zone"]) {
+      const { addEventListener } = stubBrowserHost(host);
+      const telemetry = new BrowserTelemetry(productionOptions);
+      expect(telemetry.enabled, host).toBe(true);
+      expect(addEventListener).toHaveBeenCalled();
+    }
   });
 });

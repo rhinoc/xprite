@@ -28,6 +28,16 @@ async function fixture() {
       throw error;
     },
     flush: vi.fn(async () => {}),
+    forkSlot: vi.fn(
+      async (
+        _slotId: string,
+        _name: string,
+        _format: "png" | "aseprite",
+        commitSavedState: () => void,
+      ) => {
+        commitSavedState();
+      },
+    ),
     checkpointSlot: vi.fn(async (_id: string) => !pending),
     isSlotCheckpointUnpersisted: () => pending,
     dispose() {},
@@ -226,7 +236,7 @@ describe("post-file checkpoint boundary", () => {
     await h.workspace.dispose();
   });
 
-  it("browser-target save still rejects a conflict without marking the document saved", async () => {
+  it("browser-target in-place save rejects a conflict without marking the document saved", async () => {
     const h = await fixture();
     const error = new ProjectStorageError("conflict", "another writer");
     h.setFailure(error);
@@ -234,10 +244,46 @@ describe("post-file checkpoint boundary", () => {
     h.recovery.checkpointSlot.mockRejectedValue(error);
     h.recovery.flush.mockRejectedValue(error);
     await expect(h.workspace.saveInBrowser(h.workspace.active.id)).rejects.toBe(error);
+    expect(h.workspace.active.session.hasUnsavedChanges()).toBe(true);
+    await h.workspace.dispose();
+  });
+
+  it("browser-target Save As still rejects non-conflict fork failures without marking saved", async () => {
+    const h = await fixture();
+    const error = new DOMException("Storage full", "QuotaExceededError");
+    h.recovery.forkSlot.mockRejectedValueOnce(error);
     await expect(h.workspace.saveAsInBrowser(h.workspace.active.id, "Copy", "png")).rejects.toBe(
       error,
     );
     expect(h.workspace.active.session.hasUnsavedChanges()).toBe(true);
+    await h.workspace.dispose();
+  });
+
+  it("browser-target Save As forks cleanly when another writer conflicted on the original project or manifest", async () => {
+    const h = await fixture();
+    const conflict = new ProjectStorageError("conflict", "another writer");
+    let checkpointPending = true;
+    h.setFailure(conflict);
+    h.setPending(true);
+    h.recovery.isSlotCheckpointUnpersisted = () => checkpointPending;
+    h.recovery.checkpointSlot.mockImplementation(async () => !checkpointPending);
+    h.recovery.flush.mockRejectedValue(conflict);
+    h.recovery.forkSlot.mockImplementation(async (_slotId, _name, _format, commitSavedState) => {
+      checkpointPending = false;
+      commitSavedState();
+    });
+    await expect(
+      h.workspace.saveAsInBrowser(h.workspace.active.id, "Copy.aseprite", "aseprite"),
+    ).resolves.toBeUndefined();
+    expect(h.recovery.forkSlot).toHaveBeenCalledWith(
+      h.workspace.active.documentId,
+      "Copy.aseprite",
+      "aseprite",
+      expect.any(Function),
+    );
+    expect(h.workspace.active.session.hasUnsavedChanges()).toBe(false);
+    expect(h.workspace.active.core.getSnapshot().document?.name).toBe("Copy.aseprite");
+    expect(h.workspace.needsBeforeUnloadWarning()).toBe(true);
     await h.workspace.dispose();
   });
 });

@@ -1,4 +1,5 @@
 import {
+  ASEPRITE_CODEC_ERROR_NAME,
   FileWriteStage,
   GlobalErrorScriptKind,
   GlobalErrorStage,
@@ -135,7 +136,8 @@ const MAX_CODEC_ISSUES = 256;
 export function telemetryAsepriteIssueCode(
   record: DiagnosticRecord,
 ): AsepriteIssueCode | undefined {
-  if (record.name !== "AsepriteCodecError" || !Array.isArray(record.details?.codecIssues)) return;
+  if (record.name !== ASEPRITE_CODEC_ERROR_NAME || !Array.isArray(record.details?.codecIssues))
+    return;
   const issues = record.details.codecIssues.slice(0, MAX_CODEC_ISSUES);
   const allowed = Object.values(AsepriteIssueCode);
   const valid = issues.filter(

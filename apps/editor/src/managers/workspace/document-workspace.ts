@@ -19,6 +19,7 @@ import {
   type WorkspaceDiagnosticSnapshot,
 } from "$/managers/ports/diagnostics";
 import type { EditorPrimaryModifier, PreferenceStoragePort } from "$/managers/ports/platform";
+import { isProjectStorageConflict } from "$/managers/ports/project-storage";
 import type { ShortcutFilePort } from "$/managers/ports/shortcut-files";
 import type { UserPresetStoragePort } from "$/managers/ports/user-presets";
 import type { WorkspaceSessionPorts } from "$/managers/ports/workspace-session";
@@ -2889,14 +2890,7 @@ export class DocumentWorkspace {
       this.flushProjectAttachments(),
     ]).then(() => {});
 
-  async saveLocally(slotId?: string) {
-    if (!this.ready || this.disposed) throw new Error("Workspace is not ready to save");
-    const target = slotId
-      ? this.slots.find((slot) => slot.id === slotId && !this.closed.has(slot.id))
-      : undefined;
-    if (slotId && !target) throw new Error("Document is no longer open");
-    const stillPending = () =>
-      target ? this.isSlotModified(target) : this.hasUnpersistedDocumentChanges();
+  private commitPendingSlotEdits(slotId?: string) {
     for (const slot of this.slots) {
       if (this.closed.has(slot.id) || (slotId && slot.id !== slotId)) continue;
       const state = slot.core.getSnapshot();
@@ -2907,6 +2901,17 @@ export class DocumentWorkspace {
       if (slot.core.getSnapshot().floatingPaste && !slot.core.clipboard.commitFloatingPaste())
         throw new Error("The current pasted image could not be saved");
     }
+  }
+
+  async saveLocally(slotId?: string) {
+    if (!this.ready || this.disposed) throw new Error("Workspace is not ready to save");
+    const target = slotId
+      ? this.slots.find((slot) => slot.id === slotId && !this.closed.has(slot.id))
+      : undefined;
+    if (slotId && !target) throw new Error("Document is no longer open");
+    const stillPending = () =>
+      target ? this.isSlotModified(target) : this.hasUnpersistedDocumentChanges();
+    this.commitPendingSlotEdits(slotId);
     try {
       await this.recovery.flush();
     } catch (error) {
@@ -2916,6 +2921,32 @@ export class DocumentWorkspace {
     await this.flushProjectAttachments();
     if (stillPending())
       throw (
+        this.recovery.getSnapshot().error ??
+        new Error("Workspace changes are still waiting to be saved")
+      );
+  }
+
+  private async flushForkedBrowserCopy(slot: DocumentSlot) {
+    if (!this.ready || this.disposed) throw new Error("Workspace is not ready to save");
+    if (this.closed.has(slot.id)) throw new Error("Document is no longer open");
+    const checkpointed = await this.recovery.checkpointSlot(slot.documentId);
+    if (!checkpointed || this.recovery.isSlotCheckpointUnpersisted(slot.documentId))
+      throw (
+        this.recovery.getSnapshot().documents[slot.documentId]?.error ??
+        this.recovery.getSnapshot().error ??
+        new Error("Workspace changes are still waiting to be saved")
+      );
+    try {
+      await this.recovery.flush();
+    } catch (error) {
+      // A multi-writer conflict on a sibling project or shared workspace manifest must
+      // not fail Save As after the new browser copy itself is durably checkpointed.
+      if (!isProjectStorageConflict(error) && this.isSlotModified(slot)) throw error;
+    }
+    await this.flushProjectAttachments();
+    if (this.recovery.isSlotCheckpointUnpersisted(slot.documentId))
+      throw (
+        this.recovery.getSnapshot().documents[slot.documentId]?.error ??
         this.recovery.getSnapshot().error ??
         new Error("Workspace changes are still waiting to be saved")
       );
@@ -3026,17 +3057,18 @@ export class DocumentWorkspace {
   }
 
   async saveAsInBrowser(slotId: string, name: string, format: "png" | "aseprite") {
+    if (!this.ready || this.disposed) throw new Error("Workspace is not ready to save");
     const slot = this.slots.find((item) => item.id === slotId && !this.closed.has(item.id));
     if (!slot) throw new Error("Document is no longer open");
     const previousProjectId = this.getProjectId(slotId) ?? undefined;
-    await this.saveLocally(slotId);
+    this.commitPendingSlotEdits(slotId);
     await this.recovery.forkSlot(slot.documentId, name, format, () =>
       slot.core.history.markSaved(name, format),
     );
-    await this.saveLocally(slotId);
+    await this.flushForkedBrowserCopy(slot);
     await slot.session.rememberCurrentDocument(null);
     this.linkRecentFileToWorkspaceProject(slotId);
-    await this.saveLocally(slotId);
+    await this.flushForkedBrowserCopy(slot);
     this.recordWorkspaceEvent(WorkspaceDiagnosticAction.BrowserProjectSavedAs, slot, {
       previousProjectId,
       documentName: name,

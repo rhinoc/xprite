@@ -263,6 +263,96 @@ describe("exception telemetry", () => {
     ]);
   });
 
+  it("classifies invalid-header Aseprite imports as expected editor_operation outcomes while keeping real codec and recovery errors as exceptions", () => {
+    const events: { event: TelemetryEvent; properties: TelemetryProperties }[] = [];
+    const exceptions: { exception: unknown; properties: TelemetryProperties }[] = [];
+    const telemetry = new TelemetryManager({
+      enabled: true,
+      capture: (event, properties) => events.push({ event, properties }),
+      captureException: (exception, properties) => exceptions.push({ exception, properties }),
+    });
+    const diagnostics = new BrowserDiagnostics({ onRecord: telemetry.observeDiagnostic });
+
+    // 1. User imports a fake .aseprite file rejected by invalid-header preflight.
+    const invalidHeader = new AsepriteCodecError("Could not open this Aseprite file.", [
+      {
+        code: AsepriteIssueCode.InvalidHeader,
+        message: "Unexpected Aseprite magic 0x7b7b",
+        fatal: true,
+      },
+    ]);
+    diagnostics.capture(invalidHeader, DiagnosticSource.Session, { context: "import" });
+
+    // 2. User imports a short renamed .aseprite file tagged by BrowserSessionPorts.
+    const shortFake = Object.assign(
+      new AsepriteCodecError("Could not open this Aseprite file.", [
+        {
+          code: AsepriteIssueCode.Truncated,
+          message: "Aseprite header is shorter than 128 bytes",
+          fatal: true,
+        },
+      ]),
+      {
+        diagnosticDetails: {
+          importRejection: { reason: ImportRejectionReason.InvalidAsepriteHeader },
+        },
+      },
+    );
+    diagnostics.capture(shortFake, DiagnosticSource.Session, { context: "import" });
+
+    // 3. Real codec failure during import (e.g. invalid chunk or internal codec throw) stays an exception.
+    const invalidChunk = new AsepriteCodecError("Could not open this Aseprite file.", [
+      { code: AsepriteIssueCode.InvalidChunk, message: "Bad chunk", fatal: true },
+    ]);
+    diagnostics.capture(invalidChunk, DiagnosticSource.Session, { context: "import" });
+
+    const internalCodecBug = new AsepriteCodecError("Cel references missing layer 9");
+    diagnostics.capture(internalCodecBug, DiagnosticSource.Session, { context: "import" });
+
+    // 4. InvalidHeader outside user import (e.g. recovery hydration) stays an exception.
+    const recoveryHeaderFailure = new AsepriteCodecError("Corrupt stored snapshot", [
+      {
+        code: AsepriteIssueCode.InvalidHeader,
+        message: "Unexpected Aseprite magic 0x0",
+        fatal: true,
+      },
+    ]);
+    diagnostics.capture(recoveryHeaderFailure, DiagnosticSource.Session, {
+      context: "initialization",
+    });
+
+    expect(events).toEqual([
+      {
+        event: TelemetryEvent.EditorOperation,
+        properties: {
+          action: TelemetryOperationAction.OpenDocument,
+          phase: TelemetryOperationPhase.Finished,
+          outcome: TelemetryOperationOutcome.Failed,
+          open_method: DocumentOpenMethod.Import,
+          reason: ImportRejectionReason.InvalidAsepriteHeader,
+        },
+      },
+      {
+        event: TelemetryEvent.EditorOperation,
+        properties: {
+          action: TelemetryOperationAction.OpenDocument,
+          phase: TelemetryOperationPhase.Finished,
+          outcome: TelemetryOperationOutcome.Failed,
+          open_method: DocumentOpenMethod.Import,
+          reason: ImportRejectionReason.InvalidAsepriteHeader,
+        },
+      },
+    ]);
+    expect(exceptions).toHaveLength(3);
+    expect(exceptions[0].properties.aseprite_issue_code).toBe(AsepriteIssueCode.InvalidChunk);
+    expect(exceptions[1].exception).toMatchObject({
+      name: "AsepriteCodecError",
+      message: "Aseprite file rejected (unknown)",
+    });
+    expect(exceptions[2].properties.aseprite_issue_code).toBe(AsepriteIssueCode.InvalidHeader);
+    expect(exceptions[2].properties.operation).toBe("initialization");
+  });
+
   it("suppresses document-URL injected global errors while forwarding structured metadata for app script errors", () => {
     const captured: TelemetryProperties[] = [];
     const telemetry = new TelemetryManager({
