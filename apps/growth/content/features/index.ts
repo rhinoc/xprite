@@ -102,10 +102,13 @@ export const FEATURE_DETAILS = [
       en: "Edit Aseprite Files Online: Open and Save .aseprite | Xprite",
       "zh-CN": "在线编辑 Aseprite 文件：打开并保存 .aseprite | Xprite",
       ja: "Aseprite ファイルをオンライン編集：開いて保存 | Xprite",
-      ko: "에이스프라이트 파일 온라인 편집: 열기와 저장 | Xprite",
+      ko: "에이스프라이트(Aseprite) 파일 온라인 무료 편집 | Xprite",
       ru: "Aseprite онлайн: открыть и сохранить .aseprite | Xprite",
       "pt-BR": "Edite arquivos do Aseprite online: abrir e salvar | Xprite",
       es: "Edita archivos de Aseprite online: abrir y guardar | Xprite",
+    },
+    searchDescription: {
+      ko: "설치·가입 없이 브라우저에서 .ase·.aseprite 파일을 무료로 열고 편집하세요. 레이어·프레임·태그를 유지해 저장하고 PNG·GIF로 내보낼 수 있습니다.",
     },
   },
   {

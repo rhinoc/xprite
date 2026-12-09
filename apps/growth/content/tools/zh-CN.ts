@@ -123,11 +123,11 @@ export const TOOL_CHINESE_TEXT: Readonly<Record<string, string>> = {
   "Files stay on your device. No cloud upload.": "文件只在本地处理，不上传云端。",
   "Inspect an Aseprite file": "查看 Aseprite 文件",
   "Aseprite File Viewer Online — Open .aseprite / .ase | Xprite":
-    "Aseprite 文件查看器：在线打开 .aseprite / .ase | Xprite",
+    "Aseprite 文件预览与查看器：在线打开 .aseprite | Xprite",
   "Preview Aseprite projects and export PNG frames or GIF animations.":
     "预览 Aseprite 工程，导出 PNG 单帧或 GIF 动画。",
   "Aseprite file viewer online: open .aseprite/.ase in the browser. Preview layers and frames, export PNG or GIF. No install; files stay on device. Edit in Xprite.":
-    "在线 Aseprite 文件查看器：在浏览器中打开 .aseprite/.ase，预览图层与帧，导出 PNG 或 GIF，无需安装。文件留在本机，可继续在 Xprite 中编辑。",
+    "免费在线 Aseprite 文件预览与查看器：无需安装或上传，打开 .ase/.aseprite 预览图层与帧，导出 PNG 或 GIF，也可在 Xprite 继续编辑。",
   "Choose an Aseprite file": "选择 Aseprite 文件",
   "Open file": "打开文件",
   "Open file…": "打开文件…",
