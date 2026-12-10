@@ -48,6 +48,7 @@
   "ui.pwa.update.reload": "刷新",
   "ui.pwa.update.dismiss": "稍后",
   "ui.pwa.worker.load.failed": "此页面未能加载 Xprite 的部分内容，通常是因为页面打开期间 Xprite 已更新。请刷新页面后继续。",
+  "ui.pwa.worker.start.failed": "Xprite 的部分功能无法在此页面中启动，通常是因为页面经过了会改写脚本的代理或过滤器。请直接打开 xprite.cc 后使用此功能。",
   "ui.home.introduction.description": "绘制精灵，编辑图层和动画帧，打开或保存 .ase/.aseprite 项目。支持鼠标、触摸和手写笔，也可以自定义工作区。免费、开源，作品保存在你的设备上。",
   "ui.home.license": "许可证",
   "ui.home.credits": "鸣谢",

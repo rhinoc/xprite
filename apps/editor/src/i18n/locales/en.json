@@ -48,6 +48,7 @@
   "ui.pwa.update.reload": "Reload",
   "ui.pwa.update.dismiss": "Later",
   "ui.pwa.worker.load.failed": "This page could not load part of Xprite, usually because Xprite was updated while it was open. Reload the page to continue.",
+  "ui.pwa.worker.start.failed": "Part of Xprite could not start in this page. This usually happens when the page is opened through a proxy or a filter that changes its scripts. Open xprite.cc directly to use this feature.",
   "ui.home.introduction.description": "Create sprites, edit layers and animation frames, and open or save .ase/.aseprite projects. Use a mouse, touch, or stylus and arrange your own workspace. Free and open source, with artwork stored on your device.",
   "ui.home.license": "License",
   "ui.home.credits": "Credits",

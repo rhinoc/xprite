@@ -73,8 +73,8 @@ export async function openVideoImport(
       info.kind === WorkerFailureKind.Startup
         ? workerLoadError(WORKER_LOAD_DIAGNOSTIC)
         : decodeFailedError(),
-    onStartupFailureExhausted: (error) =>
-      Object.assign(announceWorkerLoadFailure(error), { code: VideoImportFailure.Decode }),
+    onStartupFailureExhausted: (error, info) =>
+      Object.assign(announceWorkerLoadFailure(error, info), { code: VideoImportFailure.Decode }),
     onFatalError: () => {
       revokeUrls();
     },

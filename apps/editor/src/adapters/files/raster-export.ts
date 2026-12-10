@@ -116,8 +116,8 @@ function runWorkerEncode(
         return new Error(tUi("ui.image.export.output.unreadable"));
       return new Error(info.message || tUi("ui.image.export.worker.failed"));
     },
-    onStartupFailureExhausted: (error) => {
-      announcedError = announceWorkerLoadFailure(error);
+    onStartupFailureExhausted: (error, info) => {
+      announcedError = announceWorkerLoadFailure(error, info);
       return announcedError;
     },
     fallback: () => {

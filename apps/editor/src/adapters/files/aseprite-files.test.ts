@@ -261,6 +261,57 @@ describe("ASE project file save preserves group metadata", () => {
     assert.equal(picker.mock.calls.length, 0);
   });
 
+  it("opens the project on the main thread when the worker script throws before it answers", async () => {
+    // A page-rewriting proxy can inject importScripts() into the module worker: the script loads
+    // but throws with details before it answers. That is not a stale release and won't recover.
+    const announced: unknown[] = [];
+    const target = new EventTarget();
+    target.addEventListener("xprite:chunk-load-failed", (event) => announced.push(event));
+    vi.stubGlobal("window", target);
+    const workers: { terminated: boolean }[] = [];
+    vi.stubGlobal(
+      "Worker",
+      class {
+        onmessage: ((event: MessageEvent) => void) | null = null;
+        onerror: ((event: Event) => void) | null = null;
+        onmessageerror: ((event: Event) => void) | null = null;
+        terminated = false;
+        constructor() {
+          workers.push(this);
+        }
+        postMessage(request: unknown, transfer: Transferable[]) {
+          structuredClone(request, { transfer });
+          queueMicrotask(() =>
+            this.onerror?.(
+              Object.assign(new Event("error", { cancelable: true }), {
+                message:
+                  "Uncaught TypeError: Failed to execute 'importScripts' on 'WorkerGlobalScope': Module scripts don't support importScripts().",
+                filename: "https://proxy.invalid/assets/editor-aseprite-import-worker.js",
+              }),
+            ),
+          );
+        }
+        terminate() {
+          this.terminated = true;
+        }
+      },
+    );
+    const encoded = encodeAsepriteSync(
+      asepriteFromProject(groupedProject(), { preserveGroupMetadata: true }),
+    );
+    const project = await decodeAsepriteBlob(
+      new Blob([encoded as unknown as BlobPart]),
+      "Groups.aseprite",
+    );
+    assert.deepEqual(
+      project.timeline?.layers.map((layer) => layer.name),
+      groupedProject().timeline?.layers.map((layer) => layer.name),
+    );
+    assert.equal(workers.length, 1, "a script that throws on start is not started again");
+    assert.equal(workers[0].terminated, true);
+    assert.equal(announced.length, 0, "no stale-release Reload prompt");
+  });
+
   it("exposes the same once-read input for identity hashing", async () => {
     const encoded = encodeAsepriteSync(
       asepriteFromProject(groupedProject(), { preserveGroupMetadata: true }),

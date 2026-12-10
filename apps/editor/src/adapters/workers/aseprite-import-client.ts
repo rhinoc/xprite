@@ -46,12 +46,14 @@ export function importAsepriteInWorker(
     maxStartupAttempts: WORKER_LOAD_ATTEMPTS,
     retryDelayMs: options.retryDelayMs ?? WORKER_LOAD_RETRY_DELAY_MS,
     retryConstructionFailure: false,
+    // The worker answers its own decode errors; an earlier uncaught error means it cannot run.
+    startupScriptErrors: true,
     timeoutError: () => new Error("Opening this project took too long."),
     formatError: (info) =>
       info.kind === WorkerFailureKind.Startup
         ? workerLoadError(WORKER_LOAD_DIAGNOSTIC)
         : new Error("Unable to open Aseprite project."),
-    onStartupFailureExhausted: (error) => announceWorkerLoadFailure(error),
+    onStartupFailureExhausted: (error, info) => announceWorkerLoadFailure(error, info),
     buildRequest: () => {
       // Keep original input available for source hashing, retries and failed-file diagnostics.
       const bytes = request.bytes.slice();
