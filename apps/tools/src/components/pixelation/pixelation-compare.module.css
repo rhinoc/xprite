@@ -4,11 +4,6 @@
   overflow: hidden;
   pointer-events: none;
 }
-.clipPane {
-  position: absolute;
-  overflow: hidden;
-  pointer-events: none;
-}
 .layer {
   position: absolute;
   display: block;

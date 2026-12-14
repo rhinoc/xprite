@@ -284,70 +284,36 @@ export function ImportCompare({
           }}
         >
           {left ? (
-            comparing ? (
-              <div
-                className={styles.clipPane}
-                style={{
-                  left: layer.left,
-                  top: layer.top,
-                  width: Math.max(0, layer.width - originalClipRight(split, width, layer)),
-                  height: layer.height,
-                }}
-              >
-                <PixelCanvas
-                  pixels={left}
-                  className={styles.layer}
-                  style={{
-                    left: 0,
-                    top: 0,
-                    width: layer.width,
-                    height: layer.height,
-                  }}
-                />
-              </div>
-            ) : (
-              <PixelCanvas
-                pixels={left}
-                className={styles.layer}
-                style={{
-                  left: layer.left,
-                  top: layer.top,
-                  width: layer.width,
-                  height: layer.height,
-                }}
-              />
-            )
+            <PixelCanvas
+              pixels={left}
+              className={styles.layer}
+              style={{
+                left: layer.left,
+                top: layer.top,
+                width: layer.width,
+                height: layer.height,
+                ...(comparing
+                  ? { clipPath: `inset(0 ${originalClipRight(split, width, layer)}px 0 0)` }
+                  : {}),
+              }}
+            />
           ) : (
             <div className={styles.waiting}>{labels.preparing}</div>
           )}
-          {comparing &&
-            right &&
-            (() => {
-              const clipLeft = resultClipLeft(split, width, layer);
-              return (
-                <div
-                  className={styles.clipPane}
-                  style={{
-                    left: layer.left + clipLeft,
-                    top: layer.top,
-                    width: Math.max(0, layer.width - clipLeft),
-                    height: layer.height,
-                    ...(stale ? { opacity: 0.45 } : {}),
-                  }}
-                >
-                  <PixelCanvas
-                    pixels={right}
-                    className={styles.layer}
-                    style={{
-                      left: -clipLeft,
-                      top: 0,
-                      width: layer.width,
-                      height: layer.height,
-                    }}
-                  />
-                </div>
-              );
-            })()}
+          {comparing && right && (
+            <PixelCanvas
+              pixels={right}
+              className={styles.layer}
+              style={{
+                left: layer.left,
+                top: layer.top,
+                width: layer.width,
+                height: layer.height,
+                clipPath: `inset(0 0 0 ${resultClipLeft(split, width, layer)}px)`,
+                ...(stale ? { opacity: 0.45 } : {}),
+              }}
+            />
+          )}
           {comparing && updating && (
             <ProgressBar className={styles.progress} label={labels.preparing} />
           )}
