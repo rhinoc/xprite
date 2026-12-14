@@ -20,6 +20,7 @@
     "@xprite/editor-core": "workspace:*",
     "@xprite/editor-ui": "workspace:*",
     "@xprite/growth-content": "workspace:*",
+    "@xprite/local-ai-pixelate": "workspace:*",
     "@xprite/palette-assets": "workspace:*",
     "@xprite/pixelate": "0.1.3",
     "@xprite/site-assets": "workspace:*",

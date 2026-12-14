@@ -1,7 +1,18 @@
-import type { PixelationPort } from "$/managers/ports/pixelation";
+import type {
+  PixelationAiOutlineMode,
+  PixelationAiProgress,
+  PixelationPort,
+} from "$/managers/ports/pixelation";
 import { ToolViewport } from "$/managers/preview/tool-viewport";
 import type { Rgba } from "@xprite/editor-core/base";
 import type { PixelBuffer } from "@xprite/editor-core/base";
+import {
+  AI_PIXELATION_DEFAULT_SEED,
+  buildAiPostprocessOptions,
+  clampAiPixelationSize,
+  effectivePixelationSize,
+  nextAiPixelationSeed,
+} from "@xprite/editor-ui";
 import type { PaletteBrowserChoice } from "@xprite/editor-ui/palette/model";
 import {
   PixelationAlgorithm,
@@ -17,11 +28,32 @@ import {
   type PixelGridAnalysis,
 } from "@xprite/pixelate";
 
+function upscaleNearest(source: PixelBuffer, width: number, height: number): PixelBuffer {
+  if (source.width === width && source.height === height) return source;
+  const out = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const sy = Math.min(source.height - 1, Math.floor((y * source.height) / height));
+    for (let x = 0; x < width; x++) {
+      const sx = Math.min(source.width - 1, Math.floor((x * source.width) / width));
+      const si = (sy * source.width + sx) * 4;
+      const di = (y * width + x) * 4;
+      out[di] = source.data[si]!;
+      out[di + 1] = source.data[si + 1]!;
+      out[di + 2] = source.data[si + 2]!;
+      out[di + 3] = source.data[si + 3]!;
+    }
+  }
+  return { width, height, data: out };
+}
+
 /**
  * A recovered grid without a pre-pass restores the source's own pixels; any outline pre-pass
  * (including stock PixelOE on Custom size's blocks) draws new ones.
  */
-export function restoresPixels(state: Pick<PixelationSnapshot, "settings">) {
+export function restoresPixels(
+  state: Pick<PixelationSnapshot, "settings"> & { aiEnabled?: boolean },
+) {
+  if (state.aiEnabled) return false;
   return (
     state.settings.mode === PixelationMode.RecoverGrid &&
     state.settings.prepass === OutlinePrepass.None
@@ -48,6 +80,12 @@ export interface PixelationSnapshot {
   converting: boolean;
   downloading: boolean;
   error: string | null;
+  aiAvailable: boolean;
+  aiEnabled: boolean;
+  aiOutlineMode: PixelationAiOutlineMode;
+  aiSeed: number;
+  aiProgress: PixelationAiProgress | null;
+  aiElapsedMs: number | null;
 }
 export class PixelationManager {
   /** One shared zoom and pan for the original and the result layers of the comparison. */
@@ -66,11 +104,19 @@ export class PixelationManager {
     converting: false,
     downloading: false,
     error: null,
+    aiAvailable: false,
+    aiEnabled: false,
+    aiOutlineMode: 2,
+    aiSeed: AI_PIXELATION_DEFAULT_SEED,
+    aiProgress: null,
+    aiElapsedMs: null,
   };
   private listeners = new Set<() => void>();
   private request = 0;
   private conversion = 0;
   private closed = false;
+  private aiAbort: AbortController | null = null;
+  private lastAiRaw: { key: string; pixels: PixelBuffer; elapsedMs: number } | null = null;
   /** The image and settings (palette aside) `palettePreview` was picked at. */
   private automaticKey = "";
   /**
@@ -83,6 +129,7 @@ export class PixelationManager {
     options?: { paletteSlug?: string | null },
   ) {
     this.navigation = new ToolViewport(port.readWheel);
+    this.state = { ...this.state, aiAvailable: !!port.ai };
     this.refreshPalettes();
     this.applyPaletteSlug(options?.paletteSlug ?? null);
   }
@@ -143,8 +190,18 @@ export class PixelationManager {
   private startOpening() {
     const request = ++this.request;
     ++this.conversion;
+    this.aiAbort?.abort();
+    this.aiAbort = null;
+    this.lastAiRaw = null;
     this.port.prepare();
-    this.publish({ loading: true, converting: false, result: null, error: null });
+    this.publish({
+      loading: true,
+      converting: false,
+      result: null,
+      error: null,
+      aiProgress: null,
+      aiElapsedMs: null,
+    });
     return request;
   }
   async open(file: File) {
@@ -199,10 +256,60 @@ export class PixelationManager {
   changeSettings = (patch: Partial<PixelationSettings>) => {
     if (!this.state.source || this.closed || this.state.loading || this.state.downloading) return;
     this.clearPreferredIfPaletteChanged(patch);
+    const nextSettings = updatePixelationSettings(this.state.settings, patch, this.state.source);
+    const leaveAi = patch.mode !== undefined && this.state.aiEnabled;
+    if (leaveAi) {
+      this.aiAbort?.abort();
+      this.aiAbort = null;
+    }
     this.publish({
-      settings: updatePixelationSettings(this.state.settings, patch, this.state.source),
-      result: null,
+      settings: nextSettings,
+      ...(leaveAi ? { aiEnabled: false, aiProgress: null, aiElapsedMs: null } : {}),
+      ...(this.state.aiEnabled && !leaveAi ? {} : { result: null }),
     });
+    void this.convert();
+  };
+  setAiEnabled = (enabled: boolean) => {
+    if (!this.state.source || this.closed || this.state.loading || this.state.downloading) return;
+    if (enabled && !this.port.ai) return;
+    if (enabled === this.state.aiEnabled) return;
+    this.aiAbort?.abort();
+    this.aiAbort = null;
+    if (enabled) {
+      const current = effectivePixelationSize(this.state.settings, this.state.grid);
+      const clamped = clampAiPixelationSize(this.state.source, current.width, current.height);
+      this.publish({
+        aiEnabled: true,
+        aiProgress: null,
+        aiElapsedMs: null,
+        error: null,
+        grid: null,
+        settings: {
+          ...this.state.settings,
+          targetWidth: clamped.width,
+          targetHeight: clamped.height,
+        },
+      });
+    } else {
+      this.publish({
+        aiEnabled: false,
+        aiProgress: null,
+        aiElapsedMs: null,
+        error: null,
+      });
+    }
+    void this.convert();
+  };
+  setAiOutlineMode = (aiOutlineMode: PixelationAiOutlineMode) => {
+    if (!this.state.source || this.closed || !this.state.aiEnabled) return;
+    if (aiOutlineMode === this.state.aiOutlineMode) return;
+    this.publish({ aiOutlineMode });
+    void this.convert();
+  };
+  rerollAiSeed = () => {
+    if (!this.state.source || this.closed || !this.state.aiEnabled) return;
+    const nextSeed = nextAiPixelationSeed(this.state.aiSeed);
+    this.publish({ aiSeed: nextSeed });
     void this.convert();
   };
   /**
@@ -228,6 +335,19 @@ export class PixelationManager {
   changeAlgorithm = async (algorithm: PixelationAlgorithm, size?: PixelationSize) => {
     const source = this.state.source;
     if (!source || this.closed || this.state.loading || this.state.downloading) return;
+    if (this.state.aiEnabled && algorithm === PixelationAlgorithm.CustomSize && size) {
+      const clamped = clampAiPixelationSize(source, size.width, size.height);
+      this.publish({
+        grid: null,
+        settings: {
+          ...this.state.settings,
+          targetWidth: clamped.width,
+          targetHeight: clamped.height,
+        },
+      });
+      await this.convert();
+      return;
+    }
     const request = ++this.request;
     const conversion = ++this.conversion;
     this.publish({ algorithm, converting: true, result: null, error: null });
@@ -251,19 +371,72 @@ export class PixelationManager {
     const source = this.state.source;
     if (!source || this.closed) return;
     const conversion = ++this.conversion;
+    this.aiAbort?.abort();
+    this.aiAbort = null;
     this.publish({ converting: true, error: null });
     try {
-      const options = pixelationSettingsOptions(
-        this.state.settings,
-        source,
-        this.state.grid ?? undefined,
-      );
-      const result = await this.port.convert(source, options);
+      let result: PixelBuffer;
+      let aiElapsedMs: number | null = null;
+      if (this.state.aiEnabled && this.port.ai) {
+        const clamped = clampAiPixelationSize(
+          source,
+          this.state.settings.targetWidth,
+          this.state.settings.targetHeight,
+        );
+        const aiKey = `${this.state.identity}:${clamped.longSide}:${this.state.aiOutlineMode}:${this.state.aiSeed}`;
+        let rawAi: PixelBuffer;
+        if (this.lastAiRaw && this.lastAiRaw.key === aiKey) {
+          rawAi = this.lastAiRaw.pixels;
+          aiElapsedMs = this.lastAiRaw.elapsedMs;
+        } else {
+          const controller = new AbortController();
+          this.aiAbort = controller;
+          const aiOut = await this.port.ai.redraw(
+            source,
+            {
+              targetLong: clamped.longSide,
+              outlineMode: this.state.aiOutlineMode,
+              seed: this.state.aiSeed,
+            },
+            {
+              signal: controller.signal,
+              onProgress: (aiProgress) => {
+                if (conversion === this.conversion && !this.closed) {
+                  this.publish({ aiProgress });
+                }
+              },
+            },
+          );
+          if (conversion !== this.conversion || this.closed) return;
+          rawAi = aiOut.pixels;
+          aiElapsedMs = aiOut.elapsedMs;
+          this.lastAiRaw = { key: aiKey, pixels: rawAi, elapsedMs: aiOut.elapsedMs };
+        }
+        const postOptions = buildAiPostprocessOptions(rawAi, this.state.settings);
+        const processed = postOptions ? await this.port.convert(rawAi, postOptions) : rawAi;
+        result = this.state.settings.preserveDimensions
+          ? upscaleNearest(processed, source.width, source.height)
+          : processed;
+      } else {
+        const options = pixelationSettingsOptions(
+          this.state.settings,
+          source,
+          this.state.grid ?? undefined,
+        );
+        result = await this.port.convert(source, options);
+      }
       if (conversion === this.conversion) {
         // With a preset loaded the result shows the preset, so the automatic palette is the one
         // last picked at these same settings, or unknown if anything else has changed since.
         const palette = this.state.settings.palette;
-        const automatic = { ...this.state.settings, palette: null, paletteName: "" };
+        const automatic = {
+          ...this.state.settings,
+          palette: null,
+          paletteName: "",
+          aiEnabled: this.state.aiEnabled,
+          aiOutlineMode: this.state.aiOutlineMode,
+          aiSeed: this.state.aiSeed,
+        };
         const key = JSON.stringify([this.state.identity, automatic]);
         let palettePreview: readonly Rgba[];
         if (palette) palettePreview = key === this.automaticKey ? this.state.palettePreview : [];
@@ -271,13 +444,21 @@ export class PixelationManager {
           palettePreview = extractPixelationPalette(result).map((entry) => entry.color);
           this.automaticKey = key;
         }
-        this.publish({ result, converting: false, palettePreview });
+        this.publish({
+          result,
+          converting: false,
+          palettePreview,
+          aiProgress: null,
+          aiElapsedMs,
+        });
       }
     } catch (reason) {
+      if (reason instanceof DOMException && reason.name === "AbortError") return;
       if (conversion === this.conversion)
         this.publish({
           converting: false,
           result: null,
+          aiProgress: null,
           error: reason instanceof Error ? reason.message : String(reason),
         });
     }
@@ -324,6 +505,9 @@ export class PixelationManager {
     if (this.closed) return;
     ++this.request;
     ++this.conversion;
+    this.aiAbort?.abort();
+    this.aiAbort = null;
+    this.lastAiRaw = null;
     this.publish({
       algorithm: PixelationAlgorithm.Auto,
       grid: null,
@@ -336,12 +520,18 @@ export class PixelationManager {
       downloading: false,
       error: null,
       palettePreview: [],
+      aiEnabled: false,
+      aiProgress: null,
+      aiElapsedMs: null,
     });
   }
   dispose() {
     this.closed = true;
     ++this.request;
     ++this.conversion;
+    this.aiAbort?.abort();
+    this.aiAbort = null;
+    this.lastAiRaw = null;
     this.port.dispose();
     this.listeners.clear();
   }

@@ -12,6 +12,7 @@ import { downloadBlob } from "@xprite/bedrock/browser/file-system";
 import { decodeImageBlob, encodePngBlob } from "@xprite/bedrock/browser/images";
 import { browserLocalStorage } from "@xprite/bedrock/browser/localstorage";
 import { SerialWorker } from "@xprite/bedrock/browser/worker-job";
+import { createLocalAiPixelator, type LocalAiPixelator } from "@xprite/local-ai-pixelate";
 import type { PixelateOptions } from "@xprite/pixelate";
 import defaultExampleUrl from "@xprite/site-assets/tools/pixelate/girl-with-a-pearl-earring.jpg?url";
 const MAX_FILE_BYTES = TOOL_IMPORT_MAX_BYTES;
@@ -31,6 +32,11 @@ export function createBrowserPixelationPort(options: PixelationPortOptions = {})
   const worker = new SerialWorker(
     () => new Worker(new URL("./pixelation-worker.ts", import.meta.url), { type: "module" }),
   );
+  let aiPixelator: LocalAiPixelator | null = null;
+  const ensureAiPixelator = () => {
+    if (!aiPixelator) aiPixelator = createLocalAiPixelator();
+    return aiPixelator;
+  };
   function request<T>(
     message: PixelationWorkerRequest,
     readResponse: (response: PixelationWorkerResponse) => T,
@@ -88,6 +94,16 @@ export function createBrowserPixelationPort(options: PixelationPortOptions = {})
         },
       );
     },
+    ai: {
+      redraw(image, aiOptions, callbacks) {
+        return ensureAiPixelator().redraw(image, aiOptions, callbacks);
+      },
+      dispose() {
+        const current = aiPixelator;
+        aiPixelator = null;
+        return current?.dispose();
+      },
+    },
     async save(pixels, name) {
       downloadBlob(await encodePngBlob(pixels), name);
     },
@@ -101,6 +117,9 @@ export function createBrowserPixelationPort(options: PixelationPortOptions = {})
     },
     dispose() {
       worker.dispose();
+      const current = aiPixelator;
+      aiPixelator = null;
+      void current?.dispose();
     },
   };
 }

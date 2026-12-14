@@ -2614,5 +2614,15 @@
   "ui.status.cell.index": "셀 인덱스",
   "ui.status.distance": "거리",
   "ui.status.aspect.ratio": "종횡비",
-  "ui.status.color.sample": "색상 샘플"
+  "ui.status.color.sample": "색상 샘플",
+  "import.dialog.ai.redraw": "AI 다시 그리기",
+  "import.dialog.ai.result.label": "AI 픽셀화",
+  "import.dialog.ai.downloading": "로컬 AI 모델 다운로드 중",
+  "import.dialog.ai.initializing": "로컬 WebGPU 모델 초기화 중…",
+  "import.dialog.ai.running": "AI 다시 그리는 중",
+  "import.dialog.ai.outline": "외곽선:",
+  "import.dialog.ai.outline.none": "없음",
+  "import.dialog.ai.outline.standard": "표준",
+  "import.dialog.ai.outline.bold": "굵게",
+  "import.dialog.ai.reroll": "다시 뽑기"
 }

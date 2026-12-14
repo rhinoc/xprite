@@ -26,6 +26,7 @@ import { importMetaPackageUrl } from "../../infra/import-meta-package-url.ts";
 import { packageLocalAliases } from "../../infra/package-local-aliases.ts";
 import { publicPackageAssets } from "../../infra/public-package-assets.ts";
 import { siteHtml, SiteIconStyle } from "../../infra/site-html.ts";
+import { localAiModelDevProxy } from "../../packages/local-ai-pixelate/src/vite-dev-models.ts";
 import { editorOffline } from "./build/editor-offline.ts";
 
 const appRoot = dirname(fileURLToPath(import.meta.url));
@@ -332,7 +333,7 @@ function preserveEditorStyleEffects() {
 }
 
 export default defineConfig({
-  optimizeDeps: { exclude: ["@bokuweb/zstd-wasm"] },
+  optimizeDeps: { exclude: ["@bokuweb/zstd-wasm", "onnxruntime-web"] },
   base: isItchBuild ? "./" : "/",
   define: {
     __XPRITE_ITCH__: JSON.stringify(isItchBuild),
@@ -342,6 +343,7 @@ export default defineConfig({
   root: appRoot,
   publicDir: resolve(appRoot, "assets/public"),
   plugins: [
+    localAiModelDevProxy(),
     developmentServerIdentity(DevelopmentApp.Editor, repositoryRoot),
     importMetaPackageUrl(),
     packageLocalAliases(),

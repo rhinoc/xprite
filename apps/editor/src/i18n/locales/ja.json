@@ -2614,5 +2614,15 @@
   "ui.status.cell.index": "セル番号",
   "ui.status.distance": "距離",
   "ui.status.aspect.ratio": "縦横比",
-  "ui.status.color.sample": "カラーサンプル"
+  "ui.status.color.sample": "カラーサンプル",
+  "import.dialog.ai.redraw": "AI 再描画",
+  "import.dialog.ai.result.label": "AI ピクセル化",
+  "import.dialog.ai.downloading": "ローカル AI モデルをダウンロード中",
+  "import.dialog.ai.initializing": "ローカル WebGPU モデルを初期化中…",
+  "import.dialog.ai.running": "AI 再描画中",
+  "import.dialog.ai.outline": "輪郭：",
+  "import.dialog.ai.outline.none": "なし",
+  "import.dialog.ai.outline.standard": "標準",
+  "import.dialog.ai.outline.bold": "太め",
+  "import.dialog.ai.reroll": "再生成"
 }

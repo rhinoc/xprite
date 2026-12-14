@@ -87,6 +87,14 @@
     }
   },
   {
+    "directory": "packages/local-ai-pixelate",
+    "source": "src",
+    "tsconfig": "tsconfig.json",
+    "aliases": {
+      "$/": "src"
+    }
+  },
+  {
     "directory": "apps/wechat",
     "source": "src",
     "tsconfig": "tsconfig.json",

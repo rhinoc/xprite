@@ -49,7 +49,7 @@ const escapeRoute = (path: string) => path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"
 const COMPONENTS_ROUTES = `^(?:${componentRoutes.map((path) => `${escapeRoute(path.replace(/\/$/, ""))}/?`).join("|")}|/components/index\\.html)(?:\\?|$)|^/components/(?:src/|@|node_modules/|assets/|menu-icon\\.svg(?:\\?|$))`;
 const TOOLS_ROUTES = `^(?:/tools(?:/index\\.html)?/?|(?:/(?:zh-CN|ja|ko|ru|pt-BR|es))?(?:${TOOL_PATHS.map((path) => `${escapeRoute(path.replace(/\/$/, ""))}(?:/index\\.html|/)?`).join("|")}))(?:\\?|$)|^/tools/(?:src/|@|node_modules/|assets/|ssg-assets/)`;
 const EDITOR_ROUTES =
-  "^/(?:$|\\?|editor/?(?:\\?|$)|src/|@|node_modules/|assets/|agent/|__debug/|(?:index\\.html|favicon[^/]*|icon[^/]*|startup[^/]*|manifest\\.webmanifest|sw\\.js)(?:\\?|$))";
+  "^/(?:$|\\?|editor/?(?:\\?|$)|src/|@|node_modules/|assets/|agent/|__debug/|__local-ai-models/|(?:index\\.html|favicon[^/]*|icon[^/]*|startup[^/]*|manifest\\.webmanifest|sw\\.js)(?:\\?|$))";
 
 /** Each app keeps its own Vite runtime; public navigation stays on the requesting origin. */
 export function developmentSiteProxy(app: DevelopmentApp): Record<string, ProxyOptions> {

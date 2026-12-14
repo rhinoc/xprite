@@ -2614,5 +2614,15 @@
   "ui.status.cell.index": "Cell index",
   "ui.status.distance": "Distance",
   "ui.status.aspect.ratio": "Aspect ratio",
-  "ui.status.color.sample": "Color sample"
+  "ui.status.color.sample": "Color sample",
+  "import.dialog.ai.redraw": "AI Redraw",
+  "import.dialog.ai.result.label": "AI Pixelated",
+  "import.dialog.ai.downloading": "Downloading local AI model",
+  "import.dialog.ai.initializing": "Initializing local WebGPU model…",
+  "import.dialog.ai.running": "AI redrawing",
+  "import.dialog.ai.outline": "Outline:",
+  "import.dialog.ai.outline.none": "None",
+  "import.dialog.ai.outline.standard": "Standard",
+  "import.dialog.ai.outline.bold": "Bold",
+  "import.dialog.ai.reroll": "Re-roll"
 }

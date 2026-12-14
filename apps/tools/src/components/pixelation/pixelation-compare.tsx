@@ -83,30 +83,55 @@ export function PixelationCompare({
             width: source.width * view.zoom,
             height: source.height * view.zoom,
           };
+          const clipLeft = resultClipLeft(split, view.size.width, layer);
           return (
             <div className={styles.overlay}>
               {result && (
-                <CanvasSurface
-                  pixels={result}
-                  checker={checker}
-                  bounds={{ x: 0, y: 0, width: result.width, height: result.height }}
-                  aria-label={resultImageLabel}
-                  className={styles.layer}
+                <div
+                  className={styles.clipPane}
                   style={{
-                    ...layer,
-                    clipPath: `inset(0 0 0 ${resultClipLeft(split, view.size.width, layer)}px)`,
+                    left: layer.left + clipLeft,
+                    top: layer.top,
+                    width: Math.max(0, layer.width - clipLeft),
+                    height: layer.height,
                   }}
-                />
+                >
+                  <CanvasSurface
+                    pixels={result}
+                    checker={checker}
+                    bounds={{ x: 0, y: 0, width: result.width, height: result.height }}
+                    aria-label={resultImageLabel}
+                    className={styles.layer}
+                    style={{
+                      left: -clipLeft,
+                      top: 0,
+                      width: layer.width,
+                      height: layer.height,
+                    }}
+                  />
+                </div>
               )}
               {result && resultOverlay && (
                 <div
-                  className={styles.marks}
+                  className={styles.clipPane}
                   style={{
-                    ...layer,
-                    clipPath: `inset(0 0 0 ${resultClipLeft(split, view.size.width, layer)}px)`,
+                    left: layer.left + clipLeft,
+                    top: layer.top,
+                    width: Math.max(0, layer.width - clipLeft),
+                    height: layer.height,
                   }}
                 >
-                  {resultOverlay(layer)}
+                  <div
+                    className={styles.marks}
+                    style={{
+                      left: -clipLeft,
+                      top: 0,
+                      width: layer.width,
+                      height: layer.height,
+                    }}
+                  >
+                    {resultOverlay(layer)}
+                  </div>
                 </div>
               )}
               {result ? (

@@ -2,6 +2,11 @@ import { useState, type ReactNode } from "react";
 
 import type { PaletteTranslate } from "$/palette/model";
 import {
+  AI_PIXELATION_MAX_SIDE,
+  clampAiPixelationSize,
+  effectivePixelationSize,
+} from "$/pixelation/ai-pixelation";
+import {
   ALGORITHM_LABELS,
   COLOR_MODE_LABELS,
   DITHER_LABELS,
@@ -74,6 +79,8 @@ export interface PixelationBaseProps {
   sourceSize: { width: number; height: number };
   /** Loading or exporting: every control is disabled. */
   busy?: boolean;
+  /** Local AI redraw mode: keeps size & color controls active while disabling classic grid/prepass controls. */
+  aiMode?: boolean;
   /** Controls a surface does not use (the dialog has no palette browser, beads map to a brand). */
   hidden?: ReadonlySet<PixelationSlot>;
   paletteResources?: PixelationPaletteResources;
@@ -98,21 +105,36 @@ export interface PixelationSlotView {
 export function usePixelationBase(
   props: PixelationBaseProps,
 ): Record<PixelationSlot, PixelationSlotView> {
-  const { settings, algorithm, grid, sourceSize, busy = false, hidden, translate } = props;
+  const {
+    settings,
+    algorithm,
+    grid,
+    sourceSize,
+    busy = false,
+    aiMode = false,
+    hidden,
+    translate,
+  } = props;
   const { onChange, onAlgorithm } = props;
   const [drafts, setDrafts] = useState<{ width?: string; height?: string }>({});
   const t = (label: Label) => translate(label.text);
   const show = (slot: PixelationSlot, visible = true) => visible && !hidden?.has(slot);
   /** The size the chosen method produces: its grid's cell count, or the plain target if it found none. */
-  const outputSize = grid?.reliable
-    ? { width: grid.width, height: grid.height }
-    : { width: settings.targetWidth, height: settings.targetHeight };
+  const rawSize = effectivePixelationSize(settings, grid);
+  const outputSize = aiMode
+    ? clampAiPixelationSize(sourceSize, rawSize.width, rawSize.height)
+    : rawSize;
   const commitSize = (axis: "width" | "height", value: string) => {
     setDrafts((previous) => ({ ...previous, [axis]: undefined }));
-    const size = pixelationSizeFromAxis(axis, value, sourceSize);
-    if (size) onAlgorithm(PixelationAlgorithm.CustomSize, size);
+    const parsed = pixelationSizeFromAxis(axis, value, sourceSize);
+    if (!parsed) return;
+    const size = aiMode ? clampAiPixelationSize(sourceSize, parsed.width, parsed.height) : parsed;
+    onAlgorithm(PixelationAlgorithm.CustomSize, size);
   };
-  const sizeOptions = PIXELATION_SIZES.map((preset) => ({
+  const sizePresets = aiMode
+    ? PIXELATION_SIZES.filter((preset) => preset <= AI_PIXELATION_MAX_SIDE)
+    : PIXELATION_SIZES;
+  const sizeOptions = sizePresets.map((preset) => ({
     value: String(preset),
     label: translate(LABELS.pixels.text, { size: preset }),
   }));
@@ -147,7 +169,7 @@ export function usePixelationBase(
           {...placement}
           aria-label={t(LABELS.algorithm)}
           value={method}
-          disabled={busy}
+          disabled={busy || aiMode}
           options={getListedAlgorithms().map((id) => ({
             value: id,
             label: t(ALGORITHM_LABELS[id]),
@@ -160,7 +182,10 @@ export function usePixelationBase(
       ),
     },
     [PixelationSlot.GridSource]: {
-      visible: show(PixelationSlot.GridSource, method === PixelationAlgorithm.UniformGrid),
+      visible: show(
+        PixelationSlot.GridSource,
+        !aiMode && method === PixelationAlgorithm.UniformGrid,
+      ),
       label: t(LABELS.gridSource),
       render: (placement) => (
         <Combobox
@@ -192,7 +217,7 @@ export function usePixelationBase(
           value={settings.colorPicker}
           // Without a grid and without a pre-pass the preview is a plain resize, which has no
           // per-cell colour to pick; a pre-pass hands its result to the picker block by block.
-          disabled={busy || (!grid?.reliable && settings.prepass === OutlinePrepass.None)}
+          disabled={busy || aiMode || (!grid?.reliable && settings.prepass === OutlinePrepass.None)}
           options={getAllColorPickers().map((id) => ({ value: id, label: t(PICKER_LABELS[id]) }))}
           onValueChange={(value) => onChange({ colorPicker: value as CellColorPicker })}
         />
@@ -305,7 +330,7 @@ export function usePixelationBase(
           {...placement}
           aria-label={t(LABELS.prepass)}
           value={settings.prepass}
-          disabled={busy}
+          disabled={busy || aiMode}
           options={Object.values(OutlinePrepass).map((id) => ({
             value: id,
             label: t(PREPASS_LABELS[id]),
@@ -315,7 +340,10 @@ export function usePixelationBase(
       ),
     },
     [PixelationSlot.LineGuide]: {
-      visible: show(PixelationSlot.LineGuide, settings.prepass === OutlinePrepass.PixeloeLines),
+      visible: show(
+        PixelationSlot.LineGuide,
+        !aiMode && settings.prepass === OutlinePrepass.PixeloeLines,
+      ),
       label: t(LABELS.lineGuide),
       render: (placement, pixelWidth) => (
         <Combobox

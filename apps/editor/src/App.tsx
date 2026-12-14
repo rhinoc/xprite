@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { createBrowserAgentToolsPort } from "$/adapters/agent/browser-agent-tools";
+import { createBrowserAiPixelator } from "$/adapters/pixelation/browser-ai-pixelation";
 import { createBrowserEditorHostPorts } from "$/adapters/platform/browser-editor-host";
 import { createBrowserPwaPort } from "$/adapters/pwa/browser-pwa";
 import { createBrowserNormalMapLightRenderer } from "$/adapters/rendering/normal-map-light-renderer";
@@ -37,6 +38,7 @@ import {
 import { ExporterRegistry } from "$/managers/files/exporter-registry";
 import { ExporterRegistryProvider } from "$/managers/files/exporter-registry-context";
 import { PROJECT_SHARE_LIMITS } from "$/managers/files/sharing-policy";
+import { AiPixelationProvider } from "$/managers/import/ai-pixelation-context";
 import { CanvasInputProvider } from "$/managers/input/canvas-input-context";
 import { useWheelDevicePreferences } from "$/managers/input/use-wheel-device-preferences";
 import { WheelDeviceProvider } from "$/managers/input/wheel-device-context";
@@ -376,21 +378,23 @@ export default function App({
           createProcessor={createBrowserNormalMapProcessor}
           createLightRenderer={createBrowserNormalMapLightRenderer}
         >
-          <FontCatalogProvider manager={fontCatalog}>
-            <EditorChromePreferencesProvider manager={chromePreferences}>
-              <PwaProvider manager={pwa}>
-                <EditorApplication
-                  workspace={workspace}
-                  workspaceLifetime={workspaceLifetime}
-                  uiStore={uiStore}
-                  home={home}
-                  initialTab={initialTab}
-                  initialProject={initialProject}
-                  initialRecent={initialRecent}
-                />
-              </PwaProvider>
-            </EditorChromePreferencesProvider>
-          </FontCatalogProvider>
+          <AiPixelationProvider createPixelator={createBrowserAiPixelator}>
+            <FontCatalogProvider manager={fontCatalog}>
+              <EditorChromePreferencesProvider manager={chromePreferences}>
+                <PwaProvider manager={pwa}>
+                  <EditorApplication
+                    workspace={workspace}
+                    workspaceLifetime={workspaceLifetime}
+                    uiStore={uiStore}
+                    home={home}
+                    initialTab={initialTab}
+                    initialProject={initialProject}
+                    initialRecent={initialRecent}
+                  />
+                </PwaProvider>
+              </EditorChromePreferencesProvider>
+            </FontCatalogProvider>
+          </AiPixelationProvider>
         </NormalMapProcessingProvider>
       </EditorPlatformProvider>
     </ExporterRegistryProvider>

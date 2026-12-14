@@ -2614,5 +2614,15 @@
   "ui.status.cell.index": "Индекс ячейки",
   "ui.status.distance": "Расстояние",
   "ui.status.aspect.ratio": "Соотношение сторон",
-  "ui.status.color.sample": "Образец цвета"
+  "ui.status.color.sample": "Образец цвета",
+  "import.dialog.ai.redraw": "ИИ-перерисовка",
+  "import.dialog.ai.result.label": "ИИ-пикселизация",
+  "import.dialog.ai.downloading": "Загрузка локальной ИИ-модели",
+  "import.dialog.ai.initializing": "Инициализация локальной WebGPU-модели…",
+  "import.dialog.ai.running": "ИИ-перерисовка",
+  "import.dialog.ai.outline": "Контур:",
+  "import.dialog.ai.outline.none": "Нет",
+  "import.dialog.ai.outline.standard": "Обычный",
+  "import.dialog.ai.outline.bold": "Жирный",
+  "import.dialog.ai.reroll": "Другой вариант"
 }

@@ -17,6 +17,7 @@ import { publicPackageAssets } from "../../infra/public-package-assets.ts";
 import { ssgScopedName } from "../../infra/react-ssg-style-names.ts";
 import { siteHtml } from "../../infra/site-html.ts";
 import { siteTelemetryDefines } from "../../infra/site-telemetry.ts";
+import { localAiModelDevProxy } from "../../packages/local-ai-pixelate/src/vite-dev-models.ts";
 import { FEATURES_PATH } from "../growth/content/features/index.ts";
 import {
   LOCALIZED_PREFIX,
@@ -42,6 +43,7 @@ const GIF_PATH = "/tools/gif-to-sprite-sheet/";
 const NORMAL_MAP_PATH = "/tools/normal-map/";
 
 export default defineConfig(({ command }) => ({
+  optimizeDeps: { exclude: ["onnxruntime-web"] },
   root,
   define: siteTelemetryDefines(),
   appType: "mpa",
@@ -49,6 +51,7 @@ export default defineConfig(({ command }) => ({
   publicDir: false,
   css: { modules: { generateScopedName: ssgScopedName } },
   plugins: [
+    localAiModelDevProxy(),
     contentVersionedOutput({ sharedFontDirectory: "ssg-assets" }),
     developmentServerIdentity(DevelopmentApp.Tools, repositoryRoot),
     packageLocalAliases(),

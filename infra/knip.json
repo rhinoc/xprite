@@ -88,6 +88,9 @@
         "$common/*": ["common/*"],
         "$/*": ["browser/*"]
       }
+    },
+    "packages/local-ai-pixelate": {
+      "ignoreBinaries": ["wrangler"]
     }
   }
 }
