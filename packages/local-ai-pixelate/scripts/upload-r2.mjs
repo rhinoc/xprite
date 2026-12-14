@@ -19,6 +19,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,6 +42,10 @@ const FILES = [
   "flow_unet_q8.onnx",
   "refine_head_fp32.onnx",
 ];
+const ORT_WASM_KEY = "ort/1.31.1/ort-wasm-simd-threaded.asyncify.wasm";
+const ORT_WASM_PATH = createRequire(import.meta.url).resolve(
+  "onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm",
+);
 
 function runWrangler(args, { ignoreFailure = false } = {}) {
   try {
@@ -98,6 +103,21 @@ for (const file of FILES) {
     "--remote",
   ]);
 }
+
+console.log(`[R2] Uploading ORT WebGPU WASM -> r2://${BUCKET}/${ORT_WASM_KEY} ...`);
+runWrangler([
+  "r2",
+  "object",
+  "put",
+  `${BUCKET}/${ORT_WASM_KEY}`,
+  "--file",
+  ORT_WASM_PATH,
+  "--content-type",
+  "application/wasm",
+  "--cache-control",
+  "public, max-age=31536000, immutable",
+  "--remote",
+]);
 
 if (ZONE_ID) {
   console.log(`[R2] Binding custom domain https://${CUSTOM_DOMAIN} (zone ${ZONE_ID})...`);

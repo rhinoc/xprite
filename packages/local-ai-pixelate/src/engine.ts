@@ -106,13 +106,12 @@ function defaultModelBaseUrl(): string {
   return env?.DEV ? LOCAL_DEV_MODEL_ENDPOINT : DEFAULT_PROD_MODEL_BASE_URL;
 }
 
-async function loadOrtWebGpu(): Promise<OrtModule> {
-  const [ort, wasmAsset] = await Promise.all([
-    import("onnxruntime-web/webgpu"),
-    import("onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url"),
-  ]);
+const ORT_WASM_PATH = "ort/1.31.1/ort-wasm-simd-threaded.asyncify.wasm";
+
+async function loadOrtWebGpu(baseUrl: string): Promise<OrtModule> {
+  const ort = await import("onnxruntime-web/webgpu");
   ort.env.wasm.numThreads = 1;
-  ort.env.wasm.wasmPaths = { wasm: wasmAsset.default };
+  ort.env.wasm.wasmPaths = { wasm: `${baseUrl}/${ORT_WASM_PATH}` };
   return ort;
 }
 
@@ -237,7 +236,7 @@ export function createLocalAiPixelator(config: LocalAiPixelatorConfig = {}): Loc
         emitDownload();
 
         const [ort, condBytes, unetBytes, refineBytes] = await Promise.all([
-          loadOrtWebGpu(),
+          loadOrtWebGpu(baseUrl),
           fetchModelBytesWithCache({
             url: condUrl,
             modelVersion,
