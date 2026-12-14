@@ -11,6 +11,7 @@ allowBuilds:
   # The pure polyfill's postinstall only prints a funding message.
   core-js-pure: false
   esbuild: true
+  protobufjs: false
   # Wrangler uses workerd's installer to select its native runtime binary.
   workerd: true
 

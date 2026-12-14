@@ -1,0 +1,18 @@
+{
+  "name": "@xprite/local-ai-pixelate",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./vite-dev-models": "./src/vite-dev-models.ts"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.json",
+    "upload:r2": "node scripts/upload-r2.mjs"
+  },
+  "dependencies": {
+    "@xprite/editor-core": "workspace:*",
+    "onnxruntime-web": "^1.31.1"
+  }
+}

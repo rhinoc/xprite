@@ -2739,5 +2739,15 @@
   "ui.import.images.as.frames": "Abrir como fotogramas de animación",
   "ui.import.images.as.layers": "Abrir como capas",
   "import.dialog.title.batch": "Opciones de importación ({index}/{total})",
-  "import.dialog.apply.remaining": "Aplicar a los {count} archivos restantes"
+  "import.dialog.apply.remaining": "Aplicar a los {count} archivos restantes",
+  "import.dialog.ai.redraw": "Redibujo IA",
+  "import.dialog.ai.result.label": "Pixelado IA",
+  "import.dialog.ai.downloading": "Descargando modelo IA local",
+  "import.dialog.ai.initializing": "Inicializando modelo WebGPU local…",
+  "import.dialog.ai.running": "Redibujando con IA",
+  "import.dialog.ai.outline": "Contorno:",
+  "import.dialog.ai.outline.none": "Ninguno",
+  "import.dialog.ai.outline.standard": "Estándar",
+  "import.dialog.ai.outline.bold": "Grueso",
+  "import.dialog.ai.reroll": "Regenerar"
 }

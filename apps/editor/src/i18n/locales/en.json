@@ -2739,5 +2739,15 @@
   "ui.import.images.as.frames": "Open as Animation Frames",
   "ui.import.images.as.layers": "Open as Layers",
   "import.dialog.title.batch": "Import Options ({index}/{total})",
-  "import.dialog.apply.remaining": "Apply to remaining {count} files"
+  "import.dialog.apply.remaining": "Apply to remaining {count} files",
+  "import.dialog.ai.redraw": "AI Redraw",
+  "import.dialog.ai.result.label": "AI Pixelated",
+  "import.dialog.ai.downloading": "Downloading local AI model",
+  "import.dialog.ai.initializing": "Initializing local WebGPU model…",
+  "import.dialog.ai.running": "AI redrawing",
+  "import.dialog.ai.outline": "Outline:",
+  "import.dialog.ai.outline.none": "None",
+  "import.dialog.ai.outline.standard": "Standard",
+  "import.dialog.ai.outline.bold": "Bold",
+  "import.dialog.ai.reroll": "Re-roll"
 }

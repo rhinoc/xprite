@@ -45,6 +45,9 @@
     },
     {
       "path": "../../packages/editor-ui/tsconfig.json"
+    },
+    {
+      "path": "../../packages/local-ai-pixelate/tsconfig.json"
     }
   ]
 }

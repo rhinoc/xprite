@@ -1,4 +1,15 @@
 export {
+  AI_PIXELATION_DEFAULT_SEED,
+  AI_PIXELATION_DEFAULT_SIDE,
+  AI_PIXELATION_MAX_SIDE,
+  AI_PIXELATION_MIN_SIDE,
+  buildAiPostprocessOptions,
+  clampAiPixelationSize,
+  effectivePixelationSize,
+  nextAiPixelationSeed,
+  type AiPostprocessSettings,
+} from "$/pixelation/ai-pixelation";
+export {
   buildStrategyTransition,
   isGridDetectionMissing,
   isRealGrid,

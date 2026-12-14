@@ -29,6 +29,7 @@ export const FOOTER_STACK_HEIGHT = ROW_HEIGHT + GAP + FOOTER_HEIGHT;
 export interface PixelationParameterFlags {
   hasMessage: boolean;
   showPixelateControls?: boolean;
+  showAiControls?: boolean;
   showAdvanced: boolean;
   isGrid?: boolean;
   showGridSource: boolean;
@@ -49,6 +50,7 @@ export interface PixelationDialogHeightInput extends PixelationParameterFlags {
 export function computePixelationParameterHeight({
   hasMessage,
   showPixelateControls = true,
+  showAiControls = false,
   showAdvanced,
   isGrid = false,
   showGridSource,
@@ -61,24 +63,32 @@ export function computePixelationParameterHeight({
 }: PixelationParameterFlags): number {
   let height = SECTION_HEIGHT + SECTION_GAP + OPTION_HEIGHT + GAP;
   if (hasMessage) height += HINT_HEIGHT + GAP;
-  if (showPixelateControls) {
-    // Primary Algorithm selector + Width x Height always sit above Advanced.
+  if (showAiControls) {
+    // Size (Width x Height), Outline + Re-roll, Limit colors (+ optional Dither), Remove noise
     height += (FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP) * 2;
-  }
-  height += ROW_HEIGHT + GAP; // Advanced toggle row
-  if (showAdvanced) {
-    if (isGrid) {
-      // Pixel color (+ optional Read grid from); Find pixels by sits above Advanced.
-      height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
-      if (showGridSource) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
-    } else {
-      if (showLineGuide) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
-      if (showKuwahara) height += ROW_HEIGHT + GAP;
-      if (showOutlineStrength) height += ROW_HEIGHT + GAP;
-    }
     height += ROW_HEIGHT + GAP; // Limit colors
     if (showDither) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
     height += ROW_HEIGHT + GAP; // Remove noise
+  } else {
+    if (showPixelateControls) {
+      // Primary Algorithm selector + Width x Height always sit above Advanced.
+      height += (FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP) * 2;
+    }
+    height += ROW_HEIGHT + GAP; // Advanced toggle row
+    if (showAdvanced) {
+      if (isGrid) {
+        // Pixel color (+ optional Read grid from); Find pixels by sits above Advanced.
+        height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+        if (showGridSource) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+      } else {
+        if (showLineGuide) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+        if (showKuwahara) height += ROW_HEIGHT + GAP;
+        if (showOutlineStrength) height += ROW_HEIGHT + GAP;
+      }
+      height += ROW_HEIGHT + GAP; // Limit colors
+      if (showDither) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+      height += ROW_HEIGHT + GAP; // Remove noise
+    }
   }
   height += ROW_HEIGHT + GAP; // Remove background toggle
   if (removeBgEnabled) {
@@ -95,11 +105,12 @@ export function computePixelationDialogHeight(input: PixelationDialogHeightInput
     input.availableHeight > VIEWPORT_VERTICAL_MARGIN
       ? input.availableHeight - VIEWPORT_VERTICAL_MARGIN
       : Math.max(1, input.availableHeight - VIEWPORT_MIN_VERTICAL_MARGIN);
-  if (!input.showAdvanced && !input.removeBgEnabled && !input.hasMessage) {
+  if (!input.showAdvanced && !input.showAiControls && !input.removeBgEnabled && !input.hasMessage) {
     return Math.min(baseHeight, maxHeight);
   }
   const parameterContentHeight = computePixelationParameterHeight(input);
-  const preferredPreview = input.showAdvanced ? PREVIEW_EXPANDED_MAX : PREVIEW_MAX;
+  const expanded = input.showAdvanced || !!input.showAiControls;
+  const preferredPreview = expanded ? PREVIEW_EXPANDED_MAX : PREVIEW_MAX;
   const footerSpace = input.showRemember ? FOOTER_STACK_HEIGHT : FOOTER_HEIGHT;
   const neededHeight =
     DIALOG_CHROME_HEIGHT +

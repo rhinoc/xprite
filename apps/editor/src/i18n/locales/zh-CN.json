@@ -2739,5 +2739,15 @@
   "ui.import.images.as.frames": "作为动画帧打开",
   "ui.import.images.as.layers": "作为多图层打开",
   "import.dialog.title.batch": "导入选项（{index}/{total}）",
-  "import.dialog.apply.remaining": "应用到剩余 {count} 个文件"
+  "import.dialog.apply.remaining": "应用到剩余 {count} 个文件",
+  "import.dialog.ai.redraw": "AI 重绘",
+  "import.dialog.ai.result.label": "AI 像素化",
+  "import.dialog.ai.downloading": "正在下载本地 AI 模型",
+  "import.dialog.ai.initializing": "正在初始化本地 WebGPU 模型…",
+  "import.dialog.ai.running": "AI 重绘中",
+  "import.dialog.ai.outline": "轮廓：",
+  "import.dialog.ai.outline.none": "无描边",
+  "import.dialog.ai.outline.standard": "标准描边",
+  "import.dialog.ai.outline.bold": "粗轮廓",
+  "import.dialog.ai.reroll": "换一版"
 }

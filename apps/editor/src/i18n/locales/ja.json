@@ -2739,5 +2739,15 @@
   "ui.import.images.as.frames": "アニメーションフレームとして開く",
   "ui.import.images.as.layers": "複数レイヤーとして開く",
   "import.dialog.title.batch": "インポート設定（{index}/{total}）",
-  "import.dialog.apply.remaining": "残りの {count} 件のファイルにも適用"
+  "import.dialog.apply.remaining": "残りの {count} 件のファイルにも適用",
+  "import.dialog.ai.redraw": "AI 再描画",
+  "import.dialog.ai.result.label": "AI ピクセル化",
+  "import.dialog.ai.downloading": "ローカル AI モデルをダウンロード中",
+  "import.dialog.ai.initializing": "ローカル WebGPU モデルを初期化中…",
+  "import.dialog.ai.running": "AI 再描画中",
+  "import.dialog.ai.outline": "輪郭：",
+  "import.dialog.ai.outline.none": "なし",
+  "import.dialog.ai.outline.standard": "標準",
+  "import.dialog.ai.outline.bold": "太め",
+  "import.dialog.ai.reroll": "再生成"
 }

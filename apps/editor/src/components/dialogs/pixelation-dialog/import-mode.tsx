@@ -1,35 +1,41 @@
+import type { ReactElement } from "react";
+
 import { tUi } from "$/i18n";
 import type { ImportAction } from "$/managers/preferences/file-preferences";
 import { Button, ControlFlow, FontRole, type ControlPlacement } from "@xprite/ui";
 
-export type PixelationDialogMode = ImportAction | "fix-pixel-art";
+export type PixelationDialogMode = ImportAction | "fix-pixel-art" | "ai-redraw";
 
 export function ImportMode(
   props: {
     value: PixelationDialogMode;
     showFixPixelArt: true;
+    allowAi?: boolean;
     disabled?: boolean;
     onChange(value: PixelationDialogMode): void;
   } & ControlPlacement,
-): React.ReactElement;
+): ReactElement;
 export function ImportMode(
   props: {
     value: ImportAction;
     showFixPixelArt?: false;
+    allowAi?: false;
     disabled?: boolean;
     onChange(value: ImportAction): void;
   } & ControlPlacement,
-): React.ReactElement;
-/** Import choice shared by a still image (3 modes) and a sequence of video frames (2 modes). */
+): ReactElement;
+/** Import choice shared by a still image (up to 4 modes) and a sequence of video frames (2 modes). */
 export function ImportMode({
   value,
   showFixPixelArt = false,
+  allowAi = false,
   disabled,
   onChange,
   ...placement
 }: {
   value: PixelationDialogMode;
   showFixPixelArt?: boolean;
+  allowAi?: boolean;
   disabled?: boolean;
   onChange(value: never): void;
 } & ControlPlacement) {
@@ -38,6 +44,9 @@ export function ImportMode({
         { value: "import-as-is", label: tUi("import.dialog.import.as.is") },
         { value: "pixelate", label: tUi("import.dialog.pixelate") },
         { value: "fix-pixel-art", label: tUi("import.dialog.fix.pixel.art") },
+        ...(allowAi
+          ? [{ value: "ai-redraw" as const, label: tUi("import.dialog.ai.redraw") }]
+          : []),
       ]
     : [
         { value: "import-as-is", label: tUi("import.dialog.import.as.is") },
@@ -73,7 +82,6 @@ export function ImportMode({
         font={FontRole.Compact}
         part="buttonset_item_normal"
         hotPart="buttonset_item_hot"
-        selectedPart="buttonset_item_pushed"
         onClick={() => (onChange as (next: PixelationDialogMode) => void)(option.value)}
       />
     );

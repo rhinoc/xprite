@@ -39,6 +39,27 @@ export function PixelationPage({
   const busy = state.loading || state.downloading;
   const ready = !!state.result && !state.converting;
   const restored = restoresPixels(state);
+  const aiStatus = (() => {
+    if (!state.aiEnabled) return undefined;
+    const progress = state.aiProgress;
+    if (progress) {
+      if (progress.stage === "downloading") {
+        const loadedMb = (progress.loadedBytes / (1024 * 1024)).toFixed(1);
+        const totalMb = (progress.totalBytes / (1024 * 1024)).toFixed(1);
+        return `${t("Downloading local AI model")} (${loadedMb} / ${totalMb} MB)…`;
+      }
+      if (progress.stage === "initializing") {
+        return `${t("Initializing local WebGPU model")}…`;
+      }
+      if (progress.stage === "running" && progress.totalSteps) {
+        return `${t("AI redrawing")} (${progress.step ?? 0}/${progress.totalSteps})…`;
+      }
+    }
+    if (state.aiElapsedMs !== null && !state.converting) {
+      return `${t("Local WebGPU")} · ${Math.round(state.aiElapsedMs)} ms`;
+    }
+    return undefined;
+  })();
   return (
     <FileToolShell
       tool={PIXELATE_TOOL}
@@ -78,6 +99,7 @@ export function PixelationPage({
             settings={state.settings}
             sourceSize={state.source}
             busy={busy}
+            aiMode={state.aiEnabled}
             translate={(text, values) =>
               t(text).replace(/\{([^}]+)\}/g, (match, key: string) =>
                 String(values?.[key] ?? match),
@@ -92,7 +114,14 @@ export function PixelationPage({
                 settings={state.settings}
                 grid={state.grid ?? undefined}
                 disabled={busy}
+                aiAvailable={state.aiAvailable}
+                aiEnabled={state.aiEnabled}
+                aiOutlineMode={state.aiOutlineMode}
+                aiSeed={state.aiSeed}
                 onChange={manager.changeSettings}
+                onAiEnabledChange={manager.setAiEnabled}
+                onAiOutlineModeChange={manager.setAiOutlineMode}
+                onAiReroll={manager.rerollAiSeed}
               />
             )}
           </PixelationBaseControls>
@@ -121,8 +150,17 @@ export function PixelationPage({
                   source={state.source}
                   result={state.result}
                   preparing={state.loading || state.converting}
-                  resultName={t(restored ? "Restored" : "Pixelated")}
-                  resultImageLabel={t(restored ? "Restored image" : "Pixelated image")}
+                  status={aiStatus}
+                  resultName={t(
+                    state.aiEnabled ? "AI pixelated" : restored ? "Restored" : "Pixelated",
+                  )}
+                  resultImageLabel={t(
+                    state.aiEnabled
+                      ? "AI pixelated image"
+                      : restored
+                        ? "Restored image"
+                        : "Pixelated image",
+                  )}
                 />
               ),
             },

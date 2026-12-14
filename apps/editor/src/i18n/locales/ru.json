@@ -2739,5 +2739,15 @@
   "ui.import.images.as.frames": "Открыть как кадры анимации",
   "ui.import.images.as.layers": "Открыть как слои",
   "import.dialog.title.batch": "Параметры импорта ({index}/{total})",
-  "import.dialog.apply.remaining": "Применить к оставшимся файлам ({count})"
+  "import.dialog.apply.remaining": "Применить к оставшимся файлам ({count})",
+  "import.dialog.ai.redraw": "ИИ-перерисовка",
+  "import.dialog.ai.result.label": "ИИ-пикселизация",
+  "import.dialog.ai.downloading": "Загрузка локальной ИИ-модели",
+  "import.dialog.ai.initializing": "Инициализация локальной WebGPU-модели…",
+  "import.dialog.ai.running": "ИИ-перерисовка",
+  "import.dialog.ai.outline": "Контур:",
+  "import.dialog.ai.outline.none": "Нет",
+  "import.dialog.ai.outline.standard": "Обычный",
+  "import.dialog.ai.outline.bold": "Жирный",
+  "import.dialog.ai.reroll": "Другой вариант"
 }

@@ -38,11 +38,18 @@
   overflow: hidden;
   pointer-events: none;
 }
+.clipPane {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
 .layer {
   position: absolute;
   display: block;
   image-rendering: pixelated;
   pointer-events: none;
+  backface-visibility: hidden;
+  transform: translateZ(0);
 }
 .waiting {
   position: absolute;
