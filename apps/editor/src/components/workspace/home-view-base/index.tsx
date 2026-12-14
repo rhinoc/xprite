@@ -19,7 +19,7 @@ import {
 } from "@xprite/ui";
 import { measureUiText, UiPart } from "@xprite/ui/assets";
 import { UI_SCALE_X, UI_SCALE_Y } from "@xprite/ui/canvas";
-import { useElementSize } from "@xprite/ui/utils";
+import { matchesFocusVisible, useElementSize } from "@xprite/ui/utils";
 
 import styles from "$/components/workspace/home-view-base/home-view-base.module.css";
 
@@ -244,7 +244,6 @@ export function HomeView({
           style={{ marginTop: recentSectionOffset }}
         >
           <h2 className={styles.recentHeading}>
-            <span className={styles.visuallyHidden}>{labels.recentFilesHeading}</span>
             <Text variant={TextVariant.Inline} scale={2} ink={colors.workspace_text}>
               {labels.recentFilesHeading}
             </Text>
@@ -275,7 +274,8 @@ export function HomeView({
                     }}
                     onPointerLeave={() => setHotFile(null)}
                     onFocus={(event) => {
-                      if (event.target.matches(":focus-visible")) setHotFile(file.id);
+                      if (event.target instanceof Element && matchesFocusVisible(event.target))
+                        setHotFile(file.id);
                     }}
                     onBlur={(event) => {
                       if (!event.currentTarget.contains(event.relatedTarget)) setHotFile(null);

@@ -30,16 +30,40 @@
 .leadingContent {
   position: sticky;
   left: 0;
-  z-index: var(--ui-tab-control-layer);
+  z-index: calc(var(--ui-tab-control-layer) + 1);
   display: flex;
   flex-shrink: 0;
+  background: var(--ui-menu-normal-face);
+  overflow: hidden;
 }
 
 .leadingControl {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
+  pointer-events: none;
+}
+
+.trailingContent {
+  position: sticky;
+  right: 0;
+  z-index: calc(var(--ui-tab-control-layer) + 1);
+  display: flex;
+  flex-shrink: 0;
+  background: var(--ui-menu-normal-face);
+  overflow: hidden;
+}
+
+.trailingControl {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 

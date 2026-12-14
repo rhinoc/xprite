@@ -5,11 +5,13 @@ import { createBrowserAiPixelator } from "$/adapters/pixelation/browser-ai-pixel
 import { createBrowserEditorHostPorts } from "$/adapters/platform/browser-editor-host";
 import { createBrowserPwaPort } from "$/adapters/pwa/browser-pwa";
 import { createBrowserNormalMapLightRenderer } from "$/adapters/rendering/normal-map-light-renderer";
+import { createBrowserPhaseWebGLRenderer } from "$/adapters/rendering/phase-webgl-renderer";
 import { createBrowserReplayPort } from "$/adapters/replay/browser-replay";
 import { BrowserReplayStorage } from "$/adapters/replay/browser-replay-storage";
 import { DEFAULT_PROJECT_DATABASE_NAME } from "$/adapters/storage/project-storage/indexeddb";
 import { RecoverySettingsStore } from "$/adapters/storage/recovery-settings-store";
 import { createBrowserNormalMapProcessor } from "$/adapters/workers/normal-map-client";
+import { createBrowserPhaseProcessor } from "$/adapters/workers/phase-client";
 import { EditorSurface } from "$/components/canvas/editor-surface";
 import { animalCrossingExporter } from "$/components/dialogs/export-dialog/exporters/animal-crossing";
 import { beadExporter } from "$/components/dialogs/export-dialog/exporters/beads";
@@ -43,6 +45,7 @@ import { CanvasInputProvider } from "$/managers/input/canvas-input-context";
 import { useWheelDevicePreferences } from "$/managers/input/use-wheel-device-preferences";
 import { WheelDeviceProvider } from "$/managers/input/wheel-device-context";
 import { NormalMapProcessingProvider } from "$/managers/normal-maps/processing-context";
+import { PhaseProcessingProvider } from "$/managers/phase/processing-context";
 import { EditorPlatformProvider } from "$/managers/platform/editor-platform-context";
 import { AGENT_DOCUMENTATION_FILE, AGENT_GLOBAL_NAME } from "$/managers/ports/agent-tools";
 import { DiagnosticSource, type DiagnosticsPort } from "$/managers/ports/diagnostics";
@@ -212,7 +215,7 @@ function EditorApplication({
     if (runtime.startup === "ready" && runtime.workspaceSnapshot.tabs.length === 0)
       uiStore
         .getState()
-        .setTab("home", automaticViewTransition(EditorViewChangeReason.NoDocuments));
+        .openTab("home", automaticViewTransition(EditorViewChangeReason.NoDocuments));
   }, [runtime.startup, runtime.workspaceSnapshot.tabs.length, uiStore]);
 
   const language = currentUiLanguage();
@@ -378,23 +381,28 @@ export default function App({
           createProcessor={createBrowserNormalMapProcessor}
           createLightRenderer={createBrowserNormalMapLightRenderer}
         >
-          <AiPixelationProvider createPixelator={createBrowserAiPixelator}>
-            <FontCatalogProvider manager={fontCatalog}>
-              <EditorChromePreferencesProvider manager={chromePreferences}>
-                <PwaProvider manager={pwa}>
-                  <EditorApplication
-                    workspace={workspace}
-                    workspaceLifetime={workspaceLifetime}
-                    uiStore={uiStore}
-                    home={home}
-                    initialTab={initialTab}
-                    initialProject={initialProject}
-                    initialRecent={initialRecent}
-                  />
-                </PwaProvider>
-              </EditorChromePreferencesProvider>
-            </FontCatalogProvider>
-          </AiPixelationProvider>
+          <PhaseProcessingProvider
+            createProcessor={createBrowserPhaseProcessor}
+            createWebGLRenderer={createBrowserPhaseWebGLRenderer}
+          >
+            <AiPixelationProvider createPixelator={createBrowserAiPixelator}>
+              <FontCatalogProvider manager={fontCatalog}>
+                <EditorChromePreferencesProvider manager={chromePreferences}>
+                  <PwaProvider manager={pwa}>
+                    <EditorApplication
+                      workspace={workspace}
+                      workspaceLifetime={workspaceLifetime}
+                      uiStore={uiStore}
+                      home={home}
+                      initialTab={initialTab}
+                      initialProject={initialProject}
+                      initialRecent={initialRecent}
+                    />
+                  </PwaProvider>
+                </EditorChromePreferencesProvider>
+              </FontCatalogProvider>
+            </AiPixelationProvider>
+          </PhaseProcessingProvider>
         </NormalMapProcessingProvider>
       </EditorPlatformProvider>
     </ExporterRegistryProvider>

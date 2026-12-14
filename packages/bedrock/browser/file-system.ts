@@ -92,19 +92,38 @@ function sharesTopLevelOrigin(): boolean {
   }
 }
 
-export function canPickOpenFiles(): boolean {
+/**
+ * Android Chrome's showOpenFilePicker relies on SAF document handles and suffers from
+ * Chromium tab-visibility aborts and provider restrictions (e.g. Gallery/Photo Picker/Downloads)
+ * that silently reject with AbortError; the standard `<input type="file">` picker handles
+ * local and gallery files reliably.
+ */
+function isAndroidPlatform(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const platform = (navigator as Navigator & { userAgentData?: { platform?: string } })
+    .userAgentData?.platform;
+  if (typeof platform === "string" && /android/i.test(platform)) return true;
+  return /android/i.test(navigator.userAgent ?? "");
+}
+
+function supportsNativeOpenFilePicker(): boolean {
   return (
     sharesTopLevelOrigin() &&
+    !isAndroidPlatform() &&
     typeof (globalThis as BrowserFilePickers).showOpenFilePicker === "function"
   );
+}
+
+export function canPickOpenFiles(): boolean {
+  return supportsNativeOpenFilePicker();
 }
 
 /** Calls the native picker immediately so the caller can preserve user activation. */
 export function pickOpenFiles(
   options?: OpenFilePickerOptions,
 ): Promise<ReadableFileHandle[]> | null {
-  const picker = (globalThis as BrowserFilePickers).showOpenFilePicker;
-  if (!(sharesTopLevelOrigin() && typeof picker === "function")) return null;
+  if (!supportsNativeOpenFilePicker()) return null;
+  const picker = (globalThis as BrowserFilePickers).showOpenFilePicker!;
   return requestNativeFilePicker(() => picker(options));
 }
 
@@ -112,6 +131,32 @@ export interface BrowserFileSelectionOptions extends OpenFilePickerOptions {
   accept?: string;
   preferNative?: boolean;
   signal?: AbortSignal;
+}
+
+export interface OpenFileInputElement {
+  multiple: boolean;
+  accept?: string;
+  value?: string;
+  click(): void;
+}
+
+/**
+ * Configures and clicks an `<input type="file">` synchronously inside user activation.
+ * On Android Chrome, an empty `accept` enters `SelectFileDialog`'s wildcard media chooser
+ * and prompts for audio permissions (`RECORD_AUDIO`). Passing `androidAccept` applies a
+ * non-audio filter only on Android while leaving iOS and desktop unrestricted so custom
+ * extensions like `.aseprite` stay selectable in iOS Files and desktop dialogs.
+ */
+export function openBrowserFileInput(
+  input: OpenFileInputElement,
+  options: { multiple?: boolean; androidAccept?: string } = {},
+): void {
+  if (options.multiple !== undefined) input.multiple = options.multiple;
+  if (options.androidAccept !== undefined && "accept" in input) {
+    input.accept = isAndroidPlatform() ? options.androidAccept : "";
+  }
+  if ("value" in input) input.value = "";
+  input.click();
 }
 
 /** Select files with one cancellation and cleanup lifecycle for native and input pickers. */

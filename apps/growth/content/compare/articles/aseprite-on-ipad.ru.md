@@ -1,14 +1,14 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-08
 ---
 
-# Aseprite на iPad: бесплатный способ и сравнение 3 приложений
+# Aseprite на iPad бесплатно: редактор в браузере и 3 аналога
 
-Версии Aseprite для iPad нет. [Официальные](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) сборки выходят только для Windows, macOS и Ubuntu. Чтобы продолжить работу над проектом `.aseprite` на iPad, нужен другой редактор, который понимает этот формат. Есть два основных пути:
+Официальной версии Aseprite для iPad нет: [разработчик](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) выпускает сборки только для Windows, macOS и Ubuntu. Чтобы открывать и редактировать проекты `.aseprite` на iPad, нужен совместимый редактор. Есть два основных варианта:
 
-- Рисовать бесплатно: откройте Xprite в Safari, импортируйте проект и по окончании сохраните его обратно в `.aseprite`. Ничего не нужно устанавливать, встроенных покупок нет.
-- Купить приложение для iPad: Pixquare, Resprite и Pixaki Pro импортируют проекты `.aseprite` и поддерживают двойное касание Apple Pencil. Первые два поддерживают и сжатие Apple Pencil Pro.
+- **Рисовать бесплатно без установки:** откройте [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) в Safari, импортируйте проект `.aseprite`, рисуйте Apple Pencil или пальцем и сохраните обратно в `.aseprite`. Ничего не нужно скачивать, встроенных покупок нет.
+- **Купить приложение в App Store:** Pixquare, Resprite и Pixaki Pro импортируют проекты `.aseprite` и поддерживают двойное касание Apple Pencil. Первые два поддерживают и сжатие Apple Pencil Pro.
 
 Различаются они не только ценой. В таблице четыре редактора сравниваются по функциям.
 

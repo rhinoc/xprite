@@ -33,6 +33,7 @@ interface PixelationAiRequest {
 }
 
 interface PixelationAiPort {
+  checkSupport?(): Promise<boolean>;
   redraw(
     image: PixelBuffer,
     options: PixelationAiRequest,

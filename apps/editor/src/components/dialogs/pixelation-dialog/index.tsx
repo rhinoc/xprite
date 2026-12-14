@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { useSceneBounds } from "$/components/canvas/scene-bounds";
 import { EditorDialog } from "$/components/dialogs/overlay";
@@ -6,7 +6,7 @@ import { ImportAdvanced } from "$/components/dialogs/pixelation-dialog/import-ad
 import { ImportCompare } from "$/components/dialogs/pixelation-dialog/import-compare";
 import {
   ImportMode,
-  type ImportModeValue,
+  type PixelationDialogMode,
 } from "$/components/dialogs/pixelation-dialog/import-mode";
 import {
   computePixelationDialogHeight,
@@ -41,9 +41,14 @@ import {
 } from "$/managers/preferences/file-preferences";
 import type { useEditorWorkflows } from "$/managers/workspace/use-editor-workflows";
 import {
+  buildStrategyTransition,
   effectivePixelationSize,
+  isGridDetectionMissing,
   PixelationSlot,
+  PixelationStrategy,
   pixelationLabelKey,
+  resolveConvertStrategy,
+  strategyCapabilities,
   usePixelationBase,
 } from "@xprite/editor-ui";
 import {
@@ -83,7 +88,9 @@ type Workflow = Pick<
   | "discardEmptyImport"
   | "acceptOriginalImport"
   | "acceptPixelatedImport"
->;
+> & {
+  importBatch?: { index: number; total: number; name: string } | null;
+};
 
 const BUTTON_WIDTH = 120;
 const BUTTON_GAP = 8;
@@ -98,19 +105,28 @@ const HIDDEN_SLOTS: ReadonlySet<PixelationSlot> = new Set([
 /** Width of the Limit colors checkbox in its row; the colour count sits to its right. */
 const LIMIT_SHARE = 0.55;
 const COUNT_LABEL_SHARE = 0.2;
+const DEFAULT_CONVERT_COLORS = 18;
 
 export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   useUiLanguage();
   const pending = workflow.pending;
   const sceneBounds = useSceneBounds();
-  const [action, setAction] = useState<ImportModeValue | null>(null);
+  const [action, setAction] = useState<PixelationDialogMode | null>(null);
   const [rememberChoice, setRememberChoice] = useState(false);
+  const [applyToRemaining, setApplyToRemaining] = useState(false);
   const [advanced, setAdvanced] = useState(false);
   const [removeBg, setRemoveBg] = useState<RemoveBackgroundSettings>(DEFAULT_REMOVE_BACKGROUND);
   const [pickingColor, setPickingColor] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const parameterViewport = useRef<HTMLDivElement>(null);
+  const limitColorsCustomizedRef = useRef(false);
   const parameterSize = useElementSize(parameterViewport);
+  const importBatch = workflow.importBatch ?? null;
+  const remainingBatchCount =
+    importBatch && importBatch.total > 1 ? Math.max(0, importBatch.total - importBatch.index) : 0;
+  useEffect(() => {
+    if (!remainingBatchCount) setApplyToRemaining(false);
+  }, [remainingBatchCount]);
 
   useModalFocus({
     open: !!pending,
@@ -127,26 +143,37 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     },
   });
 
-  const hasMultiFrame = (pending?.frameCount ?? 1) > 1;
-  const preliminaryAi = !hasMultiFrame && action === "ai-redraw";
+  const chosen: PixelationDialogMode = action ?? workflow.getFilePreferences().importLastAction;
+  const isFix = chosen === "fix-pixel-art";
+  const isPixelate = chosen === "pixelate";
+  const aiRedraw = chosen === "ai-redraw";
+  const pixelate = isFix || isPixelate;
   const effectiveSize = effectivePixelationSize(workflow.pixelationOptions, pending?.grid);
+  const aiPostprocess = useMemo(
+    () => ({
+      reduceColors: workflow.pixelationOptions.reduceColors,
+      maxColors: workflow.pixelationOptions.maxColors,
+      paletteColorMode: workflow.pixelationOptions.paletteColorMode,
+      palette: workflow.pixelationOptions.palette,
+      dither: workflow.pixelationOptions.dither,
+      removeNoise: workflow.pixelationOptions.removeNoise,
+    }),
+    [
+      workflow.pixelationOptions.reduceColors,
+      workflow.pixelationOptions.maxColors,
+      workflow.pixelationOptions.paletteColorMode,
+      workflow.pixelationOptions.palette,
+      workflow.pixelationOptions.dither,
+      workflow.pixelationOptions.removeNoise,
+    ],
+  );
   const ai = useAiPixelationSession({
-    active: preliminaryAi && !!pending,
+    active: !!pending && aiRedraw,
     source: pending?.pixels ?? null,
     targetWidth: effectiveSize.width,
     targetHeight: effectiveSize.height,
-    postprocessSettings: workflow.pixelationOptions,
+    postprocessSettings: aiPostprocess,
   });
-
-  const allowAi = ai.available && !hasMultiFrame;
-  const chosen: ImportModeValue =
-    action && (action !== "ai-redraw" || allowAi)
-      ? action
-      : workflow.getFilePreferences().importLastAction === "import-as-is"
-        ? "import-as-is"
-        : "pixelate";
-  const pixelate = chosen === "pixelate";
-  const aiRedraw = chosen === "ai-redraw";
 
   const base = usePixelationBase({
     settings: workflow.pixelationOptions,
@@ -157,7 +184,18 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     aiMode: aiRedraw,
     hidden: HIDDEN_SLOTS,
     translate: (text, values) => tUiSource(pixelationLabelKey(text), values),
-    onChange: workflow.setPixelationOptions,
+    onChange: (patch) => {
+      if (
+        patch.reduceColors !== undefined ||
+        patch.maxColors !== undefined ||
+        patch.palette !== undefined ||
+        patch.paletteColorMode !== undefined ||
+        patch.dither !== undefined
+      ) {
+        limitColorsCustomizedRef.current = true;
+      }
+      workflow.setPixelationOptions(patch);
+    },
     onAlgorithm: (algorithm, size) => void workflow.setImportAlgorithm(algorithm, size),
   });
 
@@ -189,10 +227,13 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   const showCompare = pixelate || aiRedraw || removeBg.enabled;
 
   if (!pending) return null;
-  const showCommonControls = pixelate || aiRedraw;
-  const showAiControls = aiRedraw;
-  const showAdvancedToggle = pixelate;
+  const hasMultiFrame = pending.frameCount > 1;
+  const allowAi = ai.available && !hasMultiFrame;
   const showAdvanced = advanced && pixelate;
+  const showApplyToRemaining = remainingBatchCount > 0 && !aiRedraw;
+  // Silent import only applies to unmodified single-file originals; batch imports offer apply-to-remaining instead.
+  const showRemember = !showApplyToRemaining && !pixelate && !aiRedraw && !removeBg.enabled;
+  const showFooterCheckbox = showApplyToRemaining || showRemember;
   const selectedAlgorithm = pending.algorithm;
   const colorPicker = workflow.pixelationOptions.colorPicker;
   const canImport =
@@ -200,7 +241,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     (!pixelate || (!workflow.pixelationPreviewing && !!workflow.pixelationPreview)) &&
     (!aiRedraw || (!ai.loading && !!ai.preview));
 
-  /** Every confirmed pick becomes the default next time; the checkbox only turns the question off. */
+  /** Every confirmed pick becomes the default next time; the checkbox only turns the question off for Keep as is. */
   const confirm = () => {
     if (!canImport) return;
     if (!aiRedraw) {
@@ -215,27 +256,8 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
         ...(workflow.pixelationOptions.prepass === OutlinePrepass.None
           ? { importColorPicker: colorPicker }
           : {}),
-        // The silent Pixelate path ("Don't ask me again") repeats this import's saved settings.
-        ...(pixelate
-          ? {
-              importPixelation: {
-                prepass: workflow.pixelationOptions.prepass,
-                lineGuide: workflow.pixelationOptions.lineGuide,
-                colorPicker,
-                reduceColors: workflow.pixelationOptions.reduceColors,
-                maxColors: workflow.pixelationOptions.maxColors,
-                dither: workflow.pixelationOptions.dither,
-                removeNoise: workflow.pixelationOptions.removeNoise,
-              },
-            }
-          : {}),
-        ...(rememberChoice ? { importAsk: false } : {}),
+        ...(showRemember && rememberChoice ? { importAsk: false } : {}),
       });
-    }
-    if (aiRedraw && ai.preview) {
-      const finalAi = removeBg.enabled && processedPreview ? processedPreview : ai.preview;
-      workflow.acceptOriginalImport(() => finalAi);
-      return;
     }
     const transform: Parameters<Workflow["acceptOriginalImport"]>[0] = removeBg.enabled
       ? (pixels) =>
@@ -243,29 +265,51 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
             ? processedPreview
             : removeBackground(pixels, removeBgOptions)
       : undefined;
-    if (pixelate) workflow.acceptPixelatedImport(transform);
-    else workflow.acceptOriginalImport(transform);
+    if (aiRedraw && ai.preview) {
+      const aiResult = removeBg.enabled && processedPreview ? processedPreview : ai.preview;
+      workflow.acceptOriginalImport(() => aiResult);
+      return;
+    }
+    const commitOptions =
+      showApplyToRemaining && applyToRemaining ? { applyToRemaining: true } : undefined;
+    if (pixelate) workflow.acceptPixelatedImport(transform, commitOptions);
+    else workflow.acceptOriginalImport(transform, commitOptions);
   };
 
-  const showGridSource = showAdvanced && base[PixelationSlot.GridSource].visible;
-  const showDither = showCommonControls && workflow.pixelationOptions.reduceColors;
-  const pixelateMessage = workflow.pixelationError ? tUiSource(workflow.pixelationError) : null;
+  const convertStrategy = resolveConvertStrategy(workflow.pixelationOptions);
+  const caps = strategyCapabilities(isFix ? PixelationStrategy.GridRecovery : convertStrategy);
+  const showGridSource = showAdvanced && isFix && base[PixelationSlot.GridSource].visible;
+  const showLineGuide =
+    showAdvanced && caps.showLineGuide && base[PixelationSlot.LineGuide].visible;
+  const showKuwahara = showAdvanced && caps.showKuwahara;
+  const showOutlineStrength = showAdvanced && caps.showOutlineStrength;
+  const showDither = (showAdvanced || aiRedraw) && workflow.pixelationOptions.reduceColors;
+  const noGridError =
+    isFix &&
+    workflow.pixelationError ===
+      "No consistent pixel grid was detected. Turn off Automatic grid and choose cell sizes.";
+  const pixelateMessage = noGridError
+    ? tUi("import.dialog.no.grid.detected")
+    : workflow.pixelationError
+      ? tUiSource(workflow.pixelationError)
+      : isFix &&
+          isGridDetectionMissing(pending.grid, selectedAlgorithm) &&
+          !workflow.pixelationPreviewing
+        ? tUi("import.dialog.no.grid.detected")
+        : null;
   const message = aiRedraw ? ai.error : pixelate ? pixelateMessage : null;
-  const preparingLabel = (() => {
-    if (aiRedraw && ai.progress) {
-      if (ai.progress.stage === "downloading") {
-        const loadedMb = (ai.progress.loadedBytes / (1024 * 1024)).toFixed(1);
-        const totalMb = (ai.progress.totalBytes / (1024 * 1024)).toFixed(1);
-        return `${tUi("import.dialog.ai.downloading")} (${loadedMb}/${totalMb} MB)…`;
-      }
-      if (ai.progress.stage === "initializing") {
-        return tUi("import.dialog.ai.initializing");
-      }
-      if (ai.progress.stage === "running" && ai.progress.totalSteps) {
-        return `${tUi("import.dialog.ai.running")} (${ai.progress.step ?? 0}/${ai.progress.totalSteps})…`;
-      }
+  const aiStatus = (() => {
+    if (!aiRedraw || !ai.progress) return undefined;
+    if (ai.progress.stage === "downloading") {
+      const loadedMb = (ai.progress.loadedBytes / (1024 * 1024)).toFixed(1);
+      const totalMb = (ai.progress.totalBytes / (1024 * 1024)).toFixed(1);
+      return `${tUi("import.dialog.ai.downloading")} (${loadedMb} / ${totalMb} MB)…`;
     }
-    return tUi("import.dialog.preparing");
+    if (ai.progress.stage === "initializing") return tUi("import.dialog.ai.initializing");
+    if (ai.progress.stage === "running" && ai.progress.totalSteps) {
+      return `${tUi("import.dialog.ai.running")} (${ai.progress.step ?? 0}/${ai.progress.totalSteps})…`;
+    }
+    return undefined;
   })();
   const viewportHeight =
     typeof window === "undefined" ? 0 : Math.floor(viewportContentSize(window).height / UI_SCALE_Y);
@@ -279,12 +323,16 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
   const dialogHeight = computePixelationDialogHeight({
     availableHeight,
     hasMultiFrame,
+    showRemember: showFooterCheckbox,
     hasMessage: !!message,
+    showPixelateControls: pixelate,
+    showAiControls: aiRedraw,
     showAdvanced,
-    showCommonControls,
-    showAiControls,
-    showAdvancedToggle,
+    isGrid: caps.isGrid,
     showGridSource,
+    showLineGuide,
+    showKuwahara,
+    showOutlineStrength,
     showDither,
     removeBgEnabled: removeBg.enabled,
     removeBgManual: removeBg.mode === RemoveBackgroundMode.Manual,
@@ -295,6 +343,13 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
     width: dialogWidth,
     height: dialogHeight,
   };
+  const dialogTitle =
+    importBatch && importBatch.total > 1
+      ? tUi("import.dialog.title.batch", {
+          index: importBatch.index,
+          total: importBatch.total,
+        })
+      : tUi("import.dialog.title");
 
   return (
     <EditorDialog
@@ -307,13 +362,22 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
       scrollX={false}
       scrollY={false}
       resizable={false}
-      title={tUi("import.dialog.title")}
+      title={dialogTitle}
       bounds={bounds}
       onOpenChange={(open) => {
         if (!open) workflow.discardEmptyImport();
       }}
     >
       {({ clientBounds: client }) => {
+        const previewHeight = computePixelationPreviewHeight(client.height, {
+          showAdvanced: showAdvanced || aiRedraw,
+          hasMultiFrame,
+          showRemember: showFooterCheckbox,
+        });
+        const frameStepperSpace = hasMultiFrame ? FRAME_STEPPER_HEIGHT + GAP : 0;
+        const footerSpace = showFooterCheckbox ? FOOTER_STACK_HEIGHT : FOOTER_HEIGHT;
+        const parameterTop = previewHeight + frameStepperSpace + GAP;
+        const parameterHeight = Math.max(0, client.height - parameterTop - footerSpace - GAP);
         const width = parameterSize.width || Math.max(0, client.width - VERTICAL_SCROLLBAR_TRACK);
         let y = 0;
         const at = (height: number, extra = 0) => {
@@ -325,31 +389,25 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
         const optionY = y;
         y += OPTION_HEIGHT + GAP;
         const hintBounds = message ? at(HINT_HEIGHT, GAP) : null;
-        // Shared Size (Width x Height) outside Advanced for both Pixelate & AI Redraw
-        const sizeLabel = showCommonControls ? at(FIELD_LABEL_HEIGHT) : null;
-        const sizeRow = showCommonControls ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        // AI Outline + Re-roll directly visible
-        const aiOutlineLabel = showAiControls ? at(FIELD_LABEL_HEIGHT) : null;
-        const aiOutlineRow = showAiControls ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        // Shared Limit colors (+ Dither) directly visible for both Pixelate & AI Redraw
-        const limitRow = showCommonControls ? at(ROW_HEIGHT, GAP) : null;
-        const ditherLabel = showDither ? at(FIELD_LABEL_HEIGHT) : null;
-        const ditherCombo = showDither ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        // Remove noise directly visible in AI mode (no hidden Advanced needed)
-        const aiNoiseRow = showAiControls ? at(ROW_HEIGHT, GAP) : null;
-        // Classic Pixelate Advanced drawer
-        const advancedRow = showAdvancedToggle ? at(ROW_HEIGHT, GAP) : null;
-        const algorithmLabel = showAdvanced ? at(FIELD_LABEL_HEIGHT) : null;
-        const algorithmCombo = showAdvanced ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const primaryLabel = pixelate ? at(FIELD_LABEL_HEIGHT) : null;
+        const primaryCombo = pixelate ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const sizeLabel = pixelate || aiRedraw ? at(FIELD_LABEL_HEIGHT) : null;
+        const sizeRow = pixelate || aiRedraw ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const aiOutlineLabel = aiRedraw ? at(FIELD_LABEL_HEIGHT) : null;
+        const aiOutlineRow = aiRedraw ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const advancedRow = aiRedraw ? null : at(ROW_HEIGHT, GAP);
         const gridSourceLabel = showGridSource ? at(FIELD_LABEL_HEIGHT) : null;
         const gridSourceCombo = showGridSource ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        const pickerLabel = showAdvanced ? at(FIELD_LABEL_HEIGHT) : null;
-        const pickerCombo = showAdvanced ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        // Outline pre-pass and, for PixelOE + lines, its line guide share one row.
-        const prepassLabel = showAdvanced ? at(FIELD_LABEL_HEIGHT) : null;
-        const prepassCombo = showAdvanced ? at(FIELD_ROW_HEIGHT, GAP) : null;
-        const classicNoiseRow = showAdvanced ? at(ROW_HEIGHT, GAP) : null;
-        const noiseRow = aiNoiseRow ?? classicNoiseRow;
+        const pickerLabel = showAdvanced && isFix ? at(FIELD_LABEL_HEIGHT) : null;
+        const pickerCombo = showAdvanced && isFix ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const lineGuideLabel = showLineGuide ? at(FIELD_LABEL_HEIGHT) : null;
+        const lineGuideCombo = showLineGuide ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const kuwaharaRow = showKuwahara ? at(ROW_HEIGHT, GAP) : null;
+        const outlineRow = showOutlineStrength ? at(ROW_HEIGHT, GAP) : null;
+        const limitRow = showAdvanced || aiRedraw ? at(ROW_HEIGHT, GAP) : null;
+        const ditherLabel = showDither ? at(FIELD_LABEL_HEIGHT) : null;
+        const ditherCombo = showDither ? at(FIELD_ROW_HEIGHT, GAP) : null;
+        const noiseRow = showAdvanced || aiRedraw ? at(ROW_HEIGHT, GAP) : null;
         const removeBgRow = at(ROW_HEIGHT, GAP);
         const removeModeRow = removeBg.enabled ? at(ROW_HEIGHT, GAP) : null;
         const removeTolRow = removeBg.enabled ? at(ROW_HEIGHT, GAP) : null;
@@ -358,24 +416,15 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
             ? at(ROW_HEIGHT, GAP)
             : null;
         const parameterContentHeight = y;
-        const previewHeight = computePixelationPreviewHeight(client.height, {
-          showAdvanced: showAdvanced || showAiControls,
-          hasMultiFrame,
-          parameterContentHeight,
-        });
-        const frameStepperSpace = hasMultiFrame ? FRAME_STEPPER_HEIGHT + GAP : 0;
-        const parameterTop = previewHeight + frameStepperSpace + GAP;
-        const parameterHeight = Math.max(
-          0,
-          client.height - parameterTop - FOOTER_STACK_HEIGHT - GAP,
-        );
-        const rememberRow = {
-          x: client.x,
-          y: client.y + client.height - FOOTER_STACK_HEIGHT,
-          width: client.width,
-          height: ROW_HEIGHT,
-        };
-        const footerY = rememberRow.y + ROW_HEIGHT + GAP;
+        const footerCheckboxRow = showFooterCheckbox
+          ? {
+              x: client.x,
+              y: client.y + client.height - FOOTER_STACK_HEIGHT,
+              width: client.width,
+              height: ROW_HEIGHT,
+            }
+          : null;
+        const footerY = client.y + client.height - FOOTER_HEIGHT;
         const buttonWidth = Math.min(
           BUTTON_WIDTH,
           Math.max(72, Math.floor((client.width - BUTTON_GAP) / 2)),
@@ -413,7 +462,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                     : aiRedraw
                       ? tUi("import.dialog.ai.result.label")
                       : tUi("import.dialog.result.label"),
-                  preparing: preparingLabel,
+                  preparing: aiStatus ?? tUi("import.dialog.preparing"),
                   slider: tUi("import.dialog.slider"),
                 }}
               />
@@ -489,13 +538,53 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
               />
               <ImportMode
                 value={chosen}
+                showFixPixelArt
                 allowAi={allowAi}
                 disabled={workflow.busy}
                 bounds={{ x: client.x, y: client.y + optionY, width, height: OPTION_HEIGHT }}
                 relativeTo={client}
                 onChange={(value) => {
                   setAction(value);
-                  if (value === "import-as-is") setAdvanced(false);
+                  if (value === "import-as-is") {
+                    setAdvanced(false);
+                    return;
+                  }
+                  setRememberChoice(false);
+                  if (value === "ai-redraw") {
+                    setAdvanced(false);
+                    return;
+                  }
+                  const targetStrategy =
+                    value === "fix-pixel-art" ? PixelationStrategy.GridRecovery : convertStrategy;
+                  const transition = buildStrategyTransition(
+                    targetStrategy,
+                    workflow.pixelationOptions,
+                    pending.grid,
+                    isFix,
+                  );
+                  const modeColorDefaults = limitColorsCustomizedRef.current
+                    ? {}
+                    : value === "fix-pixel-art"
+                      ? { reduceColors: false }
+                      : { reduceColors: true, maxColors: DEFAULT_CONVERT_COLORS };
+                  workflow.setPixelationOptions({
+                    ...transition.settings,
+                    ...modeColorDefaults,
+                  });
+                  if (transition.algorithm) {
+                    const outputSize = pending.grid?.reliable
+                      ? { width: pending.grid.width, height: pending.grid.height }
+                      : {
+                          width: workflow.pixelationOptions.targetWidth,
+                          height: workflow.pixelationOptions.targetHeight,
+                        };
+                    void workflow.setImportAlgorithm(
+                      transition.algorithm,
+                      transition.algorithm === PixelationAlgorithm.CustomSize
+                        ? outputSize
+                        : undefined,
+                    );
+                  }
                 }}
               />
               {message && hintBounds && (
@@ -506,6 +595,22 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                   bounds={hintBounds}
                   relativeTo={client}
                 />
+              )}
+              {primaryLabel && primaryCombo && (
+                <>
+                  <Text
+                    variant={TextVariant.Control}
+                    text={
+                      base[isFix ? PixelationSlot.Algorithm : PixelationSlot.Strategy].label ?? ""
+                    }
+                    bounds={primaryLabel}
+                    relativeTo={client}
+                  />
+                  {base[isFix ? PixelationSlot.Algorithm : PixelationSlot.Strategy].render({
+                    bounds: primaryCombo,
+                    relativeTo: client,
+                  })}
+                </>
               )}
               {sizeLabel && sizeRow && (
                 <>
@@ -599,32 +704,22 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                   }}
                 />
               )}
-              {algorithmLabel && algorithmCombo && pickerLabel && pickerCombo && (
+              {gridSourceLabel && gridSourceCombo && (
                 <>
                   <Text
                     variant={TextVariant.Control}
-                    text={base[PixelationSlot.Algorithm].label ?? ""}
-                    bounds={algorithmLabel}
+                    text={base[PixelationSlot.GridSource].label ?? ""}
+                    bounds={gridSourceLabel}
                     relativeTo={client}
                   />
-                  {base[PixelationSlot.Algorithm].render({
-                    bounds: algorithmCombo,
+                  {base[PixelationSlot.GridSource].render({
+                    bounds: gridSourceCombo,
                     relativeTo: client,
                   })}
-                  {gridSourceLabel && gridSourceCombo && (
-                    <>
-                      <Text
-                        variant={TextVariant.Control}
-                        text={base[PixelationSlot.GridSource].label ?? ""}
-                        bounds={gridSourceLabel}
-                        relativeTo={client}
-                      />
-                      {base[PixelationSlot.GridSource].render({
-                        bounds: gridSourceCombo,
-                        relativeTo: client,
-                      })}
-                    </>
-                  )}
+                </>
+              )}
+              {pickerLabel && pickerCombo && (
+                <>
                   <Text
                     variant={TextVariant.Control}
                     text={base[PixelationSlot.ColorPicker].label ?? ""}
@@ -635,30 +730,57 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                     bounds: pickerCombo,
                     relativeTo: client,
                   })}
-                  {prepassLabel &&
-                    prepassCombo &&
-                    ([PixelationSlot.Prepass, PixelationSlot.LineGuide] as const).map(
-                      (slot, index) => {
-                        if (!base[slot].visible) return null;
-                        const half = Math.floor((prepassCombo.width - GAP) / 2);
-                        const x = index === 0 ? 0 : half + GAP;
-                        const w = index === 0 ? half : prepassCombo.width - half - GAP;
-                        return (
-                          <Fragment key={slot}>
-                            <Text
-                              variant={TextVariant.Control}
-                              text={base[slot].label ?? ""}
-                              bounds={{ ...prepassLabel, x: prepassLabel.x + x, width: w }}
-                              relativeTo={client}
-                            />
-                            {base[slot].render({
-                              bounds: { ...prepassCombo, x: prepassCombo.x + x, width: w },
-                              relativeTo: client,
-                            })}
-                          </Fragment>
-                        );
-                      },
-                    )}
+                </>
+              )}
+              {lineGuideLabel && lineGuideCombo && (
+                <>
+                  <Text
+                    variant={TextVariant.Control}
+                    text={base[PixelationSlot.LineGuide].label ?? ""}
+                    bounds={lineGuideLabel}
+                    relativeTo={client}
+                  />
+                  {base[PixelationSlot.LineGuide].render({
+                    bounds: lineGuideCombo,
+                    relativeTo: client,
+                  })}
+                </>
+              )}
+              {kuwaharaRow &&
+                base[PixelationSlot.Kuwahara].render({
+                  bounds: kuwaharaRow,
+                  relativeTo: client,
+                })}
+              {outlineRow && (
+                <>
+                  <Text
+                    variant={TextVariant.Control}
+                    text={tUi("ui.outline.protection")}
+                    bounds={{
+                      ...outlineRow,
+                      width: Math.round(outlineRow.width * 0.4),
+                    }}
+                    relativeTo={client}
+                  />
+                  <Slider
+                    aria-label={tUi("ui.outline.protection")}
+                    bounds={{
+                      ...outlineRow,
+                      x: outlineRow.x + Math.round(outlineRow.width * 0.4) + GAP,
+                      width: outlineRow.width - Math.round(outlineRow.width * 0.4) - GAP,
+                    }}
+                    relativeTo={client}
+                    value={workflow.pixelationOptions.outlineStrength}
+                    min={0}
+                    max={100}
+                    disabled={workflow.busy}
+                    label={`${workflow.pixelationOptions.outlineStrength}`}
+                    onValueChange={(outlineStrength) =>
+                      workflow.setPixelationOptions({
+                        outlineStrength: Math.round(outlineStrength),
+                      })
+                    }
+                  />
                 </>
               )}
               {limitRow && (
@@ -726,7 +848,8 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                 checked={removeBg.enabled}
                 onCheckedChange={(enabled) => {
                   setRemoveBg((prev) => ({ ...prev, enabled }));
-                  if (!enabled) setPickingColor(false);
+                  if (enabled) setRememberChoice(false);
+                  else setPickingColor(false);
                 }}
                 bounds={removeBgRow}
                 relativeTo={client}
@@ -815,14 +938,19 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                 />
               )}
             </ScrollArea>
-            <Checkbox
-              label={tUi("import.dialog.remember")}
-              checked={!aiRedraw && rememberChoice}
-              disabled={aiRedraw}
-              onCheckedChange={setRememberChoice}
-              bounds={rememberRow}
-              relativeTo={client}
-            />
+            {footerCheckboxRow && (
+              <Checkbox
+                label={
+                  showApplyToRemaining
+                    ? tUi("import.dialog.apply.remaining", { count: remainingBatchCount })
+                    : tUi("import.dialog.remember")
+                }
+                checked={showApplyToRemaining ? applyToRemaining : rememberChoice}
+                onCheckedChange={showApplyToRemaining ? setApplyToRemaining : setRememberChoice}
+                bounds={footerCheckboxRow}
+                relativeTo={client}
+              />
+            )}
             <Button
               text={tUi("import.dialog.import")}
               {...defaultActionProps()}

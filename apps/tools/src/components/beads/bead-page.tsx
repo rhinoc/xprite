@@ -28,6 +28,7 @@ enum ResultTab {
 const PERCENT = 100;
 /** Beads map to a brand's colours, so the colour-limit controls of the shared panel do not apply. */
 const HIDDEN_BASE_SLOTS: ReadonlySet<PixelationSlot> = new Set([
+  PixelationSlot.Strategy,
   PixelationSlot.LimitColors,
   PixelationSlot.Colors,
   PixelationSlot.Dither,

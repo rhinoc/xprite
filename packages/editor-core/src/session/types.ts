@@ -9,20 +9,6 @@ import type {
   PixelateOptions,
   PixelationSettings,
 } from "@xprite/pixelate";
-/** What the import dialog remembers of its last Pixelate import for the silent path. */
-export type ImportPixelationMemory = Partial<
-  Pick<
-    PixelationSettings,
-    | "prepass"
-    | "lineGuide"
-    | "colorPicker"
-    | "reduceColors"
-    | "maxColors"
-    | "dither"
-    | "paletteColorMode"
-    | "removeNoise"
-  >
->;
 export interface SessionSource<Source> {
   readonly palette?: readonly Rgba[];
   readonly source: Source;
@@ -102,10 +88,9 @@ export interface EditorSessionPorts<Source> {
   /** Retrieve import dialog preference to determine if the dialog should be shown. */
   getImportPreference?(): {
     choice: string;
+    action?: "import-as-is" | "pixelate" | "fix-pixel-art";
     algorithm: string;
     colorPicker?: string;
-    /** The pixelation the dialog last imported with; the silent Pixelate path repeats it. */
-    pixelation?: ImportPixelationMemory | null;
   };
   releaseSource?(source: Source): void;
   dispose?(): void;
@@ -144,6 +129,16 @@ export interface SessionPendingImport {
   readonly classification: PixelArtClassification;
   readonly frameCount: number;
   readonly previewFrame: number;
+}
+/** Reusable import decision captured from one file and applied to remaining batch items. */
+export interface SessionBatchImportRecipe {
+  readonly action: "pixelate" | "import-as-is";
+  readonly sourceWidth: number;
+  readonly sourceHeight: number;
+  readonly algorithm: PixelationAlgorithm;
+  readonly grid: PixelGridAnalysis | null;
+  readonly pixelationOptions: Readonly<PixelationSettings>;
+  readonly transform?: (pixels: PixelBuffer) => PixelBuffer;
 }
 export interface SessionReplacement {
   readonly kind: "import" | "new" | "recent" | "close" | "exit";

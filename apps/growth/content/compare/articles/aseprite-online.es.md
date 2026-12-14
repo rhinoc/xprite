@@ -1,14 +1,14 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-09
 ---
 
-# Aseprite online: 4 editores de pixel art en el navegador comparados
+# Aseprite online: edita archivos .aseprite gratis en el navegador
 
-Aseprite es un programa de escritorio. Las descargas [oficiales](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) son para Windows, macOS y Ubuntu, así que abrir un proyecto `.aseprite` en el navegador implica usar otra herramienta que lea ese formato. Xprite, Novaboard, Manabit y Pixelorama pueden importar `.aseprite`. Se diferencian en cuánto del proyecto se conserva al importarlo, si puedes guardar de nuevo en `.aseprite` y si necesitas iniciar sesión:
+No hay una versión web oficial de Aseprite: las descargas [oficiales](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) son solo aplicaciones de escritorio para Windows, macOS y Ubuntu. Para abrir y editar archivos `.aseprite` online sin instalar nada, usa [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) gratis en tu navegador sin cuenta y guarda de vuelta en `.aseprite`. Aquí comparamos Xprite, Novaboard, Manabit y Pixelorama en fidelidad de importación, guardado, inicio de sesión y uso sin conexión:
 
-- Para ver un archivo o exportar un PNG o un GIF: usa el [visor de Xprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
-- Para editar el archivo y devolvérselo a alguien que usa Aseprite: usa Xprite o Pixelorama. Ambos guardan `.aseprite`.
+- Para revisar un archivo o exportar un PNG o un GIF: usa el [visor de archivos Aseprite online](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
+- Para editar archivos `.aseprite` online y devolvérselos a alguien que usa Aseprite de escritorio: usa Xprite o Pixelorama. Ambos guardan `.aseprite`.
 - Para dibujar animaciones nuevas en el navegador para GIF, videos o juegos: también vale la pena probar Novaboard y Manabit.
 
 |                           | Xprite                               | Novaboard                            | Manabit                                          | Pixelorama                            |

@@ -17,6 +17,7 @@ import { tUi } from "$/i18n";
 import {
   cursorPreviewGeometry,
   cursorPreviewRaster,
+  LayerFlashTracker,
   CanvasPointerController,
   CanvasToolId,
   CanvasZoomGesture,
@@ -349,6 +350,7 @@ export function EditorCanvas({
     input: canvasInputPort,
     displayPreferences,
     cursorPreferences,
+    editorPreferences,
     getSnapshot,
     subscribe,
     drawReferenceViewport,
@@ -371,6 +373,8 @@ export function EditorCanvas({
   const touchInputPreferences = useTouchInputPreferences();
   const touchInputPreferencesRef = useRef(touchInputPreferences);
   touchInputPreferencesRef.current = touchInputPreferences;
+  const flashLayerEnabledRef = useRef(editorPreferences.flashLayer);
+  flashLayerEnabledRef.current = editorPreferences.flashLayer;
   const { scale: presentationScale, pixelRatio } = usePresentationMetrics();
   const surfaceBoundsRef = useRef(surfaceBounds);
   const resizeCanvas = useRef<(() => void) | null>(null);
@@ -464,6 +468,10 @@ export function EditorCanvas({
     let baseKey: readonly unknown[] = [];
     const hoverCanvas = document.createElement("canvas");
     const hoverContext = hoverCanvas.getContext("2d");
+    const flashCanvas = document.createElement("canvas");
+    const flashContext = flashCanvas.getContext("2d");
+    const layerFlash = new LayerFlashTracker();
+    let uploadedFlashId = 0;
     const paintingScale =
       cursorPreferences.paintingCursorType === PaintingCursorType.SpriteUnscaled
         ? 1
@@ -1462,6 +1470,8 @@ export function EditorCanvas({
       if (!doc) {
         presentationColors.clear();
         resetImageUpload();
+        layerFlash.reset();
+        uploadedFlashId = 0;
         stopAntsTimer();
         present();
         updatePaintingCursor();
@@ -1983,6 +1993,41 @@ export function EditorCanvas({
           baseContext.drawImage(sourceCanvas, 0, 0, width, height, 0, 0, width, height);
           baseKey = nextBaseKey;
         }
+      }
+      const activeFlash = layerFlash.update(state, flashLayerEnabledRef.current, drawStartedAt);
+      if (activeFlash && flashContext) {
+        if (uploadedFlashId !== activeFlash.id) {
+          const maskPixels = activeFlash.mask.pixels;
+          if (flashCanvas.width !== maskPixels.width) flashCanvas.width = maskPixels.width;
+          if (flashCanvas.height !== maskPixels.height) flashCanvas.height = maskPixels.height;
+          flashContext.putImageData(
+            new ImageData(
+              maskPixels.data as Uint8ClampedArray<ArrayBuffer>,
+              maskPixels.width,
+              maskPixels.height,
+            ),
+            0,
+            0,
+          );
+          uploadedFlashId = activeFlash.id;
+        }
+        context.save();
+        context.setTransform(CANVAS_BACKING_SCALE, 0, 0, CANVAS_BACKING_SCALE, 0, 0);
+        context.beginPath();
+        context.rect(rasterBounds.x, rasterBounds.y, rasterBounds.width, rasterBounds.height);
+        context.clip();
+        context.translate(origin.x, origin.y);
+        context.scale(zoom, zoom);
+        context.globalAlpha = activeFlash.alpha;
+        context.imageSmoothingEnabled = false;
+        for (const tile of tiles.tiles) {
+          context.drawImage(
+            flashCanvas,
+            tile.x - tiles.mainTile.x + activeFlash.mask.x + activeFlash.offsetX,
+            tile.y - tiles.mainTile.y + activeFlash.mask.y + activeFlash.offsetY,
+          );
+        }
+        context.restore();
       }
       const outline = (path: Path2D, dashed = false) => {
         context.lineWidth = 1 / zoom;
@@ -2570,6 +2615,7 @@ export function EditorCanvas({
         lastPresentedRevision = state.pixelRevision;
       }
       updatePaintingCursor();
+      if (activeFlash) schedule();
       if (timer) {
         clearTimeout(timer);
         timer = undefined;
@@ -3624,10 +3670,14 @@ export function EditorCanvas({
       clearReferenceViewport();
       presentationColors.clear();
       resetImageUpload();
+      layerFlash.reset();
+      uploadedFlashId = 0;
       baseCanvas.width = 0;
       baseCanvas.height = 0;
       hoverCanvas.width = 0;
       hoverCanvas.height = 0;
+      flashCanvas.width = 0;
+      flashCanvas.height = 0;
       sourceCanvas.width = 0;
       sourceCanvas.height = 0;
       paintingCursorRenderer.dispose();

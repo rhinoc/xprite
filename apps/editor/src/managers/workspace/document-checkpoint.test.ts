@@ -198,4 +198,88 @@ describe("document checkpoint isolation with real repository CAS", () => {
       h.recovery.dispose();
     }
   });
+
+  it("forks a conflicted slot into a new browser project while preserving the rival's original project", async () => {
+    const h = await fixture();
+    try {
+      const { id: originalId, original, rival } = await conflictA(h);
+      await h.recovery.forkSlot("A", "Copy.aseprite", "aseprite", () =>
+        h.A.history.markSaved("Copy.aseprite", "aseprite"),
+      );
+      const forkedId = h.recovery.getSlotProjectId("A")!;
+      expect(forkedId).not.toBe(originalId);
+      expect(h.recovery.isSlotCheckpointUnpersisted("A")).toBe(false);
+      expect(h.recovery.isSlotUnpersisted("A")).toBe(false);
+      expect(h.recovery.getSnapshot().documents.A.error).toBeNull();
+      expect(h.recovery.getSnapshot().error).toBeNull();
+      expect(h.recovery.hasUnpersistedWorkspaceChanges()).toBe(false);
+      // Original project retains rival writer's head and bytes untouched.
+      const preserved = (await h.repository.load(originalId))!;
+      expect(preserved.record.head.id).toBe(rival.head.id);
+      expect(preserved.bytes).toEqual(original.bytes);
+      // Forked project contains A's painted pixel and new name/format.
+      const savedCopy = (await h.repository.load(forkedId))!;
+      const restored = new RasterEditor();
+      restored.restorePersistenceSnapshot(deserialize(savedCopy.bytes));
+      expect(restored.getSnapshot().document?.name).toBe("Copy.aseprite");
+      expect(restored.getSnapshot().document?.format).toBe("aseprite");
+      expect(Array.from(restored.canvas.exportComposite().data.subarray(20, 24))).toEqual([
+        255, 0, 255, 255,
+      ]);
+    } finally {
+      h.recovery.dispose();
+    }
+  });
+
+  it("forks cleanly even when both the original project and the shared workspace manifest conflict", async () => {
+    const h = await fixture();
+    try {
+      const { id: originalId, original, rival } = await conflictA(h);
+      const manifest = (await h.repository.load("xse.workspace.manifest.v2"))!;
+      const rivalManifest = await h.repository.save({
+        projectId: "xse.workspace.manifest.v2",
+        bytes: manifest.bytes,
+        metadata: manifest.record.metadata,
+        expectedHead: manifest.record.head.id,
+      });
+      await h.recovery.forkSlot("A", "Forked.png", "png", () =>
+        h.A.history.markSaved("Forked.png", "png"),
+      );
+      const forkedId = h.recovery.getSlotProjectId("A")!;
+      expect(forkedId).not.toBe(originalId);
+      expect(h.recovery.isSlotCheckpointUnpersisted("A")).toBe(false);
+      expect(h.recovery.getSnapshot().documents.A.error).toBeNull();
+      // Rival manifest and original project remain intact; unload guard stays active.
+      const manifestAfter = (await h.repository.load("xse.workspace.manifest.v2"))!;
+      expect(manifestAfter.record.head.id).toBe(rivalManifest.head.id);
+      expect(h.recovery.hasUnpersistedWorkspaceChanges()).toBe(true);
+      const preserved = (await h.repository.load(originalId))!;
+      expect(preserved.record.head.id).toBe(rival.head.id);
+      expect(preserved.bytes).toEqual(original.bytes);
+      const savedCopy = (await h.repository.load(forkedId))!;
+      expect(savedCopy.record.metadata.name).toBe("Forked.png");
+    } finally {
+      h.recovery.dispose();
+    }
+  });
+
+  it("rejects forkSlot without marking saved when saving the new copy hits a non-conflict error", async () => {
+    const h = await fixture();
+    try {
+      await conflictA(h);
+      const quotaError = new DOMException("Disk full", "QuotaExceededError");
+      const save = h.repository.save.bind(h.repository);
+      vi.spyOn(h.repository, "save").mockImplementation((input) =>
+        input.expectedHead === null ? Promise.reject(quotaError) : save(input),
+      );
+      const commitSavedState = vi.fn();
+      await expect(
+        h.recovery.forkSlot("A", "Copy.aseprite", "aseprite", commitSavedState),
+      ).rejects.toBe(quotaError);
+      expect(commitSavedState).not.toHaveBeenCalled();
+      expect(h.recovery.getSnapshot().documents.A.error).toMatchObject({ code: "conflict" });
+    } finally {
+      h.recovery.dispose();
+    }
+  });
 });

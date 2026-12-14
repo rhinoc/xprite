@@ -10,7 +10,7 @@ import {
 import { RasterEditor } from "$/editor/RasterEditor";
 import type { EditorSnapshot } from "$/editor/types";
 import { defaultImportPixelationSettings, rasterAnimationProject } from "$/import-export/image";
-import { extractPixelatedFramesPalette } from "$/session/pixelated-frames-palette";
+import { resolvePixelatedProjectPalette } from "$/session/pixelated-frames-palette";
 import {
   RecentImageStore,
   createBlankImage,
@@ -19,7 +19,7 @@ import {
 import type {
   EditorSessionPorts,
   EditorSessionSnapshot,
-  ImportPixelationMemory,
+  SessionBatchImportRecipe,
   SessionProject,
   SessionSource,
   SessionInitialOptions,
@@ -28,7 +28,12 @@ import type {
   SessionWriteResult,
 } from "$/session/types";
 import { SessionOperation, SessionOutcome, SessionSaveIntent } from "$/session/types";
-import { renderTimelineFrame } from "$/timeline/timeline";
+import {
+  renderTimelineFrame,
+  type SpriteTimeline,
+  type TimelineCel,
+  type TimelineFrame,
+} from "$/timeline/timeline";
 import {
   type PixelationSettings,
   type PixelArtAnalysis,
@@ -36,6 +41,7 @@ import {
   type PixelationSize,
   PixelArtClassification,
   PixelationAlgorithm,
+  PixelationMode,
   CellColorPicker,
   OutlinePrepass,
   getAllAlgorithms,
@@ -83,7 +89,6 @@ interface Candidate {
   classification: PixelArtClassification;
   checkpoint: Checkpoint;
   project?: SessionProject;
-  silentPixelation?: ImportPixelationMemory | null;
 }
 type Replacement<S> =
   | { kind: "source"; source: SessionSource<S> }
@@ -92,6 +97,33 @@ type Replacement<S> =
   | { kind: "new"; size: SessionSize }
   | { kind: "recent"; id: string; name: string }
   | { kind: "close"; exit: boolean };
+const RGBA_CHANNELS = 4;
+function padCelToCanvas(
+  pixels: PixelBuffer,
+  x: number,
+  y: number,
+  canvasWidth: number,
+  canvasHeight: number,
+): PixelBuffer {
+  if (x === 0 && y === 0 && pixels.width === canvasWidth && pixels.height === canvasHeight)
+    return pixels;
+  const data = new Uint8ClampedArray(canvasWidth * canvasHeight * RGBA_CHANNELS);
+  const srcXStart = Math.max(0, -x);
+  const srcYStart = Math.max(0, -y);
+  const srcXEnd = Math.min(pixels.width, canvasWidth - x);
+  const srcYEnd = Math.min(pixels.height, canvasHeight - y);
+  const copyWidth = srcXEnd - srcXStart;
+  if (copyWidth > 0 && srcYEnd > srcYStart) {
+    const rowBytes = copyWidth * RGBA_CHANNELS;
+    for (let srcY = srcYStart; srcY < srcYEnd; srcY++) {
+      const srcOffset = (srcY * pixels.width + srcXStart) * RGBA_CHANNELS;
+      const destOffset = ((srcY + y) * canvasWidth + (srcXStart + x)) * RGBA_CHANNELS;
+      data.set(pixels.data.subarray(srcOffset, srcOffset + rowBytes), destOffset);
+    }
+  }
+  return { width: canvasWidth, height: canvasHeight, data };
+}
+
 const IMPORT_GEOMETRY_OPTIONS: ReadonlySet<keyof PixelationSettings> = new Set([
   "mode",
   "autoGrid",
@@ -125,6 +157,7 @@ export class EditorSession<Source> {
   private previewVersion = 0;
   private algorithmVersion = 0;
   private analyzedAlgorithmVersion = -1;
+  private deferAnalysis = false;
   private gridOptionsCustomized = false;
   private processingOptionsCustomized = false;
   private importSize: PixelationSize | undefined;
@@ -235,6 +268,7 @@ export class EditorSession<Source> {
     ++this.previewVersion;
     ++this.algorithmVersion;
     this.analyzedAlgorithmVersion = -1;
+    this.deferAnalysis = false;
     this.gridOptionsCustomized = false;
     this.processingOptionsCustomized = false;
     this.importSize = undefined;
@@ -575,8 +609,7 @@ export class EditorSession<Source> {
     } finally {
       if (this.valid(generation)) {
         this.release(source.source);
-        // A silent import may already be waiting for this same preview to finish.
-        if (!this.state.pendingImport || !this.state.busy) this.publish({ busy: false });
+        this.publish({ busy: false });
       }
     }
   }
@@ -611,40 +644,21 @@ export class EditorSession<Source> {
       : this.defaultOptions({ ...candidate, grid });
     return {
       ...located,
+      kuwahara: processing.kuwahara,
+      outlineStrength: processing.outlineStrength,
       prepass: processing.prepass,
       lineGuide: processing.lineGuide,
       colorPicker: processing.colorPicker,
       reduceColors: processing.reduceColors,
+      maxColors: processing.maxColors,
+      method: processing.method,
+      blockPicker: processing.blockPicker,
     };
-  }
-  /**
-   * The silent Pixelate path repeats the pixelation the dialog last imported with (pre-pass, line
-   * guide, colour rule, colour limit and noise removal); with nothing saved it is the dialog's
-   * default. The dialog itself always opens on the default.
-   */
-  private silentOptions(candidate: Candidate, saved?: ImportPixelationMemory | null) {
-    const options = this.defaultOptions(candidate);
-    if (!saved) return options;
-    const patch: Partial<PixelationSettings> = {
-      prepass: saved.prepass,
-      lineGuide: saved.lineGuide,
-      ...(getAllColorPickers().includes(saved.colorPicker as CellColorPicker)
-        ? { colorPicker: saved.colorPicker }
-        : {}),
-      ...(typeof saved.reduceColors === "boolean" ? { reduceColors: saved.reduceColors } : {}),
-      ...(typeof saved.maxColors === "number" ? { maxColors: saved.maxColors } : {}),
-      ...(saved.dither !== undefined ? { dither: saved.dither } : {}),
-      ...(saved.paletteColorMode !== undefined ? { paletteColorMode: saved.paletteColorMode } : {}),
-      ...(typeof saved.removeNoise === "boolean" ? { removeNoise: saved.removeNoise } : {}),
-    };
-    for (const key of Object.keys(patch) as (keyof typeof patch)[])
-      if (patch[key] === undefined) delete patch[key];
-    return updatePixelationSettings(options, patch, candidate.pixels);
   }
   private offerCandidate(candidate: Candidate): SessionOutcome {
-    // Real editor projects (a decoded .ase/.aseprite keeps its asepriteSource) are documents,
+    // Real editor projects (decoded .ase/.aseprite or .psd/.psb documents) are layered documents,
     // not pictures to classify: open them directly, no import dialog and no silent preference.
-    if (candidate.project?.timeline.asepriteSource)
+    if (candidate.project?.timeline.asepriteSource || candidate.project?.directOpen)
       return this.install(
         candidate.pixels,
         candidate.name,
@@ -656,44 +670,17 @@ export class EditorSession<Source> {
         candidate.recentAlias ?? null,
       );
     const pref = this.ports.getImportPreference?.();
-    if (pref) {
-      if (pref.choice === "always-import-as-is")
-        return this.install(
-          candidate.pixels,
-          candidate.name,
-          true,
-          candidate.project?.palette,
-          true,
-          candidate.project,
-          candidate.recentIdentity ?? null,
-          candidate.recentAlias ?? null,
-        );
-      if (pref.choice === "always-pixelate") {
-        this.candidate = { ...candidate, silentPixelation: pref.pixelation ?? null };
-        this.publish({
-          busy: false,
-          replacement: null,
-          pendingImport: {
-            sourcePalette: candidate.sourcePalette,
-            grid: candidate.grid ?? null,
-            algorithm: this.importAlgorithm(),
-            pixels: candidate.pixels,
-            name: candidate.name,
-            width: candidate.pixels.width,
-            height: candidate.pixels.height,
-            classification: candidate.classification,
-            frameCount: candidate.project?.timeline.frames.length ?? 1,
-            previewFrame: 0,
-          },
-          pixelationOptions: this.silentOptions(candidate, pref.pixelation),
-          pixelationPreview: null,
-          pixelationPalette: [],
-          pixelationError: null,
-        });
-        void this.pixelate();
-        return SessionOutcome.Pending;
-      }
-    }
+    if (pref?.choice === "always-import-as-is")
+      return this.install(
+        candidate.pixels,
+        candidate.name,
+        true,
+        candidate.project?.palette,
+        true,
+        candidate.project,
+        candidate.recentIdentity ?? null,
+        candidate.recentAlias ?? null,
+      );
     if (
       candidate.classification === PixelArtClassification.LikelyPixelArt &&
       !candidate.grid?.reliable &&
@@ -709,14 +696,38 @@ export class EditorSession<Source> {
         candidate.recentIdentity ?? null,
         candidate.recentAlias ?? null,
       );
+    const deferPreview = pref?.action === "import-as-is";
+    const deferAnalysis = deferPreview || pref?.action === "pixelate";
+    this.deferAnalysis = deferAnalysis;
     this.candidate = candidate;
+    const initialAlgorithm =
+      pref?.action === "pixelate" ? PixelationAlgorithm.CustomSize : this.importAlgorithm();
+    const initialOptions =
+      pref?.action === "pixelate"
+        ? defaultImportPixelationSettings(
+            candidate.pixels,
+            {
+              reliable: false,
+              confidence: 0,
+              cellWidth: 8,
+              cellHeight: 8,
+              width: Math.max(1, Math.round(candidate.pixels.width / 8)),
+              height: Math.max(1, Math.round(candidate.pixels.height / 8)),
+              offsetX: 0,
+              offsetY: 0,
+            },
+            this.importColorPicker(),
+          )
+        : pref?.action === "fix-pixel-art"
+          ? { ...this.defaultOptions(candidate), mode: PixelationMode.RecoverGrid }
+          : this.defaultOptions(candidate);
     this.publish({
       busy: false,
       replacement: null,
       pendingImport: {
         sourcePalette: candidate.sourcePalette,
         grid: candidate.grid ?? null,
-        algorithm: this.importAlgorithm(),
+        algorithm: initialAlgorithm,
         pixels: candidate.pixels,
         name: candidate.name,
         width: candidate.pixels.width,
@@ -725,12 +736,13 @@ export class EditorSession<Source> {
         frameCount: candidate.project?.timeline.frames.length ?? 1,
         previewFrame: 0,
       },
-      pixelationOptions: this.defaultOptions(candidate),
+      pixelationOptions: initialOptions,
       pixelationPreview: null,
       pixelationPalette: [],
+      pixelationPreviewing: false,
       pixelationError: null,
     });
-    void this.previewPixelation();
+    if (!deferPreview) void this.previewPixelation();
     return SessionOutcome.Pending;
   }
   private askReplacement(intent: Replacement<Source>) {
@@ -835,6 +847,7 @@ export class EditorSession<Source> {
     if (!getAllAlgorithms().includes(algorithm)) return;
     if (
       pending.algorithm === algorithm &&
+      this.analyzedAlgorithmVersion === this.algorithmVersion &&
       this.importSize?.width === size?.width &&
       this.importSize?.height === size?.height &&
       !this.state.pixelationError
@@ -843,19 +856,20 @@ export class EditorSession<Source> {
       return;
     }
     ++this.algorithmVersion;
+    if (algorithm !== PixelationAlgorithm.CustomSize && algorithm !== PixelationAlgorithm.Resize)
+      this.deferAnalysis = false;
     this.gridOptionsCustomized = false;
     this.importSize = size ? { ...size } : undefined;
     this.candidate = { ...candidate, grid: undefined };
-    // Animation/project imports skip grid analysis, so a custom size can only reach the
-    // preview as the Convert target; still images get it back from their detected grid.
-    const pixelationOptions =
-      candidate.project && size
-        ? updatePixelationSettings(
-            this.state.pixelationOptions,
-            { targetWidth: size.width, targetHeight: size.height },
-            candidate.pixels,
-          )
-        : this.state.pixelationOptions;
+    // Keep explicit custom dimensions on the draft options so Custom Size still resizes even
+    // when an analyzer returns no reliable grid.
+    const pixelationOptions = size
+      ? updatePixelationSettings(
+          this.state.pixelationOptions,
+          { targetWidth: size.width, targetHeight: size.height },
+          candidate.pixels,
+        )
+      : this.state.pixelationOptions;
     this.publish({
       pendingImport: { ...pending, algorithm, grid: null },
       pixelationOptions,
@@ -898,12 +912,17 @@ export class EditorSession<Source> {
     );
   }
 
-  private analyzeImport(candidate: Candidate, algorithm: PixelationAlgorithm) {
+  private analyzeImport(
+    candidate: Candidate,
+    algorithm: PixelationAlgorithm,
+    pixels: PixelBuffer = candidate.pixels,
+    frameIndex = 0,
+  ) {
     const size = this.importSize;
-    const key = `${algorithm}:${size?.width ?? ""}:${size?.height ?? ""}`;
+    const key = `${frameIndex}:${algorithm}:${size?.width ?? ""}:${size?.height ?? ""}`;
     const cached = this.importAnalyses.get(key);
     if (cached) return cached;
-    const analysis = this.ports.analyze(candidate.pixels, { algorithm, ...(size ? { size } : {}) });
+    const analysis = this.ports.analyze(pixels, { algorithm, ...(size ? { size } : {}) });
     const pending: Promise<PixelArtAnalysis> = analysis.catch((reason: unknown) => {
       if (this.importAnalyses.get(key) === pending) this.importAnalyses.delete(key);
       throw reason;
@@ -940,8 +959,16 @@ export class EditorSession<Source> {
       generation = this.generation;
     try {
       const pending = this.state.pendingImport;
-      if (pending && this.analyzedAlgorithmVersion !== algorithmVersion && !candidate.project) {
-        const analysis = await this.analyzeImport(candidate, pending.algorithm);
+      const skipDeferredAnalysis =
+        this.deferAnalysis && this.state.pixelationOptions.mode === PixelationMode.Convert;
+      if (pending && !skipDeferredAnalysis && this.analyzedAlgorithmVersion !== algorithmVersion) {
+        this.deferAnalysis = false;
+        const analysis = await this.analyzeImport(
+          candidate,
+          pending.algorithm,
+          pending.pixels,
+          pending.previewFrame,
+        );
         if (
           !this.valid(generation) ||
           algorithmVersion !== this.algorithmVersion ||
@@ -951,17 +978,21 @@ export class EditorSession<Source> {
         this.analyzedAlgorithmVersion = algorithmVersion;
         this.candidate = { ...this.candidate, ...analysis };
         const current = this.state.pendingImport;
+        const fallbackGrid: PixelGridAnalysis = {
+          reliable: false,
+          confidence: 0,
+          cellWidth: 8,
+          cellHeight: 8,
+          width: Math.max(1, Math.round(candidate.pixels.width / 8)),
+          height: Math.max(1, Math.round(candidate.pixels.height / 8)),
+          offsetX: 0,
+          offsetY: 0,
+        };
         this.publish({
           pendingImport: current
             ? { ...current, grid: analysis.grid ?? null, classification: analysis.classification }
             : current,
-          pixelationOptions:
-            candidate.silentPixelation !== undefined
-              ? this.silentOptions(this.candidate, candidate.silentPixelation)
-              : this.gridOptions(
-                  this.candidate,
-                  analysis.grid ?? { reliable: false, cellWidth: 8, cellHeight: 8 },
-                ),
+          pixelationOptions: this.gridOptions(this.candidate, analysis.grid ?? fallbackGrid),
         });
       }
       if (!this.valid(generation) || version !== this.previewVersion || this.previewQueued) return;
@@ -1119,11 +1150,97 @@ export class EditorSession<Source> {
     }
   }
   /**
-   * Rebuild an imported project's timeline with every frame composite pixelated like the
-   * preview. Frame durations and the loop count survive, and the document palette is built
-   * across all pixelated frames (or the chosen target palette); layer structure and positioned
-   * metadata do not — pixelated output is one flat layer at the target size, same as a still
-   * image Pixelate.
+   * Apply a previously confirmed batch import recipe to the current pending import without
+   * waiting for manual dialog confirmation. Reuses the exact detected grid when source
+   * dimensions match; otherwise adapts grid recovery or target sizing to the new image.
+   */
+  async applyBatchImport(recipe: SessionBatchImportRecipe): Promise<SessionOutcome> {
+    const candidate = this.candidate;
+    const pending = this.state.pendingImport;
+    if (this.disposed || !candidate || !pending || this.state.busy) return SessionOutcome.Ignored;
+    if (recipe.action === "import-as-is") return this.acceptOriginal(recipe.transform);
+
+    const sameDimensions =
+      candidate.pixels.width === recipe.sourceWidth &&
+      candidate.pixels.height === recipe.sourceHeight;
+    if (sameDimensions) {
+      ++this.algorithmVersion;
+      this.analyzedAlgorithmVersion = this.algorithmVersion;
+      this.gridOptionsCustomized = true;
+      this.processingOptionsCustomized = true;
+      this.candidate = { ...candidate, grid: recipe.grid ?? undefined };
+      this.publish({
+        pendingImport: { ...pending, algorithm: recipe.algorithm, grid: recipe.grid },
+        pixelationOptions: { ...recipe.pixelationOptions },
+        pixelationPreview: null,
+        pixelationPalette: [],
+      });
+      await this.previewPixelation();
+      return this.pixelate(undefined, recipe.transform);
+    }
+
+    if (recipe.pixelationOptions.mode === PixelationMode.RecoverGrid) {
+      this.processingOptionsCustomized = true;
+      const processingPatch: Partial<PixelationSettings> = {
+        colorPicker: recipe.pixelationOptions.colorPicker,
+        kuwahara: recipe.pixelationOptions.kuwahara,
+        prepass: recipe.pixelationOptions.prepass,
+        lineGuide: recipe.pixelationOptions.lineGuide,
+        reduceColors: recipe.pixelationOptions.reduceColors,
+        maxColors: recipe.pixelationOptions.maxColors,
+        palette: recipe.pixelationOptions.palette,
+        paletteName: recipe.pixelationOptions.paletteName,
+        dither: recipe.pixelationOptions.dither,
+        removeNoise: recipe.pixelationOptions.removeNoise,
+      };
+      this.publish({
+        pixelationOptions: updatePixelationSettings(
+          this.state.pixelationOptions,
+          processingPatch,
+          candidate.pixels,
+        ),
+        pixelationPreview: null,
+        pixelationPalette: [],
+      });
+      if (pending.algorithm === recipe.algorithm) {
+        ++this.algorithmVersion;
+        this.gridOptionsCustomized = false;
+        this.importSize = undefined;
+        this.candidate = { ...candidate, grid: undefined };
+        this.publish({
+          pendingImport: { ...pending, grid: null },
+          pixelationPreview: null,
+          pixelationPalette: [],
+        });
+        await this.previewPixelation();
+      } else {
+        await this.setImportAlgorithm(recipe.algorithm);
+      }
+      return this.pixelate(undefined, recipe.transform);
+    }
+
+    ++this.algorithmVersion;
+    this.analyzedAlgorithmVersion = this.algorithmVersion;
+    this.gridOptionsCustomized = true;
+    this.processingOptionsCustomized = true;
+    this.candidate = { ...candidate, grid: undefined };
+    this.publish({
+      pendingImport: { ...pending, algorithm: recipe.algorithm, grid: null },
+      pixelationOptions: updatePixelationSettings(
+        this.state.pixelationOptions,
+        recipe.pixelationOptions,
+        candidate.pixels,
+      ),
+      pixelationPreview: null,
+      pixelationPalette: [],
+    });
+    await this.previewPixelation();
+    return this.pixelate(undefined, recipe.transform);
+  }
+  /**
+   * Rebuild an imported project's timeline with every frame (and every layer when multi-layer)
+   * pixelated under the exact same grid & settings. Frame durations, loop count, and multi-layer
+   * hierarchy survive, and the document palette is resolved across all pixelated cels.
    */
   private async pixelateProject(
     candidate: Candidate,
@@ -1134,6 +1251,9 @@ export class EditorSession<Source> {
     const project = candidate.project!;
     const settings = this.state.pixelationOptions;
     const { timeline } = project;
+    if (timeline.layers.length > 1) {
+      return this.pixelateLayeredProject(candidate, previewPixels, transform);
+    }
     const frames = [] as { pixels: PixelBuffer; durationMs: number }[];
     for (const [index, frame] of timeline.frames.entries()) {
       let pixels = previewPixels;
@@ -1148,10 +1268,10 @@ export class EditorSession<Source> {
       frames.push({ pixels: transform?.(pixels) ?? pixels, durationMs: frame.duration });
     }
     if (this.disposed || !frames.length) return project;
-    const palette =
-      settings.reduceColors && settings.palette?.length
-        ? settings.palette.map((color) => [...color] as Rgba)
-        : extractPixelatedFramesPalette(frames.map((frame) => frame.pixels));
+    const palette = resolvePixelatedProjectPalette(
+      frames.map((frame) => frame.pixels),
+      settings,
+    );
     return {
       ...rasterAnimationProject({
         ...(timeline.loopCount === undefined ? {} : { loopCount: timeline.loopCount }),
@@ -1159,6 +1279,66 @@ export class EditorSession<Source> {
         height: previewPixels.height,
         frames,
       }),
+      palette,
+    };
+  }
+  private async pixelateLayeredProject(
+    candidate: Candidate,
+    previewPixels: PixelBuffer,
+    transform?: (pixels: PixelBuffer) => PixelBuffer,
+  ): Promise<SessionProject> {
+    const project = candidate.project!;
+    const settings = this.state.pixelationOptions;
+    const { timeline } = project;
+    const canvasWidth = project.image.width;
+    const canvasHeight = project.image.height;
+    const allCels: PixelBuffer[] = [];
+    const nextFrames: TimelineFrame[] = [];
+    for (const frame of timeline.frames) {
+      const nextCels: (TimelineCel | null)[] = [];
+      for (const cel of frame.cels) {
+        if (!cel) {
+          nextCels.push(null);
+          continue;
+        }
+        const source = padCelToCanvas(cel.pixels, cel.x, cel.y, canvasWidth, canvasHeight);
+        let pixels = await this.ports.pixelate(
+          source,
+          pixelationSettingsOptions(settings, source, candidate.grid),
+        );
+        if (this.disposed) break;
+        if (transform) pixels = transform(pixels);
+        allCels.push(pixels);
+        nextCels.push({
+          pixels,
+          x: 0,
+          y: 0,
+          opacity: cel.opacity,
+          zIndex: cel.zIndex,
+        });
+      }
+      if (this.disposed) break;
+      nextFrames.push({ duration: frame.duration, cels: nextCels });
+    }
+    if (this.disposed || !nextFrames.length) return project;
+    const targetWidth = allCels[0]?.width ?? previewPixels.width;
+    const targetHeight = allCels[0]?.height ?? previewPixels.height;
+    const palette = resolvePixelatedProjectPalette(
+      allCels.length ? allCels : [previewPixels],
+      settings,
+    );
+    const nextTimeline: SpriteTimeline = {
+      ...(timeline.loopCount === undefined ? {} : { loopCount: timeline.loopCount }),
+      colorDepth: 32,
+      ...(timeline.colorProfile ? { colorProfile: timeline.colorProfile } : {}),
+      activeFrame: Math.min(timeline.activeFrame, nextFrames.length - 1),
+      activeLayer: Math.min(timeline.activeLayer, timeline.layers.length - 1),
+      layers: timeline.layers.map((layer) => ({ ...layer })),
+      frames: nextFrames,
+    };
+    return {
+      image: renderTimelineFrame(nextTimeline, targetWidth, targetHeight, 0, undefined, false),
+      timeline: nextTimeline,
       palette,
     };
   }

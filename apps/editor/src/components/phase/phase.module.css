@@ -1,0 +1,249 @@
+.previewSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3, 6px);
+}
+
+.imagePanel {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  height: clamp(140px, 28vh, 260px);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-color-border);
+}
+
+.zoom {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 4;
+}
+
+.imageViewport {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  min-width: 0;
+  overflow: hidden;
+  touch-action: none;
+  background-color: var(--ui-color-checker-light);
+  background-image: conic-gradient(
+    var(--ui-color-checker-dark) 25%,
+    transparent 0 50%,
+    var(--ui-color-checker-dark) 0 75%,
+    transparent 0
+  );
+  background-size: 16px 16px;
+}
+
+.layers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.layerCanvas {
+  position: absolute;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.compareBar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ui-color-border);
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+  outline: none;
+  z-index: 3;
+}
+
+.compareBar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -12px;
+  right: -12px;
+}
+
+.compareBar:focus-visible {
+  outline: 1px dotted var(--ui-color-border);
+  outline-offset: 3px;
+}
+
+.compareGrip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 48px;
+  margin: -24px 0 0 -12px;
+}
+
+@media (pointer: coarse) {
+  .compareBar::before {
+    left: -22px;
+    right: -22px;
+  }
+
+  .compareGrip {
+    width: 28px;
+    height: 56px;
+    margin: -28px 0 0 -14px;
+  }
+}
+
+.compareTag {
+  position: absolute;
+  bottom: 2px;
+  padding: 1px 4px;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ui-color-white);
+  background: var(--ui-preview-status-face);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.compareTagLeft {
+  left: 2px;
+}
+
+.compareTagRight {
+  right: 2px;
+}
+
+.progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+}
+
+.previewBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3, 6px);
+}
+
+.viewModes {
+  display: inline-flex;
+  flex-wrap: nowrap;
+}
+
+.previewControls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2, 4px);
+}
+
+.frameStepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2, 4px);
+}
+
+.frameStepperLabel {
+  padding: 0 var(--ui-space-2, 4px);
+  white-space: nowrap;
+}
+
+.tabBar {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3, 6px);
+  padding-top: var(--ui-space-1, 2px);
+}
+
+.tabLine {
+  flex: 1;
+  height: 1px;
+  background: var(--ui-color-border);
+  opacity: 0.4;
+}
+
+.tabsInner {
+  display: inline-flex;
+  flex-wrap: nowrap;
+}
+
+.layerRoles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2, 4px);
+  width: 100%;
+}
+
+.layerRolesHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3, 6px);
+}
+
+.layerRoleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2, 4px);
+}
+
+.layerRoleRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 150px auto;
+  align-items: center;
+  gap: var(--ui-space-2, 4px);
+}
+
+.layerRoleName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layerRoleSelect {
+  min-width: 0;
+}
+
+.seedRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2, 4px);
+  width: 100%;
+}
+
+.seedInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.advancedToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2, 4px);
+  width: 100%;
+}
+
+.batchProgress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2, 4px);
+}
+
+.noteText {
+  padding: var(--ui-space-1, 2px) 0;
+}

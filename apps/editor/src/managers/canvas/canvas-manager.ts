@@ -2,6 +2,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 import { workingColorProfile } from "@xprite/editor-core/color";
 export { cursorPreviewGeometry, cursorPreviewRaster } from "$/managers/canvas/cursor-preview";
+export { LayerFlashTracker } from "$/managers/canvas/layer-flash";
 export {
   buildViewportSampleMaps,
   canOffsetRaster,
@@ -398,6 +399,11 @@ export function useCanvasManager(includePan = true) {
     workspace.getCursorPreferences,
     workspace.getCursorPreferences,
   );
+  const editorPreferences = useSyncExternalStore(
+    workspace.subscribe,
+    workspace.getEditorPreferences,
+    workspace.getEditorPreferences,
+  );
   const commands = useMemo(
     () =>
       core
@@ -460,6 +466,7 @@ export function useCanvasManager(includePan = true) {
     snapshot,
     displayPreferences,
     cursorPreferences,
+    editorPreferences,
     getSnapshot,
     subscribe,
     commands,

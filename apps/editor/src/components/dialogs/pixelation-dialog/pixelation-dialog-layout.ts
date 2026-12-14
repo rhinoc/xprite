@@ -9,10 +9,10 @@ export const DIALOG_CHROME_HEIGHT = 46;
 export const VIEWPORT_VERTICAL_MARGIN = 32;
 const VIEWPORT_MIN_VERTICAL_MARGIN = 16;
 const PREVIEW_MIN = 72;
-const PREVIEW_MAX = 280;
-const PREVIEW_EXPANDED_MAX = 220;
-const PREVIEW_SHARE = 0.52;
-const PREVIEW_EXPANDED_SHARE = 0.34;
+const PREVIEW_MAX = 240;
+const PREVIEW_EXPANDED_MAX = 200;
+const PREVIEW_SHARE = 0.42;
+const PREVIEW_EXPANDED_SHARE = 0.32;
 export const FRAME_STEPPER_HEIGHT = 24;
 const PARAMETER_MIN_HEIGHT = 64;
 export const GAP = 8;
@@ -28,14 +28,14 @@ export const FOOTER_STACK_HEIGHT = ROW_HEIGHT + GAP + FOOTER_HEIGHT;
 
 export interface PixelationParameterFlags {
   hasMessage: boolean;
-  showAdvanced: boolean;
-  /** Shared Size + Limit Colors controls shown directly for Pixelate and AI Redraw. */
-  showCommonControls?: boolean;
-  /** AI-specific Outline + Re-roll + Remove noise controls shown directly without Advanced. */
+  showPixelateControls?: boolean;
   showAiControls?: boolean;
-  /** Whether the Advanced disclosure row is rendered (Pixelate mode). */
-  showAdvancedToggle?: boolean;
+  showAdvanced: boolean;
+  isGrid?: boolean;
   showGridSource: boolean;
+  showLineGuide?: boolean;
+  showKuwahara?: boolean;
+  showOutlineStrength?: boolean;
   showDither: boolean;
   removeBgEnabled: boolean;
   removeBgManual: boolean;
@@ -44,50 +44,51 @@ export interface PixelationParameterFlags {
 export interface PixelationDialogHeightInput extends PixelationParameterFlags {
   availableHeight: number;
   hasMultiFrame: boolean;
+  showRemember?: boolean;
 }
 
 export function computePixelationParameterHeight({
   hasMessage,
-  showAdvanced,
-  showCommonControls = false,
+  showPixelateControls = true,
   showAiControls = false,
-  showAdvancedToggle = true,
+  showAdvanced,
+  isGrid = false,
   showGridSource,
+  showLineGuide = false,
+  showKuwahara = true,
+  showOutlineStrength = true,
   showDither,
   removeBgEnabled,
   removeBgManual,
 }: PixelationParameterFlags): number {
   let height = SECTION_HEIGHT + SECTION_GAP + OPTION_HEIGHT + GAP;
   if (hasMessage) height += HINT_HEIGHT + GAP;
-  if (showCommonControls) {
-    // Size (Width x Height)
-    height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
-  }
   if (showAiControls) {
-    // Outline + Re-roll
-    height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
-  }
-  if (showCommonControls) {
-    // Limit colors (+ optional Dither)
-    height += ROW_HEIGHT + GAP;
+    // Size (Width x Height), Outline + Re-roll, Limit colors (+ optional Dither), Remove noise
+    height += (FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP) * 2;
+    height += ROW_HEIGHT + GAP; // Limit colors
     if (showDither) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
-  }
-  if (showAiControls) {
     height += ROW_HEIGHT + GAP; // Remove noise
-  }
-  if (showAdvancedToggle && !showAiControls) {
+  } else {
+    if (showPixelateControls) {
+      // Primary Algorithm selector + Width x Height always sit above Advanced.
+      height += (FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP) * 2;
+    }
     height += ROW_HEIGHT + GAP; // Advanced toggle row
-  }
-  if (showAdvanced && !showAiControls) {
-    // Algorithm, Color Picker, Outline Prepass (+ Size/Limit/Dither when showCommonControls is false)
-    const blockCount = showCommonControls ? 3 : 4;
-    height += (FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP) * blockCount;
-    if (showGridSource) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
-    if (!showCommonControls) {
+    if (showAdvanced) {
+      if (isGrid) {
+        // Pixel color (+ optional Read grid from); Find pixels by sits above Advanced.
+        height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+        if (showGridSource) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+      } else {
+        if (showLineGuide) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+        if (showKuwahara) height += ROW_HEIGHT + GAP;
+        if (showOutlineStrength) height += ROW_HEIGHT + GAP;
+      }
       height += ROW_HEIGHT + GAP; // Limit colors
       if (showDither) height += FIELD_LABEL_HEIGHT + FIELD_ROW_HEIGHT + GAP;
+      height += ROW_HEIGHT + GAP; // Remove noise
     }
-    height += ROW_HEIGHT + GAP; // Remove noise
   }
   height += ROW_HEIGHT + GAP; // Remove background toggle
   if (removeBgEnabled) {
@@ -104,18 +105,13 @@ export function computePixelationDialogHeight(input: PixelationDialogHeightInput
     input.availableHeight > VIEWPORT_VERTICAL_MARGIN
       ? input.availableHeight - VIEWPORT_VERTICAL_MARGIN
       : Math.max(1, input.availableHeight - VIEWPORT_MIN_VERTICAL_MARGIN);
-  if (
-    !input.showAdvanced &&
-    !input.showCommonControls &&
-    !input.showAiControls &&
-    !input.removeBgEnabled &&
-    !input.hasMessage
-  ) {
+  if (!input.showAdvanced && !input.showAiControls && !input.removeBgEnabled && !input.hasMessage) {
     return Math.min(baseHeight, maxHeight);
   }
   const parameterContentHeight = computePixelationParameterHeight(input);
   const expanded = input.showAdvanced || !!input.showAiControls;
   const preferredPreview = expanded ? PREVIEW_EXPANDED_MAX : PREVIEW_MAX;
+  const footerSpace = input.showRemember ? FOOTER_STACK_HEIGHT : FOOTER_HEIGHT;
   const neededHeight =
     DIALOG_CHROME_HEIGHT +
     preferredPreview +
@@ -123,7 +119,7 @@ export function computePixelationDialogHeight(input: PixelationDialogHeightInput
     GAP +
     parameterContentHeight +
     GAP +
-    FOOTER_STACK_HEIGHT;
+    footerSpace;
   return Math.min(Math.max(baseHeight, neededHeight), maxHeight);
 }
 
@@ -132,21 +128,19 @@ export function computePixelationPreviewHeight(
   {
     showAdvanced,
     hasMultiFrame,
-    parameterContentHeight,
-  }: { showAdvanced: boolean; hasMultiFrame: boolean; parameterContentHeight?: number },
+    showRemember = false,
+  }: { showAdvanced: boolean; hasMultiFrame: boolean; showRemember?: boolean },
 ): number {
   const frameStepperSpace = hasMultiFrame ? FRAME_STEPPER_HEIGHT + GAP : 0;
-  const maxAvailable =
-    clientHeight - FOOTER_STACK_HEIGHT - PARAMETER_MIN_HEIGHT - frameStepperSpace - GAP * 2;
-  if (parameterContentHeight !== undefined) {
-    const tightPreview =
-      clientHeight - FOOTER_STACK_HEIGHT - parameterContentHeight - frameStepperSpace - GAP * 2;
-    return Math.max(PREVIEW_MIN, Math.min(tightPreview, maxAvailable));
-  }
+  const footerSpace = showRemember ? FOOTER_STACK_HEIGHT : FOOTER_HEIGHT;
   const maxPreview = showAdvanced ? PREVIEW_EXPANDED_MAX : PREVIEW_MAX;
   const share = showAdvanced ? PREVIEW_EXPANDED_SHARE : PREVIEW_SHARE;
   return Math.max(
     PREVIEW_MIN,
-    Math.min(maxPreview, Math.round(clientHeight * share), maxAvailable),
+    Math.min(
+      maxPreview,
+      Math.round(clientHeight * share),
+      clientHeight - footerSpace - PARAMETER_MIN_HEIGHT - frameStepperSpace - GAP * 2,
+    ),
   );
 }

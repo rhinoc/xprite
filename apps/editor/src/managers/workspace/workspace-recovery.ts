@@ -1,7 +1,7 @@
 import { tUi } from "$/i18n";
 import type { BrowserProjectDiagnosticEntry } from "$/managers/ports/diagnostics";
 import type { CanvasInputPort } from "$/managers/ports/platform";
-import { ProjectBytesOwnership } from "$/managers/ports/project-storage";
+import { isProjectStorageConflict, ProjectBytesOwnership } from "$/managers/ports/project-storage";
 import type { RecoverySettingsPort } from "$/managers/ports/recovery-settings";
 import type {
   WorkspaceRecoveryCodec,
@@ -452,10 +452,22 @@ export class WorkspaceRecovery {
     format: "png" | "aseprite",
     commitSavedState: () => void,
   ): Promise<void> {
+    if (this.stopped || !this.writable) throw new Error("Document recovery is not ready");
     const binding = this.bindings.get(slotId);
     if (!binding) throw new Error("Document recovery is not ready");
-    await binding.coordinator.flush();
-    if (this.bindings.get(slotId) !== binding)
+    const flushOldBinding = async () => {
+      const currentState = binding.coordinator.getState();
+      if (currentState.status !== "saving" && isProjectStorageConflict(currentState.error)) return;
+      try {
+        await binding.coordinator.flush();
+      } catch (error) {
+        // Another writer already owns a newer head for the original project; leave it untouched
+        // and fork this tab's current snapshot into a brand-new browser project instead.
+        if (!isProjectStorageConflict(error)) throw error;
+      }
+    };
+    await flushOldBinding();
+    if (this.stopped || this.bindings.get(slotId) !== binding)
       throw new Error("Document changed before its browser copy could be saved");
     const forkedRevision = binding.revision;
     const source = binding.snapshot;
@@ -479,13 +491,15 @@ export class WorkspaceRecovery {
         height: snapshot.document.height,
       },
     });
+    await flushOldBinding();
     if (this.stopped || this.bindings.get(slotId) !== binding) {
       await this.repository.remove?.(projectId, record.head.id);
       throw new Error("Document closed before its browser copy could be saved");
     }
-    await binding.coordinator.flush();
+    const oldError = binding.coordinator.getState().error;
     binding.coordinator.dispose();
     this.bindings.delete(slotId);
+    this.archivePending.delete(binding.projectId);
     this.adopted.set(slotId, {
       projectId,
       head: record.head.id,
@@ -496,8 +510,19 @@ export class WorkspaceRecovery {
     if (!this.bindings.has(slotId)) {
       this.observe({ id: slotId, core: binding.core }, true);
     }
+    if (oldError !== null && this.state.error === oldError) {
+      this.publish({ error: null });
+    }
+    const checkpointed = await this.checkpointSlot(slotId);
+    if (!checkpointed) throw new Error("Document recovery is not ready");
     this.scheduleManifest();
-    await this.flush();
+    try {
+      await this.flush();
+    } catch (error) {
+      // Preserve sibling or shared-manifest conflicts for unload protection without failing
+      // a Save As whose new browser copy is already durably checkpointed.
+      if (!isProjectStorageConflict(error)) throw error;
+    }
   }
   /** Discard a queued unsaved revision when the user closes without saving. */
   discardSlotChanges(slotId: string): boolean {

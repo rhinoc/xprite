@@ -2,24 +2,17 @@ import { ToolField, ToolGroup } from "$/components/shared/tool-group";
 import { useToolTranslation } from "$/managers/locale/tool-language";
 import type { PixelationAiOutlineMode } from "$/managers/ports/pixelation";
 import {
-  OutlinePrepass,
-  PIXELATION_METHOD_OPTIONS,
-  PixelationMethod,
-  PixelationMode,
-  type PixelationSettings,
-} from "@xprite/pixelate";
+  PixelationStrategy,
+  resolveConvertStrategy,
+  resolvePixelationStrategy,
+  strategyCapabilities,
+  type PixelationWorkMode,
+} from "@xprite/editor-ui";
+import type { PixelGridAnalysis, PixelationSettings } from "@xprite/pixelate";
 import { Button, Checkbox, Combobox, Input } from "@xprite/ui";
 
-const NUMBER_WIDTH = 36;
-const METHOD_WIDTH = 112;
-const ACTION_WIDTH = 148;
+const NUMBER_WIDTH = 44;
 const OUTLINE_WIDTH = 104;
-const AI_REDRAW_ACTION = "ai-redraw";
-
-const ACTION_OPTIONS = [
-  { value: PixelationMode.Convert, label: "Convert image" },
-  { value: PixelationMode.RecoverGrid, label: "Recover pixel grid" },
-] as const;
 
 const AI_OUTLINE_OPTIONS: readonly { value: string; label: string }[] = [
   { value: "1", label: "None" },
@@ -28,13 +21,16 @@ const AI_OUTLINE_OPTIONS: readonly { value: string; label: string }[] = [
 ];
 
 /**
- * What only the pixelate page adds to the shared base controls. Action puts Convert first so
- * photo→pixel SERP intent stays primary; Recover Grid and local AI Redraw stay one control away.
- * Sampling method and outline protection shape the plain convert, so they are disabled while a
- * recovered grid, an outline pre-pass, or AI redraw decides the pixels.
+ * Page-specific controls appended after the shared `PixelationBaseControls` groups:
+ * - Local WebGPU AI redraw toggle + outline/seed controls when WebGPU is available;
+ * - Manual grid cell controls only when `Grid Recovery` is active;
+ * - `Outline protection (0-100)` only when `Kuwahara 2-Means` is active;
+ * - Output cleanup and dimension preservation for every strategy.
  */
 export function PixelationExtraControls({
   settings,
+  grid,
+  mode,
   disabled,
   aiAvailable = false,
   aiEnabled = false,
@@ -46,6 +42,8 @@ export function PixelationExtraControls({
   onAiReroll,
 }: {
   settings: Readonly<PixelationSettings>;
+  grid?: PixelGridAnalysis;
+  mode?: PixelationWorkMode;
   disabled: boolean;
   aiAvailable?: boolean;
   aiEnabled?: boolean;
@@ -57,124 +55,102 @@ export function PixelationExtraControls({
   onAiReroll?(): void;
 }) {
   const t = useToolTranslation();
-  const recovering = !aiEnabled && settings.mode === PixelationMode.RecoverGrid;
-  const samplingDisabled = aiEnabled || recovering || settings.prepass !== OutlinePrepass.None;
-  const actionOptions = aiAvailable
-    ? [...ACTION_OPTIONS, { value: AI_REDRAW_ACTION, label: "AI redraw (Local)" }]
-    : ACTION_OPTIONS;
+  const strategy = mode
+    ? mode === "fix-pixel-art"
+      ? PixelationStrategy.GridRecovery
+      : resolveConvertStrategy(settings)
+    : resolvePixelationStrategy(settings, grid);
+  const caps = strategyCapabilities(strategy);
   return (
     <>
-      <ToolGroup title={t("Action")}>
-        <ToolField label={t("Action")}>
-          <Combobox
-            pixelWidth={ACTION_WIDTH}
-            value={aiEnabled ? AI_REDRAW_ACTION : settings.mode}
-            aria-label={t("Action")}
+      {aiAvailable && (
+        <ToolGroup title={t("AI redraw (Local)")}>
+          <Checkbox
+            label={t("AI redraw (Local)")}
+            checked={aiEnabled}
             disabled={disabled}
-            options={actionOptions.map((option) => ({
-              value: option.value,
-              label: t(option.label),
-            }))}
-            onValueChange={(value) => {
-              if (value === AI_REDRAW_ACTION) {
-                onAiEnabledChange?.(true);
-              } else {
-                if (aiEnabled) onAiEnabledChange?.(false);
-                onChange({ mode: value as PixelationMode });
-              }
-            }}
+            onCheckedChange={(checked) => onAiEnabledChange?.(checked)}
           />
-        </ToolField>
-        {aiEnabled && (
-          <>
-            <ToolField label={t("Outline")}>
-              <Combobox
-                pixelWidth={OUTLINE_WIDTH}
-                value={String(aiOutlineMode)}
-                aria-label={t("Outline")}
+          {aiEnabled && (
+            <>
+              <ToolField label={t("Outline")}>
+                <Combobox
+                  pixelWidth={OUTLINE_WIDTH}
+                  value={String(aiOutlineMode)}
+                  aria-label={t("Outline")}
+                  disabled={disabled}
+                  options={AI_OUTLINE_OPTIONS.map((option) => ({
+                    value: option.value,
+                    label: t(option.label),
+                  }))}
+                  onValueChange={(value) =>
+                    onAiOutlineModeChange?.(Number(value) as PixelationAiOutlineMode)
+                  }
+                />
+              </ToolField>
+              <Button
+                text={`${t("Re-roll")} #${aiSeed}`}
                 disabled={disabled}
-                options={AI_OUTLINE_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: t(option.label),
-                }))}
-                onValueChange={(value) =>
-                  onAiOutlineModeChange?.(Number(value) as PixelationAiOutlineMode)
-                }
+                onClick={() => onAiReroll?.()}
               />
-            </ToolField>
-            <Button
-              text={`${t("Re-roll")} #${aiSeed}`}
-              disabled={disabled}
-              onClick={() => onAiReroll?.()}
-            />
-          </>
-        )}
-        {recovering && (
-          <>
-            <Checkbox
-              label={t("Automatic grid")}
-              checked={settings.autoGrid}
-              disabled={disabled}
-              onCheckedChange={(autoGrid) => onChange({ autoGrid })}
-            />
-            {!settings.autoGrid && (
-              <>
-                <ToolField label={t("Cell width")}>
-                  <Input
-                    pixelWidth={NUMBER_WIDTH}
-                    value={String(settings.gridCellWidth)}
-                    inputMode="numeric"
-                    min={1}
-                    max={128}
-                    step={1}
-                    disabled={disabled}
-                    onCommit={(value) => onChange({ gridCellWidth: Number(value) })}
-                  />
-                </ToolField>
-                <ToolField label={t("Cell height")}>
-                  <Input
-                    pixelWidth={NUMBER_WIDTH}
-                    value={String(settings.gridCellHeight)}
-                    inputMode="numeric"
-                    min={1}
-                    max={128}
-                    step={1}
-                    disabled={disabled}
-                    onCommit={(value) => onChange({ gridCellHeight: Number(value) })}
-                  />
-                </ToolField>
-              </>
-            )}
-          </>
-        )}
-      </ToolGroup>
-      <ToolGroup title={t("Sampling")}>
-        <ToolField label={t("Method")}>
-          <Combobox
-            pixelWidth={METHOD_WIDTH}
-            value={settings.method}
-            aria-label={t("Method")}
-            disabled={disabled || samplingDisabled}
-            options={PIXELATION_METHOD_OPTIONS.map((option) => ({
-              ...option,
-              label: t(option.label),
-            }))}
-            onValueChange={(method) => onChange({ method: method as PixelationMethod })}
+            </>
+          )}
+        </ToolGroup>
+      )}
+      {!aiEnabled && caps.isGrid && (
+        <ToolGroup title={t("Fix pixel art")}>
+          <Checkbox
+            label={t("Automatic grid")}
+            checked={settings.autoGrid}
+            disabled={disabled}
+            onCheckedChange={(autoGrid) => onChange({ autoGrid })}
           />
-        </ToolField>
-        <ToolField label={t("Outline protection")}>
-          <Input
-            pixelWidth={NUMBER_WIDTH}
-            value={String(settings.outlineStrength)}
-            inputMode="numeric"
-            min={0}
-            max={100}
-            step={10}
-            disabled={disabled || samplingDisabled}
-            onCommit={(value) => onChange({ outlineStrength: Number(value) })}
-          />
-        </ToolField>
-      </ToolGroup>
+          {!settings.autoGrid && (
+            <>
+              <ToolField label={t("Cell width")}>
+                <Input
+                  pixelWidth={NUMBER_WIDTH}
+                  value={String(settings.gridCellWidth)}
+                  inputMode="numeric"
+                  min={1}
+                  max={128}
+                  step={1}
+                  disabled={disabled}
+                  onCommit={(value) => onChange({ gridCellWidth: Number(value) })}
+                />
+              </ToolField>
+              <ToolField label={t("Cell height")}>
+                <Input
+                  pixelWidth={NUMBER_WIDTH}
+                  value={String(settings.gridCellHeight)}
+                  inputMode="numeric"
+                  min={1}
+                  max={128}
+                  step={1}
+                  disabled={disabled}
+                  onCommit={(value) => onChange({ gridCellHeight: Number(value) })}
+                />
+              </ToolField>
+            </>
+          )}
+        </ToolGroup>
+      )}
+      {!aiEnabled && caps.showOutlineStrength && (
+        <ToolGroup title={t("Sampling")}>
+          <ToolField label={t("Outline protection")}>
+            <Input
+              pixelWidth={NUMBER_WIDTH}
+              value={String(settings.outlineStrength)}
+              inputMode="numeric"
+              min={0}
+              max={100}
+              step={10}
+              disabled={disabled}
+              onCommit={(value) => onChange({ outlineStrength: Number(value) })}
+            />
+          </ToolField>
+        </ToolGroup>
+      )}
       <ToolGroup title={t("Output")}>
         <Checkbox
           label={t("Remove noise")}

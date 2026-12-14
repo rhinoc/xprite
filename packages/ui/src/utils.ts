@@ -25,3 +25,4 @@ export {
 } from "$/base/utils/stylus-input";
 
 export { dropdownArrowOffsetY } from "$/components/combobox/arrow-position";
+export { matchesFocusVisible, matchesSelector } from "$/base/utils/matches-selector";

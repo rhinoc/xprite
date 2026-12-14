@@ -6,6 +6,8 @@ import {
 
 const INTERNAL_TRAFFIC_KEY = "xprite:internal-traffic";
 const INTERNAL_TRAFFIC_VALUE = "1";
+const TELEMETRY_ALLOWED_HOSTS = ["xprite.cc", "itch.io"] as const;
+const TELEMETRY_ALLOWED_SUBDOMAIN_HOSTS = ["itch.zone"] as const;
 const TOOLS_PREFIX = "/tools/";
 const EDITOR_PATH = "/editor";
 enum HistoryMethod {
@@ -65,6 +67,21 @@ export function browserPageContext(): SiteTelemetryProperties {
     entry_referrer_present: Boolean(document.referrer),
     entry_referring_domain: referringDomain,
   };
+}
+
+/** Restrict production telemetry to official hosts so preview/local mirrors cannot pollute it. */
+export function isTelemetryHostAllowed(hostname: string): boolean {
+  const normalized = hostname.trim().toLowerCase().replace(/\.$/u, "");
+  if (!normalized) return false;
+  if (
+    TELEMETRY_ALLOWED_HOSTS.some(
+      (domain) => normalized === domain || normalized.endsWith(`.${domain}`),
+    )
+  )
+    return true;
+  return TELEMETRY_ALLOWED_SUBDOMAIN_HOSTS.some(
+    (domain) => normalized.length > domain.length + 1 && normalized.endsWith(`.${domain}`),
+  );
 }
 
 export function internalTraffic(): boolean {

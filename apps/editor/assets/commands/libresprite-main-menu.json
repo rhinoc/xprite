@@ -551,7 +551,7 @@
             },
             {
               "kind": "item",
-              "label": "Clean Pixels…",
+              "label": "Clean Pixels...",
               "command": "CleanPixels"
             },
             {
@@ -566,6 +566,11 @@
               "kind": "item",
               "label": "Generate Light Mask...",
               "command": "GenerateLightMask"
+            },
+            {
+              "kind": "item",
+              "label": "Environment Phase...",
+              "command": "EnvironmentPhase"
             }
           ]
         },

@@ -80,6 +80,20 @@ export function ThemeIcon({
               fill={theme.colors[source.vector.pressedFace.colorRole]}
             />
           )}
+          {source.vector.secondaryPath && (
+            <path
+              d={source.vector.secondaryPath.path}
+              fill={
+                color === theme.colors.disabled
+                  ? color
+                  : pressed && source.vector.secondaryPath.pressedColorRole
+                    ? theme.colors[source.vector.secondaryPath.pressedColorRole]
+                    : source.vector.secondaryPath.colorRole
+                      ? theme.colors[source.vector.secondaryPath.colorRole]
+                      : (source.vector.secondaryPath.color ?? tintColor ?? theme.colors.text)
+              }
+            />
+          )}
           <path
             d={
               (pressed

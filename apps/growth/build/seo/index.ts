@@ -16,7 +16,12 @@ import {
   PublicLanguage,
 } from "../../content/site/language.ts";
 import { TOOLS, translateToolText, type PublicTool } from "../../content/tools/index.ts";
-import { TOOL_SEO_COPY, toolFaqEntries, toolSeoCopy } from "../../content/tools/seo-copy.ts";
+import {
+  TOOL_SEO_COPY,
+  toolFaqEntries,
+  toolSeoCopy,
+  toolSeoCopyHtml,
+} from "../../content/tools/seo-copy.ts";
 
 const SITE_URL = "https://xprite.cc/";
 const SOCIAL_IMAGE_URL = new URL("social-preview.png", SITE_URL).href;
@@ -34,6 +39,8 @@ const HTML_ENTITIES: Readonly<Record<string, string>> = {
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"]/g, (character) => HTML_ENTITIES[character]);
 
+const TOOL_SEO_COPY_BLOCK_PATTERN =
+  /<(div|p)\b([^>]*\bid=["']tool-seo-copy["'][^>]*)>[\s\S]*?<\/\1>/i;
 const STARTUP_COPY_CLOSE_PATTERN = /(<section class="xse-startup-copy">[\s\S]*?)(<\/section>)/;
 
 /**
@@ -49,7 +56,12 @@ function editorNoscriptSummary(): string {
     },
     { href: FEATURES_PATH, label: "Features" },
     { href: GUIDE_PAGES[PublicLanguage.English].path, label: "User guide" },
-    ...TOOLS.map((tool) => ({ href: tool.path, label: tool.label })),
+    ...TOOLS.map((tool) => ({
+      href: tool.path,
+      label: tool.path === "/tools/viewer/" ? "Aseprite file viewer online" : tool.label,
+    })),
+    { href: "/compare/aseprite-online/", label: "Aseprite online" },
+    { href: "/compare/aseprite-on-ipad/", label: "Aseprite on iPad" },
     {
       href: ARTICLE_COLLECTIONS.compare.path,
       label: ARTICLE_COLLECTIONS.compare.headline,
@@ -151,18 +163,38 @@ export function applyToolSearchMetadata(
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
   const seoCopy = TOOL_SEO_COPY[tool.path];
-  const faq = seoCopy
-    ? faqPageSchema(toolFaqEntries(toolSeoCopy(seoCopy, language)), {
+  const localizedSeoCopy = seoCopy ? toolSeoCopy(seoCopy, language) : undefined;
+  const contentWithSeoCopy = localizedSeoCopy
+    ? content.replace(
+        TOOL_SEO_COPY_BLOCK_PATTERN,
+        (_match, _tag: string, attrs: string) =>
+          `<div${attrs}>${toolSeoCopyHtml(localizedSeoCopy, language)}</div>`,
+      )
+    : content;
+  const breadcrumb = {
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Xprite", item: SITE_URL },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: translateToolText(tool.label, language),
+        item: url,
+      },
+    ],
+  };
+  const faq = localizedSeoCopy
+    ? faqPageSchema(toolFaqEntries(localizedSeoCopy), {
         url,
         language,
       })
     : undefined;
-  const schema = JSON.stringify(
-    faq
-      ? { "@context": "https://schema.org", "@graph": [application, faq] }
-      : { "@context": "https://schema.org", ...application },
-  );
-  return content
+  const schema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [application, breadcrumb, ...(faq ? [faq] : [])],
+  });
+  return contentWithSeoCopy
     .replace(CANONICAL_ELEMENT_PATTERN, "")
     .replace(
       HEAD_CLOSE_PATTERN,

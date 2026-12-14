@@ -114,6 +114,12 @@ export interface UiPartDefinition {
     hoverPath?: string;
     pressedPath?: string;
     pressedFace?: { path: string; colorRole: UiColorRole };
+    secondaryPath?: {
+      path: string;
+      color?: string;
+      colorRole?: UiColorRole;
+      pressedColorRole?: UiColorRole;
+    };
   };
   /** Vector surfaces keep thin classic frames independent of atlas raster scale. */
   surface?: {

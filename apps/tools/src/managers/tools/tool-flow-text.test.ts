@@ -37,12 +37,18 @@ describe("pixelate comparison text", () => {
   });
 });
 
+const PROPER_ALGORITHM_NAMES = new Set(["Lanczos"]);
+
 describe("pixelate sampling text", () => {
   it("localizes the sampling group and every method in every locale", () => {
     for (const language of Object.values(PublicLanguage).filter(
       (value) => value !== PublicLanguage.English,
     ))
       for (const key of ["Sampling", ...PIXELATION_METHOD_OPTIONS.map((option) => option.label)])
-        expect(translateToolText(key, language), `${language} ${key}`).not.toBe(key);
+        if (PROPER_ALGORITHM_NAMES.has(key)) {
+          expect(translateToolText(key, language), `${language} ${key}`).toBe(key);
+        } else {
+          expect(translateToolText(key, language), `${language} ${key}`).not.toBe(key);
+        }
   });
 });

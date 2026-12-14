@@ -47,30 +47,47 @@ export function ExperimentalPreferences({
     ["Use native clipboard", 184, true, 333],
     ["Use native file dialog", 200, true, 333],
     ["Apply Saturation/Value to Hue slider on Tint/Shade/Tone selector", 216, false, 333],
-    ["Flash layer when it is selected", 232, false, 333],
+    ["Flash layer when it is selected", 232, editorPreferences.flashLayer, 333],
     ["New selection tools implementation", 248, false, 333],
     ["Use shaders for color selectors", 373, true, 150],
     ["Cache compressed tilesets for faster saving (uses more memory)", 389, true, 333],
   ] as const;
   return (
     <>
-      {rows.map(([label, y, checked, width]) => (
-        <PreferencesCheckbox
-          key={label}
-          label={
-            narrow
-              ? [tUiSource(label), EXPERIMENTAL_ISSUE_REFERENCES.find((item) => item.y === y)?.text]
-                  .filter(Boolean)
-                  .join(" ")
-              : label
-          }
-          bounds={box(358, y, narrow ? 333 : width, 12)}
-          relativeTo={client}
-          checked={checked}
-          disabled={y !== 168 || !onComposeGroupsChange}
-          onCheckedChange={y === 168 ? (onComposeGroupsChange ?? (() => {})) : () => {}}
-        />
-      ))}
+      {rows.map(([label, y, checked, width]) => {
+        const isComposeGroups = y === 168;
+        const isFlashLayer = y === 232;
+        const disabled = isComposeGroups
+          ? !onComposeGroupsChange
+          : isFlashLayer
+            ? !onEditorPreferencesChange
+            : true;
+        const onCheckedChange = isComposeGroups
+          ? (onComposeGroupsChange ?? (() => {}))
+          : isFlashLayer
+            ? (flashLayer: boolean) => onEditorPreferencesChange?.({ flashLayer })
+            : () => {};
+        return (
+          <PreferencesCheckbox
+            key={label}
+            label={
+              narrow
+                ? [
+                    tUiSource(label),
+                    EXPERIMENTAL_ISSUE_REFERENCES.find((item) => item.y === y)?.text,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")
+                : label
+            }
+            bounds={box(358, y, narrow ? 333 : width, 12)}
+            relativeTo={client}
+            checked={checked}
+            disabled={disabled}
+            onCheckedChange={onCheckedChange}
+          />
+        );
+      })}
       {!narrow &&
         EXPERIMENTAL_ISSUE_REFERENCES.map(({ x, y, text }) => (
           <PreferencesLabel

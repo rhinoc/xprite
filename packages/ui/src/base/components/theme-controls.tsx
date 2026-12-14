@@ -38,6 +38,7 @@ import {
 } from "$/base/utils/dom-geometry";
 import { markFieldKey } from "$/base/utils/field-key";
 import { isImeKeyboardEvent } from "$/base/utils/is-ime-keyboard-event";
+import { matchesFocusVisible } from "$/base/utils/matches-selector";
 import { UINT8_MAX } from "$/base/utils/numeric-constants";
 import { surfaceLayout, DEFAULT_SURFACE_VIEWPORT } from "$/components/canvas-surface";
 import { RASTER_SCALE } from "$/components/canvas-surface/metrics";
@@ -466,6 +467,8 @@ interface InputContentProps extends Omit<
   onTouchTap?: () => void;
   /** Select the whole draft when the field gains focus, ready for overtyping. */
   selectOnFocus?: boolean;
+  /** Enter commits the draft without bubbling to the owning dialog's default action. */
+  commitOnlyOnEnter?: boolean;
 }
 
 export type InputProps = InputContentProps & ControlPlacement;
@@ -558,6 +561,7 @@ export function Input({
   onCompositionEnd,
   touchActivation = InputTouchActivation.SingleTap,
   selectOnFocus = false,
+  commitOnlyOnEnter = false,
   onTouchTap,
   onPointerDown,
   onPointerMove,
@@ -890,7 +894,7 @@ export function Input({
         onFocus={(e) => {
           syncNativeInputScale(e.currentTarget);
           setFocused(
-            focusRing === FocusRingBehavior.Always || e.currentTarget.matches(":focus-visible"),
+            focusRing === FocusRingBehavior.Always || matchesFocusVisible(e.currentTarget),
           );
           if (selectOnFocus) e.currentTarget.select();
           updateSelection(e.currentTarget);
@@ -911,9 +915,11 @@ export function Input({
             return;
           }
           if (activation.onKeyDown(e)) return;
+          onKeyDown?.(e);
+          if (e.defaultPrevented) return;
           if (e.key === "Enter") {
             e.preventDefault();
-            markFieldKey(e.nativeEvent);
+            if (!commitOnlyOnEnter) markFieldKey(e.nativeEvent);
             commit(e.currentTarget.value);
             skipBlurCommit.current = true;
             e.currentTarget.blur();
@@ -925,7 +931,6 @@ export function Input({
             setDraft(value);
             e.currentTarget.blur();
           }
-          onKeyDown?.(e);
         }}
       />
     </span>

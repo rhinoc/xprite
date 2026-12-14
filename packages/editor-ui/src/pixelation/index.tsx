@@ -9,7 +9,25 @@ export {
   nextAiPixelationSeed,
   type AiPostprocessSettings,
 } from "$/pixelation/ai-pixelation";
-export { PIXELATION_BASE_TEXTS, pixelationLabelKey } from "$/pixelation/base-labels";
+export {
+  buildStrategyTransition,
+  isGridDetectionMissing,
+  isRealGrid,
+  PIXELATION_CONVERT_STRATEGIES,
+  PIXELATION_STRATEGIES,
+  PixelationStrategy,
+  resolveConvertStrategy,
+  resolvePixelationStrategy,
+  strategyCapabilities,
+  type PixelationWorkMode,
+  type StrategyCapabilities,
+  type StrategyTransition,
+} from "$/pixelation/algorithm-strategy";
+export {
+  PIXELATION_BASE_TEXTS,
+  pixelationLabelKey,
+  STRATEGY_LABELS,
+} from "$/pixelation/base-labels";
 export {
   PixelationSlot,
   usePixelationBase,

@@ -4,12 +4,10 @@
   <p>Pixel art and animation, right in your browser.</p>
   <p>Free and open source. No account required.</p>
   <p>
-    <a href="https://xprite.cc"><strong>Open Xprite</strong></a> ·
-    <a href="./README.zh.md">中文</a> ·
-    <a href="https://xprite.cc/help/">User guide</a> ·
-    <a href="./PRIVACY.md">Privacy</a> ·
-    <a href="./CONTRIBUTING.md">Contributing</a> ·
-    <a href="https://github.com/rhinoc/xprite/issues">Feedback</a>
+    <a href="https://xprite.cc"><strong>Open Xprite</strong></a> |
+    <a href="./README.zh.md">中文</a> |
+    <a href="https://xprite.cc/help/">User guide</a> |
+    <a href="https://outtascope.com/writing/">Blog</a>
   </p>
   <p>
     <a href="https://alternativeto.net/software/xprite/about/?utm_source=badge&utm_medium=referral">
@@ -29,7 +27,8 @@
   customizable workspace and panel layouts, and support for mouse, trackpad,
   touch, and stylus input, including Apple Pencil.
 - 🗃️ **Local editing, offline support:** files are processed and artwork is stored
-  on your device. Artwork is not uploaded, and there is no cloud sync.
+  on your device. Artwork is not uploaded, and there is no cloud sync (see
+  [PRIVACY.md](./PRIVACY.md)).
   Install Xprite as a PWA in a
   supported browser; offline use is available after the app resources have been
   loaded and cached online.
@@ -77,6 +76,17 @@ The project draws on:
 - **Aseprite:** interface and interaction design, along with fonts, theme artwork,
   and selected separately licensed libraries, retaining their respective notices.
 - **LibreSprite:** open-source implementations of selected editor behavior.
+
+<!-- xprite-ecosystem:start -->
+## Xprite Ecosystem
+
+| Project | Description | Links |
+| :--- | :--- | :--- |
+| **Xprite** *(this repo)* | Browser-based pixel art & animation editor | [Open Editor](https://xprite.cc) |
+| [@xprite/pixelate](https://github.com/rhinoc/xprite-pixelate) | Recover pixel grids from AI/upscaled art and pixelate images | [npm](https://www.npmjs.com/package/@xprite/pixelate), [Demo & Write-up](https://outtascope.com/writing/pixel-art-restoration/) ([Pixelation](https://outtascope.com/writing/image-to-pixel-art/)) |
+| [@xprite/lighter](https://github.com/rhinoc/xprite-lighter) | Generate normal maps, light masks, and relighted renders for pixel art | [npm](https://www.npmjs.com/package/@xprite/lighter), [Demo & Write-up](https://outtascope.com/writing/pixel-art-lighting/) |
+| [@xprite/phase](https://github.com/rhinoc/xprite-phase) | 2.5D layered geometry, phase-field weathering, and particles for pixel art | [npm](https://www.npmjs.com/package/@xprite/phase), [Demo & Write-up](https://outtascope.com/writing/pixel-art-phase/) |
+<!-- xprite-ecosystem:end -->
 
 ## Contributing and support
 

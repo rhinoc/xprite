@@ -5,7 +5,7 @@ import {
   SiteToolName,
   type SiteTelemetryProperties,
 } from "../managers/ports/telemetry";
-import { browserPageContext, watchSiteLinks } from "./browser-context";
+import { browserPageContext, isTelemetryHostAllowed, watchSiteLinks } from "./browser-context";
 
 const ORIGIN = "https://xprite.cc";
 const TOOL_PATHS = [
@@ -123,5 +123,41 @@ describe("site link clicks", () => {
   it("ignore links to pages outside the product, such as the privacy notice", async () => {
     visit("/about/");
     expect(await clickLink("/privacy/")).toBeUndefined();
+  });
+});
+
+describe("production telemetry host allowlist", () => {
+  it("allows xprite.cc and itch.io production hosts", () => {
+    for (const host of [
+      "xprite.cc",
+      "XPRITE.CC",
+      "xprite.cc.",
+      "www.xprite.cc",
+      "html.itch.zone",
+      "html-classic.itch.zone",
+      "itch.io",
+      "rhinoc.itch.io",
+    ])
+      expect(isTelemetryHostAllowed(host), host).toBe(true);
+  });
+
+  it("blocks EdgeOne preview domains, local hosts, and spoofed suffixes", () => {
+    for (const host of [
+      "xprite-dpovjmxrxyjk.edgeone.dev",
+      "xprite.cc.edgeone.dev",
+      "preview.edgeone.app",
+      "localhost",
+      "127.0.0.1",
+      "::1",
+      "[::1]",
+      "fakexprite.cc",
+      "itch.zone",
+      ".itch.zone",
+      "evilitch.zone",
+      "evilitch.io",
+      "",
+      "   ",
+    ])
+      expect(isTelemetryHostAllowed(host), host).toBe(false);
   });
 });

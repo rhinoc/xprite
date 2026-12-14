@@ -7,7 +7,9 @@ export {
   focusDialogContainer,
   isDialogPopupTarget,
   restoreModalFocus,
+  useModalFocus,
 } from "$/components/window/focus";
+export type { ModalFocusOptions } from "$/components/window/focus";
 export { FloatingLayer, FloatingLayerKind } from "$/components/window/floating-layer";
 export type { FloatingLayerProps } from "$/components/window/floating-layer";
 export {
@@ -15,11 +17,10 @@ export {
   OverlayInteractionScope,
   OverlayDismissReason,
   defaultActionProps,
+  triggerDefaultAction,
 } from "$/components/window/interaction";
 export type { OverlayInteractionOptions, OverlayOwner } from "$/components/window/interaction";
 export { useWindowGesture } from "$/components/window/gesture";
 export type { WindowGestureOptions } from "$/components/window/gesture";
 export { WindowGestureEdge } from "$/components/window/gesture";
-export { useModalFocus } from "$/components/window/focus";
-export type { ModalFocusOptions } from "$/components/window/focus";
 export { windowMetrics } from "$/components/window/metrics";

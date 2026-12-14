@@ -37,6 +37,7 @@ describe("browser-images", () => {
       URL: globalThis.URL,
       location: globalThis.location,
       fetch: globalThis.fetch,
+      DecompressionStream: globalThis.DecompressionStream,
     };
 
     let canvasContexts = [];
@@ -146,6 +147,7 @@ describe("browser-images", () => {
       globalThis.URL = original.URL;
       globalThis.location = original.location;
       globalThis.fetch = original.fetch;
+      globalThis.DecompressionStream = original.DecompressionStream;
     }
 
     let checks = 0;
@@ -264,6 +266,15 @@ describe("browser-images", () => {
         [roundTripped.width, roundTripped.height, [...roundTripped.data]],
         [1, 1, [9, 8, 7, 6]],
       );
+
+      // Safari < 16.4 lacks DecompressionStream; decodeImage still decodes PNGs via fflate.
+      globalThis.DecompressionStream = undefined;
+      const safariDecoded = await images.decodeImage(encoded);
+      check(
+        [safariDecoded.width, safariDecoded.height, [...safariDecoded.data]],
+        [1, 1, [9, 8, 7, 6]],
+      );
+      globalThis.DecompressionStream = original.DecompressionStream;
 
       // Wide PNGs (> 16,384 px wide, <= 32,768 px, <= 64M px) round-trip through
       // encodePng, savePng, and decodeImage via the portable PNG codec.

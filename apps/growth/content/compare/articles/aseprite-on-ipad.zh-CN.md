@@ -1,14 +1,14 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-08
 ---
 
-# iPad 上能用 Aseprite 吗？免费方案和 3 款 App 对比
+# iPad 上怎么用 Aseprite？免费免安装网页版与 3 款 App 对比
 
-Aseprite 没有 iPad 版，[官方](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite)只提供 Windows、macOS 和 Ubuntu 三种平台的安装包。所以要在 iPad 上接着改 `.aseprite` 工程，就得换一个能读这种文件的编辑器，大致有两种选择：
+Aseprite 没有官方 iPad 版，[官网](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite)只提供 Windows、macOS 和 Ubuntu 安装包。想在 iPad 上接着改 `.aseprite` 工程，需要换一个兼容这种格式的编辑器，主要有两条路：
 
-- 免费接着画：用 Safari 浏览器打开 Xprite，导入工程，改完再存回 `.aseprite`。整个过程不用安装，也没有内购。
-- 买一个 iPad App：Pixquare、Resprite 和 Pixaki Pro 都能导入 `.aseprite` 工程，也都支持轻点两下 Apple Pencil 笔身，前两个还支持 Apple Pencil Pro 的轻捏。
+- **免费免安装接着画：**用 Safari 浏览器打开 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad)，导入 `.aseprite` 工程，用 Apple Pencil 或手指就能继续画，改完再存回 `.aseprite`。不用下载 App，也没有内购。
+- **买一款 iPad 原生 App：**Pixquare、Resprite 和 Pixaki Pro 都能导入 `.aseprite` 工程，也支持轻点两下 Apple Pencil 笔身；前两款还支持 Apple Pencil Pro 轻捏。
 
 两条路的差别不只在价格，下表逐项比较这四个编辑器。
 

@@ -108,18 +108,22 @@ export function PixelationPage({
             onChange={manager.changeSettings}
             onAlgorithm={(algorithm, size) => void manager.changeAlgorithm(algorithm, size)}
           >
-            <PixelationExtraControls
-              settings={state.settings}
-              disabled={busy}
-              aiAvailable={state.aiAvailable}
-              aiEnabled={state.aiEnabled}
-              aiOutlineMode={state.aiOutlineMode}
-              aiSeed={state.aiSeed}
-              onChange={manager.changeSettings}
-              onAiEnabledChange={manager.setAiEnabled}
-              onAiOutlineModeChange={manager.setAiOutlineMode}
-              onAiReroll={manager.rerollAiSeed}
-            />
+            {(workMode) => (
+              <PixelationExtraControls
+                mode={workMode}
+                settings={state.settings}
+                grid={state.grid ?? undefined}
+                disabled={busy}
+                aiAvailable={state.aiAvailable}
+                aiEnabled={state.aiEnabled}
+                aiOutlineMode={state.aiOutlineMode}
+                aiSeed={state.aiSeed}
+                onChange={manager.changeSettings}
+                onAiEnabledChange={manager.setAiEnabled}
+                onAiOutlineModeChange={manager.setAiOutlineMode}
+                onAiReroll={manager.rerollAiSeed}
+              />
+            )}
           </PixelationBaseControls>
         ),
         exportFormats: [

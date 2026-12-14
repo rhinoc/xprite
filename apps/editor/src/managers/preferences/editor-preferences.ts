@@ -14,6 +14,7 @@ export interface EditorPreferences {
   discardBrushOnEyedropper: boolean;
   tooltipDelay: number;
   nonActiveLayersOpacity: number;
+  flashLayer: boolean;
 }
 
 export const MAX_TOOLTIP_DELAY = 60000;
@@ -30,6 +31,7 @@ export const DEFAULT_EDITOR_PREFERENCES: Readonly<EditorPreferences> = {
   discardBrushOnEyedropper: false,
   tooltipDelay: 300,
   nonActiveLayersOpacity: MAX_NON_ACTIVE_LAYERS_OPACITY,
+  flashLayer: true,
 };
 
 export function normalizeEditorPreferences(value: unknown): EditorPreferences {

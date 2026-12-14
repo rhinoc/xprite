@@ -11,6 +11,7 @@ import { VideoImportManager } from "$/managers/files/video-import-manager";
 import { videoProjectFileName } from "$/managers/files/video-import-plan";
 import { CanvasPointerController } from "$/managers/input/controllers/pointer-controller";
 import { NormalMapPreferences } from "$/managers/normal-maps/normal-map-preferences";
+import { PhasePreferences } from "$/managers/phase/phase-preferences";
 import {
   WorkspaceDiagnosticAction,
   type DiagnosticsPort,
@@ -18,6 +19,7 @@ import {
   type WorkspaceDiagnosticSnapshot,
 } from "$/managers/ports/diagnostics";
 import type { EditorPrimaryModifier, PreferenceStoragePort } from "$/managers/ports/platform";
+import { isProjectStorageConflict } from "$/managers/ports/project-storage";
 import type { ShortcutFilePort } from "$/managers/ports/shortcut-files";
 import type { UserPresetStoragePort } from "$/managers/ports/user-presets";
 import type { WorkspaceSessionPorts } from "$/managers/ports/workspace-session";
@@ -122,6 +124,8 @@ import {
 import { colorProfileToSrgb, workingColorProfile } from "@xprite/editor-core/color";
 import {
   rasterAnimationProject,
+  rasterFramesProject,
+  rasterLayersProject,
   assertRasterAnimationCapacity,
   projectFromDocument,
 } from "@xprite/editor-core/import-export";
@@ -132,6 +136,7 @@ import {
   SessionSaveIntent,
   RecentImageStore,
   type EditorSessionPorts,
+  type SessionBatchImportRecipe,
   type SessionSize,
   type SessionSource,
   type SessionProject,
@@ -259,6 +264,7 @@ export class DocumentWorkspace {
   readonly shortcuts: ShortcutManager;
   readonly effectPreferences: EffectDialogPreferences;
   readonly normalMapPreferences: NormalMapPreferences;
+  readonly phasePreferences: PhasePreferences;
   readonly userPresets: UserPresetsManager;
   readonly ports: WorkspaceSessionPorts;
   private readonly sessionPorts: EditorSessionPorts<string>;
@@ -416,6 +422,7 @@ export class DocumentWorkspace {
     this.diagnostics = diagnostics;
     this.effectPreferences = new EffectDialogPreferences(preferenceStorage);
     this.normalMapPreferences = new NormalMapPreferences(preferenceStorage);
+    this.phasePreferences = new PhasePreferences(preferenceStorage);
     this.userPresets = new UserPresetsManager(userPresetStorage, (error) =>
       this.active.session.reportError(error),
     );
@@ -963,6 +970,7 @@ export class DocumentWorkspace {
     this.setEditorPreferences({ ...DEFAULT_EDITOR_PREFERENCES });
     this.effectPreferences.reset();
     this.normalMapPreferences.reset();
+    this.phasePreferences.reset();
     this.setUndoOptions(DEFAULT_UNDO_PREFERENCES);
     this.setFilePreferences(DEFAULT_FILE_PREFERENCES);
     this.setCursorPreferences(DEFAULT_CURSOR_PREFERENCES);
@@ -2341,6 +2349,10 @@ export class DocumentWorkspace {
     });
     return slot;
   }
+  private batchImportRecipe: SessionBatchImportRecipe | null = null;
+  setBatchImportRecipe(recipe: SessionBatchImportRecipe | null) {
+    this.batchImportRecipe = recipe;
+  }
   /** A batch owns queued sources and pauses while each document needs a user decision. */
   async openFiles(items: readonly FileImportItem[]) {
     if (this.importController || this.disposed) {
@@ -2350,6 +2362,7 @@ export class DocumentWorkspace {
     }
     const controller = new AbortController();
     this.importController = controller;
+    this.batchImportRecipe = null;
     const aborted = new Promise<void>((resolve) => {
       controller.signal.addEventListener("abort", () => resolve(), { once: true });
     });
@@ -2375,9 +2388,25 @@ export class DocumentWorkspace {
               this.importSlot = this.active;
               await Promise.race([opening, aborted]);
             }
-          } else {
+          } else if (item.kind === FileImportKind.PngSequence) {
             const source = this.ports.registerProject(item.name, () =>
               this.decodePngSequence(item, controller.signal),
+            );
+            const opening = this.openSource(source);
+            this.importSlot = this.active;
+            await Promise.race([opening, aborted]);
+            this.ports.releaseSource?.(source.source);
+          } else if (item.kind === FileImportKind.ImageFrames) {
+            const source = this.ports.registerProject(item.name, () =>
+              this.decodeImageFrames(item, controller.signal),
+            );
+            const opening = this.openSource(source);
+            this.importSlot = this.active;
+            await Promise.race([opening, aborted]);
+            this.ports.releaseSource?.(source.source);
+          } else {
+            const source = this.ports.registerProject(item.name, () =>
+              this.decodeImageLayers(item, controller.signal),
             );
             const opening = this.openSource(source);
             this.importSlot = this.active;
@@ -2386,6 +2415,10 @@ export class DocumentWorkspace {
           }
           if (controller.signal.aborted) break;
           const slot = this.importSlot ?? this.active;
+          if (this.batchImportRecipe && slot.session.getSnapshot().pendingImport) {
+            await Promise.race([slot.session.applyBatchImport(this.batchImportRecipe), aborted]);
+          }
+          if (controller.signal.aborted) break;
           await this.waitForImportDecision(slot, controller.signal);
           if (!slot.core.getSnapshot().document && !this.closed.has(slot.id)) this.close(slot.id);
         } catch (reason) {
@@ -2401,11 +2434,32 @@ export class DocumentWorkspace {
       // Includes unopened files and failed sequence members. Release is idempotent.
       for (const item of items)
         for (const source of importItemSources(item)) this.ports.releaseSource?.(source.source);
+      this.batchImportRecipe = null;
       this.importBatch = null;
       this.importController = null;
       this.importSlot = null;
       if (!this.disposed) this.notify();
     }
+  }
+  private async decodeImageFrames(
+    item: Extract<FileImportItem, { kind: FileImportKind.ImageFrames }>,
+    signal: AbortSignal,
+  ): Promise<SessionProject> {
+    if (
+      !Number.isSafeInteger(item.durationMs) ||
+      item.durationMs < MIN_SEQUENCE_FRAME_DURATION_MS ||
+      item.durationMs > MAX_SEQUENCE_FRAME_DURATION_MS
+    )
+      throw new RangeError(tUi("ui.png.sequence.duration.invalid"));
+    const frames: { pixels: PixelBuffer; durationMs: number }[] = [];
+    for (const source of item.sources) {
+      const pixels = await this.ports.decode(source.source);
+      if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
+      frames.push({ pixels, durationMs: item.durationMs });
+    }
+    if (!frames.length) throw new Error(tUi("ui.png.sequence.frames.empty"));
+    if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
+    return rasterFramesProject(frames);
   }
   private async decodePngSequence(
     item: Extract<FileImportItem, { kind: FileImportKind.PngSequence }>,
@@ -2440,6 +2494,21 @@ export class DocumentWorkspace {
     if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
     return rasterAnimationProject({ width: first.width, height: first.height, frames });
   }
+  private async decodeImageLayers(
+    item: Extract<FileImportItem, { kind: FileImportKind.ImageLayers }>,
+    signal: AbortSignal,
+  ): Promise<SessionProject> {
+    const entries: { name: string; pixels: PixelBuffer }[] = [];
+    for (const source of item.sources) {
+      const pixels = await this.ports.decode(source.source);
+      if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
+      const name = source.name.replace(/\.[^.]+$/, "").trim() || source.name;
+      entries.push({ name, pixels });
+    }
+    if (!entries.length) throw new Error(tUi("ui.png.sequence.frames.empty"));
+    if (signal.aborted || this.disposed) throw new DOMException("Import cancelled", "AbortError");
+    return rasterLayersProject(entries);
+  }
   private waitForImportDecision(slot: DocumentSlot, signal: AbortSignal): Promise<void> {
     return new Promise((resolve) => {
       let unsubscribeSession = () => {};
@@ -2464,6 +2533,7 @@ export class DocumentWorkspace {
     });
   }
   cancelFileImport() {
+    this.batchImportRecipe = null;
     this.importController?.abort();
     const slot = this.importSlot;
     if (slot) {
@@ -2820,14 +2890,7 @@ export class DocumentWorkspace {
       this.flushProjectAttachments(),
     ]).then(() => {});
 
-  async saveLocally(slotId?: string) {
-    if (!this.ready || this.disposed) throw new Error("Workspace is not ready to save");
-    const target = slotId
-      ? this.slots.find((slot) => slot.id === slotId && !this.closed.has(slot.id))
-      : undefined;
-    if (slotId && !target) throw new Error("Document is no longer open");
-    const stillPending = () =>
-      target ? this.isSlotModified(target) : this.hasUnpersistedDocumentChanges();
+  private commitPendingSlotEdits(slotId?: string) {
     for (const slot of this.slots) {
       if (this.closed.has(slot.id) || (slotId && slot.id !== slotId)) continue;
       const state = slot.core.getSnapshot();
@@ -2838,6 +2901,17 @@ export class DocumentWorkspace {
       if (slot.core.getSnapshot().floatingPaste && !slot.core.clipboard.commitFloatingPaste())
         throw new Error("The current pasted image could not be saved");
     }
+  }
+
+  async saveLocally(slotId?: string) {
+    if (!this.ready || this.disposed) throw new Error("Workspace is not ready to save");
+    const target = slotId
+      ? this.slots.find((slot) => slot.id === slotId && !this.closed.has(slot.id))
+      : undefined;
+    if (slotId && !target) throw new Error("Document is no longer open");
+    const stillPending = () =>
+      target ? this.isSlotModified(target) : this.hasUnpersistedDocumentChanges();
+    this.commitPendingSlotEdits(slotId);
     try {
       await this.recovery.flush();
     } catch (error) {
@@ -2847,6 +2921,32 @@ export class DocumentWorkspace {
     await this.flushProjectAttachments();
     if (stillPending())
       throw (
+        this.recovery.getSnapshot().error ??
+        new Error("Workspace changes are still waiting to be saved")
+      );
+  }
+
+  private async flushForkedBrowserCopy(slot: DocumentSlot) {
+    if (!this.ready || this.disposed) throw new Error("Workspace is not ready to save");
+    if (this.closed.has(slot.id)) throw new Error("Document is no longer open");
+    const checkpointed = await this.recovery.checkpointSlot(slot.documentId);
+    if (!checkpointed || this.recovery.isSlotCheckpointUnpersisted(slot.documentId))
+      throw (
+        this.recovery.getSnapshot().documents[slot.documentId]?.error ??
+        this.recovery.getSnapshot().error ??
+        new Error("Workspace changes are still waiting to be saved")
+      );
+    try {
+      await this.recovery.flush();
+    } catch (error) {
+      // A multi-writer conflict on a sibling project or shared workspace manifest must
+      // not fail Save As after the new browser copy itself is durably checkpointed.
+      if (!isProjectStorageConflict(error) && this.isSlotModified(slot)) throw error;
+    }
+    await this.flushProjectAttachments();
+    if (this.recovery.isSlotCheckpointUnpersisted(slot.documentId))
+      throw (
+        this.recovery.getSnapshot().documents[slot.documentId]?.error ??
         this.recovery.getSnapshot().error ??
         new Error("Workspace changes are still waiting to be saved")
       );
@@ -2957,17 +3057,18 @@ export class DocumentWorkspace {
   }
 
   async saveAsInBrowser(slotId: string, name: string, format: "png" | "aseprite") {
+    if (!this.ready || this.disposed) throw new Error("Workspace is not ready to save");
     const slot = this.slots.find((item) => item.id === slotId && !this.closed.has(item.id));
     if (!slot) throw new Error("Document is no longer open");
     const previousProjectId = this.getProjectId(slotId) ?? undefined;
-    await this.saveLocally(slotId);
+    this.commitPendingSlotEdits(slotId);
     await this.recovery.forkSlot(slot.documentId, name, format, () =>
       slot.core.history.markSaved(name, format),
     );
-    await this.saveLocally(slotId);
+    await this.flushForkedBrowserCopy(slot);
     await slot.session.rememberCurrentDocument(null);
     this.linkRecentFileToWorkspaceProject(slotId);
-    await this.saveLocally(slotId);
+    await this.flushForkedBrowserCopy(slot);
     this.recordWorkspaceEvent(WorkspaceDiagnosticAction.BrowserProjectSavedAs, slot, {
       previousProjectId,
       documentName: name,

@@ -5,7 +5,11 @@ import { describe, it } from "vitest";
 import {
   DEFAULT_SEQUENCE_FRAME_DURATION_MS,
   FileImportKind,
+  fileFramesImportPlan,
   fileImportPlan,
+  fileLayersImportPlan,
+  looksLikeNumberedImageSequence,
+  multiImageCandidates,
   numberedPngGroups,
 } from "$/managers/workspace/file-import-plan";
 
@@ -76,5 +80,44 @@ describe("selected PNG sequence imports", () => {
   it("compares long numeric suffixes without losing integer precision", () => {
     const sources = selected("f9007199254740993.png", "f9007199254740992.png");
     assert.deepEqual(numberedPngGroups(sources)[0].sources, [sources[1], sources[0]]);
+  });
+});
+
+describe("multi-image frames and layers import plans", () => {
+  it("groups arbitrary raster images into naturally sorted animation frames", () => {
+    const sources = selected("hero_10.webp", "hero_2.webp", "notes.aseprite", "hero_1.webp");
+    const candidates = multiImageCandidates(sources);
+    assert.equal(candidates.length, 3);
+    assert.equal(looksLikeNumberedImageSequence(candidates), true);
+    const plan = fileFramesImportPlan(sources, candidates, 150);
+    assert.deepEqual(
+      plan.map((item) => item.kind),
+      [FileImportKind.ImageFrames, FileImportKind.Document],
+    );
+    assert.equal(plan[0].kind, FileImportKind.ImageFrames);
+    if (plan[0].kind === FileImportKind.ImageFrames) {
+      assert.equal(plan[0].name, "hero.aseprite");
+      assert.equal(plan[0].durationMs, 150);
+      assert.deepEqual(
+        plan[0].sources.map((source) => source.name),
+        ["hero_1.webp", "hero_2.webp", "hero_10.webp"],
+      );
+    }
+  });
+
+  it("distinguishes non-numbered layer sets from numbered sequences", () => {
+    const sources = selected("sky.png", "mountains.png", "trees.png");
+    const candidates = multiImageCandidates(sources);
+    assert.equal(looksLikeNumberedImageSequence(candidates), false);
+    const plan = fileLayersImportPlan(sources, candidates);
+    assert.equal(plan.length, 1);
+    assert.equal(plan[0].kind, FileImportKind.ImageLayers);
+    if (plan[0].kind === FileImportKind.ImageLayers) {
+      assert.equal(plan[0].name, "sky.aseprite");
+      assert.deepEqual(
+        plan[0].sources.map((source) => source.name),
+        ["sky.png", "mountains.png", "trees.png"],
+      );
+    }
   });
 });

@@ -65,6 +65,10 @@ export class ProjectStorageError extends Error {
     this.diagnosticDetails = options.diagnosticDetails;
   }
 }
+
+export function isProjectStorageConflict(error: unknown): boolean {
+  return error instanceof ProjectStorageError && error.code === "conflict";
+}
 export interface ProjectCatalog {
   get(projectId: string): Promise<ProjectRecord | null>;
   list(): Promise<ProjectRecord[]>;

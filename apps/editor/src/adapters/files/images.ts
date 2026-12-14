@@ -23,6 +23,7 @@ import {
   pngFileName,
 } from "@xprite/editor-core";
 import type { PixelBuffer } from "@xprite/editor-core";
+import { inflateZlibExact } from "@xprite/editor-core/base";
 
 export type { ImageDecodeOptions } from "@xprite/bedrock/browser/images";
 export type SaveFileHandle = WritableFileHandle;
@@ -61,6 +62,7 @@ export async function decodeImage(
   options: ImageDecodeOptions = {},
 ): Promise<PixelBuffer> {
   if (!(blob instanceof Blob)) return decodeImageBlob(blob, options);
+  const baseOptions = options.inflate ? options : { ...options, inflate: inflateZlibExact };
   const effectiveOptions =
     options.maxDimension === undefined &&
     options.maxWidth === undefined &&
@@ -69,9 +71,9 @@ export async function decodeImage(
       ? {
           maxDimension: MAX_IMAGE_DIMENSION,
           maxPixels: MAX_IMAGE_PIXELS,
-          ...options,
+          ...baseOptions,
         }
-      : options;
+      : baseOptions;
   return decodeImageBlob(blob, effectiveOptions);
 }
 

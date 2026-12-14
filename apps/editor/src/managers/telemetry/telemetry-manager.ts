@@ -7,8 +7,12 @@ import {
 } from "$/managers/editor/editor-view-transition";
 import { WORKER_LOAD_ERROR_NAME } from "$/managers/ports/chunk-load";
 import {
+  ASEPRITE_CODEC_ERROR_NAME,
   DiagnosticSource,
   FILE_WRITE_PERMISSION_ERROR_NAME,
+  GlobalErrorScriptKind,
+  ImportRejectionReason,
+  UNSUPPORTED_IMPORT_FILE_ERROR_NAME,
   WorkspaceDiagnosticAction,
   type DiagnosticRecord,
   type WorkspaceDiagnosticEvent,
@@ -31,7 +35,10 @@ import {
   type TelemetryPort,
   type TelemetryProperties,
 } from "$/managers/ports/telemetry";
-import { telemetryDiagnosticDetails } from "$/managers/telemetry/diagnostic-telemetry";
+import {
+  telemetryAsepriteIssueCode,
+  telemetryDiagnosticDetails,
+} from "$/managers/telemetry/diagnostic-telemetry";
 import {
   documentTelemetryContext,
   workspaceTelemetryContext,
@@ -44,6 +51,8 @@ import type { DocumentSlot, DocumentWorkspace } from "$/managers/workspace/docum
 import { exampleProjectId } from "$assets/examples/hello/hello-project";
 import type { EditorSnapshot } from "@xprite/editor-core";
 import type { EditorDocument } from "@xprite/editor-core/document";
+import { AsepriteIssueCode } from "@xprite/editor-core/import-export";
+import { SessionOperation } from "@xprite/editor-core/session";
 
 const EXCEPTION_WINDOW_MS = 60_000;
 const EXCEPTION_DUPLICATE_WINDOW_MS = 5_000;
@@ -96,15 +105,51 @@ function editKind(before: ObservedDocument, snapshot: EditorSnapshot): Telemetry
   return TelemetryEditKind.Other;
 }
 
+const IMPORT_REJECTION_REASONS: readonly string[] = Object.values(ImportRejectionReason);
+
+function explicitImportRejectionReason(record: DiagnosticRecord): ImportRejectionReason | null {
+  const candidate = (record.details?.importRejection as { reason?: unknown } | undefined)?.reason;
+  return typeof candidate === "string" && IMPORT_REJECTION_REASONS.includes(candidate)
+    ? (candidate as ImportRejectionReason)
+    : null;
+}
+
+function expectedImportRejectionReason(record: DiagnosticRecord): ImportRejectionReason | null {
+  if (record.name === UNSUPPORTED_IMPORT_FILE_ERROR_NAME)
+    return explicitImportRejectionReason(record) ?? ImportRejectionReason.UnsupportedFormat;
+  if (
+    record.name === ASEPRITE_CODEC_ERROR_NAME &&
+    record.source === DiagnosticSource.Session &&
+    record.context === SessionOperation.Import
+  ) {
+    const explicit = explicitImportRejectionReason(record);
+    if (explicit) return explicit;
+    if (telemetryAsepriteIssueCode(record) === AsepriteIssueCode.InvalidHeader)
+      return ImportRejectionReason.InvalidAsepriteHeader;
+  }
+  return null;
+}
+
 /** Business telemetry lives here. Observers read canonical state; transport owns network I/O. */
 /**
  * Local diagnostics keep every record; these are not defects to report as exceptions:
  * - the user declined write permission for a file (the editor already tells them);
+ * - the user selected an empty file, unsupported format, or non-Aseprite file with an invalid
+ *   header (recorded as an expected import outcome);
+ * - browser-injected scripts evaluated under the document URL (e.g. WKUserScript / auto-translate)
+ *   whose stacks never touch an editor script;
  * - a worker that could not load, except for the service worker adapter's single stale-build
  *   report, which carries its context. Its fatal-worker and session echoes would repeat it.
  */
 function isReportableException(record: DiagnosticRecord): boolean {
   if (record.name === FILE_WRITE_PERMISSION_ERROR_NAME) return false;
+  if (expectedImportRejectionReason(record) !== null) return false;
+  if (
+    record.source === DiagnosticSource.GlobalError &&
+    (record.details?.globalError as { script_kind?: unknown } | undefined)?.script_kind ===
+      GlobalErrorScriptKind.DocumentUrl
+  )
+    return false;
   if (record.name === WORKER_LOAD_ERROR_NAME)
     return record.source === DiagnosticSource.ServiceWorker;
   return true;
@@ -444,6 +489,18 @@ export class TelemetryManager {
         return;
       }
       if (record.source === DiagnosticSource.Workspace) return;
+      const rejectionReason = expectedImportRejectionReason(record);
+      if (rejectionReason !== null) {
+        this.capture(TelemetryEvent.EditorOperation, {
+          ...this.context(),
+          action: TelemetryOperationAction.OpenDocument,
+          phase: TelemetryOperationPhase.Finished,
+          outcome: TelemetryOperationOutcome.Failed,
+          open_method: DocumentOpenMethod.Import,
+          reason: rejectionReason,
+        });
+        return;
+      }
       if (!isReportableException(record)) return;
       const names = this.workspace?.getSnapshot().tabs.map((tab) => tab.name) ?? [];
       const exception = telemetryException(record, names);

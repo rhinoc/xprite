@@ -5,7 +5,37 @@ export * from "$/image-editing/transform";
 export * from "$/image-editing/types";
 export * from "$/image-editing/advanced-filters";
 export * from "$/image-editing/normal-map-document";
+export * from "$/image-editing/phase-document";
 export * from "$/image-editing/pixel-cleanup";
+export {
+  bakeScenePhase,
+  createScenePhaseBaker,
+  evaluateSceneFrame,
+  ExtrudeKind,
+  GroundPhaseMode,
+  LayerRole,
+  ParticleKind,
+  PHASE_PRESETS,
+  PhaseMapFlag,
+  PhaseMaskHint,
+  PhasePresetId,
+  PropPhaseMode,
+  resolvePhasePreset,
+  SceneProjection,
+  WaterPhaseMode,
+  type CrossLayerCoupling,
+  type GeometricAffinityWeights,
+  type LayerGBuffer25D,
+  type LayerPhaseBake,
+  type PhaseBakeOptions,
+  type PhaseEvaluateOptions,
+  type PhaseOperatorsConfig,
+  type PhasePresetConfig,
+  type PhaseSurfaceConfig,
+  type SceneLayerInput,
+  type ScenePhaseBake,
+  type ScenePhaseBaker,
+} from "@xprite/phase";
 export {
   createLightMaskGenerator,
   createNormalMapGenerator,

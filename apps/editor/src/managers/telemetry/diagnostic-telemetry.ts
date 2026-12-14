@@ -1,5 +1,8 @@
 import {
+  ASEPRITE_CODEC_ERROR_NAME,
   FileWriteStage,
+  GlobalErrorScriptKind,
+  GlobalErrorStage,
   PwaDiagnosticStage,
   PwaFailure,
   PwaScriptProbeOutcome,
@@ -38,6 +41,11 @@ enum OpfsDiagnosticOperation {
   Remove = "remove",
 }
 
+enum VisibilityStateValue {
+  Visible = "visible",
+  Hidden = "hidden",
+}
+
 const WORKER_STATES = Object.values(WorkerState);
 const PERMISSION_STATES = Object.values(PermissionState);
 const PWA_TEXT_FIELDS: Readonly<Record<string, readonly string[]>> = {
@@ -59,6 +67,11 @@ const OPFS_TEXT_FIELDS: Readonly<Record<string, readonly string[]>> = {
   stage: Object.values(OpfsDiagnosticStage),
   operation: Object.values(OpfsDiagnosticOperation),
 };
+const GLOBAL_ERROR_TEXT_FIELDS: Readonly<Record<string, readonly string[]>> = {
+  stage: Object.values(GlobalErrorStage),
+  script_kind: Object.values(GlobalErrorScriptKind),
+  visibility: Object.values(VisibilityStateValue),
+};
 const PWA_BOOLEAN_FIELDS = [
   "online",
   "visible",
@@ -72,9 +85,11 @@ const PWA_BOOLEAN_FIELDS = [
   "usable_worker",
 ];
 const FILE_WRITE_BOOLEAN_FIELDS = ["user_activation"];
+const GLOBAL_ERROR_BOOLEAN_FIELDS = ["has_error"];
 const PWA_NUMBER_FIELDS = ["timeout_ms", "elapsed_ms", "attempt", "status", "script_probe_status"];
 const FILE_WRITE_NUMBER_FIELDS = ["elapsed_ms"];
 const OPFS_NUMBER_FIELDS = ["line", "column"];
+const GLOBAL_ERROR_NUMBER_FIELDS = ["line", "column"];
 const MAX_DIAGNOSTIC_NUMBER = 24 * 60 * 60 * 1000;
 const WORKER_VERSION_PATTERN = /^[a-zA-Z0-9_-]{1,128}$/;
 /** Same-site build paths only: a bare worker script such as /sw.js, or a hashed /assets file. */
@@ -121,7 +136,8 @@ const MAX_CODEC_ISSUES = 256;
 export function telemetryAsepriteIssueCode(
   record: DiagnosticRecord,
 ): AsepriteIssueCode | undefined {
-  if (record.name !== "AsepriteCodecError" || !Array.isArray(record.details?.codecIssues)) return;
+  if (record.name !== ASEPRITE_CODEC_ERROR_NAME || !Array.isArray(record.details?.codecIssues))
+    return;
   const issues = record.details.codecIssues.slice(0, MAX_CODEC_ISSUES);
   const allowed = Object.values(AsepriteIssueCode);
   const valid = issues.filter(
@@ -167,6 +183,13 @@ export function telemetryDiagnosticDetails(record: DiagnosticRecord): TelemetryP
       FILE_WRITE_TEXT_FIELDS,
       FILE_WRITE_BOOLEAN_FIELDS,
       FILE_WRITE_NUMBER_FIELDS,
+    ),
+    ...projectDetails(
+      record.details?.globalError,
+      "global_error",
+      GLOBAL_ERROR_TEXT_FIELDS,
+      GLOBAL_ERROR_BOOLEAN_FIELDS,
+      GLOBAL_ERROR_NUMBER_FIELDS,
     ),
   };
 }

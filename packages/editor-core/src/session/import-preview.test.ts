@@ -198,7 +198,7 @@ describe("one pending import pipeline", () => {
     }
   });
 
-  test("silent Pixelate waits for the detected grid and performs one conversion", async () => {
+  test("always-pixelate preference still opens the import dialog instead of auto-importing", async () => {
     const source = createBlankImage(8, 8),
       preview = createBlankImage(2, 2);
     const detection = deferred<PixelArtAnalysis>();
@@ -212,30 +212,19 @@ describe("one pending import pipeline", () => {
       getImportPreference: () => ({
         choice: "always-pixelate",
         algorithm: PixelationAlgorithm.Auto,
-        pixelation: {
-          prepass: OutlinePrepass.None,
-          colorPicker: CellColorPicker.Median,
-          reduceColors: false,
-        },
       }),
     });
     try {
       await session.requestImport({ source: "art", name: "art.png" });
       expect(analyze).toHaveBeenCalledTimes(1);
       expect(pixelate).not.toHaveBeenCalled();
-      expect(session.getSnapshot().busy).toBe(true);
+      expect(session.getSnapshot().busy).toBe(false);
+      expect(session.getSnapshot().pendingImport).not.toBeNull();
       const analysis = analysisFor(source, PixelationAlgorithm.Auto, true);
       detection.resolve(analysis);
-      await vi.waitFor(() => expect(session.getSnapshot().pendingImport).toBeNull());
-      expect(pixelate).toHaveBeenCalledExactlyOnceWith(
-        source,
-        expect.objectContaining({
-          grid: analysis.grid,
-          prepass: OutlinePrepass.None,
-          colorPicker: CellColorPicker.Median,
-        }),
-      );
-      expect(session.editor.getSnapshot().document?.layer?.pixels).toEqual(preview);
+      await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(preview));
+      expect(session.getSnapshot().pendingImport).not.toBeNull();
+      expect(session.editor.getSnapshot().document?.name).toBe("Original");
     } finally {
       session.dispose();
     }
@@ -640,10 +629,11 @@ describe("adaptive import processing", () => {
       await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(preview));
       expect(session.getSnapshot().pixelationOptions).toMatchObject({
         mode: PixelationMode.Convert,
-        prepass: OutlinePrepass.PixeloeLines,
+        kuwahara: true,
+        prepass: OutlinePrepass.None,
         lineGuide: defaultPixelationSettings(source).lineGuide,
         colorPicker: CellColorPicker.Contrast,
-        reduceColors: false,
+        reduceColors: true,
       });
       expect(pixelate).toHaveBeenCalledTimes(1);
     } finally {
@@ -676,12 +666,14 @@ describe("adaptive import processing", () => {
       });
       await session.setImportAlgorithm(PixelationAlgorithm.Resize);
       expect(session.getSnapshot().pixelationOptions).toMatchObject({
-        prepass: OutlinePrepass.PixeloeLines,
+        kuwahara: true,
+        prepass: OutlinePrepass.None,
         colorPicker: CellColorPicker.Contrast,
-        reduceColors: false,
+        reduceColors: true,
       });
       await session.setImportAlgorithm(PixelationAlgorithm.UniformGrid);
       expect(session.getSnapshot().pixelationOptions).toMatchObject({
+        kuwahara: false,
         prepass: OutlinePrepass.None,
         colorPicker: CellColorPicker.Median,
         reduceColors: false,
@@ -692,6 +684,7 @@ describe("adaptive import processing", () => {
   });
 
   test.each([
+    { kuwahara: false },
     { prepass: OutlinePrepass.None },
     { lineGuide: LineGuideMode.Union },
     { colorPicker: CellColorPicker.Median },
@@ -754,63 +747,15 @@ describe("adaptive import processing", () => {
         targetWidth: 3,
         targetHeight: 3,
         mode: PixelationMode.Convert,
-        prepass: OutlinePrepass.PixeloeLines,
+        kuwahara: true,
+        prepass: OutlinePrepass.None,
         colorPicker: CellColorPicker.Contrast,
-        reduceColors: false,
+        reduceColors: true,
       });
     } finally {
       session.dispose();
     }
   });
-
-  test.each([
-    {
-      reliable: false,
-      saved: null,
-      prepass: OutlinePrepass.PixeloeLines,
-      picker: CellColorPicker.Contrast,
-    },
-    {
-      reliable: false,
-      saved: { prepass: OutlinePrepass.None, colorPicker: CellColorPicker.Median },
-      prepass: OutlinePrepass.None,
-      picker: CellColorPicker.Median,
-    },
-    {
-      reliable: true,
-      saved: { prepass: OutlinePrepass.PixeloeLines, colorPicker: CellColorPicker.Contrast },
-      prepass: OutlinePrepass.PixeloeLines,
-      picker: CellColorPicker.Contrast,
-    },
-  ])(
-    "silent imports choose adaptive defaults unless saved settings override them: %j",
-    async ({ reliable, saved, prepass, picker }) => {
-      const source = createBlankImage(8, 8),
-        preview = createBlankImage(2, 2);
-      const pixelate = vi.fn(async () => preview);
-      const session = new EditorSession(originalEditor(), {
-        decode: async () => source,
-        analyze: async () => analysisFor(source, PixelationAlgorithm.Auto, reliable),
-        pixelate,
-        write,
-        getImportPreference: () => ({
-          choice: "always-pixelate",
-          algorithm: PixelationAlgorithm.Auto,
-          pixelation: saved,
-        }),
-      });
-      try {
-        await session.requestImport({ source: "image", name: "image.png" });
-        await vi.waitFor(() => expect(session.getSnapshot().pendingImport).toBeNull());
-        expect(pixelate).toHaveBeenCalledExactlyOnceWith(
-          source,
-          expect.objectContaining({ prepass, colorPicker: picker, paletteSnap: undefined }),
-        );
-      } finally {
-        session.dispose();
-      }
-    },
-  );
 
   test("processing overrides are scoped to one import", async () => {
     const source = createBlankImage(8, 8),
@@ -824,13 +769,140 @@ describe("adaptive import processing", () => {
     try {
       await session.requestImport({ source: "first", name: "first.png" });
       await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(preview));
-      session.setPixelationOptions({ prepass: OutlinePrepass.None });
+      session.setPixelationOptions({ kuwahara: false });
       await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(preview));
-      expect(session.getSnapshot().pixelationOptions.prepass).toBe(OutlinePrepass.None);
+      expect(session.getSnapshot().pixelationOptions.kuwahara).toBe(false);
       session.cancelImport();
       await session.requestImport({ source: "next", name: "next.png" });
       await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(preview));
-      expect(session.getSnapshot().pixelationOptions.prepass).toBe(OutlinePrepass.PixeloeLines);
+      expect(session.getSnapshot().pixelationOptions.kuwahara).toBe(true);
+    } finally {
+      session.dispose();
+    }
+  });
+
+  test("import-as-is defers grid analysis on open and during Convert pixelation until grid recovery is requested", async () => {
+    const source = createBlankImage(8, 8);
+    const convertPreview = createBlankImage(4, 4);
+    const gridPreview = createBlankImage(2, 2);
+    const analyze = vi.fn(async () => analysisFor(source, PixelationAlgorithm.Auto, true));
+    const pixelate = vi.fn(async (_pixels, options) =>
+      options.mode === PixelationMode.RecoverGrid ? gridPreview : convertPreview,
+    );
+    const session = new EditorSession(originalEditor(), {
+      decode: async () => source,
+      analyze,
+      pixelate,
+      write,
+      getImportPreference: () => ({
+        choice: "always-ask",
+        action: "import-as-is",
+        algorithm: PixelationAlgorithm.Auto,
+      }),
+    });
+    try {
+      expect(await session.requestImport({ source: "photo", name: "photo.png" })).toBe(
+        SessionOutcome.Pending,
+      );
+      expect(session.getSnapshot().pixelationPreviewing).toBe(false);
+      expect(analyze).not.toHaveBeenCalled();
+      expect(pixelate).not.toHaveBeenCalled();
+
+      // Switching to Pixelate (Convert) renders directly without running Auto grid detection.
+      session.setPixelationOptions({ mode: PixelationMode.Convert, targetWidth: 4 });
+      await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(convertPreview));
+      expect(analyze).not.toHaveBeenCalled();
+      expect(pixelate).toHaveBeenCalledTimes(1);
+
+      // Switching to Fix pixel art runs Auto grid detection on demand and applies the recovered grid.
+      session.setPixelationOptions({ mode: PixelationMode.RecoverGrid, kuwahara: false });
+      await session.setImportAlgorithm(PixelationAlgorithm.Auto);
+      await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(gridPreview));
+      expect(analyze).toHaveBeenCalledTimes(1);
+      expect(session.getSnapshot().pendingImport?.grid?.reliable).toBe(true);
+    } finally {
+      session.dispose();
+    }
+  });
+
+  test("opens directly in Pixelate convert mode without running grid detection when last action is pixelate", async () => {
+    const source = createBlankImage(8, 8);
+    const convertPreview = createBlankImage(4, 4);
+    const analyze = vi.fn(async () => analysisFor(source, PixelationAlgorithm.Auto, true));
+    const pixelate = vi.fn(async () => convertPreview);
+    const session = new EditorSession(originalEditor(), {
+      decode: async () => source,
+      analyze,
+      pixelate,
+      write,
+      getImportPreference: () => ({
+        choice: "always-ask",
+        action: "pixelate",
+        algorithm: PixelationAlgorithm.Auto,
+      }),
+    });
+    try {
+      expect(await session.requestImport({ source: "art", name: "art.png" })).toBe(
+        SessionOutcome.Pending,
+      );
+      await vi.waitFor(() => expect(session.getSnapshot().pixelationPreview).toBe(convertPreview));
+      expect(analyze).not.toHaveBeenCalled();
+      expect(session.getSnapshot().pendingImport?.algorithm).toBe(PixelationAlgorithm.CustomSize);
+      expect(session.getSnapshot().pendingImport?.grid).toBeNull();
+      expect(session.getSnapshot().pixelationOptions.mode).toBe(PixelationMode.Convert);
+      expect(session.getSnapshot().pixelationOptions.kuwahara).toBe(true);
+    } finally {
+      session.dispose();
+    }
+  });
+
+  test("starts in RecoverGrid when last action is fix-pixel-art and discards in-flight analysis when switched to Pixelate", async () => {
+    const source = createBlankImage(8, 8);
+    const convertPreview = createBlankImage(4, 4);
+    const gridPreview = createBlankImage(2, 2);
+    let resolveAuto!: (value: ReturnType<typeof analysisFor>) => void;
+    const autoPromise = new Promise<ReturnType<typeof analysisFor>>((resolve) => {
+      resolveAuto = resolve;
+    });
+    const analyze = vi.fn((_pixels, options) =>
+      options?.algorithm === PixelationAlgorithm.Auto
+        ? autoPromise
+        : Promise.resolve(analysisFor(source, PixelationAlgorithm.CustomSize, false)),
+    );
+    const pixelate = vi.fn(async (_pixels, options) =>
+      options.mode === PixelationMode.RecoverGrid ? gridPreview : convertPreview,
+    );
+    const session = new EditorSession(originalEditor(), {
+      decode: async () => source,
+      analyze,
+      pixelate,
+      write,
+      getImportPreference: () => ({
+        choice: "always-ask",
+        action: "fix-pixel-art",
+        algorithm: PixelationAlgorithm.Auto,
+      }),
+    });
+    try {
+      expect(await session.requestImport({ source: "art", name: "art.png" })).toBe(
+        SessionOutcome.Pending,
+      );
+      expect(session.getSnapshot().pixelationOptions.mode).toBe(PixelationMode.RecoverGrid);
+      expect(analyze).toHaveBeenCalledTimes(1);
+
+      // User switches to Pixelate while Auto grid detection is still running.
+      session.setPixelationOptions({ mode: PixelationMode.Convert, kuwahara: true });
+      const switchDone = session.setImportAlgorithm(PixelationAlgorithm.CustomSize, {
+        width: 4,
+        height: 4,
+      });
+      resolveAuto(analysisFor(source, PixelationAlgorithm.Auto, true));
+      await switchDone;
+
+      expect(session.getSnapshot().pixelationPreview).toBe(convertPreview);
+      expect(session.getSnapshot().pixelationOptions.mode).toBe(PixelationMode.Convert);
+      expect(session.getSnapshot().pendingImport?.algorithm).toBe(PixelationAlgorithm.CustomSize);
+      expect(session.getSnapshot().pendingImport?.grid?.reliable ?? false).toBe(false);
     } finally {
       session.dispose();
     }

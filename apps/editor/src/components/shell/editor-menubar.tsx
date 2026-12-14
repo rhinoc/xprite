@@ -6,6 +6,7 @@ import { FormDialog } from "$/components/dialogs/form-dialog";
 import { useGridActions } from "$/components/dialogs/grid-settings";
 import { UndoHistoryWindow } from "$/components/dialogs/undo-history-window";
 import { useNormalMapActions } from "$/components/normal-maps/normal-map-actions";
+import { usePhaseActions } from "$/components/phase/phase-actions";
 import { useEditorLayout } from "$/components/shared/editor-layout-context";
 import { PixelArtIcon } from "$/components/shared/pixel-art-icon";
 import { useEditorActions } from "$/components/shell/editor-actions";
@@ -75,6 +76,7 @@ export function EditorMenubar({ presentation }: { presentation?: "bar" | "rail" 
   const menuHeight = uiFontHeight() + 8;
   const gridActions = useGridActions();
   const normalMapActions = useNormalMapActions();
+  const phaseActions = usePhaseActions();
   const effectActions = useEffectActions(),
     animationActions = useAnimationActions();
   const editor = useEditorFields([
@@ -144,6 +146,10 @@ export function EditorMenubar({ presentation }: { presentation?: "bar" | "rail" 
     NormalMapLightPreview: {
       onSelect: () => normalMapActions?.openLighting(),
       disabled: documentUnavailable || !actions.canStartInteraction || !normalMapActions?.canOpen,
+    },
+    EnvironmentPhase: {
+      onSelect: () => phaseActions?.open(),
+      disabled: documentUnavailable || !actions.canStartInteraction || !phaseActions?.canOpen,
     },
     NewFile: { onSelect: actions.new, disabled: !actions.canStartInteraction },
     Options: {

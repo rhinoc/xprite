@@ -8,8 +8,12 @@ The editor's workflow/error/feedback contract remains in its manager ports.
 Production builds require `VITE_POSTHOG_PROJECT_TOKEN` and
 `VITE_POSTHOG_REGION`. GitHub production deployment supplies these to every app
 and injects the checked-out commit as `POSTHOG_RELEASE`. Preview deployments
-receive no token. Development, missing configuration and Do Not Track disable
-capture. Reporting never changes a product workflow's outcome.
+receive no token, and runtime capture is further restricted to official production
+hosts (`xprite.cc`, `*.xprite.cc`, `*.itch.zone`, `itch.io`, `*.itch.io`) so
+EdgeOne deployment URLs (`*.edgeone.dev`) and local preview hosts (`127.0.0.1`,
+`localhost`) cannot pollute production analytics or error tracking. Development,
+missing configuration and Do Not Track also disable capture. Reporting never
+changes a product workflow's outcome.
 
 One transport and `visit_id` belong to one document load, outside React. The
 initial load and each different `location.pathname` capture `$pageview`.

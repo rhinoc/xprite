@@ -6,6 +6,18 @@ export interface MenuRect {
   height: number;
 }
 const clamp = (value: number, max: number) => Math.max(0, Math.min(value, Math.max(0, max)));
+export function placeMenu(
+  anchor: { x: number; y: number },
+  size: { width: number; height: number },
+  workarea: { width: number; height: number },
+): MenuRect {
+  return {
+    x: clamp(anchor.x, workarea.width - size.width),
+    y: clamp(anchor.y, workarea.height - size.height),
+    width: size.width,
+    height: size.height,
+  };
+}
 export function placeSubmenu(
   parent: MenuRect,
   rowTop: number,

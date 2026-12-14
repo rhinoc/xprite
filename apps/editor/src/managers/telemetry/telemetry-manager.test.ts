@@ -10,8 +10,21 @@ import {
   EditorViewChangeTrigger,
   EditorViewChangeReason,
 } from "$/managers/editor/editor-view-transition";
-import { DiagnosticSource } from "$/managers/ports/diagnostics";
-import { TelemetryEvent, type TelemetryProperties } from "$/managers/ports/telemetry";
+import {
+  DiagnosticSource,
+  GlobalErrorScriptKind,
+  GlobalErrorStage,
+  ImportRejectionReason,
+  UNSUPPORTED_IMPORT_FILE_ERROR_NAME,
+} from "$/managers/ports/diagnostics";
+import {
+  DocumentOpenMethod,
+  TelemetryEvent,
+  TelemetryOperationAction,
+  TelemetryOperationOutcome,
+  TelemetryOperationPhase,
+  type TelemetryProperties,
+} from "$/managers/ports/telemetry";
 import { TelemetryManager } from "$/managers/telemetry/telemetry-manager";
 import { OpfsByteStore } from "@xprite/bedrock/browser/opfs";
 import { BrowserStorageError } from "@xprite/bedrock/browser/storage-error";
@@ -191,6 +204,206 @@ describe("exception telemetry", () => {
     assert.deepEqual(captured, [
       { name: "WorkerLoadError", source: DiagnosticSource.ServiceWorker },
       { name: "Error", source: DiagnosticSource.RecoveryWorker },
+    ]);
+  });
+
+  it("records unsupported import files as expected editor_operation outcomes instead of exceptions", () => {
+    const events: { event: TelemetryEvent; properties: TelemetryProperties }[] = [];
+    const exceptions: TelemetryProperties[] = [];
+    const telemetry = new TelemetryManager({
+      enabled: true,
+      capture: (event, properties) => events.push({ event, properties }),
+      captureException: (_exception, properties) => exceptions.push(properties),
+    });
+    telemetry.observeDiagnostic({
+      id: "unsupported-1",
+      timestamp: 1,
+      source: DiagnosticSource.Session,
+      name: UNSUPPORTED_IMPORT_FILE_ERROR_NAME,
+      message: "Could not open secret.json",
+      context: "import",
+      details: {
+        source: { name: "secret.json", mimeType: "application/json" },
+        importRejection: { reason: ImportRejectionReason.UnsupportedFormat },
+      },
+    });
+    telemetry.observeDiagnostic({
+      id: "unsupported-2",
+      timestamp: 2,
+      source: DiagnosticSource.Session,
+      name: UNSUPPORTED_IMPORT_FILE_ERROR_NAME,
+      message: "Could not open empty.png",
+      context: "import",
+      details: {
+        importRejection: { reason: ImportRejectionReason.EmptyFile },
+      },
+    });
+    expect(exceptions).toHaveLength(0);
+    expect(events).toEqual([
+      {
+        event: TelemetryEvent.EditorOperation,
+        properties: {
+          action: TelemetryOperationAction.OpenDocument,
+          phase: TelemetryOperationPhase.Finished,
+          outcome: TelemetryOperationOutcome.Failed,
+          open_method: DocumentOpenMethod.Import,
+          reason: ImportRejectionReason.UnsupportedFormat,
+        },
+      },
+      {
+        event: TelemetryEvent.EditorOperation,
+        properties: {
+          action: TelemetryOperationAction.OpenDocument,
+          phase: TelemetryOperationPhase.Finished,
+          outcome: TelemetryOperationOutcome.Failed,
+          open_method: DocumentOpenMethod.Import,
+          reason: ImportRejectionReason.EmptyFile,
+        },
+      },
+    ]);
+  });
+
+  it("classifies invalid-header Aseprite imports as expected editor_operation outcomes while keeping real codec and recovery errors as exceptions", () => {
+    const events: { event: TelemetryEvent; properties: TelemetryProperties }[] = [];
+    const exceptions: { exception: unknown; properties: TelemetryProperties }[] = [];
+    const telemetry = new TelemetryManager({
+      enabled: true,
+      capture: (event, properties) => events.push({ event, properties }),
+      captureException: (exception, properties) => exceptions.push({ exception, properties }),
+    });
+    const diagnostics = new BrowserDiagnostics({ onRecord: telemetry.observeDiagnostic });
+
+    // 1. User imports a fake .aseprite file rejected by invalid-header preflight.
+    const invalidHeader = new AsepriteCodecError("Could not open this Aseprite file.", [
+      {
+        code: AsepriteIssueCode.InvalidHeader,
+        message: "Unexpected Aseprite magic 0x7b7b",
+        fatal: true,
+      },
+    ]);
+    diagnostics.capture(invalidHeader, DiagnosticSource.Session, { context: "import" });
+
+    // 2. User imports a short renamed .aseprite file tagged by BrowserSessionPorts.
+    const shortFake = Object.assign(
+      new AsepriteCodecError("Could not open this Aseprite file.", [
+        {
+          code: AsepriteIssueCode.Truncated,
+          message: "Aseprite header is shorter than 128 bytes",
+          fatal: true,
+        },
+      ]),
+      {
+        diagnosticDetails: {
+          importRejection: { reason: ImportRejectionReason.InvalidAsepriteHeader },
+        },
+      },
+    );
+    diagnostics.capture(shortFake, DiagnosticSource.Session, { context: "import" });
+
+    // 3. Real codec failure during import (e.g. invalid chunk or internal codec throw) stays an exception.
+    const invalidChunk = new AsepriteCodecError("Could not open this Aseprite file.", [
+      { code: AsepriteIssueCode.InvalidChunk, message: "Bad chunk", fatal: true },
+    ]);
+    diagnostics.capture(invalidChunk, DiagnosticSource.Session, { context: "import" });
+
+    const internalCodecBug = new AsepriteCodecError("Cel references missing layer 9");
+    diagnostics.capture(internalCodecBug, DiagnosticSource.Session, { context: "import" });
+
+    // 4. InvalidHeader outside user import (e.g. recovery hydration) stays an exception.
+    const recoveryHeaderFailure = new AsepriteCodecError("Corrupt stored snapshot", [
+      {
+        code: AsepriteIssueCode.InvalidHeader,
+        message: "Unexpected Aseprite magic 0x0",
+        fatal: true,
+      },
+    ]);
+    diagnostics.capture(recoveryHeaderFailure, DiagnosticSource.Session, {
+      context: "initialization",
+    });
+
+    expect(events).toEqual([
+      {
+        event: TelemetryEvent.EditorOperation,
+        properties: {
+          action: TelemetryOperationAction.OpenDocument,
+          phase: TelemetryOperationPhase.Finished,
+          outcome: TelemetryOperationOutcome.Failed,
+          open_method: DocumentOpenMethod.Import,
+          reason: ImportRejectionReason.InvalidAsepriteHeader,
+        },
+      },
+      {
+        event: TelemetryEvent.EditorOperation,
+        properties: {
+          action: TelemetryOperationAction.OpenDocument,
+          phase: TelemetryOperationPhase.Finished,
+          outcome: TelemetryOperationOutcome.Failed,
+          open_method: DocumentOpenMethod.Import,
+          reason: ImportRejectionReason.InvalidAsepriteHeader,
+        },
+      },
+    ]);
+    expect(exceptions).toHaveLength(3);
+    expect(exceptions[0].properties.aseprite_issue_code).toBe(AsepriteIssueCode.InvalidChunk);
+    expect(exceptions[1].exception).toMatchObject({
+      name: "AsepriteCodecError",
+      message: "Aseprite file rejected (unknown)",
+    });
+    expect(exceptions[2].properties.aseprite_issue_code).toBe(AsepriteIssueCode.InvalidHeader);
+    expect(exceptions[2].properties.operation).toBe("initialization");
+  });
+
+  it("suppresses document-URL injected global errors while forwarding structured metadata for app script errors", () => {
+    const captured: TelemetryProperties[] = [];
+    const telemetry = new TelemetryManager({
+      enabled: true,
+      capture: () => {},
+      captureException: (_exception, properties) => captured.push(properties),
+    });
+    telemetry.observeDiagnostic({
+      id: "injected",
+      timestamp: 1,
+      source: DiagnosticSource.GlobalError,
+      name: "RangeError",
+      message: "Maximum call stack size exceeded.",
+      details: {
+        globalError: {
+          stage: GlobalErrorStage.WindowError,
+          script_kind: GlobalErrorScriptKind.DocumentUrl,
+          has_error: true,
+          line: 235,
+          column: 427,
+          visibility: "hidden",
+        },
+      },
+    });
+    telemetry.observeDiagnostic({
+      id: "real-app",
+      timestamp: 2,
+      source: DiagnosticSource.GlobalError,
+      name: "RangeError",
+      message: "Maximum call stack size exceeded.",
+      details: {
+        globalError: {
+          stage: GlobalErrorStage.WindowError,
+          script_kind: GlobalErrorScriptKind.Asset,
+          has_error: true,
+          line: 12,
+          column: 34,
+          visibility: "visible",
+        },
+      },
+    });
+    expect(captured).toEqual([
+      {
+        error_source: DiagnosticSource.GlobalError,
+        global_error_stage: GlobalErrorStage.WindowError,
+        global_error_script_kind: GlobalErrorScriptKind.Asset,
+        global_error_has_error: true,
+        global_error_line: 12,
+        global_error_column: 34,
+        global_error_visibility: "visible",
+      },
     ]);
   });
 });
