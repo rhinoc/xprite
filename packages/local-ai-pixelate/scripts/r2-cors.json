@@ -2,14 +2,7 @@
   "rules": [
     {
       "allowed": {
-        "origins": [
-          "https://xprite.cc",
-          "https://www.xprite.cc",
-          "http://localhost:5173",
-          "http://127.0.0.1:5173",
-          "http://localhost:5273",
-          "http://127.0.0.1:5273"
-        ],
+        "origins": ["*"],
         "methods": ["GET", "HEAD"],
         "headers": ["Range", "If-None-Match", "If-Modified-Since"]
       },
