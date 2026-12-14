@@ -5,7 +5,11 @@ import { basename, join } from "node:path";
 
 const MODEL_ENDPOINT = "/__local-ai-models";
 const MODEL_VERSION = "xpixel-v5";
-const ORT_WASM_ROUTE = `${MODEL_ENDPOINT}/ort/1.31.1/ort-wasm-simd-threaded.asyncify.wasm`;
+const DEFAULT_PROD_BASE_URL = "https://models.xprite.cc";
+const ORT_WASM_RELATIVE_PATH = "ort/1.31.1/ort-wasm-simd-threaded.asyncify.wasm";
+const ORT_WASM_ROUTE = `${MODEL_ENDPOINT}/${ORT_WASM_RELATIVE_PATH}`;
+const ORT_WASM_NEW_URL_RE =
+  /new URL\(\s*["']ort-wasm-simd-threaded\.asyncify\.wasm["']\s*,\s*import\.meta\.url\s*\)/g;
 const DEFAULT_LOCAL_MODEL_DIR = "/Volumes/P41/dev/rd-flow-pixelate/runs/xpixel_v5_onnx";
 const ALLOWED_MODEL_FILE =
   /^(?:(?:cond_encoder|flow_unet)_(?:q8f16|q8|fp16|fp32)|refine_head_fp32)\.onnx$/;
@@ -22,8 +26,22 @@ function resolveLocalOrtWasmPath(): string {
  */
 export function localAiModelDevProxy() {
   const prefix = `${MODEL_ENDPOINT}/${MODEL_VERSION}/`;
+  let isBuild = false;
   return {
     name: "xprite-local-ai-model-dev-proxy",
+    configResolved(config: { command?: string }) {
+      isBuild = config.command === "build";
+    },
+    transform(code: string, id: string) {
+      if (!isBuild || !id.includes("onnxruntime-web")) return null;
+      if (!code.includes("ort-wasm-simd-threaded.asyncify.wasm")) return null;
+      const base = (
+        process.env.VITE_AI_PIXELATE_MODEL_BASE_URL?.trim() || DEFAULT_PROD_BASE_URL
+      ).replace(/\/+$/, "");
+      const remoteUrl = JSON.stringify(`${base}/${ORT_WASM_RELATIVE_PATH}`);
+      const next = code.replace(ORT_WASM_NEW_URL_RE, `new URL(${remoteUrl})`);
+      return next === code ? null : { code: next, map: null };
+    },
     configureServer(server: {
       middlewares: { use: (handler: (req: any, res: any, next: () => void) => void) => void };
     }) {
