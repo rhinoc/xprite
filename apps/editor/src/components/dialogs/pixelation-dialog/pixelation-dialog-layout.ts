@@ -19,6 +19,8 @@ export const GAP = 8;
 export const SECTION_HEIGHT = 22;
 export const SECTION_GAP = 4;
 export const OPTION_HEIGHT = 34;
+/** Height of the 2x2 mode button grid (two full OPTION_HEIGHT rows sharing a 1px middle border). */
+export const OPTION_GRID_HEIGHT = OPTION_HEIGHT * 2 - 1;
 export const HINT_HEIGHT = 58;
 export const ROW_HEIGHT = 24;
 /** At least the label font's height: the shared Text centres its glyphs and clips what overflows the box. */
@@ -28,6 +30,7 @@ export const FOOTER_STACK_HEIGHT = ROW_HEIGHT + GAP + FOOTER_HEIGHT;
 
 export interface PixelationParameterFlags {
   hasMessage: boolean;
+  hasFourModes?: boolean;
   showPixelateControls?: boolean;
   showAiControls?: boolean;
   showAdvanced: boolean;
@@ -49,6 +52,7 @@ export interface PixelationDialogHeightInput extends PixelationParameterFlags {
 
 export function computePixelationParameterHeight({
   hasMessage,
+  hasFourModes = false,
   showPixelateControls = true,
   showAiControls = false,
   showAdvanced,
@@ -61,7 +65,8 @@ export function computePixelationParameterHeight({
   removeBgEnabled,
   removeBgManual,
 }: PixelationParameterFlags): number {
-  let height = SECTION_HEIGHT + SECTION_GAP + OPTION_HEIGHT + GAP;
+  const optionHeight = hasFourModes ? OPTION_GRID_HEIGHT : OPTION_HEIGHT;
+  let height = SECTION_HEIGHT + SECTION_GAP + optionHeight + GAP;
   if (hasMessage) height += HINT_HEIGHT + GAP;
   if (showAiControls) {
     // Size (Width x Height), Outline + Re-roll, Limit colors (+ optional Dither), Remove noise

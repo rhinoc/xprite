@@ -53,19 +53,27 @@ export function ImportMode({
         { value: "pixelate", label: tUi("import.dialog.pixelate") },
       ];
   const count = options.length;
+  const isTwoByTwo = count === 4 && !!placement.bounds;
+  const cols = isTwoByTwo ? 2 : count;
+  const rows = isTwoByTwo ? 2 : 1;
   const buttons = options.map((option, index) => {
     const bounds = placement.bounds;
-    const start = bounds ? Math.round((bounds.width * index) / count) : 0;
-    const end = bounds ? Math.round((bounds.width * (index + 1)) / count) : 0;
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+    const startX = bounds ? Math.round((bounds.width * col) / cols) : 0;
+    const endX = bounds ? Math.round((bounds.width * (col + 1)) / cols) : 0;
+    const rowHeight = bounds ? Math.floor((bounds.height + rows - 1) / rows) : 0;
+    const startY = row * (rowHeight - 1);
     return (
       <Button
         key={option.value}
         {...(bounds
           ? {
               bounds: {
-                ...bounds,
-                x: bounds.x + start,
-                width: index < count - 1 ? end - start + 1 : end - start,
+                x: bounds.x + startX,
+                y: bounds.y + startY,
+                width: col < cols - 1 ? endX - startX + 1 : endX - startX,
+                height: row < rows - 1 ? rowHeight : bounds.height - startY,
               },
               relativeTo: placement.relativeTo,
             }

@@ -19,6 +19,7 @@ import {
   FRAME_STEPPER_HEIGHT,
   GAP,
   HINT_HEIGHT,
+  OPTION_GRID_HEIGHT,
   OPTION_HEIGHT,
   ROW_HEIGHT,
   SECTION_GAP,
@@ -320,11 +321,13 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
         ? viewportHeight
         : sceneBounds.height;
   const dialogWidth = Math.min(DIALOG_WIDTH, Math.max(DIALOG_MIN_WIDTH, sceneBounds.width));
+  const optionHeight = allowAi ? OPTION_GRID_HEIGHT : OPTION_HEIGHT;
   const dialogHeight = computePixelationDialogHeight({
     availableHeight,
     hasMultiFrame,
     showRemember: showFooterCheckbox,
     hasMessage: !!message,
+    hasFourModes: allowAi,
     showPixelateControls: pixelate,
     showAiControls: aiRedraw,
     showAdvanced,
@@ -387,7 +390,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
         };
         const sectionBounds = at(SECTION_HEIGHT, SECTION_GAP);
         const optionY = y;
-        y += OPTION_HEIGHT + GAP;
+        y += optionHeight + GAP;
         const hintBounds = message ? at(HINT_HEIGHT, GAP) : null;
         const primaryLabel = pixelate ? at(FIELD_LABEL_HEIGHT) : null;
         const primaryCombo = pixelate ? at(FIELD_ROW_HEIGHT, GAP) : null;
@@ -541,7 +544,7 @@ export function PixelationDialog({ workflow }: { workflow: Workflow }) {
                 showFixPixelArt
                 allowAi={allowAi}
                 disabled={workflow.busy}
-                bounds={{ x: client.x, y: client.y + optionY, width, height: OPTION_HEIGHT }}
+                bounds={{ x: client.x, y: client.y + optionY, width, height: optionHeight }}
                 relativeTo={client}
                 onChange={(value) => {
                   setAction(value);
