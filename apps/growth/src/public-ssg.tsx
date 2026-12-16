@@ -31,6 +31,7 @@ import {
   ScrollAreaTarget,
   ScrollbarRendering,
   UiColorScheme,
+  useUi,
 } from "@xprite/ui";
 import { loadUiThemeSnapshot } from "@xprite/ui/assets";
 import { cursorScopeStyle } from "@xprite/ui/cursor";
@@ -98,12 +99,78 @@ export function publicCursorVariables(artworkUrl: (svg: string) => string) {
   return cursorScopeStyle({ theme: macintoshTheme, artworkUrl }) as Record<string, string>;
 }
 
+function captureThemeTokens(
+  appearance: DesktopAppearance.Light | DesktopAppearance.Dark,
+  initialTheme: Awaited<ReturnType<typeof loadUiThemeSnapshot>>,
+): Record<string, string> {
+  let captured: Record<string, string | undefined> = {};
+  function Capture() {
+    captured = useUi().tokens;
+    return null;
+  }
+  renderToString(
+    <DesktopProvider
+      manager={new DesktopManager(undefined, { appearance })}
+      theme={macintoshTheme}
+      language="en"
+      initialTheme={initialTheme}
+      preloadArtwork={false}
+      scope={false}
+      cursorVariables={false}
+    >
+      <Capture />
+    </DesktopProvider>,
+  );
+  return Object.fromEntries(
+    Object.entries(captured).filter((entry): entry is [string, string] => entry[1] !== undefined),
+  );
+}
+
+function formatDeclarations(entries: readonly [string, string][]): string {
+  return entries.map(([name, value]) => `${name}:${value}`).join(";");
+}
+
+/**
+ * Shared stylesheet for the page theme scope in both appearances. Using the `div` type selector
+ * keeps specificity above `macintosh-site.css` while leaving `<html data-ui-theme>` untouched,
+ * matching `<ThemeScope>` without duplicating page markup in a `<template>` or inlining tokens.
+ */
+function buildThemeStylesheet(
+  lightTokens: Record<string, string>,
+  darkTokens: Record<string, string>,
+): string {
+  const shared: [string, string][] = [];
+  const lightOnly: [string, string][] = [];
+  const darkOnly: [string, string][] = [];
+  for (const name of new Set([...Object.keys(lightTokens), ...Object.keys(darkTokens)])) {
+    const light = lightTokens[name];
+    const dark = darkTokens[name];
+    if (light !== undefined && light === dark) {
+      shared.push([name, light]);
+    } else {
+      if (light !== undefined) lightOnly.push([name, light]);
+      if (dark !== undefined) darkOnly.push([name, dark]);
+    }
+  }
+  const lightSelector = `div[data-ui-theme="${macintoshTheme.id}"][data-ui-appearance="${UiColorScheme.Light}"]`;
+  const darkSelector = `div[data-ui-theme="${macintoshTheme.id}"][data-ui-appearance="${UiColorScheme.Dark}"]`;
+  const rules: string[] = [];
+  if (shared.length) rules.push(`${lightSelector},${darkSelector}{${formatDeclarations(shared)}}`);
+  if (lightOnly.length) rules.push(`${lightSelector}{${formatDeclarations(lightOnly)}}`);
+  if (darkOnly.length) rules.push(`${darkSelector}{${formatDeclarations(darkOnly)}}`);
+  return rules.join("\n");
+}
+
 export async function preparePublicUi() {
   const themes = {
     [UiColorScheme.Light]: await loadUiThemeSnapshot(UiColorScheme.Light, macintoshTheme),
     [UiColorScheme.Dark]: await loadUiThemeSnapshot(UiColorScheme.Dark, macintoshTheme),
   };
-  return (
+  const themeStylesheet = buildThemeStylesheet(
+    captureThemeTokens(DesktopAppearance.Light, themes[UiColorScheme.Light]),
+    captureThemeTokens(DesktopAppearance.Dark, themes[UiColorScheme.Dark]),
+  );
+  const render = (
     kind:
       | "window"
       | "not-found"
@@ -142,13 +209,19 @@ export async function preparePublicUi() {
       ) : kind === "status" ? (
         <PublicStatus {...(props as Parameters<typeof PublicStatus>[0])} />
       ) : kind === "page" ? (
-        <ScrollArea
-          target={ScrollAreaTarget.Page}
-          scrollbarRendering={ScrollbarRendering.Browser}
-          aria-label={pageScrollLabel(String(props.language))}
+        <div
+          data-ui-theme={macintoshTheme.id}
+          data-ui-appearance={colorScheme}
+          style={{ display: "contents", color: "var(--xse-text)" }}
         >
-          <PublicHtml html={String(props.content)} />
-        </ScrollArea>
+          <ScrollArea
+            target={ScrollAreaTarget.Page}
+            scrollbarRendering={ScrollbarRendering.Browser}
+            aria-label={pageScrollLabel(String(props.language))}
+          >
+            <PublicHtml html={String(props.content)} />
+          </ScrollArea>
+        </div>
       ) : kind === "rich-text" ? (
         <PublicRichText {...(props as Parameters<typeof PublicRichText>[0])} />
       ) : kind === "index" ? (
@@ -173,7 +246,7 @@ export async function preparePublicUi() {
         language={typeof props.language === "string" ? props.language : "en"}
         initialTheme={themes[colorScheme]}
         preloadArtwork={false}
-        scope={kind === "page"}
+        scope={false}
         cursorVariables={false}
       >
         {content}
@@ -200,4 +273,5 @@ export async function preparePublicUi() {
       { identifierPrefix },
     );
   };
+  return { render, themeStylesheet };
 }

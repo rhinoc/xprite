@@ -7,7 +7,7 @@ import type {
 } from "../src/public-ssg.tsx";
 
 export const PUBLIC_UI_ASSET_PREFIX = "/theme/ssg-assets/";
-let render: Awaited<ReturnType<typeof preparePublicUi>> | undefined;
+let render: Awaited<ReturnType<typeof preparePublicUi>>["render"] | undefined;
 let articleClasses: ReturnType<typeof articleStyleClasses> | undefined;
 type PublicUiKind = Parameters<NonNullable<typeof render>>[0];
 const PUBLIC_UI_PLACEHOLDER = /<!--public-ui:(\d+)-->/g;
@@ -24,14 +24,18 @@ export async function createPublicUiRenderer() {
     assetPrefix: PUBLIC_UI_ASSET_PREFIX,
     cacheDirectory: ".tmp/growth-ssg",
   });
-  render = await result.renderer.preparePublicUi();
+  const prepared = await result.renderer.preparePublicUi();
+  render = prepared.render;
   articleClasses = result.renderer.articleStyleClasses();
   const cursors = cursorStylesheet(
     result.renderer.publicCursorVariables,
     result.assets,
     PUBLIC_UI_ASSET_PREFIX,
   );
-  return { ...result, css: `${result.css}\n${cursors}\n${result.renderer.landingStylesheet()}` };
+  return {
+    ...result,
+    css: `${result.css}\n${prepared.themeStylesheet}\n${cursors}\n${result.renderer.landingStylesheet()}`,
+  };
 }
 
 export function publicArticleClasses() {
@@ -46,7 +50,7 @@ export function renderPublicUi(kind: PublicUiKind, props: Record<string, unknown
     fragments.set(id, { kind, props });
     return `<!--public-ui:${id}-->`;
   }
-  const resolveValue = (value: unknown, appearance: "light" | "dark"): unknown => {
+  const resolveValue = (value: unknown): unknown => {
     if (typeof value === "string")
       return value.replace(PUBLIC_UI_PLACEHOLDER, (_match, id) => {
         const fragment = fragments.get(Number(id));
@@ -55,22 +59,20 @@ export function renderPublicUi(kind: PublicUiKind, props: Record<string, unknown
           fragment.kind,
           {
             language: props.language,
-            ...(resolveValue(fragment.props, appearance) as Record<string, unknown>),
+            ...(resolveValue(fragment.props) as Record<string, unknown>),
           },
-          appearance,
+          "light",
         );
       });
-    if (Array.isArray(value)) return value.map((item) => resolveValue(item, appearance));
+    if (Array.isArray(value)) return value.map((item) => resolveValue(item));
     if (value && typeof value === "object")
       return Object.fromEntries(
-        Object.entries(value).map(([key, item]) => [key, resolveValue(item, appearance)]),
+        Object.entries(value).map(([key, item]) => [key, resolveValue(item)]),
       );
     return value;
   };
   try {
-    const light = render(kind, resolveValue(props, "light") as Record<string, unknown>, "light");
-    const dark = render(kind, resolveValue(props, "dark") as Record<string, unknown>, "dark");
-    return `${light}<template data-public-ui-dark>${dark}</template>`;
+    return render(kind, resolveValue(props) as Record<string, unknown>, "light");
   } finally {
     fragments.clear();
     fragmentId = 0;
