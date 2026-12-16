@@ -58,7 +58,7 @@ function serializeError(reason: unknown): SerializedRecoveryCodecError {
     !Array.isArray(source.diagnosticDetails)
   )
     Object.assign(details, source.diagnosticDetails);
-  if (Array.isArray(source.issues)) details.codecIssues = source.issues;
+  if (Array.isArray(source.issues) && source.issues.length > 0) details.codecIssues = source.issues;
   return {
     name: reason.name || "Error",
     message: reason.message || reason.name || "Unknown error",

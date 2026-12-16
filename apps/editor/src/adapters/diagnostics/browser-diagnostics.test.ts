@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  BrowserDiagnostics,
   globalErrorDiagnosticDetails,
   isOpaqueScriptError,
 } from "$/adapters/diagnostics/browser-diagnostics";
-import { GlobalErrorScriptKind, GlobalErrorStage } from "$/managers/ports/diagnostics";
+import {
+  DiagnosticSource,
+  GlobalErrorScriptKind,
+  GlobalErrorStage,
+  type DiagnosticRecord,
+} from "$/managers/ports/diagnostics";
+import { AsepriteCodecError, AsepriteIssueCode } from "@xprite/editor-core/import-export";
 
 describe("isOpaqueScriptError", () => {
   it("ignores the masked cross-origin error", () => {
@@ -86,5 +93,26 @@ describe("globalErrorDiagnosticDetails", () => {
       script_kind: GlobalErrorScriptKind.Unknown,
       has_error: true,
     });
+  });
+});
+
+describe("BrowserDiagnostics codecIssues capture", () => {
+  it("records details.codecIssues only when issues is non-empty", () => {
+    const records: DiagnosticRecord[] = [];
+    const diagnostics = new BrowserDiagnostics({ onRecord: (record) => records.push(record) });
+
+    diagnostics.capture(new AsepriteCodecError("Internal codec bug"), DiagnosticSource.Session);
+    diagnostics.capture(
+      new AsepriteCodecError("Rejected", [
+        { code: AsepriteIssueCode.ResourceLimit, message: "Too large", fatal: true },
+      ]),
+      DiagnosticSource.Session,
+    );
+
+    expect(records).toHaveLength(2);
+    expect(records[0].details?.codecIssues).toBeUndefined();
+    expect(records[1].details?.codecIssues).toEqual([
+      { code: AsepriteIssueCode.ResourceLimit, message: "Too large", fatal: true },
+    ]);
   });
 });

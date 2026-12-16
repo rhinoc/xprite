@@ -4,10 +4,11 @@ import {
   decodeAseprite,
   decodeAsepriteSync,
 } from "$/import-export/aseprite/decode";
-import type {
-  AsepriteDecodeOptions,
-  AsepritePreflightHeader,
-  AsepritePreflightResult,
+import {
+  AsepriteIssueCode,
+  type AsepriteDecodeOptions,
+  type AsepritePreflightHeader,
+  type AsepritePreflightResult,
 } from "$/import-export/aseprite/model";
 import { projectFromAseprite } from "$/import-export/aseprite/project";
 import { EDITOR_ASEPRITE_LIMITS } from "$/import-export/aseprite/project-limits";
@@ -57,7 +58,13 @@ function projectDecodeOptions(options: AsepriteProjectDecodeOptions): AsepriteDe
       if (!Number.isSafeInteger(pixels) || pixels * RGBA_BYTES_PER_PIXEL > canvasBytes)
         throw (
           errors?.canvas?.(header, canvasBytes) ??
-          new AsepriteCodecError("Aseprite canvas exceeds the project resource limit")
+          new AsepriteCodecError("Aseprite canvas exceeds the project resource limit", [
+            {
+              code: AsepriteIssueCode.ResourceLimit,
+              message: `Aseprite canvas ${header.width}x${header.height} exceeds ${canvasBytes} bytes`,
+              fatal: true,
+            },
+          ])
         );
       options.onPreflight?.(result);
     },

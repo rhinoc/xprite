@@ -20,6 +20,7 @@ import { inflateZlibExact } from "@xprite/editor-core/base";
 import { markImmutableEditorProject } from "@xprite/editor-core/document";
 import {
   AsepriteCodecError,
+  AsepriteIssueCode,
   EDITOR_ASEPRITE_LIMITS,
   decodeAsepriteProject,
   encodeAseprite,
@@ -130,18 +131,31 @@ function fileFormat(name: string | undefined): "png" | "aseprite" {
   return name?.toLowerCase().endsWith(".png") ? "png" : "aseprite";
 }
 
+function asepriteIssueError(
+  code: AsepriteIssueCode,
+  message: string,
+  issueMessage = message,
+): AsepriteCodecError {
+  return new AsepriteCodecError(message, [{ code, message: issueMessage, fatal: true }]);
+}
+
 function assertInflateSize(expectedBytes: number, maxInflatedBytes: number): void {
   if (!Number.isSafeInteger(expectedBytes) || expectedBytes < 0)
-    throw new AsepriteCodecError("Aseprite compressed cel has an invalid decoded length");
+    throw asepriteIssueError(
+      AsepriteIssueCode.InvalidData,
+      "Aseprite compressed cel has an invalid decoded length",
+    );
   if (
     !Number.isSafeInteger(maxInflatedBytes) ||
     maxInflatedBytes < 0 ||
     expectedBytes > maxInflatedBytes
   )
-    throw new AsepriteCodecError(
+    throw asepriteIssueError(
+      AsepriteIssueCode.ResourceLimit,
       tUi("ui.aseprite.compressed.cel.exceeds.the.byte.browser.limit", {
         value1: maxInflatedBytes,
       }),
+      `Aseprite compressed cel exceeds ${maxInflatedBytes} bytes`,
     );
 }
 
@@ -169,10 +183,12 @@ export async function inflateAsepriteDeflate(
       const value = next.value;
       if (value.byteLength > expectedBytes - total || value.byteLength > maxInflatedBytes - total) {
         await reader.cancel();
-        throw new AsepriteCodecError(
+        throw asepriteIssueError(
+          AsepriteIssueCode.InvalidData,
           tUi("ui.aseprite.compressed.cel.expands.beyond.its.declared.bytes", {
             value1: expectedBytes,
           }),
+          `Aseprite compressed cel expands beyond ${expectedBytes} bytes`,
         );
       }
       result.set(value, total);
@@ -182,11 +198,13 @@ export async function inflateAsepriteDeflate(
     reader.releaseLock();
   }
   if (total !== expectedBytes)
-    throw new AsepriteCodecError(
+    throw asepriteIssueError(
+      AsepriteIssueCode.InvalidData,
       tUi("ui.aseprite.compressed.cel.decoded.bytes.expected", {
         value1: total,
         value2: expectedBytes,
       }),
+      `Aseprite compressed cel decoded ${total} bytes; expected ${expectedBytes}`,
     );
   return result;
 }
@@ -217,10 +235,12 @@ async function deflateAseprite(
       total += next.value.byteLength;
       if (total > maxEncodedBytes) {
         await reader.cancel();
-        throw new AsepriteCodecError(
+        throw asepriteIssueError(
+          AsepriteIssueCode.ResourceLimit,
           tUi("ui.compressed.aseprite.data.exceeds.the.byte.browser.limit", {
             value1: maxEncodedBytes,
           }),
+          `Compressed Aseprite data exceeds ${maxEncodedBytes} bytes`,
         );
       }
       parts.push(next.value);
@@ -260,10 +280,12 @@ export async function decodeAsepriteBlob(
   if (!Number.isSafeInteger(maxProjectBytes) || maxProjectBytes < 1)
     throw new RangeError("maxProjectBytes must be a positive safe integer");
   if (blob.size > maxProjectBytes)
-    throw new AsepriteCodecError(
+    throw asepriteIssueError(
+      AsepriteIssueCode.ResourceLimit,
       tUi("ui.aseprite.file.exceeds.the.browser.resource.limit.for.aseprite.projects.bytes", {
         value1: maxProjectBytes,
       }),
+      `Aseprite file exceeds ${maxProjectBytes} bytes`,
     );
   let bytes: Uint8Array;
   try {
@@ -276,10 +298,12 @@ export async function decodeAsepriteBlob(
     });
   }
   if (bytes.byteLength > maxProjectBytes)
-    throw new AsepriteCodecError(
+    throw asepriteIssueError(
+      AsepriteIssueCode.ResourceLimit,
       tUi("ui.aseprite.file.exceeds.the.browser.resource.limit.for.aseprite.projects.bytes", {
         value1: maxProjectBytes,
       }),
+      `Aseprite file exceeds ${maxProjectBytes} bytes`,
     );
   try {
     options.onSourceBytes?.(bytes);
@@ -322,7 +346,8 @@ export async function decodeAsepriteBlob(
             preflight.issues,
           ),
         canvas: (header, maxCanvasBytes) =>
-          new AsepriteCodecError(
+          asepriteIssueError(
+            AsepriteIssueCode.ResourceLimit,
             tUi(
               "ui.aseprite.canvas.exceeds.the.browser.resource.limit.for.aseprite.projects.bytes",
               {
@@ -331,6 +356,7 @@ export async function decodeAsepriteBlob(
                 value3: maxCanvasBytes,
               },
             ),
+            `Aseprite canvas ${header.width}x${header.height} exceeds ${maxCanvasBytes} bytes`,
           ),
       },
       inflate:

@@ -47,7 +47,7 @@ function structuredErrorDetails(reason: unknown): Readonly<Record<string, unknow
     !Array.isArray(value.diagnosticDetails)
   )
     Object.assign(details, value.diagnosticDetails);
-  if (Array.isArray(value.issues)) details.codecIssues = value.issues;
+  if (Array.isArray(value.issues) && value.issues.length > 0) details.codecIssues = value.issues;
   return Object.keys(details).length ? details : undefined;
 }
 

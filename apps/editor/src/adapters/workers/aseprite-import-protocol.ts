@@ -11,7 +11,9 @@ export type AsepriteImportResponse =
   | { ok: true; project: EditorProject }
   | {
       ok: false;
+      name?: string;
       message: string;
+      stack?: string;
       issues?: readonly AsepriteIssue[];
       details?: Readonly<Record<string, unknown>>;
     };
