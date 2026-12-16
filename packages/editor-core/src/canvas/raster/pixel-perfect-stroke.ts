@@ -35,7 +35,7 @@ interface SavedBrushPixel {
   covered?: boolean;
 }
 
-export interface PixelPerfectSavedArea {
+interface PixelPerfectSavedArea {
   point: Point;
   pixels: Map<number, SavedBrushPixel>;
 }
@@ -54,7 +54,7 @@ export type PixelPerfectReplicaMapper = (
 
 /** Save the brush stamp's pixel bounds so a discarded corner can restore the
  * exact prior colors, indices, and overlap coverage. */
-export function savePixelPerfectArea(
+function savePixelPerfectArea(
   image: PixelBuffer,
   point: Point,
   options: RasterOptions,
@@ -91,7 +91,7 @@ export function savePixelPerfectArea(
 
 /** Restore a saved brush stamp, including indexed-color identity and the
  * simple-ink overlap coverage used by the rest of the stroke. */
-export function restorePixelPerfectArea(
+function restorePixelPerfectArea(
   image: PixelBuffer,
   point: Point,
   saved: PixelPerfectSavedArea | null,
@@ -122,13 +122,86 @@ export function restorePixelPerfectArea(
   return writer.result().dirty;
 }
 
+const savedPointKey = (point: Point) => `${Math.floor(point.x)},${Math.floor(point.y)}`;
+
+function mergeSavedPixelPerfectArea(
+  existing: PixelPerfectSavedArea,
+  fresh: PixelPerfectSavedArea,
+): PixelPerfectSavedArea {
+  const pixels = new Map<number, SavedBrushPixel>();
+  for (const [key, pixel] of existing.pixels) {
+    if (pixel.covered !== undefined) pixels.set(key, pixel);
+  }
+  for (const [key, pixel] of fresh.pixels) {
+    if (pixel.covered === undefined || !pixels.has(key)) pixels.set(key, pixel);
+  }
+  return { point: { ...fresh.point }, pixels };
+}
+
+/** Stroke-lifetime snapshot store per symmetry replica. Preserves each center's
+ * pre-visit color, palette index, and overlap coverage across revisits so
+ * A -> B -> A -> B -> C still restores B's pre-stroke pixels instead of an
+ * earlier stamp's brush color. */
+export class PixelPerfectSavedAreas {
+  private readonly latest = new Map<number, PixelPerfectSavedArea>();
+  private readonly firstByReplica = new Map<number, Map<string, PixelPerfectSavedArea>>();
+
+  clear(): void {
+    this.latest.clear();
+    this.firstByReplica.clear();
+  }
+
+  captureBeforePaint(
+    replicaKey: number,
+    image: PixelBuffer,
+    point: Point,
+    options: RasterOptions,
+  ): void {
+    const pointKey = savedPointKey(point);
+    const byPoint = this.firstByReplica.get(replicaKey);
+    if (byPoint?.has(pointKey)) return;
+    const saved = savePixelPerfectArea(image, point, options);
+    if (byPoint) byPoint.set(pointKey, saved);
+    else this.firstByReplica.set(replicaKey, new Map([[pointKey, saved]]));
+  }
+
+  save(replicaKey: number, image: PixelBuffer, point: Point, options: RasterOptions): void {
+    const pointKey = savedPointKey(point);
+    const fresh = savePixelPerfectArea(image, point, options);
+    let byPoint = this.firstByReplica.get(replicaKey);
+    if (!byPoint) {
+      byPoint = new Map();
+      this.firstByReplica.set(replicaKey, byPoint);
+    }
+    const existing = byPoint.get(pointKey);
+    const area = existing ? mergeSavedPixelPerfectArea(existing, fresh) : fresh;
+    byPoint.set(pointKey, area);
+    this.latest.set(replicaKey, area);
+  }
+
+  restore(
+    replicaKey: number,
+    image: PixelBuffer,
+    point: Point,
+    options: RasterOptions,
+  ): RasterResult["dirty"] {
+    const saved = this.latest.get(replicaKey) ?? null;
+    const dirty = restorePixelPerfectArea(image, point, saved, options);
+    if (saved && saved.point.x === point.x && saved.point.y === point.y) {
+      this.latest.delete(replicaKey);
+      this.firstByReplica.get(replicaKey)?.delete(savedPointKey(point));
+    }
+    return dirty;
+  }
+}
+
 /** Applies a pixel-center operation stream to a gesture's mutable cel.
  * Geometry operates image-locally after the controller expands/repositions the cel.
  */
 export class PixelPerfectStroke {
   constructor(private readonly ink: "paint" | "erase" | "blur" = "paint") {}
   private path = new PixelPerfectPath();
-  private saved = new Map<number, PixelPerfectSavedArea>();
+  private saved = new PixelPerfectSavedAreas();
   paint(
     image: PixelBuffer,
     points: readonly Point[],
@@ -150,20 +223,21 @@ export class PixelPerfectStroke {
           options,
         },
       ];
+      // Capture every replica's pre-visit pixels before any replica paints so
+      // overlapping symmetry branches preserve their pre-stamp source.
+      if (operation.kind === "paint") {
+        for (const replica of replicas)
+          this.saved.captureBeforePaint(replica.key, image, replica.point, replica.options);
+      }
       // Apply each source point to all symmetry copies before advancing. Keep a
       // separate saved area per copy so overlapping branches roll back in the
       // same order as their corresponding paint operations.
       for (const replica of replicas) {
         if (operation.kind === "save") {
-          this.saved.set(replica.key, savePixelPerfectArea(image, replica.point, replica.options));
+          this.saved.save(replica.key, image, replica.point, replica.options);
         } else if (operation.kind === "restore") {
           // Restore exact pre-stamp bytes and index values; do not erase.
-          restorePixelPerfectArea(
-            image,
-            replica.point,
-            this.saved.get(replica.key) ?? null,
-            replica.options,
-          );
+          this.saved.restore(replica.key, image, replica.point, replica.options);
         } else {
           const stamp =
             this.ink === "erase" ? eraseStroke : this.ink === "blur" ? blurStroke : paintStroke;

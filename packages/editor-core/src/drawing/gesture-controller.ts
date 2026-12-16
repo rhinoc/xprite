@@ -9,6 +9,7 @@ import {
 } from "$/base/primitives";
 import { brushMask } from "$/canvas/raster";
 import { DynamicPaintStroke } from "$/canvas/raster/dynamic-paint-stroke";
+import { PixelBoundaryHysteresis, isStylusPointerType } from "$/canvas/raster/pixel-hysteresis";
 import { PixelPerfectPath, PixelPerfectTracePolicy } from "$/canvas/raster/pixel-perfect";
 import { PixelPerfectStroke } from "$/canvas/raster/pixel-perfect-stroke";
 import { StrokeDynamics } from "$/canvas/raster/stroke-dynamics";
@@ -117,6 +118,7 @@ export interface DrawingGestureState {
   coverage: Set<number>;
   pixelPerfect: PixelPerfectStroke | null;
   fillPixelPerfect: PixelPerfectPath | null;
+  pixelHysteresis?: PixelBoundaryHysteresis | null;
   manualTilemapBase?: SpriteTimeline;
   manualTilemapPreviewTimeline?: SpriteTimeline;
 }
@@ -180,7 +182,7 @@ export interface DrawingGesturePort {
 const point = (value: Point): Point => ({ x: Math.floor(value.x), y: Math.floor(value.y) });
 
 function brushPressureFromPointer(input: PointerInput): number {
-  return input.pointerType === "pen" || input.pointerType === "eraser"
+  return isStylusPointerType(input.pointerType)
     ? Math.max(0, Math.min(1, Number.isFinite(input.pressure) ? input.pressure! : 1))
     : 1;
 }
@@ -431,6 +433,14 @@ export class DrawingGestureController {
         (tool === "lasso" || tool === "contour")
           ? new PixelPerfectPath()
           : null,
+      pixelHysteresis:
+        settings.pixelPerfect &&
+        this.port.supportsPixelPerfect(settings) &&
+        !lineFreehand &&
+        tool !== "move" &&
+        isStylusPointerType(input.pointerType)
+          ? new PixelBoundaryHysteresis(input)
+          : null,
     };
 
     if (
@@ -500,10 +510,19 @@ export class DrawingGestureController {
       return;
     }
     const settings = this.port.getSettings();
+    const hysteresisTarget =
+      gesture.tool !== "move" &&
+      !gesture.lineFreehand &&
+      gesture.pixelHysteresis &&
+      (input.pointerType === undefined || isStylusPointerType(input.pointerType))
+        ? gesture.pixelHysteresis.update(input)
+        : undefined;
     const current =
       gesture.tool === "move"
         ? { x: input.x, y: input.y }
-        : (gesture.dynamics?.update(input) ?? point(input));
+        : gesture.dynamics
+          ? gesture.dynamics.update(input, hysteresisTarget)
+          : (hysteresisTarget ?? point(input));
     if (gesture.tool === "spray" || gesture.tool === "jumble") {
       gesture.previousPressure = gesture.pressure;
       gesture.pressure = brushPressureFromPointer(input);

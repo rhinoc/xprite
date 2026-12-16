@@ -60,7 +60,7 @@ export class StrokeDynamics {
     this.trackingDisabled = true;
   }
 
-  update(input: PointerInput): Point {
+  update(input: PointerInput, targetOverride?: Point): Point {
     const same = this.last.x === input.x && this.last.y === input.y;
     if (this.releasing && same) {
       this.releasing = false;
@@ -68,7 +68,9 @@ export class StrokeDynamics {
     }
     this.releasing = false;
     this.revision++;
-    const target = pixelTarget(input);
+    const target = targetOverride
+      ? { x: Math.floor(targetOverride.x), y: Math.floor(targetOverride.y) }
+      : pixelTarget(input);
     const dtime = strokeDtimeSeconds(this.last.timeStamp, input.timeStamp);
     if (dtime > MAX_STROKE_DTIME_SECONDS) {
       this.center = target;
