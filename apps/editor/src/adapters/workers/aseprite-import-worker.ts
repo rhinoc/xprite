@@ -2,7 +2,11 @@ import type {
   AsepriteImportRequest,
   AsepriteImportResponse,
 } from "$/adapters/workers/aseprite-import-protocol";
-import { AsepriteCodecError, decodeAsepriteProjectSync } from "@xprite/editor-core/import-export";
+import {
+  AsepriteCodecError,
+  AsepriteIssueCode,
+  decodeAsepriteProjectSync,
+} from "@xprite/editor-core/import-export";
 
 const scope = globalThis as unknown as {
   onmessage(event: MessageEvent<AsepriteImportRequest>): void;
@@ -24,6 +28,8 @@ function transferBuffers(value: unknown): ArrayBuffer[] {
   return [...buffers];
 }
 
+const CANVAS_LIMIT_MESSAGE = "Aseprite canvas exceeds the browser resource limit";
+
 scope.onmessage = ({ data }) => {
   try {
     const project = decodeAsepriteProjectSync(data.bytes, {
@@ -33,14 +39,23 @@ scope.onmessage = ({ data }) => {
       deferPixels: true,
       takeProjectOwnership: true,
       errors: {
-        canvas: () => new AsepriteCodecError("Aseprite canvas exceeds the browser resource limit"),
+        canvas: () =>
+          new AsepriteCodecError(CANVAS_LIMIT_MESSAGE, [
+            {
+              code: AsepriteIssueCode.ResourceLimit,
+              message: CANVAS_LIMIT_MESSAGE,
+              fatal: true,
+            },
+          ]),
       },
     });
     scope.postMessage({ ok: true, project }, transferBuffers(project));
   } catch (reason) {
     scope.postMessage({
       ok: false,
+      name: reason instanceof Error ? reason.name : undefined,
       message: reason instanceof Error ? reason.message : "Unable to open Aseprite project.",
+      stack: reason instanceof Error && typeof reason.stack === "string" ? reason.stack : undefined,
       issues: reason instanceof AsepriteCodecError ? reason.issues : undefined,
       details: reason instanceof AsepriteCodecError ? reason.details : undefined,
     });

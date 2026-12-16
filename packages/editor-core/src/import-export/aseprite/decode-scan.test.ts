@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   decodeAseprite,
   decodeAsepriteSync,
+  readAsepriteChunkRanges,
   AsepriteCodecError,
 } from "$/import-export/aseprite/decode";
 import { encodeAseprite, encodeAsepriteSync } from "$/import-export/aseprite/encode";
-import { AsepriteCelType } from "$/import-export/aseprite/model";
+import { AsepriteCelType, AsepriteIssueCode } from "$/import-export/aseprite/model";
 import { asepriteFromProject } from "$/import-export/aseprite/project";
 
 function fixture() {
@@ -107,5 +108,45 @@ describe("Aseprite scan reuse and input ownership", () => {
     const sprite = decodeAsepriteSync(input, { onPreflight: () => input.fill(0) });
     expect(sprite.width).toBe(1);
     expect(sprite.frames[0].cels[0].pixels).toEqual(new Uint8Array([17, 23, 41, 255]));
+  });
+
+  it("attaches structured AsepriteIssueCode on readAsepriteChunkRanges and cel inflate mismatch", async () => {
+    let truncatedError: unknown;
+    try {
+      readAsepriteChunkRanges(new Uint8Array(16));
+    } catch (error) {
+      truncatedError = error;
+    }
+    expect(truncatedError).toBeInstanceOf(AsepriteCodecError);
+    expect((truncatedError as AsepriteCodecError).issues).toEqual([
+      expect.objectContaining({ code: AsepriteIssueCode.Truncated, fatal: true }),
+    ]);
+
+    const encoded = encodeAsepriteSync(fixture());
+    const zeroFileSize = new Uint8Array(encoded);
+    new DataView(zeroFileSize.buffer).setUint32(0, 0, true);
+    let boundaryError: unknown;
+    try {
+      readAsepriteChunkRanges(zeroFileSize);
+    } catch (error) {
+      boundaryError = error;
+    }
+    expect(boundaryError).toBeInstanceOf(AsepriteCodecError);
+    expect((boundaryError as AsepriteCodecError).issues).toEqual([
+      expect.objectContaining({ code: AsepriteIssueCode.InvalidHeader, fatal: true }),
+    ]);
+
+    const compressed = await encodeAseprite(fixture(), {
+      compress: true,
+      deflate: (bytes) => bytes.slice(0, -1),
+    });
+    await expect(
+      decodeAseprite(compressed, {
+        inflate: () => new Uint8Array(2),
+      }),
+    ).rejects.toMatchObject({
+      name: "AsepriteCodecError",
+      issues: [expect.objectContaining({ code: AsepriteIssueCode.InvalidData, fatal: true })],
+    });
   });
 });

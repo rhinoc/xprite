@@ -8,6 +8,7 @@ import {
   WORKER_LOAD_RETRY_DELAY_MS,
   workerLoadError,
 } from "$/adapters/workers/worker-load-failure";
+import { ASEPRITE_CODEC_ERROR_NAME } from "$/managers/ports/diagnostics";
 import {
   runManagedWorkerJob,
   WorkerFailureKind,
@@ -61,7 +62,17 @@ export function importAsepriteInWorker(
       };
     },
     readResponse(data) {
-      if (!data.ok) throw new AsepriteCodecError(data.message, data.issues, data.details);
+      if (!data.ok) {
+        if (data.name && data.name !== ASEPRITE_CODEC_ERROR_NAME && !data.issues?.length) {
+          const error = new Error(data.message);
+          error.name = data.name;
+          if (typeof data.stack === "string") error.stack = data.stack;
+          throw error;
+        }
+        const error = new AsepriteCodecError(data.message, data.issues, data.details);
+        if (typeof data.stack === "string") error.stack = data.stack;
+        throw error;
+      }
       return markImmutableEditorProject(data.project);
     },
   });

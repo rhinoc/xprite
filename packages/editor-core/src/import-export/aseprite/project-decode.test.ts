@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PixelStorageFormat } from "$/base/primitives";
 import { AsepriteCodecError } from "$/import-export/aseprite/decode";
 import { encodeAsepriteSync } from "$/import-export/aseprite/encode";
+import { AsepriteIssueCode } from "$/import-export/aseprite/model";
 import { asepriteFromProject } from "$/import-export/aseprite/project";
 import {
   decodeAsepriteProject,
@@ -47,9 +48,16 @@ describe("Aseprite project opening", () => {
       }),
     ).rejects.toBe(canvasError);
     expect(inflate).not.toHaveBeenCalled();
-    expect(() => decodeAsepriteProjectSync(fixture(), { maxCanvasBytes: 3 })).toThrow(
-      AsepriteCodecError,
-    );
+    let syncError: unknown;
+    try {
+      decodeAsepriteProjectSync(fixture(), { maxCanvasBytes: 3 });
+    } catch (error) {
+      syncError = error;
+    }
+    expect(syncError).toBeInstanceOf(AsepriteCodecError);
+    expect((syncError as AsepriteCodecError).issues).toEqual([
+      expect.objectContaining({ code: AsepriteIssueCode.ResourceLimit, fatal: true }),
+    ]);
   });
 
   it("preserves linked cel identities and metadata with either projection strategy", async () => {

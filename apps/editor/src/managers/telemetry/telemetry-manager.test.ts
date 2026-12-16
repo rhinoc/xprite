@@ -345,9 +345,15 @@ describe("exception telemetry", () => {
     ]);
     expect(exceptions).toHaveLength(3);
     expect(exceptions[0].properties.aseprite_issue_code).toBe(AsepriteIssueCode.InvalidChunk);
+    expect(exceptions[0].exception).toEqual({
+      name: "AsepriteCodecError",
+      message: "Aseprite file rejected (invalid-chunk)",
+    });
+    expect(exceptions[1].properties.aseprite_issue_code).toBeUndefined();
     expect(exceptions[1].exception).toMatchObject({
       name: "AsepriteCodecError",
-      message: "Aseprite file rejected (unknown)",
+      message: "Cel references missing layer 9",
+      stack: expect.stringContaining("AsepriteCodecError"),
     });
     expect(exceptions[2].properties.aseprite_issue_code).toBe(AsepriteIssueCode.InvalidHeader);
     expect(exceptions[2].properties.operation).toBe("initialization");
@@ -449,7 +455,24 @@ describe("codec reason transport privacy", () => {
     );
     expect(captured).toHaveLength(3);
     expect(captured[2].properties.aseprite_issue_code).toBeUndefined();
-    expect(JSON.stringify(captured[2])).toContain("unknown");
+    expect(captured[2].exception).toEqual({
+      name: "AsepriteCodecError",
+      message: "Aseprite file rejected (unknown)",
+    });
     expect(JSON.stringify(captured[2])).not.toMatch(/private|secret/);
+
+    // An AsepriteCodecError without structured issues preserves scrubbed reason and stack.
+    const unstructured = new AsepriteCodecError(
+      "Unexpected state while reading /Users/private/secret.aseprite",
+    );
+    diagnostics.capture(unstructured, DiagnosticSource.Session, { context: "import" });
+    expect(captured).toHaveLength(4);
+    expect(captured[3].properties.aseprite_issue_code).toBeUndefined();
+    expect(captured[3].exception).toMatchObject({
+      name: "AsepriteCodecError",
+      message: "Unexpected state while reading [local path]",
+      stack: expect.stringContaining("AsepriteCodecError"),
+    });
+    expect(JSON.stringify(captured[3])).not.toMatch(/private|secret/);
   });
 });

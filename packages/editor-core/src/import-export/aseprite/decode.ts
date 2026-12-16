@@ -142,7 +142,13 @@ class Reader {
 
   ensure(size: number): void {
     if (!Number.isSafeInteger(size) || size < 0 || this.offset + size > this.end) {
-      throw new AsepriteCodecError(`Truncated Aseprite data at byte ${this.offset}`);
+      throw codecError(
+        AsepriteIssueCode.Truncated,
+        `Truncated Aseprite data at byte ${this.offset}`,
+        {
+          offset: this.offset,
+        },
+      );
     }
   }
 
@@ -194,7 +200,11 @@ class Reader {
   string(maxBytes: number): string {
     const length = this.u16();
     if (length > maxBytes) {
-      throw new AsepriteCodecError(`Aseprite string exceeds ${maxBytes} bytes`);
+      throw codecError(
+        AsepriteIssueCode.ResourceLimit,
+        `Aseprite string exceeds ${maxBytes} bytes`,
+        { offset: this.offset },
+      );
     }
     const data = this.bytesCopy(length);
     return decodeUtf8(data);
@@ -202,7 +212,7 @@ class Reader {
 
   subreader(start: number, end: number): Reader {
     if (start < this.start || end < start || end > this.end) {
-      throw new AsepriteCodecError(`Invalid Aseprite subrange ${start}..${end}`);
+      throw codecError(AsepriteIssueCode.InvalidData, `Invalid Aseprite subrange ${start}..${end}`);
     }
     return new Reader(this.bytes, start, end);
   }
@@ -269,6 +279,22 @@ function issue(
   details: Partial<AsepriteIssue> = {},
 ): AsepriteIssue {
   return { code, message, fatal, ...details };
+}
+
+function codecError(
+  code: AsepriteIssueCode,
+  message: string,
+  issueDetails: Partial<AsepriteIssue> = {},
+  errorDetails?: Readonly<Record<string, unknown>>,
+): AsepriteCodecError {
+  return new AsepriteCodecError(message, [issue(code, message, true, issueDetails)], errorDetails);
+}
+
+function caughtIssueCode(error: unknown, fallback: AsepriteIssueCode): AsepriteIssueCode {
+  if (error instanceof AsepriteCodecError && error.issues.length > 0) {
+    return (error.issues.find((entry) => entry.fatal) ?? error.issues[0]).code;
+  }
+  return fallback;
 }
 
 function bytesOf(input: ArrayBuffer | Uint8Array): Uint8Array {
@@ -588,7 +614,7 @@ function parseLayerHeader(
   } catch (error) {
     issues.push(
       issue(
-        AsepriteIssueCode.InvalidChunk,
+        caughtIssueCode(error, AsepriteIssueCode.InvalidChunk),
         error instanceof Error ? error.message : "Invalid layer chunk",
         true,
         {
@@ -687,7 +713,13 @@ function parseCelHeader(
       return { layerIndex, type, width, height, issues };
     }
     if (type === CEL_LINK) {
-      if (r.remaining < 2) throw new AsepriteCodecError("Linked cel has no source frame");
+      if (r.remaining < 2)
+        throw codecError(AsepriteIssueCode.Truncated, "Linked cel has no source frame", {
+          offset: chunk.start,
+          frameIndex,
+          layerIndex,
+          chunkType: chunk.type,
+        });
       const linkedFrame = r.u16();
       if (linkedFrame >= frameIndex) {
         issues.push(
@@ -718,7 +750,7 @@ function parseCelHeader(
   } catch (error) {
     issues.push(
       issue(
-        AsepriteIssueCode.InvalidChunk,
+        caughtIssueCode(error, AsepriteIssueCode.InvalidChunk),
         error instanceof Error ? error.message : "Invalid cel chunk",
         true,
         {
@@ -875,11 +907,15 @@ function scan(
             info.tileCount *
             (4 + (header.depth === 32 ? 0 : header.depth / BITS_PER_BYTE));
           if (decodedBytes > limits.maxDecodedBytes)
-            throw new AsepriteCodecError("Tilesets exceed decoded memory limit");
+            throw codecError(
+              AsepriteIssueCode.ResourceLimit,
+              "Tilesets exceed decoded memory limit",
+              { offset: chunk.start, frameIndex, chunkType: chunk.type },
+            );
         } catch (error) {
           issues.push(
             issue(
-              AsepriteIssueCode.InvalidChunk,
+              caughtIssueCode(error, AsepriteIssueCode.InvalidChunk),
               error instanceof Error ? error.message : "Invalid tileset",
               true,
               { offset: chunk.start, frameIndex, chunkType: chunk.type },
@@ -916,7 +952,7 @@ function scan(
         } catch (error) {
           issues.push(
             issue(
-              AsepriteIssueCode.InvalidChunk,
+              caughtIssueCode(error, AsepriteIssueCode.InvalidChunk),
               error instanceof Error ? error.message : "Invalid metadata chunk",
               true,
               {
@@ -995,19 +1031,25 @@ export function readAsepriteChunkRanges(
   const limits = limitsFor(options.limits);
   const rejectInvalid = (issues: readonly AsepriteIssue[]) => {
     const fatal = issues.find((entry) => entry.fatal);
-    if (fatal) throw new AsepriteCodecError(fatal.message);
+    if (fatal) throw new AsepriteCodecError(fatal.message, issues);
   };
   const result = readHeader(bytes, limits);
   rejectInvalid(result.issues);
   const header = result.header;
   if (!header || header.fileSize !== bytes.length)
-    throw new AsepriteCodecError("Invalid Aseprite object boundaries");
+    throw codecError(AsepriteIssueCode.InvalidHeader, "Invalid Aseprite object boundaries", {
+      offset: 0,
+    });
   const ranges: AsepriteChunkRange[] = [];
   let offset = ASEPRITE_HEADER_BYTES;
   for (let frameIndex = 0; frameIndex < header.frames; frameIndex++) {
     const frameResult = parseFrameHeader(bytes, offset, header.fileEnd, limits, frameIndex);
     rejectInvalid(frameResult.issues);
-    if (!frameResult.frame) throw new AsepriteCodecError("Invalid Aseprite frame boundaries");
+    if (!frameResult.frame)
+      throw codecError(AsepriteIssueCode.InvalidFrame, "Invalid Aseprite frame boundaries", {
+        offset,
+        frameIndex,
+      });
     const frame = frameResult.frame;
     const chunks = readChunks(
       bytes,
@@ -1020,7 +1062,10 @@ export function readAsepriteChunkRanges(
     for (const chunk of chunks.chunks) ranges.push({ start: chunk.start, end: chunk.end });
     offset = frame.end;
   }
-  if (offset !== bytes.length) throw new AsepriteCodecError("Invalid Aseprite object boundaries");
+  if (offset !== bytes.length)
+    throw codecError(AsepriteIssueCode.InvalidData, "Invalid Aseprite object boundaries", {
+      offset,
+    });
   return ranges;
 }
 
@@ -1136,7 +1181,11 @@ function parsePalette(
   r.skip(8);
   const entryCount = size || previous?.entries.length || 0;
   if (entryCount > limits.maxStringBytes || (entryCount > 0 && (from > to || to >= entryCount)))
-    throw new AsepriteCodecError("Invalid palette range");
+    throw codecError(AsepriteIssueCode.InvalidChunk, "Invalid palette range", {
+      offset: chunk.start,
+      frameIndex,
+      chunkType: chunk.type,
+    });
   const entries: AsepritePalette["entries"] = Array.from({ length: entryCount }, (_, index) => {
     const prior = previous?.entries[index];
     return prior ? { ...prior } : { red: 0, green: 0, blue: 0, alpha: 0 };
@@ -1169,20 +1218,30 @@ function parseLegacyPalette(
   let skip = 0;
   const readColor = () => {
     const value = r.u8();
-    if (sixBit && value > 63) throw new AsepriteCodecError("6-bit legacy palette value exceeds 63");
+    if (sixBit && value > 63)
+      throw codecError(AsepriteIssueCode.InvalidChunk, "6-bit legacy palette value exceeds 63", {
+        offset: chunk.start,
+        frameIndex,
+        chunkType: chunk.type,
+      });
     return sixBit ? (value << 2) | (value >> 4) : value;
   };
   for (let packet = 0; packet < packets; packet += 1) {
     skip += r.u8();
     const count = r.u8() || 256;
     if (skip + count > entries.length)
-      throw new AsepriteCodecError("Legacy palette packet exceeds palette size", [], {
-        packetIndex: packet,
-        skip,
-        colorCount: count,
-        paletteSize: entries.length,
-        sixBit,
-      });
+      throw codecError(
+        AsepriteIssueCode.InvalidChunk,
+        "Legacy palette packet exceeds palette size",
+        { offset: chunk.start, frameIndex, chunkType: chunk.type },
+        {
+          packetIndex: packet,
+          skip,
+          colorCount: count,
+          paletteSize: entries.length,
+          sixBit,
+        },
+      );
     for (let index = skip; index < skip + count; index += 1) {
       entries[index] = {
         red: readColor(),
@@ -1231,27 +1290,34 @@ function parseColorProfile(chunk: ChunkInfo): AsepriteColorProfile {
   if (type === COLOR_PROFILE_ICC) {
     const length = r.u32();
     if (length > r.remaining)
-      throw new AsepriteCodecError("ICC profile exceeds color-profile chunk");
+      throw codecError(AsepriteIssueCode.Truncated, "ICC profile exceeds color-profile chunk", {
+        offset: chunk.start,
+        chunkType: chunk.type,
+      });
     return {
       type: "icc",
       data: r.bytesCopy(length),
       ...(gammaValue === undefined ? {} : { gamma: gammaValue }),
     };
   }
-  throw new AsepriteCodecError(`Unsupported color profile type ${type}`);
+  throw codecError(AsepriteIssueCode.InvalidChunk, `Unsupported color profile type ${type}`, {
+    offset: chunk.start,
+    chunkType: chunk.type,
+  });
 }
 
 const legacyEmptyTiles = new WeakMap<Uint32Array, Set<number>>();
 
 function readTileMasks(r: Reader): { id: number; x: number; y: number; d: number; shift: number } {
-  if (r.u16() !== 32) throw new AsepriteCodecError("Only 32-bit tile entries are supported");
+  if (r.u16() !== 32)
+    throw codecError(AsepriteIssueCode.UnsupportedCel, "Only 32-bit tile entries are supported");
   const id = r.u32(),
     x = r.u32(),
     y = r.u32(),
     d = r.u32();
   r.skip(10);
   if (!id || id & x || id & y || id & d || x & y || x & d || y & d)
-    throw new AsepriteCodecError("Invalid overlapping tile masks");
+    throw codecError(AsepriteIssueCode.InvalidData, "Invalid overlapping tile masks");
   let shift = 0;
   while (!((id >>> shift) & 1)) shift++;
   const normalized = id >>> shift;
@@ -1260,7 +1326,7 @@ function readTileMasks(r: Reader): { id: number; x: number; y: number; d: number
     ((normalized + 1) & normalized) !== 0 ||
     [x, y, d].some((v) => v !== 0 && (v & (v - 1)) !== 0)
   )
-    throw new AsepriteCodecError("Invalid tile masks");
+    throw codecError(AsepriteIssueCode.InvalidData, "Invalid tile masks");
   return { id, x, y, d, shift };
 }
 
@@ -1274,7 +1340,11 @@ function tilesetHeader(chunk: ChunkInfo, limits: AsepriteResourceLimits, depth: 
     baseIndex = r.i16();
   r.skip(14);
   const name = r.string(limits.maxStringBytes);
-  if (!(flags & 3)) throw new AsepriteCodecError("Tileset has no external or embedded data");
+  if (!(flags & 3))
+    throw codecError(AsepriteIssueCode.InvalidChunk, "Tileset has no external or embedded data", {
+      offset: chunk.start,
+      chunkType: chunk.type,
+    });
   const pixels = tileWidth * tileHeight * tileCount;
   if (
     tileWidth < 1 ||
@@ -1285,11 +1355,17 @@ function tilesetHeader(chunk: ChunkInfo, limits: AsepriteResourceLimits, depth: 
     pixels > limits.maxCelPixels ||
     pixels * (4 + (depth === 32 ? 0 : depth / BITS_PER_BYTE)) > limits.maxDecodedBytes
   )
-    throw new AsepriteCodecError("Tileset exceeds resource limits");
+    throw codecError(AsepriteIssueCode.ResourceLimit, "Tileset exceeds resource limits", {
+      offset: chunk.start,
+      chunkType: chunk.type,
+    });
   const external = flags & 1 ? { fileId: r.u32(), tilesetId: r.u32(), fileName: "" } : undefined;
   const size = flags & 2 && tileCount ? r.u32() : 0;
   if (size > r.remaining || (flags & 2 && tileCount && size < 6))
-    throw new AsepriteCodecError("Truncated embedded tileset");
+    throw codecError(AsepriteIssueCode.Truncated, "Truncated embedded tileset", {
+      offset: chunk.start,
+      chunkType: chunk.type,
+    });
   return {
     r,
     id,
@@ -1315,7 +1391,10 @@ function parseTileset(
     expected = ts.tileWidth * ts.tileHeight * ts.tileCount * (depth / BITS_PER_BYTE);
   const finish = (data: Uint8Array): AsepriteTileset => {
     if (data.byteLength !== expected)
-      throw new AsepriteCodecError("Incorrect inflated tileset size");
+      throw codecError(AsepriteIssueCode.InvalidData, "Incorrect inflated tileset size", {
+        offset: chunk.start,
+        chunkType: chunk.type,
+      });
     return {
       ...ts,
       pixels:
@@ -1352,7 +1431,7 @@ function finishTilemaps(
     legacy = new Map<number, number>();
   let bytes = 0;
   for (const ts of tilesets) {
-    if (ids.has(ts.id)) throw new AsepriteCodecError("Duplicate tileset ID");
+    if (ids.has(ts.id)) throw codecError(AsepriteIssueCode.InvalidData, "Duplicate tileset ID");
     ids.set(ts.id, ts);
     if (header.depth === 8 && !(ts.flags & 2)) ts.asepritePixels!.fill(header.transparentIndex);
     if (header.depth !== 32)
@@ -1399,7 +1478,9 @@ function finishTilemaps(
   }
   for (const layer of layers)
     if (layer.type === AsepriteLayerType.Tilemap && !ids.has(layer.tilesetIndex!))
-      throw new AsepriteCodecError("Tilemap layer references missing tileset");
+      throw codecError(AsepriteIssueCode.InvalidData, "Tilemap layer references missing tileset", {
+        layerIndex: layer.index,
+      });
   const visited = new Set<Uint32Array>();
   const images = new Set<Uint8Array>();
   for (const frame of frames)
@@ -1413,7 +1494,11 @@ function finishTilemaps(
         continue;
       }
       const ts = ids.get(layers[cel.layerIndex].tilesetIndex!);
-      if (!ts) throw new AsepriteCodecError("Tilemap cel references missing tileset");
+      if (!ts)
+        throw codecError(AsepriteIssueCode.InvalidData, "Tilemap cel references missing tileset", {
+          frameIndex: frame.index,
+          layerIndex: cel.layerIndex,
+        });
       const tiles = cel.tilemap.tiles;
       if (visited.has(tiles)) continue;
       visited.add(tiles);
@@ -1426,12 +1511,15 @@ function finishTilemaps(
             ? 0
             : ((value & 0xe0000000) | ((value & 0x1fffffff) + delta)) >>> 0;
         if ((value & 0x1fffffff) >= ts.tileCount && (value & 0x1fffffff) !== 0)
-          throw new AsepriteCodecError("Tile index outside referenced tileset");
+          throw codecError(AsepriteIssueCode.InvalidData, "Tile index outside referenced tileset", {
+            frameIndex: frame.index,
+            layerIndex: cel.layerIndex,
+          });
         tiles[i] = value;
       }
     }
   if (bytes > limits.maxDecodedBytes)
-    throw new AsepriteCodecError("Tilemap data exceeds decoded memory limit");
+    throw codecError(AsepriteIssueCode.ResourceLimit, "Tilemap data exceeds decoded memory limit");
 }
 
 function resolveTilesetExternalFiles(
@@ -1443,7 +1531,10 @@ function resolveTilesetExternalFiles(
     if (ts.external) {
       const file = byId.get(ts.external.fileId);
       if (!file || file.type !== 1)
-        throw new AsepriteCodecError(`Tileset ${ts.id} references missing external file`);
+        throw codecError(
+          AsepriteIssueCode.InvalidData,
+          `Tileset ${ts.id} references missing external file`,
+        );
       ts.external.fileName = file.fileName;
     }
 }
@@ -1467,7 +1558,13 @@ function parseCel(
   const zIndex = r.i16();
   r.skip(5);
   const layer = layers[layerIndex];
-  if (!layer) throw new AsepriteCodecError(`Cel references missing layer ${layerIndex}`);
+  if (!layer)
+    throw codecError(AsepriteIssueCode.InvalidData, `Cel references missing layer ${layerIndex}`, {
+      offset: chunk.start,
+      frameIndex,
+      layerIndex,
+      chunkType: chunk.type,
+    });
   if (rawType === CEL_LINK) {
     const linkedFrame = r.u16();
     return {
@@ -1484,13 +1581,23 @@ function parseCel(
     };
   }
   if (rawType !== CEL_RAW && rawType !== CEL_COMPRESSED && rawType !== CEL_COMPRESSED_TILEMAP) {
-    throw new AsepriteCodecError(`Unsupported cel type ${rawType}`);
+    throw codecError(AsepriteIssueCode.UnsupportedCel, `Unsupported cel type ${rawType}`, {
+      offset: chunk.start,
+      frameIndex,
+      layerIndex,
+      chunkType: chunk.type,
+    });
   }
   const width = r.u16();
   const height = r.u16();
   const masks = rawType === CEL_COMPRESSED_TILEMAP ? readTileMasks(r) : undefined;
   if ((layer.type === AsepriteLayerType.Tilemap) !== !!masks)
-    throw new AsepriteCodecError("Cel type does not match layer type");
+    throw codecError(AsepriteIssueCode.InvalidData, "Cel type does not match layer type", {
+      offset: chunk.start,
+      frameIndex,
+      layerIndex,
+      chunkType: chunk.type,
+    });
   const expected = width * height * (masks ? 4 : depth / BITS_PER_BYTE);
   if (
     width < 1 ||
@@ -1500,12 +1607,22 @@ function parseCel(
     width * height > limits.maxCelPixels ||
     expected > limits.maxDecodedBytes
   ) {
-    throw new AsepriteCodecError(`Cel dimensions exceed resource limits: ${width}x${height}`);
+    throw codecError(
+      AsepriteIssueCode.ResourceLimit,
+      `Cel dimensions exceed resource limits: ${width}x${height}`,
+      { offset: chunk.start, frameIndex, layerIndex, chunkType: chunk.type },
+    );
   }
   let pixels: Uint8Array | PromiseLike<Uint8Array>;
   let compressedInput: Uint8Array | undefined;
   if (rawType === CEL_RAW) {
-    if (r.remaining < expected) throw new AsepriteCodecError("Raw cel is truncated");
+    if (r.remaining < expected)
+      throw codecError(AsepriteIssueCode.Truncated, "Raw cel is truncated", {
+        offset: r.offset,
+        frameIndex,
+        layerIndex,
+        chunkType: chunk.type,
+      });
     pixels = r.bytesCopy(expected);
   } else {
     compressedInput = r.bytesCopy(r.remaining);
@@ -1516,8 +1633,10 @@ function parseCel(
     if (!(decoded instanceof Uint8Array))
       decoded = new Uint8Array(decoded as unknown as ArrayBuffer);
     if (decoded.byteLength !== expected)
-      throw new AsepriteCodecError(
+      throw codecError(
+        AsepriteIssueCode.InvalidData,
         `Inflated cel is ${decoded.byteLength} bytes; expected ${expected}`,
+        { offset: chunk.start, frameIndex, layerIndex, chunkType: chunk.type },
       );
     if (masks) {
       const tiles = new Uint32Array(width * height),
@@ -1610,13 +1729,21 @@ function parseExternalFiles(
     result: { id: number; type: number; fileName: string }[] = [];
   r.skip(8);
   if (count > limits.maxCels)
-    throw new AsepriteCodecError(`External-file count ${count} exceeds limits`);
+    throw codecError(
+      AsepriteIssueCode.ResourceLimit,
+      `External-file count ${count} exceeds limits`,
+      { offset: chunk.start, chunkType: chunk.type },
+    );
   for (let i = 0; i < count; i++) {
     const id = r.u32(),
       type = r.u8();
     r.skip(7);
     const fileName = r.string(limits.maxStringBytes);
-    if (type > 3) throw new AsepriteCodecError(`Unknown external-file type ${type}`);
+    if (type > 3)
+      throw codecError(AsepriteIssueCode.InvalidChunk, `Unknown external-file type ${type}`, {
+        offset: chunk.start,
+        chunkType: chunk.type,
+      });
     result.push({ id, type, fileName });
   }
   return result;
@@ -1641,7 +1768,7 @@ function inspectExternalFiles(
   } catch (error) {
     issues.push(
       issue(
-        AsepriteIssueCode.InvalidChunk,
+        caughtIssueCode(error, AsepriteIssueCode.InvalidChunk),
         error instanceof Error ? error.message : "Invalid external-file chunk",
         true,
         { offset: chunk.start, frameIndex, chunkType: chunk.type },
@@ -1659,7 +1786,11 @@ function setLinkedDimensions(frames: AsepriteFrame[]): void {
         (candidate) => candidate.layerIndex === cel.layerIndex,
       );
       if (!source || cel.linkedFrame >= frame.index)
-        throw new AsepriteCodecError("Linked cel references missing or non-earlier source");
+        throw codecError(
+          AsepriteIssueCode.InvalidData,
+          "Linked cel references missing or non-earlier source",
+          { frameIndex: frame.index, layerIndex: cel.layerIndex },
+        );
       if (source) {
         cel.width = source.width;
         cel.height = source.height;
@@ -1687,7 +1818,11 @@ function expandAsepriteFrames(
   for (const frame of frames)
     for (const cel of frame.cels) {
       if (cel.tilemap) continue;
-      if (!cel.asepritePixels) throw new AsepriteCodecError("Missing Aseprite cel sample bytes");
+      if (!cel.asepritePixels)
+        throw codecError(AsepriteIssueCode.InvalidData, "Missing Aseprite cel sample bytes", {
+          frameIndex: frame.index,
+          layerIndex: cel.layerIndex,
+        });
       let palettes = images.get(cel.asepritePixels);
       if (!palettes) {
         palettes = new Map();
@@ -1700,7 +1835,11 @@ function expandAsepriteFrames(
         bytes += cel.width * cel.height * 4;
         expandedBytes += cel.width * cel.height * 4;
         if (bytes > limits.maxDecodedBytes || expandedBytes > limits.maxExpandedBytes)
-          throw new AsepriteCodecError("Aseprite image projections exceed decoded memory limit");
+          throw codecError(
+            AsepriteIssueCode.ResourceLimit,
+            "Aseprite image projections exceed decoded memory limit",
+            { frameIndex: frame.index, layerIndex: cel.layerIndex },
+          );
         const expanded = expandAsepriteSamples(
           {
             depth: header.depth as 8 | 16,
@@ -1834,7 +1973,12 @@ async function decodeInternal(
             const ts = lastTarget.value as AsepriteTileset;
             if (tileUserIndex < 0) ts.userData = data;
             else if (tileUserIndex < ts.tileCount) (ts.tileUserData ??= [])[tileUserIndex] = data;
-            else throw new AsepriteCodecError("Too many tile user data chunks");
+            else
+              throw codecError(AsepriteIssueCode.InvalidChunk, "Too many tile user data chunks", {
+                offset: chunk.start,
+                frameIndex,
+                chunkType: chunk.type,
+              });
             tileUserIndex++;
           } else if (lastTarget?.kind === "layer" || lastTarget?.kind === "cel") {
             (lastTarget.value as AsepriteLayer | AsepriteCel).userData = data;
@@ -2054,7 +2198,12 @@ export function decodeAsepriteSync(
           const ts = lastTarget.value as AsepriteTileset;
           if (tileUserIndex < 0) ts.userData = data;
           else if (tileUserIndex < ts.tileCount) (ts.tileUserData ??= [])[tileUserIndex] = data;
-          else throw new AsepriteCodecError("Too many tile user data chunks");
+          else
+            throw codecError(AsepriteIssueCode.InvalidChunk, "Too many tile user data chunks", {
+              offset: chunk.start,
+              frameIndex,
+              chunkType: chunk.type,
+            });
           tileUserIndex++;
         } else if (lastTarget?.kind === "layer" || lastTarget?.kind === "cel") {
           (lastTarget.value as AsepriteLayer | AsepriteCel).userData = data;

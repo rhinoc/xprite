@@ -28,8 +28,10 @@ export function telemetryException(
   documentNames: readonly string[],
 ): TelemetryException {
   const asepriteIssueCode = telemetryAsepriteIssueCode(record);
+  const hasCodecIssues =
+    Array.isArray(record.details?.codecIssues) && record.details.codecIssues.length > 0;
   const asepriteMessage =
-    record.name === ASEPRITE_CODEC_ERROR_NAME && Array.isArray(record.details?.codecIssues)
+    record.name === ASEPRITE_CODEC_ERROR_NAME && hasCodecIssues
       ? `Aseprite file rejected (${asepriteIssueCode ?? "unknown"})`
       : undefined;
   const cause = asepriteMessage ? undefined : record.details?.causeMessage;
