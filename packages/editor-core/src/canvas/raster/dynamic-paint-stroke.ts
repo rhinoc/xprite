@@ -2,8 +2,7 @@ import { UINT8_MAX } from "$/base/numeric-constants";
 import type { Brush, PixelBuffer, Point, RasterResult, Rgba } from "$/base/primitives";
 import { PixelPerfectPath, PixelPerfectTracePolicy } from "$/canvas/raster/pixel-perfect";
 import {
-  restorePixelPerfectArea,
-  savePixelPerfectArea,
+  PixelPerfectSavedAreas,
   type PixelPerfectReplicaMapper,
 } from "$/canvas/raster/pixel-perfect-stroke";
 import { shadePixel } from "$/canvas/raster/shading";
@@ -67,7 +66,7 @@ export function dynamicGradientColor(a: Rgba, b: Rgba, value: number): Rgba {
 export class DynamicPaintStroke {
   private previous: DynamicBrushSample | undefined;
   private perfectPath = new PixelPerfectPath();
-  private savedPerfect = new Map<number, ReturnType<typeof savePixelPerfectArea>>();
+  private savedPerfect = new PixelPerfectSavedAreas();
   private readonly original: Map<string, Rgba>;
   private colors:
     | {
@@ -221,20 +220,25 @@ export class DynamicPaintStroke {
             options: { ...options, brush: sample.brush },
           },
         ];
+        // Capture every replica's pre-visit pixels before any replica paints so
+        // overlapping symmetry branches preserve their pre-stamp source.
+        if (operation.kind === "paint") {
+          for (const replica of replicas) {
+            const replicaOptions = { ...replica.options, brush: sample.brush, coverage: undefined };
+            this.savedPerfect.captureBeforePaint(replica.key, image, replica.point, replicaOptions);
+          }
+        }
         // Generate the pixel-center path once, then apply
         // each operation to all symmetry copies before advancing.
         for (const replica of replicas) {
           const replicaOptions = { ...replica.options, brush: sample.brush, coverage: undefined };
           if (operation.kind === "save")
-            this.savedPerfect.set(
-              replica.key,
-              savePixelPerfectArea(image, replica.point, replicaOptions),
-            );
+            this.savedPerfect.save(replica.key, image, replica.point, replicaOptions);
           else if (operation.kind === "restore") {
-            const changed = restorePixelPerfectArea(
+            const changed = this.savedPerfect.restore(
+              replica.key,
               image,
               replica.point,
-              this.savedPerfect.get(replica.key) ?? null,
               replicaOptions,
             );
             if (changed)
