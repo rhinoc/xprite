@@ -98,22 +98,20 @@ export function publicUiScope(content: string, language = "en"): string {
   return publicStaticPage(renderPublicUi("page", { content, language }));
 }
 
-/** Resolve templates before the browser paints or React hydrates any island. */
+/** Resolve appearance and active windows before the browser paints or React hydrates any island. */
 function initializePublicPage() {
   const DARK_APPEARANCE = "dark";
   const LIGHT_APPEARANCE = "light";
-  const THEME_TEMPLATE_SELECTOR = "template[data-public-ui-dark]";
+  const THEME_SCOPE_SELECTOR = "[data-ui-theme][data-ui-appearance]";
   const WORKSPACE_SELECTOR = "[data-ui-desktop-workspace],[data-public-desktop]";
   const WINDOW_SELECTOR = "[data-ui-desktop-window]";
   const PRIMARY_PRIORITY = "primary";
   const root = document.documentElement;
-  const dark = root.dataset.toolAppearance === DARK_APPEARANCE;
-  root.dataset.uiAppearance = dark ? DARK_APPEARANCE : LIGHT_APPEARANCE;
-  const template = document.querySelector<HTMLTemplateElement>(THEME_TEMPLATE_SELECTOR);
-  if (template) {
-    if (dark) template.previousElementSibling!.replaceWith(template.content);
-    template.remove();
-  }
+  const appearance =
+    root.dataset.toolAppearance === DARK_APPEARANCE ? DARK_APPEARANCE : LIGHT_APPEARANCE;
+  root.dataset.uiAppearance = appearance;
+  for (const scope of document.querySelectorAll<HTMLElement>(THEME_SCOPE_SELECTOR))
+    scope.dataset.uiAppearance = appearance;
   for (const workspace of document.querySelectorAll(WORKSPACE_SELECTOR)) {
     const windows = Array.from(workspace.querySelectorAll<HTMLElement>(WINDOW_SELECTOR)).filter(
       (node) => node.closest(WORKSPACE_SELECTOR) === workspace,
