@@ -1,6 +1,6 @@
 # Exportar imágenes y animaciones
 
-Exporta imágenes PNG y hojas de sprites, o animaciones GIF, APNG y WebP. Importa imágenes o animaciones existentes para seguir editándolas.
+Exporta imágenes PNG, hojas de sprites con JSON y animaciones GIF, APNG o WebP gratis en tu navegador con [Xprite](/), sin instalar ni crear cuenta. También puedes importar imágenes, animaciones o proyectos `.aseprite` para seguir editándolos.
 
 ## Por dónde empezar
 
@@ -10,7 +10,7 @@ Exporta imágenes PNG y hojas de sprites, o animaciones GIF, APNG y WebP. Import
 
 ## Uso y guardado
 
-PNG sirve para cuadros sueltos, mientras que GIF, APNG y WebP admiten animación. Las exportaciones de imagen y animación no conservan las capas ni las etiquetas; guarda un proyecto `.aseprite` para editarlo más adelante.
+PNG sirve para cuadros sueltos, mientras que GIF, APNG y WebP admiten animación. Las exportaciones de imagen y animación no conservan las capas ni las etiquetas; guarda un proyecto `.aseprite` en [Xprite](/) para editarlo más adelante, o consulta cómo [editar proyectos de Aseprite](/features/aseprite-projects/) y [crear animación cuadro a cuadro](/features/frame-animation/).
 
 ## Sigue trabajando
 

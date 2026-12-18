@@ -10,11 +10,11 @@ export const KOREAN_COLLECTIONS = {
 
 export const KOREAN_ARTICLES = {
   "aseprite-online": {
-    title: "에이스프라이트 온라인 편집: 브라우저 도구 4종 비교 | Xprite",
+    title: "에이스프라이트 온라인 무료: 무설치 .aseprite 편집 | Xprite",
     description:
-      "Aseprite에는 웹 버전이 없습니다. Xprite, Novaboard, Manabit, Pixelorama를 가져오기 범위, .aseprite 저장, 로그인 필요 여부, 오프라인 사용으로 비교합니다.",
+      "공식 에이스프라이트(Aseprite) 웹 버전은 없습니다. Xprite로 설치·가입 없이 브라우저에서 .aseprite를 무료 편집·저장하거나 도구 3종을 비교해 보세요.",
     summary:
-      "Xprite와 Pixelorama는 변경 사항을 .aseprite로 다시 저장할 수 있고, Novaboard와 Manabit은 브라우저에서 새 애니메이션을 그리기에 알맞습니다.",
+      "Xprite는 설치·가입 없이 브라우저에서 .aseprite를 무료로 편집하고 다시 저장합니다. Pixelorama, Novaboard, Manabit도 함께 비교합니다.",
     topic: "브라우저 편집",
   },
   "aseprite-on-ipad": {

@@ -101,13 +101,14 @@ export const FEATURE_DETAILS = [
     searchTitle: {
       en: "Edit Aseprite Files Online: Open and Save .aseprite | Xprite",
       "zh-CN": "在线编辑 Aseprite 文件：打开并保存 .aseprite | Xprite",
-      ja: "Aseprite ファイルをオンライン編集：開いて保存 | Xprite",
+      ja: "Aseprite をブラウザで無料編集：.aseprite 保存 | Xprite",
       ko: "에이스프라이트(Aseprite) 파일 온라인 무료 편집 | Xprite",
       ru: "Aseprite онлайн: открыть и сохранить .aseprite | Xprite",
       "pt-BR": "Edite arquivos do Aseprite online: abrir e salvar | Xprite",
       es: "Edita archivos de Aseprite online: abrir y guardar | Xprite",
     },
     searchDescription: {
+      ja: "インストール・登録不要、ブラウザで .ase・.aseprite を無料編集。レイヤー・フレーム・タグを保ったまま .aseprite 保存、PNG・GIF 書き出しにも対応。",
       ko: "설치·가입 없이 브라우저에서 .ase·.aseprite 파일을 무료로 열고 편집하세요. 레이어·프레임·태그를 유지해 저장하고 PNG·GIF로 내보낼 수 있습니다.",
     },
   },
@@ -129,7 +130,10 @@ export const FEATURE_DETAILS = [
       ko: "픽셀 아트를 PNG, GIF, 스프라이트 시트로 내보내기 | Xprite",
       ru: "Экспорт пиксель-арта в PNG, GIF и спрайт-листы | Xprite",
       "pt-BR": "Exporte pixel art em PNG, GIF e sprite sheets | Xprite",
-      es: "Exporta pixel art a PNG, GIF y hojas de sprites | Xprite",
+      es: "Exporta pixel art gratis a PNG, GIF y sprite sheet | Xprite",
+    },
+    searchDescription: {
+      es: "Exporta pixel art y .aseprite gratis en tu navegador, sin instalar ni cuenta: PNG, GIF, APNG, WebP y hojas de sprites con JSON para juegos.",
     },
   },
   {

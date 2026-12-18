@@ -10,11 +10,11 @@ export const RUSSIAN_COLLECTIONS = {
 
 export const RUSSIAN_ARTICLES = {
   "aseprite-online": {
-    title: "Aseprite онлайн: 4 браузерных редактора .aseprite | Xprite",
+    title: "Aseprite онлайн бесплатно: .aseprite без установки | Xprite",
     description:
-      "У Aseprite нет веб-версии. Сравниваем Xprite, Novaboard, Manabit и Pixelorama для работы с .aseprite онлайн: импорт, сохранение, вход в аккаунт и работа офлайн.",
+      "Официального Aseprite онлайн нет: открывайте и сохраняйте .aseprite бесплатно в браузере с Xprite без установки и аккаунта — или сравните 3 аналога.",
     summary:
-      "Xprite и Pixelorama сохраняют изменения обратно в .aseprite; Novaboard и Manabit подходят для новых анимаций в браузере.",
+      "Xprite бесплатно открывает и сохраняет .aseprite в браузере без установки и аккаунта; также сравниваем Pixelorama, Novaboard и Manabit.",
     topic: "Редактирование в браузере",
   },
   "aseprite-on-ipad": {
