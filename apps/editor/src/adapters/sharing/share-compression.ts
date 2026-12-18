@@ -1,9 +1,15 @@
 import { deflateSync, Inflate } from "fflate";
 
+import type { ShareCompressionOptions } from "@xprite/editor-core/import-export";
+
 const ZSTD_MAGIC = 0xfd2fb528;
+const ZSTD_SCREEN_LEVEL = 6;
 const ZSTD_LEVEL = 19;
-const ZSTD_FINAL_LEVELS = [20, 22] as const;
+const ZSTD_HIGH_LEVEL = 20;
+const ZSTD_MAX_LEVEL = 22;
+const MAX_HIGH_COMPRESSION_BYTES = 2 * 1024 * 1024;
 const MAX_FINAL_COMPRESSION_BYTES = 1024 * 1024;
+const DEFLATE_SCREEN_LEVEL = 6;
 const DEFLATE_LEVEL = 9;
 const INFLATE_INPUT_CHUNK_BYTES = 128;
 const CONTENT_SIZE_LENGTHS = [0, 2, 4, 8];
@@ -29,18 +35,26 @@ function zstd() {
   return zstdModule;
 }
 
-export async function smallestShareCompression(input: Uint8Array): Promise<Uint8Array> {
+function wrapCompressed(method: ShareCompression, payload: Uint8Array): Uint8Array {
+  const result = new Uint8Array(payload.length + 1);
+  result[0] = method;
+  result.set(payload, 1);
+  return result;
+}
+
+export async function smallestShareCompression(
+  input: Uint8Array,
+  options?: ShareCompressionOptions,
+): Promise<Uint8Array> {
+  if (options?.precompressed) return wrapCompressed(ShareCompression.Stored, input);
   let method = ShareCompression.Stored;
   let bytes = input;
-  const deflated = deflateSync(input, { level: DEFLATE_LEVEL });
-  if (deflated.length < bytes.length) {
-    method = ShareCompression.Deflate;
-    bytes = deflated;
-  }
-  // Encoding remains usable when the optional WASM runtime cannot initialize.
-  // A Zstd link always requires its decoder, so decoding never silently falls back.
+  let usedZstd = false;
+  // Screen candidates quickly with Zstd when WebAssembly is available; top
+  // finalists are refined at maximum levels once candidate ranking is complete.
   try {
-    const compressed = (await zstd()).compress(input, ZSTD_LEVEL);
+    const compressed = (await zstd()).compress(input, ZSTD_SCREEN_LEVEL);
+    usedZstd = true;
     if (compressed.length < bytes.length) {
       method = ShareCompression.Zstd;
       bytes = compressed;
@@ -48,27 +62,34 @@ export async function smallestShareCompression(input: Uint8Array): Promise<Uint8
   } catch {
     // DEFLATE is implemented in JavaScript and does not require WebAssembly.
   }
-  const result = new Uint8Array(bytes.length + 1);
-  result[0] = method;
-  result.set(bytes, 1);
-  return result;
+  if (!usedZstd) {
+    const deflated = deflateSync(input, { level: DEFLATE_SCREEN_LEVEL });
+    if (deflated.length < bytes.length) {
+      method = ShareCompression.Deflate;
+      bytes = deflated;
+    }
+  }
+  return wrapCompressed(method, bytes);
 }
 
-/** Spend the higher compression cost once, on the winning representation.
- * Small inputs keep the WASM working set bounded; larger projects retain level 19. */
+/** Spend the higher compression cost only on the top screened finalists. */
 export async function refineShareCompression(
   input: Uint8Array,
   best: Uint8Array,
 ): Promise<Uint8Array> {
-  if (input.length > MAX_FINAL_COMPRESSION_BYTES) return best;
+  const deflated = deflateSync(input, { level: DEFLATE_LEVEL });
+  if (deflated.length + 1 < best.length) {
+    best = wrapCompressed(ShareCompression.Deflate, deflated);
+  }
   try {
     const module = await zstd();
-    for (const level of ZSTD_FINAL_LEVELS) {
+    const levels = [ZSTD_LEVEL];
+    if (input.length <= MAX_HIGH_COMPRESSION_BYTES) levels.push(ZSTD_HIGH_LEVEL);
+    if (input.length <= MAX_FINAL_COMPRESSION_BYTES) levels.push(ZSTD_MAX_LEVEL);
+    for (const level of levels) {
       const bytes = module.compress(input, level);
       if (bytes.length + 1 >= best.length) continue;
-      best = new Uint8Array(bytes.length + 1);
-      best[0] = ShareCompression.Zstd;
-      best.set(bytes, 1);
+      best = wrapCompressed(ShareCompression.Zstd, bytes);
     }
   } catch {
     // The ordinary JavaScript result remains usable without WASM.

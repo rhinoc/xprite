@@ -27,5 +27,6 @@ export {
   decodeSharedProject,
   type ShareLinkLimits,
   type ShareCompressionCodec,
+  type ShareCompressionOptions,
   type ShareLinkResult,
 } from "$/import-export/sharing/share-link";

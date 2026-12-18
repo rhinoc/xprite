@@ -219,7 +219,7 @@ A recuperação automática usa o mesmo caminho de armazenamento do salvamento n
 - Empacotamento, compactação e decodificação rodam em um Worker. O Zstd roda como WebAssembly: os dados são compactados primeiro no nível 19, e resultados abaixo de 1 MiB são compactados de novo em um nível mais alto. Se o WebAssembly não carregar, só o DEFLATE é usado, e o link continua abrindo.
 - O modo alfanumérico do QR code usa só 5,5 bits por caractere, o que é mais compacto que o modo byte, então os QR codes usam uma codificação Base43 feita só com caracteres desse modo.
 - Quando um link é aberto, o editor lê os dados depois de `#share=`, remove-os da barra de endereço na hora com `history.replaceState` e os entrega a um Worker para decodificar.
-- Links com mais de 1.800 caracteres vêm com um aviso de que alguns apps de mensagem podem cortá-los. Links com mais de 8.192 caracteres não são criados.
+- Links com mais de 1.800 caracteres vêm com um aviso de que alguns apps de mensagem podem cortá-los. Links com mais de 65.536 caracteres não são criados.
 
 O link contém o projeto editável completo. Qualquer pessoa com o link completo pode abri-lo; os links não expiram e não podem ser revogados. Se você enviar um link ou QR code por um app de mensagens, esse app também recebe os dados da arte.
 

@@ -1,6 +1,9 @@
 import type { PixelBuffer } from "$/base";
 import { qrCodePixels } from "$/import-export/qr-code";
-import { restoreSharedAseprite } from "$/import-export/sharing/aseprite-packing";
+import {
+  isPrecompressedShareCandidate,
+  restoreSharedAseprite,
+} from "$/import-export/sharing/aseprite-packing";
 import {
   ShareTextEncoding,
   decodeShareText,
@@ -13,19 +16,26 @@ import {
 
 export const SHARE_FRAGMENT_PREFIX = "#share=";
 const QR_SCALE = 4;
+const MAX_QR_PAYLOAD_BYTES = 2_953;
 const BASE64_BYTES_PER_GROUP = 3;
 const BASE64_CHARACTERS_PER_GROUP = 4;
 const PACKED_SIZE_FACTOR = 2;
+const MAX_REFINE_FINALISTS = 2;
+const REFINE_WORTHY_RATIO = 3;
 
 export interface ShareLinkLimits {
   maxUrlCharacters: number;
   maxProjectBytes: number;
 }
 
+export interface ShareCompressionOptions {
+  precompressed?: boolean;
+}
+
 /** Compression runtimes may use native or WASM implementations. The reversible
  * payload, winner selection, URL format and QR choice are platform independent. */
 export interface ShareCompressionCodec {
-  compress(input: Uint8Array): Promise<Uint8Array>;
+  compress(input: Uint8Array, options?: ShareCompressionOptions): Promise<Uint8Array>;
   refine(input: Uint8Array, best: Uint8Array): Promise<Uint8Array>;
   decompress(input: Uint8Array, maxBytes: number): Promise<Uint8Array>;
 }
@@ -36,6 +46,11 @@ export interface ShareLinkResult {
   frameCount: number;
   layerCount: number;
   qr: PixelBuffer | null;
+}
+
+interface ScreenedCandidate {
+  candidate: Uint8Array;
+  screenedBytes: number;
 }
 
 export async function encodeSharedProject(
@@ -49,16 +64,25 @@ export async function encodeSharedProject(
     limits.maxProjectBytes,
   );
   let smallest: Uint8Array | undefined;
-  let winning: Uint8Array | undefined;
+  const finalists: ScreenedCandidate[] = [];
   for (const candidate of candidates) {
-    const compressed = await compression.compress(candidate);
+    const precompressed = isPrecompressedShareCandidate(candidate);
+    const compressed = await compression.compress(candidate, { precompressed });
     if (!smallest || compressed.length < smallest.length) {
       smallest = compressed;
-      winning = candidate;
+    }
+    if (!precompressed) {
+      finalists.push({ candidate, screenedBytes: compressed.length });
+      finalists.sort((a, b) => a.screenedBytes - b.screenedBytes);
+      if (finalists.length > MAX_REFINE_FINALISTS) finalists.pop();
     }
   }
-  if (!smallest || !winning) throw new Error("Unable to share this project.");
-  const bytes = await compression.refine(winning, smallest);
+  if (!smallest) throw new Error("Unable to share this project.");
+  let bytes = smallest;
+  for (const finalist of finalists) {
+    if (finalist.screenedBytes > bytes.length * REFINE_WORTHY_RATIO) break;
+    bytes = await compression.refine(finalist.candidate, bytes);
+  }
   const prefix = baseUrl + SHARE_FRAGMENT_PREFIX;
   const urlCharacters =
     prefix.length +
@@ -70,17 +94,19 @@ export async function encodeSharedProject(
   const url =
     prefix + ShareTextEncoding.Base64Url + encodeShareText(bytes, ShareTextEncoding.Base64Url);
   let qr: PixelBuffer | null = null;
-  for (const encoding of Object.values(ShareTextEncoding)) {
-    const link =
-      encoding === ShareTextEncoding.Base64Url
-        ? url
-        : prefix + encoding + encodeShareText(bytes, encoding);
-    if (link.length > limits.maxUrlCharacters) continue;
-    try {
-      const candidate = qrCodePixels(link, QR_SCALE);
-      if (!qr || candidate.width < qr.width) qr = candidate;
-    } catch {
-      // QR capacity is independent of whether this URL can still be copied.
+  if (bytes.length <= MAX_QR_PAYLOAD_BYTES) {
+    for (const encoding of Object.values(ShareTextEncoding)) {
+      const link =
+        encoding === ShareTextEncoding.Base64Url
+          ? url
+          : prefix + encoding + encodeShareText(bytes, encoding);
+      if (link.length > limits.maxUrlCharacters) continue;
+      try {
+        const candidate = qrCodePixels(link, QR_SCALE);
+        if (!qr || candidate.width < qr.width) qr = candidate;
+      } catch {
+        // QR capacity is independent of whether this URL can still be copied.
+      }
     }
   }
   return { url, urlCharacters, ...counts, qr };

@@ -158,7 +158,7 @@ En **Archivo → Exportar…**, elige **Formato de exportación → Juegos y man
 Elige **Archivo → Compartir...** y luego **Copiar enlace** para enviar el enlace, o **Guardar código QR**. La otra persona abre el enlace o escanea el código para ver tu sprite. El sprite se comprime en la parte del enlace que va después de `#share=`. El enlace se crea en tu dispositivo y no se sube nada a ningún servidor.
 
 - Cualquiera con el enlace completo puede abrir el sprite. Los enlaces no caducan ni se pueden revocar.
-- Los enlaces de más de 1800 caracteres muestran un aviso de que algunas apps de mensajería pueden cortarlos. No se pueden crear enlaces de más de 8192 caracteres.
+- Los enlaces de más de 1800 caracteres muestran un aviso de que algunas apps de mensajería pueden cortarlos. No se pueden crear enlaces de más de 65 536 caracteres.
 - Si el sprite es demasiado grande, comparte solo el cuadro actual o las capas visibles, o exporta un archivo y envíalo.
 - Cuando el enlace es demasiado largo para un código QR, solo puedes copiar el enlace.
 
