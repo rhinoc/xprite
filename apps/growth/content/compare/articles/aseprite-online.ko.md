@@ -1,14 +1,14 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-18
 ---
 
-# 에이스프라이트 온라인 편집: 브라우저 도구 4종 비교
+# 에이스프라이트 온라인: 브라우저에서 .aseprite 무료 편집
 
-에이스프라이트(Aseprite)는 데스크톱 소프트웨어입니다. [공식](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) 다운로드는 Windows, macOS, Ubuntu용뿐이므로, 브라우저에서 `.aseprite` 프로젝트를 열려면 이 형식을 읽을 수 있는 다른 도구를 써야 합니다. Xprite, Novaboard, Manabit, Pixelorama는 모두 `.aseprite`를 가져올 수 있지만, 가져온 뒤 프로젝트가 얼마나 그대로 남는지, `.aseprite`로 다시 저장할 수 있는지, 로그인이 필요한지가 다릅니다.
+에이스프라이트(Aseprite)는 공식 웹 버전이 없으며, [공식](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) 다운로드는 Windows, macOS, Ubuntu 데스크톱 앱만 제공합니다. 설치나 가입 없이 브라우저에서 `.aseprite` 파일을 바로 열고 편집하려면 무료 온라인 에디터 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)를 사용해 보세요. 편집 후 원본 `.aseprite` 형식으로 그대로 저장할 수 있습니다. 아래에서 Xprite, Novaboard, Manabit, Pixelorama를 가져오기 범위, 저장, 로그인, 오프라인 사용 기준으로 비교합니다.
 
-- 파일 내용을 보거나 PNG·GIF 하나만 뽑으려면: [Xprite 뷰어](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)를 쓰세요.
-- 파일을 편집해서 Aseprite 사용자에게 다시 넘기려면: Xprite나 Pixelorama를 쓰세요. 둘 다 `.aseprite`로 저장할 수 있습니다.
+- `.aseprite` 파일을 온라인에서 편집해 데스크톱 Aseprite 사용자에게 다시 넘기려면: [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)나 Pixelorama를 쓰세요. 둘 다 `.aseprite`로 저장할 수 있습니다.
+- 파일 내용만 확인하거나 PNG·GIF 하나만 뽑으려면: 무료 [Aseprite 파일 뷰어](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)를 쓰세요.
 - GIF, 영상, 게임 에셋용 새 애니메이션을 브라우저에서 그리려면: Novaboard와 Manabit도 살펴볼 만합니다.
 
 |                      | Xprite                             | Novaboard                    | Manabit                             | Pixelorama                         |
@@ -80,4 +80,4 @@ Xprite 뷰어는 파일을 기기에서 처리하며 업로드하지 않습니�
 
 ---
 
-시작하려면 [뷰어에서 파일을 열거나](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) [Xprite에서 편집](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)해 보세요. 애니메이션 이미지만 필요하다면 [Aseprite를 GIF로](/tools/viewer/#export-gif)를, 아이패드 편집은 [아이패드 Aseprite](/ko/compare/aseprite-on-ipad/)를 참고하세요.
+시작하려면 [Xprite에서 .aseprite 편집](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)을 열거나 [Aseprite 파일 뷰어](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)로 내용을 확인해 보세요. 애니메이션 이미지만 필요하다면 [Aseprite를 GIF로](/tools/viewer/#export-gif)를, 기능 안내는 [Aseprite 프로젝트 편집](/features/aseprite-projects/)을, 아이패드 편집은 [아이패드 Aseprite](/ko/compare/aseprite-on-ipad/)를 참고하세요.

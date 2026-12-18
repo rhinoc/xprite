@@ -1,14 +1,14 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-18
 ---
 
-# Aseprite онлайн: сравнение 4 браузерных редакторов
+# Aseprite онлайн: редактируйте .aseprite бесплатно в браузере
 
-Aseprite — программа для компьютера. [Официальные](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) сборки есть только для Windows, macOS и Ubuntu, поэтому чтобы открыть проект `.aseprite` в браузере, нужен другой инструмент, который понимает этот формат. Xprite, Novaboard, Manabit и Pixelorama умеют импортировать `.aseprite`. Они различаются тем, сколько от проекта остаётся после импорта, можно ли сохранить обратно в `.aseprite` и нужен ли вход в аккаунт:
+Официальной веб-версии Aseprite не существует: [официальные](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) сборки выходят только для Windows, macOS и Ubuntu. Чтобы открывать и редактировать файлы `.aseprite` онлайн без установки и регистрации, используйте [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) бесплатно прямо в браузере и сохраняйте обратно в `.aseprite`. Ниже мы сравниваем Xprite, Novaboard, Manabit и Pixelorama по точности импорта, сохранению, входу в аккаунт и работе офлайн:
 
-- Чтобы просто посмотреть файл или экспортировать из него один PNG или GIF, используйте [просмотр Aseprite в Xprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
-- Чтобы отредактировать файл и вернуть его тому, кто работает в Aseprite, используйте Xprite или Pixelorama. Оба сохраняют `.aseprite`.
+- Чтобы отредактировать `.aseprite` онлайн и вернуть его в настольный Aseprite, откройте [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) или Pixelorama. Оба сохраняют `.aseprite`.
+- Чтобы просто посмотреть файл или экспортировать один PNG или GIF, используйте бесплатный [просмотрщик файлов Aseprite онлайн](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
 - Чтобы рисовать в браузере новые анимации для GIF, видео или игр, стоит посмотреть и на Novaboard с Manabit.
 
 |                        | Xprite                             | Novaboard                    | Manabit                                       | Pixelorama                              |
@@ -80,4 +80,4 @@ Pixelorama тоже умеет экспортировать `.aseprite` начи
 
 ---
 
-Для начала [откройте файл в просмотрщике](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) или [отредактируйте его в Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online). Если нужна только анимированная картинка, см. [Aseprite в GIF](/tools/viewer/#export-gif). О редактировании на iPad — в статье [Aseprite на iPad](/ru/compare/aseprite-on-ipad/).
+Для начала [отредактируйте .aseprite в Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) или откройте файл в [просмотрщике Aseprite онлайн](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online). Если нужна только анимированная картинка, см. [Aseprite в GIF](/tools/viewer/#export-gif). Подробнее о возможностях — на странице [редактирования проектов Aseprite](/features/aseprite-projects/), а о работе на iPad — в статье [Aseprite на iPad](/ru/compare/aseprite-on-ipad/).

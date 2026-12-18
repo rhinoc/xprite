@@ -108,7 +108,7 @@ export const SITE_DOCUMENTS: readonly SiteDocumentDefinition[] = [
       "zh-CN": "工作原理：在浏览器里读写 Aseprite 文件 | Xprite",
       ja: "Xprite のしくみ：ブラウザで Aseprite を編集 | Xprite",
       ko: "Xprite 작동 방식: 브라우저에서 Aseprite 편집 | Xprite",
-      ru: "Как устроен Xprite: Aseprite в браузере | Xprite",
+      ru: "Как устроен Xprite: редактор .aseprite в браузере бесплатно",
       "pt-BR": "Como o Xprite funciona: Aseprite no navegador | Xprite",
       es: "Cómo funciona Xprite: Aseprite en el navegador | Xprite",
     },
@@ -124,7 +124,7 @@ export const SITE_DOCUMENTS: readonly SiteDocumentDefinition[] = [
         "Xprite 怎样把 Aseprite 的编辑器搬进浏览器：读写 .aseprite、用 Canvas 画出不糊的像素、作品存在本地、断网时打开，以及适配触控和手写笔。",
       ja: "Xprite が Aseprite のエディターをブラウザで動かすしくみ：.aseprite の読み書き、Canvas でくっきり描くピクセル、端末内の保存、オフライン起動、タッチとペン操作。",
       ko: "Xprite가 Aseprite 에디터를 브라우저로 옮긴 방법: .aseprite 읽기·쓰기, Canvas로 선명하게 그리는 픽셀, 로컬 저장, 오프라인 시작, 터치와 펜 입력.",
-      ru: "Как Xprite переносит редактор Aseprite в браузер: чтение и запись .aseprite, чёткие пиксели на Canvas, локальное хранение, запуск офлайн и сенсорный ввод.",
+      ru: "Как бесплатный браузерный редактор Xprite работает без установки и аккаунта: чтение и запись .aseprite, чёткий Canvas, локальное хранение, офлайн и перо.",
       "pt-BR":
         "Como o Xprite leva o editor do Aseprite ao navegador: leitura e gravação de .aseprite, pixels nítidos no Canvas, armazenamento local, uso offline e toque.",
       es: "Cómo Xprite lleva el editor de Aseprite al navegador: lectura y escritura de .aseprite, píxeles nítidos en Canvas, guardado local, inicio sin conexión y tacto.",
