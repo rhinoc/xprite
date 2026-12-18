@@ -1,4 +1,4 @@
-import { UINT8_MAX, UINT16_MAX } from "$/base/numeric-constants";
+import { INT16_MAX, INT16_MIN, UINT8_MAX, UINT16_MAX } from "$/base/numeric-constants";
 import { PixelResizeMethod } from "$/base/primitives";
 import type { PixelBuffer, PixelMask, Point, RasterResult, Rect, Rgba } from "$/base/primitives";
 import {
@@ -77,6 +77,7 @@ import {
   insertLayer,
   isBackgroundLayer,
   layerEditable,
+  clampPreciseBounds,
   effectiveLayerVisible,
   linkTimelineCels,
   LAYER_CONTINUOUS,
@@ -1092,11 +1093,11 @@ export function applyDocumentBatch(
           if (!cel) throw new BatchEditError(BatchEditErrorCode.NotFound, "Target cel is empty");
           const x =
             op.position !== undefined
-              ? batchInteger(op.position.x, "position.x", -65536, 65536)
+              ? batchInteger(op.position.x, "position.x", INT16_MIN, INT16_MAX)
               : cel.x;
           const y =
             op.position !== undefined
-              ? batchInteger(op.position.y, "position.y", -65536, 65536)
+              ? batchInteger(op.position.y, "position.y", INT16_MIN, INT16_MAX)
               : cel.y;
           const opacity =
             op.opacity !== undefined
@@ -1109,7 +1110,20 @@ export function applyDocumentBatch(
               ...frame,
               cels: frame.cels.map((value, li) =>
                 li === index && value && value.pixels === cel.pixels
-                  ? { ...value, x, y, opacity: fi === frameIndex ? opacity : value.opacity }
+                  ? {
+                      ...value,
+                      x,
+                      y,
+                      ...(op.position !== undefined && value.preciseBounds
+                        ? {
+                            preciseBounds: clampPreciseBounds(
+                              { ...value.preciseBounds, x, y },
+                              value.preciseBounds,
+                            ),
+                          }
+                        : {}),
+                      opacity: fi === frameIndex ? opacity : value.opacity,
+                    }
                   : value,
               ),
             })),

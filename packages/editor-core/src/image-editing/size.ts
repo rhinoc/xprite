@@ -33,6 +33,8 @@ import {
   validateTilemapTransform,
 } from "$/tilemap/operations/tile-document-transform";
 import {
+  clampCelCoordinate,
+  clampPreciseBounds,
   renderTimelineFrame,
   isBackgroundLayer,
   LAYER_REFERENCE,
@@ -266,24 +268,35 @@ export function resizeDocumentCanvas(
           cropped = cropTilemapCel(cel, set.tileWidth, set.tileHeight, bounds);
           tileCrops.set(cel.tilemap, cropped);
         }
-        return cropped ? { ...cel, tilemap: cropped.tilemap, x: cropped.x, y: cropped.y } : null;
+        return cropped
+          ? {
+              ...cel,
+              tilemap: cropped.tilemap,
+              x: clampCelCoordinate(cropped.x),
+              y: clampCelCoordinate(cropped.y),
+            }
+          : null;
       }
       if (layer.flags & LAYER_REFERENCE) {
-        const preciseBounds = cel.preciseBounds ?? {
+        const baseBounds = cel.preciseBounds ?? {
           x: cel.x,
           y: cel.y,
           width: cel.pixels.width,
           height: cel.pixels.height,
         };
+        const preciseBounds = clampPreciseBounds(
+          {
+            ...baseBounds,
+            x: baseBounds.x - bounds.x,
+            y: baseBounds.y - bounds.y,
+          },
+          baseBounds,
+        );
         return {
           ...cel,
-          x: Math.trunc(preciseBounds.x - bounds.x),
-          y: Math.trunc(preciseBounds.y - bounds.y),
-          preciseBounds: {
-            ...preciseBounds,
-            x: preciseBounds.x - bounds.x,
-            y: preciseBounds.y - bounds.y,
-          },
+          x: clampCelCoordinate(preciseBounds.x),
+          y: clampCelCoordinate(preciseBounds.y),
+          preciseBounds,
         };
       }
       if (isBackgroundLayer(layer)) {
@@ -319,7 +332,12 @@ export function resizeDocumentCanvas(
           ]),
         };
       }
-      if (!trimOutside) return { ...cel, x: cel.x - bounds.x, y: cel.y - bounds.y };
+      if (!trimOutside)
+        return {
+          ...cel,
+          x: clampCelCoordinate(cel.x - bounds.x),
+          y: clampCelCoordinate(cel.y - bounds.y),
+        };
       const x = Math.max(bounds.x, cel.x),
         y = Math.max(bounds.y, cel.y),
         right = Math.min(bounds.x + bounds.width, cel.x + cel.pixels.width),
@@ -355,8 +373,8 @@ export function resizeDocumentCanvas(
         );
       return {
         ...cel,
-        x: x + content.x - bounds.x,
-        y: y + content.y - bounds.y,
+        x: clampCelCoordinate(x + content.x - bounds.x),
+        y: clampCelCoordinate(y + content.y - bounds.y),
         pixels,
         asepriteSamples,
       };
@@ -621,7 +639,11 @@ export function resizeDocumentSprite(
     cels: frame.cels.map((cel, index) => {
       if (!cel) return null;
       if (cel.tilemap)
-        return { ...cel, x: Math.trunc(cel.x * sx) || 0, y: Math.trunc(cel.y * sy) || 0 };
+        return {
+          ...cel,
+          x: clampCelCoordinate(cel.x * sx),
+          y: clampCelCoordinate(cel.y * sy),
+        };
       if (timeline.layers[index].flags & LAYER_REFERENCE) {
         const b = cel.preciseBounds ?? {
           x: cel.x,
@@ -629,11 +651,15 @@ export function resizeDocumentSprite(
           width: cel.pixels.width,
           height: cel.pixels.height,
         };
+        const preciseBounds = clampPreciseBounds(
+          { x: b.x * sx, y: b.y * sy, width: b.width * sx, height: b.height * sy },
+          b,
+        );
         return {
           ...cel,
-          x: Math.trunc(b.x * sx),
-          y: Math.trunc(b.y * sy),
-          preciseBounds: { x: b.x * sx, y: b.y * sy, width: b.width * sx, height: b.height * sy },
+          x: clampCelCoordinate(preciseBounds.x),
+          y: clampCelCoordinate(preciseBounds.y),
+          preciseBounds,
         };
       }
       if (cel.asepriteSamples) {
@@ -659,8 +685,8 @@ export function resizeDocumentSprite(
             frame.palette ?? doc.palette,
             isBackgroundLayer(timeline.layers[index]) ? -1 : (timeline.transparentIndex ?? 0),
           ),
-          x: Math.trunc(cel.x * sx) || 0,
-          y: Math.trunc(cel.y * sy) || 0,
+          x: clampCelCoordinate(cel.x * sx),
+          y: clampCelCoordinate(cel.y * sy),
         };
       }
       let pixels = cache.get(cel.pixels);
@@ -673,7 +699,12 @@ export function resizeDocumentSprite(
         );
         cache.set(cel.pixels, pixels);
       }
-      return { ...cel, pixels, x: Math.trunc(cel.x * sx) || 0, y: Math.trunc(cel.y * sy) || 0 };
+      return {
+        ...cel,
+        pixels,
+        x: clampCelCoordinate(cel.x * sx),
+        y: clampCelCoordinate(cel.y * sy),
+      };
     }),
   }));
   const selection = doc.selection ? scaledMask(doc.selection, sx, sy) : null;
@@ -781,7 +812,7 @@ export function rotateDocumentCanvas(doc: EditorDocument, angle: 90 | -90 | 180)
           width: cel.pixels.width,
           height: cel.pixels.height,
         });
-        return { ...cel, tilemap, x: b.x, y: b.y };
+        return { ...cel, tilemap, x: clampCelCoordinate(b.x), y: clampCelCoordinate(b.y) };
       }
       let pixels = cache.get(cel.pixels);
       if (!pixels) {
@@ -826,13 +857,16 @@ export function rotateDocumentCanvas(doc: EditorDocument, angle: 90 | -90 | 180)
           height: cel.pixels.height,
         },
       );
+      const preciseBounds = cel.preciseBounds
+        ? clampPreciseBounds(b, cel.preciseBounds)
+        : undefined;
       return {
         ...cel,
         pixels,
         asepriteSamples,
-        x: Math.trunc(b.x),
-        y: Math.trunc(b.y),
-        ...(cel.preciseBounds ? { preciseBounds: b } : {}),
+        x: clampCelCoordinate(preciseBounds ? preciseBounds.x : b.x),
+        y: clampCelCoordinate(preciseBounds ? preciseBounds.y : b.y),
+        ...(preciseBounds ? { preciseBounds } : {}),
       };
     }),
   }));

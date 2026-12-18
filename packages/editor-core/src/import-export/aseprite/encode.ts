@@ -2,6 +2,8 @@ import {
   FIXED_POINT_16_16_SCALE,
   INT16_MAX,
   INT16_MIN,
+  INT32_MAX,
+  INT32_MIN,
   UINT16_MAX,
   UINT8_MAX,
   BITS_PER_BYTE,
@@ -425,14 +427,29 @@ function celChunk(cel: AsepriteCel, compress: Uint8Array | undefined, depth = 32
   return chunk(CHUNK_CEL, writer.toBytes());
 }
 
+function encodeFixed16_16(value: number, positiveSpan = false): number {
+  if (!Number.isFinite(value)) {
+    if (value === Infinity) return INT32_MAX;
+    if (value === -Infinity) return positiveSpan ? 0 : INT32_MIN;
+    return 0;
+  }
+  if (positiveSpan) {
+    if (value <= 0) return 0;
+    return Math.max(1, Math.min(INT32_MAX, Math.round(value * FIXED_POINT_16_16_SCALE)));
+  }
+  const scaled = Math.round(value * FIXED_POINT_16_16_SCALE);
+  const clamped = Math.max(INT32_MIN, Math.min(INT32_MAX, scaled));
+  return clamped === 0 ? 0 : clamped;
+}
+
 function celExtraChunk(cel: AsepriteCel): Uint8Array | undefined {
   if (!cel.preciseBounds) return undefined;
   const writer = new Writer();
   writer.u32(1);
-  writer.i32(Math.round(cel.preciseBounds.x * FIXED_POINT_16_16_SCALE));
-  writer.i32(Math.round(cel.preciseBounds.y * FIXED_POINT_16_16_SCALE));
-  writer.i32(Math.round(cel.preciseBounds.width * FIXED_POINT_16_16_SCALE));
-  writer.i32(Math.round(cel.preciseBounds.height * FIXED_POINT_16_16_SCALE));
+  writer.i32(encodeFixed16_16(cel.preciseBounds.x));
+  writer.i32(encodeFixed16_16(cel.preciseBounds.y));
+  writer.i32(encodeFixed16_16(cel.preciseBounds.width, true));
+  writer.i32(encodeFixed16_16(cel.preciseBounds.height, true));
   writer.pad(16);
   return chunk(CHUNK_CEL_EXTRA, writer.toBytes());
 }

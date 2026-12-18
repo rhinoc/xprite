@@ -12,6 +12,11 @@ export type {
   TimelineLayer,
   TimelineRange,
 } from "$/timeline/types";
+export {
+  clampCelCoordinate,
+  clampPreciseBounds,
+  clampPreciseCoordinate,
+} from "$/timeline/cel-bounds";
 
 /** Bit values stored in ASE layer records. */
 export const LAYER_VISIBLE = 1;

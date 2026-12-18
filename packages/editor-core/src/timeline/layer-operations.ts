@@ -9,6 +9,7 @@ import {
   type AsepriteImageSamples,
 } from "$/color/samples";
 import { cloneStoredPixelBuffer } from "$/document/pixel-storage";
+import { clampCelCoordinate, clampPreciseBounds } from "$/timeline/cel-bounds";
 import {
   effectiveLayerVisible,
   layerEditable,
@@ -108,7 +109,12 @@ export function insertLayer(
               y: 0,
               opacity: UINT8_MAX,
               zIndex: 0,
-              preciseBounds: { x: 0, y: 0, width: reference.width, height: reference.height },
+              preciseBounds: clampPreciseBounds({
+                x: 0,
+                y: 0,
+                width: reference.width,
+                height: reference.height,
+              }),
             }
           : null,
       );
@@ -281,7 +287,13 @@ function shrink(p: PixelBuffer, x = 0, y = 0): TimelineCel | null {
       p.data.subarray(((Y + y0) * p.width + x0) * 4, ((Y + y0) * p.width + x0 + width) * 4),
       Y * width * 4,
     );
-  return { pixels: { width, height, data }, x: x + x0, y: y + y0, opacity: UINT8_MAX, zIndex: 0 };
+  return {
+    pixels: { width, height, data },
+    x: clampCelCoordinate(x + x0),
+    y: clampCelCoordinate(y + y0),
+    opacity: UINT8_MAX,
+    zIndex: 0,
+  };
 }
 export function mergeDown(t: SpriteTimeline): SpriteTimeline {
   if (!canMergeDown(t)) return t;
@@ -650,7 +662,7 @@ export function insertReferenceLayer(
 ): SpriteTimeline {
   const next = insertLayer(t, name, "image", image);
   if (next === t) return t;
-  const bounds = containCenteredBounds(image, width, height);
+  const bounds = clampPreciseBounds(containCenteredBounds(image, width, height));
   return {
     ...next,
     frames: next.frames.map((f, i) =>
@@ -659,7 +671,12 @@ export function insertReferenceLayer(
             ...f,
             cels: f.cels.map((c, l) =>
               c && l === next.activeLayer
-                ? { ...c, preciseBounds: bounds, x: Math.floor(bounds.x), y: Math.floor(bounds.y) }
+                ? {
+                    ...c,
+                    preciseBounds: bounds,
+                    x: clampCelCoordinate(bounds.x),
+                    y: clampCelCoordinate(bounds.y),
+                  }
                 : c,
             ),
           }
@@ -682,8 +699,8 @@ export function insertSelectionLayer(
     cel: TimelineCel = {
       pixels,
       asepriteSamples,
-      x: origin.x,
-      y: origin.y,
+      x: clampCelCoordinate(origin.x),
+      y: clampCelCoordinate(origin.y),
       opacity: UINT8_MAX,
       zIndex: 0,
     };

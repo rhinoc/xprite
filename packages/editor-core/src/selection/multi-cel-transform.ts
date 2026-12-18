@@ -16,6 +16,7 @@ import type { EditorDocument } from "$/document";
 import { extractSelection, rasterizeSelectionTransform } from "$/selection/transform";
 import type { SelectionTransform } from "$/selection/types";
 import {
+  clampCelCoordinate,
   isBackgroundLayer,
   layerAncestors,
   LAYER_REFERENCE,
@@ -260,8 +261,8 @@ export class MultiCelSelectionTransform {
           ...cel,
           pixels,
           asepriteSamples: result.asepriteSamples,
-          x: cel.x + result.x - target.cel.x,
-          y: cel.y + result.y - target.cel.y,
+          x: clampCelCoordinate(cel.x + result.x - target.cel.x),
+          y: clampCelCoordinate(cel.y + result.y - target.cel.y),
         };
       }
     }
