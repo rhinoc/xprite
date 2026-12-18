@@ -6,6 +6,7 @@ import { decodeAsepriteBlob, saveAseprite } from "$/adapters/files/aseprite-file
 import type { SaveFileHandle } from "$/adapters/files/aseprite-files";
 import { decodeImageBlob } from "@xprite/bedrock/browser/images";
 import {
+  AsepriteCodecError,
   asepriteFromProject,
   encodeAsepriteSync,
   projectFromAseprite,
@@ -358,4 +359,47 @@ describe("ASE project file save preserves group metadata", () => {
     assert.equal(reopened.timeline.layers[0].blendMode, 1);
     assert.deepEqual(project, before);
   });
+
+  for (const intent of [SessionSaveIntent.Save, SessionSaveIntent.SaveAs])
+    it(`${intent} does not open or truncate an existing target file when encoding fails`, async () => {
+      const existingContents = new Uint8Array([1, 2, 3, 4]);
+      let diskContents = existingContents;
+      const createWritable = vi.fn(async () => {
+        diskContents = new Uint8Array(0);
+        return {
+          async write(blob: Blob) {
+            diskContents = new Uint8Array(await blob.arrayBuffer());
+          },
+          async close() {},
+          async abort() {
+            diskContents = existingContents;
+          },
+        };
+      });
+      const handle: SaveFileHandle = {
+        name: "Existing.aseprite",
+        requestPermission: async () => "granted" as const,
+        createWritable,
+      };
+      const onFileDataSaved = vi.fn();
+      const onFileHandleSaved = vi.fn();
+      const createUrl = vi.spyOn(URL, "createObjectURL");
+
+      await assert.rejects(
+        saveAseprite(groupedProject(), "Existing.aseprite", intent, {
+          ...(intent === SessionSaveIntent.Save ? { fileHandle: handle } : {}),
+          saveFilePicker: async () => handle,
+          onFileDataSaved,
+          onFileHandleSaved,
+          encode: { limits: { maxFileBytes: 1 } },
+        }),
+        (error) => error instanceof AsepriteCodecError,
+      );
+
+      assert.equal(createWritable.mock.calls.length, 0);
+      assert.deepEqual(diskContents, existingContents);
+      assert.equal(onFileDataSaved.mock.calls.length, 0);
+      assert.equal(onFileHandleSaved.mock.calls.length, 0);
+      assert.equal(createUrl.mock.calls.length, 0);
+    });
 });

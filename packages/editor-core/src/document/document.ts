@@ -6,6 +6,8 @@ import type { EditorDocument } from "$/document/types";
 import { tilemapIndexedPixelAt } from "$/tilemap/model";
 import {
   LAYER_REFERENCE,
+  clampCelCoordinate,
+  clampPreciseBounds,
   effectiveLayerVisible,
   isBackgroundLayer,
   layerEditable,
@@ -35,8 +37,8 @@ export function ensureTimeline(doc: EditorDocument): SpriteTimeline {
         cels: [
           {
             pixels: layer.pixels,
-            x: layer.x,
-            y: layer.y,
+            x: clampCelCoordinate(layer.x),
+            y: clampCelCoordinate(layer.y),
             opacity: layer.celOpacity ?? UINT8_MAX,
             zIndex: layer.zIndex ?? 0,
           },
@@ -94,16 +96,51 @@ export function syncTimeline(doc: EditorDocument) {
     );
   }
   if (changedCel) {
+    const isReference = !!(old.flags & LAYER_REFERENCE);
+    let nextPreciseBounds = cel?.preciseBounds;
+    let nextX = clampCelCoordinate(layer.x);
+    let nextY = clampCelCoordinate(layer.y);
+    if (isReference && cel && referenceMotion) {
+      if (cel.preciseBounds) {
+        nextPreciseBounds = clampPreciseBounds(
+          {
+            ...cel.preciseBounds,
+            x: cel.preciseBounds.x + (layer.x - cel.x),
+            y: cel.preciseBounds.y + (layer.y - cel.y),
+          },
+          cel.preciseBounds,
+        );
+        nextX = clampCelCoordinate(nextPreciseBounds.x);
+        nextY = clampCelCoordinate(nextPreciseBounds.y);
+      } else if (!Number.isInteger(layer.x) || !Number.isInteger(layer.y)) {
+        nextPreciseBounds = clampPreciseBounds(
+          {
+            x: layer.x,
+            y: layer.y,
+            width: cel.pixels.width,
+            height: cel.pixels.height,
+          },
+          { x: cel.x, y: cel.y, width: cel.pixels.width, height: cel.pixels.height },
+        );
+        nextX = clampCelCoordinate(nextPreciseBounds.x);
+        nextY = clampCelCoordinate(nextPreciseBounds.y);
+      }
+    }
     // Resizing a shared cel image must retain Aseprite linked-cel identity. Cel
     // positions remain independent; only image-origin growth offsets propagate.
     if (old.kind !== "tilemap" && cel && cel.pixels !== layer.pixels) {
-      const dx = layer.x - cel.x,
-        dy = layer.y - cel.y;
+      const dx = nextX - cel.x,
+        dy = nextY - cel.y;
       frames = frames.map((item) => ({
         ...item,
         cels: item.cels.map((value) =>
           value?.pixels === cel.pixels
-            ? { ...value, pixels: layer.pixels, x: value.x + dx, y: value.y + dy }
+            ? {
+                ...value,
+                pixels: layer.pixels,
+                x: clampCelCoordinate(value.x + dx),
+                y: clampCelCoordinate(value.y + dy),
+              }
             : value,
         ),
       }));
@@ -111,22 +148,16 @@ export function syncTimeline(doc: EditorDocument) {
     const cels = [...frames[fi].cels];
     cels[li] = {
       ...cel,
-      ...(referenceMotion && cel?.preciseBounds
-        ? {
-            preciseBounds: {
-              ...cel.preciseBounds,
-              x: cel.preciseBounds.x + layer.x - cel.x,
-              y: cel.preciseBounds.y + layer.y - cel.y,
-            },
-          }
-        : {}),
+      ...(nextPreciseBounds ? { preciseBounds: nextPreciseBounds } : {}),
       pixels: old.kind === "tilemap" && cel ? cel.pixels : layer.pixels,
-      x: layer.x,
-      y: layer.y,
+      x: nextX,
+      y: nextY,
       opacity: layer.celOpacity ?? UINT8_MAX,
       zIndex: layer.zIndex ?? 0,
     };
     frames = frames.map((item, index) => (index === fi ? { ...item, cels } : item));
+    layer.x = nextX;
+    layer.y = nextY;
     layer.emptyCel = false;
   }
   doc.timeline = { ...timeline, layers, frames };
@@ -315,14 +346,20 @@ export function trimActiveCel(doc: EditorDocument) {
             pixels = { width, height, data: bytes };
             cache.set(c.pixels, pixels);
           }
-          return { ...c, pixels, asepriteSamples, x: c.x + left, y: c.y + top };
+          return {
+            ...c,
+            pixels,
+            asepriteSamples,
+            x: clampCelCoordinate(c.x + left),
+            y: clampCelCoordinate(c.y + top),
+          };
         }),
       })),
     };
     doc.layer = {
       ...layer,
-      x: layer.x + left,
-      y: layer.y + top,
+      x: clampCelCoordinate(layer.x + left),
+      y: clampCelCoordinate(layer.y + top),
       pixels: cache.get(image)!,
       emptyCel: false,
     };
@@ -330,8 +367,8 @@ export function trimActiveCel(doc: EditorDocument) {
   }
   doc.layer = {
     ...layer,
-    x: layer.x + left,
-    y: layer.y + top,
+    x: clampCelCoordinate(layer.x + left),
+    y: clampCelCoordinate(layer.y + top),
     pixels: { width, height, data },
     emptyCel: false,
   };

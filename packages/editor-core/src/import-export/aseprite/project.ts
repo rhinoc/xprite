@@ -32,6 +32,9 @@ import { compositeTimeline } from "$/timeline/operations/composite-timeline";
 import { timelineTags } from "$/timeline/operations/timeline-range";
 import { layerEditable } from "$/timeline/timeline";
 import {
+  LAYER_REFERENCE,
+  clampCelCoordinate,
+  clampPreciseBounds,
   layerAncestors,
   assertSupportedAnimationTags,
   assertSupportedBackgroundStack,
@@ -385,8 +388,8 @@ export function asepriteFromProject(
           {
             ...cel.source,
             layerIndex,
-            x: cel.x,
-            y: cel.y,
+            x: clampCelCoordinate(cel.x),
+            y: clampCelCoordinate(cel.y),
             opacity: cel.opacity,
             zIndex: cel.zIndex,
             userData:
@@ -421,14 +424,36 @@ export function asepriteFromProject(
         linkedFrame = seen[layerIndex].get(identity);
       seen[layerIndex].set(identity, linkedFrame ?? index);
       const backing = depth === 32 ? encodedPixels(cel.pixels) : undefined;
+      const isReference = !!(t.layers[layerIndex].flags & LAYER_REFERENCE);
+      const fallbackBounds = {
+        x: clampCelCoordinate(cel.x),
+        y: clampCelCoordinate(cel.y),
+        width: cel.pixels.width,
+        height: cel.pixels.height,
+      };
+      const preciseBounds = cel.preciseBounds
+        ? clampPreciseBounds(cel.preciseBounds, fallbackBounds)
+        : isReference && (!Number.isInteger(cel.x) || !Number.isInteger(cel.y))
+          ? clampPreciseBounds(
+              {
+                x: cel.x,
+                y: cel.y,
+                width: cel.pixels.width,
+                height: cel.pixels.height,
+              },
+              fallbackBounds,
+            )
+          : undefined;
+      const x = clampCelCoordinate(isReference && preciseBounds ? preciseBounds.x : cel.x);
+      const y = clampCelCoordinate(isReference && preciseBounds ? preciseBounds.y : cel.y);
       return [
         {
           ...cel.source,
           asepritePixels: asepriteSamples?.data,
-          preciseBounds: cel.preciseBounds,
+          preciseBounds,
           layerIndex,
-          x: cel.x,
-          y: cel.y,
+          x,
+          y,
           opacity: cel.opacity,
           zIndex: cel.zIndex,
           userData:

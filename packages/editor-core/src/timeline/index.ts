@@ -1,5 +1,6 @@
 export * from "$/timeline/animation-options";
 export * from "$/timeline/animation-preview-display";
+export * from "$/timeline/cel-bounds";
 export * from "$/timeline/cel-properties";
 export * from "$/timeline/controller";
 export * from "$/timeline/layer-operations";

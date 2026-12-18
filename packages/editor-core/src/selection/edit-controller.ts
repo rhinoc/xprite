@@ -36,7 +36,12 @@ import {
 } from "$/tilemap/operations/tile-document-transform";
 import { applyTilemapPoints, tilemapBrushPoints } from "$/tilemap/tools";
 import { TilemapDisplayMode } from "$/tilemap/types";
-import { layerEditable, LAYER_BACKGROUND } from "$/timeline/timeline";
+import {
+  clampCelCoordinate,
+  clampPreciseBounds,
+  layerEditable,
+  LAYER_BACKGROUND,
+} from "$/timeline/timeline";
 import type { TimelineCel } from "$/timeline/timeline";
 
 /** Read-only editor facts needed by selection content operations. */
@@ -216,14 +221,17 @@ function rotateDocumentCels(document: EditorDocument, angle: 90 | -90 | 180): bo
             tilemapsBySource.set(cel.tilemap, tilemap);
           }
           const bounds = rotateCelBounds(document, cel, angle);
+          const preciseBounds = cel.preciseBounds
+            ? clampPreciseBounds(bounds, cel.preciseBounds)
+            : undefined;
           changed = true;
           changedTilemap = true;
           return {
             ...cel,
             tilemap,
-            x: Math.trunc(bounds.x),
-            y: Math.trunc(bounds.y),
-            ...(cel.preciseBounds ? { preciseBounds: bounds } : {}),
+            x: clampCelCoordinate(preciseBounds ? preciseBounds.x : bounds.x),
+            y: clampCelCoordinate(preciseBounds ? preciseBounds.y : bounds.y),
+            ...(preciseBounds ? { preciseBounds } : {}),
           };
         }
         let pixels = pixelsBySource.get(cel.pixels);
@@ -253,14 +261,17 @@ function rotateDocumentCels(document: EditorDocument, angle: 90 | -90 | 180): bo
           asepriteSamples = rotated;
         }
         const bounds = rotateCelBounds(document, cel, angle);
+        const preciseBounds = cel.preciseBounds
+          ? clampPreciseBounds(bounds, cel.preciseBounds)
+          : undefined;
         changed = true;
         return {
           ...cel,
           pixels,
           asepriteSamples,
-          x: Math.trunc(bounds.x),
-          y: Math.trunc(bounds.y),
-          ...(cel.preciseBounds ? { preciseBounds: bounds } : {}),
+          x: clampCelCoordinate(preciseBounds ? preciseBounds.x : bounds.x),
+          y: clampCelCoordinate(preciseBounds ? preciseBounds.y : bounds.y),
+          ...(preciseBounds ? { preciseBounds } : {}),
         };
       }),
     })),

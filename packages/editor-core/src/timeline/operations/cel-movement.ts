@@ -1,4 +1,5 @@
 import type { PixelMask, Point } from "$/base/primitives";
+import { clampCelCoordinate, clampPreciseBounds } from "$/timeline/cel-bounds";
 import { layerSubtree } from "$/timeline/layer-operations";
 import { validTimelineRange } from "$/timeline/tags";
 import {
@@ -106,14 +107,22 @@ export class TimelineCelMovement {
   }
 
   render(offset: Point, grid?: { width: number; height: number }): SpriteTimeline {
+    const offsetX = Number.isFinite(offset.x) ? offset.x : 0;
+    const offsetY = Number.isFinite(offset.y) ? offset.y : 0;
     const hasReference = [...this.targets.keys()].some(
       (layer) => !!(this.timeline.layers[layer].flags & LAYER_REFERENCE),
     );
     this.moved ||= hasReference
-      ? offset.x !== 0 || offset.y !== 0
-      : roundedOffset(offset.x) !== 0 || roundedOffset(offset.y) !== 0;
-    const dx = grid ? Math.round(offset.x / grid.width) * grid.width : offset.x;
-    const dy = grid ? Math.round(offset.y / grid.height) * grid.height : offset.y;
+      ? offsetX !== 0 || offsetY !== 0
+      : roundedOffset(offsetX) !== 0 || roundedOffset(offsetY) !== 0;
+    const dx =
+      grid && Number.isFinite(grid.width) && grid.width > 0
+        ? Math.round(offsetX / grid.width) * grid.width
+        : offsetX;
+    const dy =
+      grid && Number.isFinite(grid.height) && grid.height > 0
+        ? Math.round(offsetY / grid.height) * grid.height
+        : offsetY;
     this.offset = { x: dx, y: dy };
     if (dx === 0 && dy === 0) return this.timeline;
     let moved = false;
@@ -122,22 +131,64 @@ export class TimelineCelMovement {
       const cels = frame.cels.map((cel, layer) => {
         if (!cel || !this.targets.get(layer)?.has(timelineCelIdentity(cel))) return cel;
         const precise = !!(this.timeline.layers[layer].flags & LAYER_REFERENCE);
-        const x = precise ? dx : roundedOffset(dx),
-          y = precise ? dy : roundedOffset(dy);
-        if (x === 0 && y === 0) return cel;
+        if (precise) {
+          const baseBounds = cel.preciseBounds ?? {
+            x: cel.x,
+            y: cel.y,
+            width: cel.pixels.width,
+            height: cel.pixels.height,
+          };
+          const preciseBounds = clampPreciseBounds(
+            {
+              ...baseBounds,
+              x: baseBounds.x + dx,
+              y: baseBounds.y + dy,
+            },
+            baseBounds,
+          );
+          const nextX = clampCelCoordinate(preciseBounds.x);
+          const nextY = clampCelCoordinate(preciseBounds.y);
+          if (
+            cel.preciseBounds &&
+            preciseBounds.x === cel.preciseBounds.x &&
+            preciseBounds.y === cel.preciseBounds.y &&
+            preciseBounds.width === cel.preciseBounds.width &&
+            preciseBounds.height === cel.preciseBounds.height &&
+            nextX === cel.x &&
+            nextY === cel.y
+          )
+            return cel;
+          changed = true;
+          moved = true;
+          return {
+            ...cel,
+            x: nextX,
+            y: nextY,
+            preciseBounds,
+          };
+        }
+        const stepX = roundedOffset(dx);
+        const stepY = roundedOffset(dy);
+        if (stepX === 0 && stepY === 0) return cel;
+        const nextX = clampCelCoordinate(cel.x + stepX);
+        const nextY = clampCelCoordinate(cel.y + stepY);
+        if (nextX === cel.x && nextY === cel.y) return cel;
         changed = true;
         moved = true;
         return {
           ...cel,
-          x: cel.x + x,
-          y: cel.y + y,
+          x: nextX,
+          y: nextY,
           ...(cel.preciseBounds
             ? {
-                preciseBounds: {
-                  ...cel.preciseBounds,
-                  x: cel.preciseBounds.x + x,
-                  y: cel.preciseBounds.y + y,
-                },
+                preciseBounds: clampPreciseBounds(
+                  {
+                    ...cel.preciseBounds,
+                    x: cel.preciseBounds.x + (nextX - cel.x),
+                    y: cel.preciseBounds.y + (nextY - cel.y),
+                  },
+                  cel.preciseBounds,
+                ),
               }
             : {}),
         };

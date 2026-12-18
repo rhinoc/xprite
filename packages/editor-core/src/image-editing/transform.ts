@@ -5,7 +5,13 @@ import { activateTimelineCel, ensureTimeline } from "$/document/document";
 import type { EditorDocument } from "$/document/types";
 import { refreshTilemapProjections, type TilemapImage } from "$/tilemap/model";
 import { timelineCelIdentity, timelineCelSites } from "$/timeline/operations/cel-movement";
-import { effectiveLayerVisible, layerAncestors, LAYER_REFERENCE } from "$/timeline/timeline";
+import {
+  clampCelCoordinate,
+  clampPreciseBounds,
+  effectiveLayerVisible,
+  layerAncestors,
+  LAYER_REFERENCE,
+} from "$/timeline/timeline";
 import type { TimelineCel } from "$/timeline/types";
 
 export enum FlipOrientation {
@@ -119,14 +125,16 @@ function flipDocumentCels(
           return {
             ...cel,
             tilemap,
-            x:
+            x: clampCelCoordinate(
               orientation === FlipOrientation.Horizontal
                 ? doc.width - cel.tilemap.width - cel.x
                 : cel.x,
-            y:
+            ),
+            y: clampCelCoordinate(
               orientation === FlipOrientation.Vertical
                 ? doc.height - cel.tilemap.height - cel.y
                 : cel.y,
+            ),
           };
         }
         let pixels = images.get(cel.pixels);
@@ -168,23 +176,26 @@ function flipDocumentCels(
             width: cel.pixels.width,
             height: cel.pixels.height,
           };
-          const preciseBounds = {
-            ...bounds,
-            x:
-              orientation === FlipOrientation.Horizontal
-                ? doc.width - bounds.width - bounds.x
-                : bounds.x,
-            y:
-              orientation === FlipOrientation.Vertical
-                ? doc.height - bounds.height - bounds.y
-                : bounds.y,
-          };
+          const preciseBounds = clampPreciseBounds(
+            {
+              ...bounds,
+              x:
+                orientation === FlipOrientation.Horizontal
+                  ? doc.width - bounds.width - bounds.x
+                  : bounds.x,
+              y:
+                orientation === FlipOrientation.Vertical
+                  ? doc.height - bounds.height - bounds.y
+                  : bounds.y,
+            },
+            bounds,
+          );
           return {
             ...cel,
             pixels,
             asepriteSamples,
-            x: Math.trunc(preciseBounds.x),
-            y: Math.trunc(preciseBounds.y),
+            x: clampCelCoordinate(preciseBounds.x),
+            y: clampCelCoordinate(preciseBounds.y),
             preciseBounds,
           };
         }
@@ -192,14 +203,16 @@ function flipDocumentCels(
           ...cel,
           pixels,
           asepriteSamples,
-          x:
+          x: clampCelCoordinate(
             orientation === FlipOrientation.Horizontal
               ? doc.width - cel.pixels.width - cel.x
               : cel.x,
-          y:
+          ),
+          y: clampCelCoordinate(
             orientation === FlipOrientation.Vertical
               ? doc.height - cel.pixels.height - cel.y
               : cel.y,
+          ),
         };
       }),
     })),
