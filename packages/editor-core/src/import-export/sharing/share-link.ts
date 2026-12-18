@@ -21,7 +21,7 @@ const BASE64_BYTES_PER_GROUP = 3;
 const BASE64_CHARACTERS_PER_GROUP = 4;
 const PACKED_SIZE_FACTOR = 2;
 const MAX_REFINE_FINALISTS = 2;
-const REFINE_WORTHY_RATIO = 1.5;
+const REFINE_WORTHY_RATIO = 3;
 
 export interface ShareLinkLimits {
   maxUrlCharacters: number;
