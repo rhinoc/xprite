@@ -102,18 +102,35 @@ describe("workers whose script could not load", () => {
     client.close();
   });
 
-  it("treats a script error raised while starting as a crash, not a missing file", async () => {
+  it("packs on the main thread without a Reload prompt when the script throws while starting", async () => {
     const announced = listenForChunkFailures();
-    const worker = new SilentWorker();
+    const created: SilentWorker[] = [];
+    const fatal: Error[] = [];
     const client = new RecoveryCodecClient({
-      worker: worker as unknown as WorkerRequestTransportFor<RecoveryCodecRequest>,
+      workerFactory: () => {
+        const worker = new SilentWorker();
+        created.push(worker);
+        return worker as unknown as WorkerRequestTransportFor<RecoveryCodecRequest>;
+      },
+      workerLoadRetryDelayMs: 1,
+      onFatalError: (error) => fatal.push(error),
     });
     const pending = client.packRecent(recentSnapshot());
-    worker.dispatchEvent(
-      Object.assign(new Event("error"), { message: "Uncaught RangeError: boom", filename: "w.js" }),
+    // A proxy that rewrites the module worker makes it throw before it answers.
+    created[0].dispatchEvent(
+      Object.assign(new Event("error"), {
+        message: "Uncaught TypeError: Module scripts don't support importScripts().",
+        filename: "https://proxy.invalid/assets/editor-recovery-codec-worker.js",
+      }),
     );
-    await assert.rejects(pending, /Recovery codec worker failed/);
+    assert.equal(typeof (await pending), "object");
+    assert.equal(typeof (await client.packRecent(recentSnapshot())), "object");
+    assert.equal(created.length, 1, "the failing script is not started again");
+    assert.equal(created[0].terminated, true);
     assert.equal(announced.length, 0);
+    assert.equal(fatal.length, 1);
+    assert.equal(fatal[0].name, WORKER_LOAD_ERROR_NAME);
+    assert.doesNotMatch(fatal[0].message, /Reload the page/);
     client.close();
   });
 

@@ -47,7 +47,7 @@ export function importPsdInWorker(
       info.kind === WorkerFailureKind.Startup
         ? workerLoadError(WORKER_LOAD_DIAGNOSTIC)
         : new Error("Unable to open PSD file."),
-    onStartupFailureExhausted: (error) => announceWorkerLoadFailure(error),
+    onStartupFailureExhausted: (error, info) => announceWorkerLoadFailure(error, info),
     buildRequest: () => {
       const bytes = request.bytes.slice();
       return {

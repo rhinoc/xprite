@@ -61,7 +61,7 @@ async function runWorker(
       if (info.kind === WorkerFailureKind.Startup) return workerLoadError(WORKER_LOAD_DIAGNOSTIC);
       return new Error("Unable to share this project.");
     },
-    onStartupFailureExhausted: (error) => announceWorkerLoadFailure(error),
+    onStartupFailureExhausted: (error, info) => announceWorkerLoadFailure(error, info),
     readResponse: (result) => {
       if (result.operation === ShareOperation.Error) throw new Error(result.message);
       return result;

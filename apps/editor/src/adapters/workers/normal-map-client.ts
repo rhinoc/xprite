@@ -63,7 +63,7 @@ export function createBrowserNormalMapProcessor(
         ? workerLoadError(WORKER_LOAD_DIAGNOSTIC)
         : new Error(tUi("normal.processing.failed")),
     onWorkerReset: resetCache,
-    onStartupFailureExhausted: (error) => announceWorkerLoadFailure(error),
+    onStartupFailureExhausted: (error, info) => announceWorkerLoadFailure(error, info),
   });
   const cancelled = () => new DOMException("Preview was superseded", "AbortError");
   return {

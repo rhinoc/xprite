@@ -56,7 +56,7 @@ export function createBrowserPhaseProcessor(
         ? workerLoadError(WORKER_LOAD_DIAGNOSTIC)
         : new Error(tUi("phase.processing.failed")),
     onWorkerReset: resetCache,
-    onStartupFailureExhausted: (error) => announceWorkerLoadFailure(error),
+    onStartupFailureExhausted: (error, info) => announceWorkerLoadFailure(error, info),
   });
 
   const cancelled = () => new DOMException("Phase preview was superseded", "AbortError");
