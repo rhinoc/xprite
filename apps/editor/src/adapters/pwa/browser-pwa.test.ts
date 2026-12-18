@@ -802,3 +802,180 @@ describe("SW update retries and diagnostics", () => {
     assert.equal(details?.status_pending, false);
   });
 });
+
+describe("invalid document state registration noise", () => {
+  const INVALID_DOCUMENT_STATE_MESSAGE =
+    "Failed to register a ServiceWorker: The document is in an invalid state.";
+  const invalidStateError = () =>
+    new DOMException(INVALID_DOCUMENT_STATE_MESSAGE, "InvalidStateError");
+
+  it("warns locally without reporting when register rejects with InvalidStateError and preserves a verified Ready controller", async () => {
+    const { port, worker, serviceWorker, errors } = harness();
+    replyReady(worker);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const pending = deferred<Awaited<ReturnType<typeof serviceWorker.register>>>();
+    serviceWorker.register.mockImplementation(() => pending.promise);
+    port.start();
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(port.getState().offlineStatus, PwaOfflineStatus.Ready);
+    pending.reject(invalidStateError());
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(errors.length, 0, "InvalidStateError registration must not report an exception");
+    assert.equal(port.getState().offlineStatus, PwaOfflineStatus.Ready);
+    assert.equal(warn.mock.calls.length, 1);
+    assert.equal(warn.mock.calls[0][0], "pwa_register_invalid_state");
+    const logged = warn.mock.calls[0][1] as Record<string, unknown>;
+    assert.equal(logged.stage, "register");
+    assert.equal(logged.name, "InvalidStateError");
+    assert.equal(logged.attempt, 1);
+    assert.equal(logged.retry_exhausted, false);
+  });
+
+  it("throttles repeated registration triggers within a minute and caps retries when InvalidStateError persists", async () => {
+    const { port, serviceWorker, errors, browserDocument } = harness();
+    Object.assign(serviceWorker, { controller: null });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    serviceWorker.register.mockRejectedValue(invalidStateError());
+    port.start();
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(serviceWorker.register.mock.calls.length, 1);
+    assert.equal(port.getState().offlineStatus, PwaOfflineStatus.Failed);
+    assert.equal(errors.length, 0);
+
+    // Repeated reconnects and visibility/pageshow events within 60s must not spam register().
+    for (let i = 0; i < 5; i++) {
+      await vi.advanceTimersByTimeAsync(10_000);
+      window.dispatchEvent(new Event("online"));
+      browserDocument.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("pageshow"));
+      await vi.advanceTimersByTimeAsync(250);
+    }
+    assert.equal(serviceWorker.register.mock.calls.length, 1);
+    assert.equal(warn.mock.calls.length, 1);
+    assert.equal(errors.length, 0);
+
+    // After the 60s backoff, a lifecycle recovery event retries once (attempt 2).
+    await vi.advanceTimersByTimeAsync(10_000);
+    browserDocument.dispatchEvent(new Event("visibilitychange"));
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(serviceWorker.register.mock.calls.length, 2);
+    assert.equal(warn.mock.calls.length, 2);
+    assert.equal((warn.mock.calls[1][1] as Record<string, unknown>).attempt, 2);
+    assert.equal(errors.length, 0);
+
+    // Within the 5m second backoff window, online bursts remain throttled.
+    await vi.advanceTimersByTimeAsync(299_000);
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(250);
+    assert.equal(serviceWorker.register.mock.calls.length, 2);
+
+    // After the 5m backoff, final attempt runs and exhausts the session retry budget.
+    await vi.advanceTimersByTimeAsync(1_000);
+    window.dispatchEvent(new Event("pageshow"));
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(serviceWorker.register.mock.calls.length, 3);
+    assert.equal(warn.mock.calls.length, 3);
+    assert.equal((warn.mock.calls[2][1] as Record<string, unknown>).attempt, 3);
+    assert.equal((warn.mock.calls[2][1] as Record<string, unknown>).retry_exhausted, true);
+
+    // Once exhausted, subsequent events do not keep retrying in the same session.
+    await vi.advanceTimersByTimeAsync(600_000);
+    window.dispatchEvent(new Event("online"));
+    browserDocument.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("pageshow"));
+    await vi.advanceTimersByTimeAsync(250);
+    assert.equal(serviceWorker.register.mock.calls.length, 3);
+    assert.equal(errors.length, 0);
+  });
+
+  it("defers registration while hidden or pagehide-unloading and registers once the document returns", async () => {
+    const { port, worker, serviceWorker, errors, browserDocument } = harness();
+    replyReady(worker);
+    Object.assign(browserDocument, { visibilityState: "hidden" });
+    port.start();
+    await vi.advanceTimersByTimeAsync(5_000);
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(250);
+    assert.equal(serviceWorker.register.mock.calls.length, 0);
+    assert.equal(errors.length, 0);
+
+    // Becoming visible registers cleanly.
+    Object.assign(browserDocument, { visibilityState: "visible" });
+    browserDocument.dispatchEvent(new Event("visibilitychange"));
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(serviceWorker.register.mock.calls.length, 1);
+    assert.equal(port.getState().offlineStatus, PwaOfflineStatus.Ready);
+    assert.equal(errors.length, 0);
+  });
+
+  it("quietly handles a registration failure while the page is unloading via pagehide and recovers on pageshow after backoff", async () => {
+    const { port, worker, registration, serviceWorker, errors } = harness();
+    Object.assign(serviceWorker, { controller: null });
+    replyReady(worker);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const pending = deferred<typeof registration>();
+    serviceWorker.register.mockImplementationOnce(() => pending.promise);
+    port.start();
+    await vi.advanceTimersByTimeAsync(0);
+    window.dispatchEvent(new Event("pagehide"));
+    pending.reject(new DOMException("Unloading", "AbortError"));
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(errors.length, 0);
+    assert.equal(warn.mock.calls.filter((c) => c[0] === "pwa_register_invalid_state").length, 1);
+
+    // Restoring immediately via pageshow stays within the 60s backoff.
+    window.dispatchEvent(new Event("pageshow"));
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(serviceWorker.register.mock.calls.length, 1);
+
+    // After 60s, pageshow recovers registration and transitions to Ready.
+    serviceWorker.register.mockResolvedValueOnce(registration);
+    await vi.advanceTimersByTimeAsync(60_000);
+    window.dispatchEvent(new Event("pageshow"));
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(serviceWorker.register.mock.calls.length, 2);
+    assert.equal(port.getState().offlineStatus, PwaOfflineStatus.Ready);
+    assert.equal(errors.length, 0);
+  });
+
+  it("suppresses reporting and keeps Ready when detached update recovery also hits InvalidStateError", async () => {
+    const { port, worker, registration, serviceWorker, errors } = harness();
+    replyReady(worker);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    port.start();
+    await vi.advanceTimersByTimeAsync(0);
+    assert.equal(port.getState().offlineStatus, PwaOfflineStatus.Ready);
+    registration.update.mockRejectedValueOnce(invalidStateError());
+    serviceWorker.register.mockRejectedValue(invalidStateError());
+
+    for (let i = 0; i < 5; i++) {
+      window.dispatchEvent(new Event("online"));
+      await vi.advanceTimersByTimeAsync(10_000);
+    }
+    assert.equal(
+      serviceWorker.register.mock.calls.length,
+      2,
+      "initial register plus one throttled recovery attempt",
+    );
+    assert.equal(errors.length, 0);
+    assert.equal(port.getState().offlineStatus, PwaOfflineStatus.Ready);
+    assert.equal(warn.mock.calls.filter((c) => c[0] === "pwa_register_invalid_state").length, 1);
+  });
+
+  it("still reports real registration errors such as TypeError and SecurityError", async () => {
+    for (const failure of [
+      new TypeError("Failed to fetch sw.js"),
+      new DOMException("Blocked by policy", "SecurityError"),
+    ]) {
+      const { port, serviceWorker, errors } = harness();
+      Object.assign(serviceWorker, { controller: null });
+      serviceWorker.register.mockRejectedValueOnce(failure);
+      port.start();
+      await vi.advanceTimersByTimeAsync(0);
+      assert.equal(port.getState().offlineStatus, PwaOfflineStatus.Failed);
+      assert.equal(errors.length, 1);
+      assert.equal(errors[0].name, failure.name);
+      assert.equal(errors[0].diagnosticDetails?.pwa?.stage, "register");
+    }
+  });
+});

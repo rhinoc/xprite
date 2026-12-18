@@ -25,6 +25,11 @@ const SERVICE_WORKER_FILENAME = "sw.js";
 const MAX_STATUS_ATTEMPTS = 2;
 const ONLINE_DEBOUNCE_MS = 250;
 const UPDATE_RETRY_DELAYS_MS = [1_000, 4_000] as const;
+const REGISTER_INVALID_STATE_BACKOFF_MS = [60_000, 300_000] as const;
+const INVALID_STATE_ERROR_NAME = "InvalidStateError";
+const HIDDEN_VISIBILITY_STATE = "hidden";
+const VISIBLE_VISIBILITY_STATE = "visible";
+const PWA_REGISTER_INVALID_STATE_WARNING = "pwa_register_invalid_state";
 
 interface UpdateCycle {
   session: number;
@@ -212,7 +217,7 @@ function isInvalidStateError(error: unknown): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
-    (error as { name?: unknown }).name === "InvalidStateError"
+    (error as { name?: unknown }).name === INVALID_STATE_ERROR_NAME
   );
 }
 
@@ -269,7 +274,7 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
   function diagnosticContext(): PwaDetails {
     return {
       online: navigator.onLine,
-      visible: document.visibilityState === "visible",
+      visible: document.visibilityState === VISIBLE_VISIBILITY_STATE,
       secure_context: window.isSecureContext,
       register_native: /\[native code\]/.test(
         Function.prototype.toString.call(navigator.serviceWorker.register),
@@ -330,6 +335,33 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
     console.warn("pwa_activation_timeout", { ...context, ...details });
   }
 
+  /**
+   * Registration rejected because the document is in an invalid state (unloading, bfcache,
+   * hidden/discarded tab, or restricted browsing context): keep any verified controller Ready,
+   * log locally, and do not report as an exception.
+   */
+  function warnRegisterInvalidState(error: unknown, details: PwaDetails): void {
+    let context: PwaDetails = {};
+    try {
+      context = diagnosticContext();
+    } catch {
+      // A restricted browser API must not hide the original failure.
+    }
+    const name =
+      typeof error === "object" &&
+      error !== null &&
+      typeof (error as { name?: unknown }).name === "string"
+        ? (error as { name: string }).name
+        : "Error";
+    const message =
+      typeof error === "object" &&
+      error !== null &&
+      typeof (error as { message?: unknown }).message === "string"
+        ? (error as { message: string }).message
+        : String(error);
+    console.warn(PWA_REGISTER_INVALID_STATE_WARNING, { ...context, ...details, name, message });
+  }
+
   /** A lazy chunk failed twice: raise the Reload prompt and report with worker context. */
   async function chunkLoadFailed(error: unknown): Promise<void> {
     patch({ chunkFailures: state.chunkFailures + 1 });
@@ -341,7 +373,7 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
       stage: PwaDiagnosticStage.Chunk,
       failure: PwaFailure.ChunkLoad,
       online: navigator.onLine,
-      visible: document.visibilityState === "visible",
+      visible: document.visibilityState === VISIBLE_VISIBILITY_STATE,
       secure_context: window.isSecureContext,
       controlled: false,
       controller_state: null,
@@ -427,13 +459,16 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
 
   let verifiedWorker: ServiceWorker | null = null;
 
-  function usableOfflineWorker(): boolean {
+  function hasVerifiedController(): boolean {
     return (
       state.offlineStatus === PwaOfflineStatus.Ready &&
       verifiedWorker !== null &&
-      verifiedWorker === navigator.serviceWorker.controller &&
-      verifiedWorker.state === "activated"
+      verifiedWorker === navigator.serviceWorker.controller
     );
+  }
+
+  function usableOfflineWorker(): boolean {
+    return hasVerifiedController() && verifiedWorker?.state === "activated";
   }
 
   async function readAndPrepareOffline(
@@ -538,12 +573,25 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
     cancel: () => void;
     promise: Promise<void>;
   } | null = null;
+  let pageHidden = false;
+  let registrationDeferred = false;
+  let invalidStateRegisterAttempts = 0;
+  let invalidStateRetryAt: number | null = null;
   const isCurrentSession = (expectedSession: number) =>
     !disposed && session === expectedSession && references > 0;
+  const canRegisterDocument = () =>
+    !pageHidden && document.visibilityState !== HIDDEN_VISIBILITY_STATE;
 
   function register(expectedSession: number): Promise<void> {
     if (!isCurrentSession(expectedSession)) return Promise.resolve();
     if (pendingRegistration?.session === expectedSession) return pendingRegistration.promise;
+    if (!canRegisterDocument()) {
+      registrationDeferred = true;
+      return Promise.resolve();
+    }
+    if (invalidStateRetryAt !== null && performance.now() < invalidStateRetryAt)
+      return Promise.resolve();
+    registrationDeferred = false;
     const request = {
       session: expectedSession,
       promise: Promise.resolve().then(() => performRegistration(expectedSession)),
@@ -612,7 +660,8 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
       updateCycle !== cycle ||
       cycle.running ||
       cycle.timer !== null ||
-      !navigator.onLine
+      !navigator.onLine ||
+      pageHidden
     )
       return;
     cycle.timer = setTimeout(() => {
@@ -622,7 +671,13 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
   }
 
   async function runUpdateCycle(cycle: UpdateCycle): Promise<void> {
-    if (!isCurrentSession(cycle.session) || updateCycle !== cycle || !navigator.onLine) return;
+    if (
+      !isCurrentSession(cycle.session) ||
+      updateCycle !== cycle ||
+      !navigator.onLine ||
+      pageHidden
+    )
+      return;
     const current = registration;
     cycle.running = true;
     cycle.attempts++;
@@ -667,7 +722,7 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
   }
 
   function reconnected(expectedSession: number): void {
-    if (!isCurrentSession(expectedSession) || !navigator.onLine) return;
+    if (!isCurrentSession(expectedSession) || !navigator.onLine || pageHidden) return;
     repairAttempts = new WeakSet();
     updateCycle ??= {
       session: expectedSession,
@@ -691,14 +746,13 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
 
   async function performRegistration(expectedSession: number): Promise<void> {
     if (!isCurrentSession(expectedSession)) return;
+    if (!canRegisterDocument()) {
+      registrationDeferred = true;
+      return;
+    }
     const startedAt = performance.now();
     let registered = false;
-    if (
-      state.offlineStatus !== PwaOfflineStatus.Ready ||
-      !verifiedWorker ||
-      verifiedWorker !== navigator.serviceWorker.controller
-    )
-      patch({ offlineStatus: PwaOfflineStatus.Preparing });
+    if (!hasVerifiedController()) patch({ offlineStatus: PwaOfflineStatus.Preparing });
     clearPreparationTimeout();
     // A returning visit already has a controller; start() prepares from it and register may hang
     // harmlessly. Only budget activation when this tab still needs a worker to appear.
@@ -732,6 +786,9 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
       );
       if (session !== expectedSession || disposed) return;
       registered = true;
+      invalidStateRegisterAttempts = 0;
+      invalidStateRetryAt = null;
+      registrationDeferred = false;
       // Registration network IO is complete; cache preparation has its own single-flight.
       // A detached registration must be replaceable even if that preparation is still pending.
       if (pendingRegistration?.session === expectedSession) pendingRegistration = null;
@@ -757,15 +814,25 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
       if (session !== expectedSession || disposed) return;
       clearPreparationTimeout();
       // A failed refresh must not invalidate an already verified active controller.
-      if (
-        state.offlineStatus !== PwaOfflineStatus.Ready ||
-        !verifiedWorker ||
-        verifiedWorker !== navigator.serviceWorker.controller
-      )
-        patch({ offlineStatus: PwaOfflineStatus.Failed });
+      if (!hasVerifiedController()) patch({ offlineStatus: PwaOfflineStatus.Failed });
+      const elapsed = Math.round(performance.now() - startedAt);
+      if (isInvalidStateError(error) || pageHidden) {
+        const attempt = ++invalidStateRegisterAttempts;
+        const backoff = REGISTER_INVALID_STATE_BACKOFF_MS[attempt - 1];
+        invalidStateRetryAt =
+          backoff !== undefined ? performance.now() + backoff : Number.POSITIVE_INFINITY;
+        registrationDeferred = backoff !== undefined;
+        warnRegisterInvalidState(error, {
+          stage: PwaDiagnosticStage.Register,
+          elapsed_ms: elapsed,
+          attempt,
+          retry_exhausted: backoff === undefined,
+        });
+        return;
+      }
       report(error, {
         stage: PwaDiagnosticStage.Register,
-        elapsed_ms: Math.round(performance.now() - startedAt),
+        elapsed_ms: elapsed,
       });
     }
   }
@@ -775,6 +842,10 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
     cancelUpdateCycle();
     workerVersions = new WeakMap();
     pendingRegistration = null;
+    pageHidden = false;
+    registrationDeferred = false;
+    invalidStateRegisterAttempts = 0;
+    invalidStateRetryAt = null;
     cancelUpdate();
     verifiedWorker = null;
     clearPreparationTimeout();
@@ -811,26 +882,40 @@ export function createBrowserPwaPort(options: BrowserPwaOptions): PwaPort {
           if (controller) void prepareOffline(controller, currentSession);
         };
         const online = () => reconnected(currentSession);
-        const visible = () => {
+        const documentActive = () => {
+          if (!isCurrentSession(currentSession) || !canRegisterDocument()) return;
+          if (!registration && registrationDeferred) void register(currentSession);
           if (
-            document.visibilityState !== "visible" ||
+            document.visibilityState !== VISIBLE_VISIBILITY_STATE ||
             state.offlineStatus !== PwaOfflineStatus.Failed
           )
             return;
           const worker = navigator.serviceWorker.controller ?? registration?.active;
           if (worker?.state === "activated") void prepareOffline(worker, currentSession);
         };
+        const pageHide = () => {
+          pageHidden = true;
+          disconnected();
+        };
+        const pageShow = () => {
+          pageHidden = false;
+          documentActive();
+        };
         navigator.serviceWorker.addEventListener("controllerchange", controllerChanged);
         navigator.serviceWorker.addEventListener("message", workerMessage);
         window.addEventListener("online", online);
         window.addEventListener("offline", disconnected);
-        document.addEventListener("visibilitychange", visible);
+        window.addEventListener("pagehide", pageHide);
+        window.addEventListener("pageshow", pageShow);
+        document.addEventListener("visibilitychange", documentActive);
         removers.push(() => {
           navigator.serviceWorker.removeEventListener("controllerchange", controllerChanged);
           navigator.serviceWorker.removeEventListener("message", workerMessage);
           window.removeEventListener("online", online);
           window.removeEventListener("offline", disconnected);
-          document.removeEventListener("visibilitychange", visible);
+          window.removeEventListener("pagehide", pageHide);
+          window.removeEventListener("pageshow", pageShow);
+          document.removeEventListener("visibilitychange", documentActive);
         });
         // A returning visit already has a controller; prepare from it immediately so a slow
         // register() cannot leave offline Failed for the full activation budget.
