@@ -17,13 +17,15 @@ import { shareProjectFromProject } from "$/import-export/sharing/share-project";
 const WIDTH = 4;
 const HEIGHT = 4;
 const BASE_URL = "https://xprite.cc/editor";
-const LIMITS: ShareLinkLimits = { maxProjectBytes: 1024 * 1024, maxUrlCharacters: 8192 };
+const LIMITS: ShareLinkLimits = { maxProjectBytes: 1024 * 1024, maxUrlCharacters: 65_536 };
 const compression: ShareCompressionCodec = {
-  compress: async (bytes) => new Uint8Array([1, ...deflateSync(bytes)]),
+  compress: async (bytes, options) =>
+    options?.precompressed
+      ? new Uint8Array([0, ...bytes])
+      : new Uint8Array([1, ...deflateSync(bytes)]),
   refine: async (_bytes, best) => best,
   decompress: async (bytes, maxBytes) => {
-    assert.equal(bytes[0], 1);
-    const result = inflateSync(bytes.subarray(1));
+    const result = bytes[0] === 0 ? bytes.subarray(1) : inflateSync(bytes.subarray(1));
     assert.ok(result.length <= maxBytes);
     return result;
   },

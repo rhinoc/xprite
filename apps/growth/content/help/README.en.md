@@ -198,7 +198,7 @@ Use **Preview board** to view each board of a larger pattern. PDF output include
 Choose **File → Share...**, then choose **Copy link** to send the link, or **Save QR code**. The other person opens the link or scans the code to see your sprite. The sprite is compressed into the part of the link after `#share=`. The link is created on your device, and nothing is uploaded to a server.
 
 - Anyone with the full link can open the sprite. Links don't expire and can't be revoked.
-- Links over 1,800 characters come with a warning that some chat apps may cut them off. Links over 8,192 characters can't be created.
+- Links over 1,800 characters come with a warning that some chat apps may cut them off. Links over 65,536 characters can't be created.
 - If the sprite is too big, share only the current frame or the visible layers, or export a file and send that.
 - When the link is too long for a QR code, you can only copy the link.
 

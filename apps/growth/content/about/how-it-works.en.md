@@ -219,7 +219,7 @@ Automatic recovery uses the same storage path as saving to the browser. While yo
 - Packing, compression and decoding all run in a Worker. Zstd runs as WebAssembly: data is first compressed at level 19, and results under 1 MiB are compressed again at a higher level. If WebAssembly fails to load, only DEFLATE is used, and the link still opens.
 - A QR code's alphanumeric mode takes only 5.5 bits per character, which is more compact than byte mode, so QR codes use a Base43 encoding made only of characters from that mode.
 - When a link opens, the editor reads the data after `#share=`, removes it from the address bar right away with `history.replaceState`, and then hands it to a Worker to decode.
-- Links over 1,800 characters come with a warning that some chat apps may cut them off. Links over 8,192 characters aren't created.
+- Links over 1,800 characters come with a warning that some chat apps may cut them off. Links over 65,536 characters aren't created.
 
 The link contains the complete editable project. Anyone with the full link can open it, links don't expire, and they can't be revoked. If you send a link or QR code through a chat app, that app receives the artwork data as well.
 
