@@ -333,6 +333,68 @@ describe("runManagedWorkerJob", () => {
     ).rejects.toSatisfy((err: unknown) => isManagedWorkerError(err, WorkerFailureKind.Runtime));
     expect(factory).toHaveBeenCalledOnce();
   });
+
+  it("runs the fallback without a retry when an opted-in worker script throws before answering", async () => {
+    const factory = vi.fn(
+      () =>
+        new PropertyWorker((self) => {
+          queueMicrotask(() =>
+            self.onerror?.(
+              Object.assign(new Event("error"), {
+                message: "Uncaught TypeError: Module scripts don't support importScripts().",
+                filename: "https://proxy.invalid/w.js",
+              }),
+            ),
+          );
+        }),
+    );
+    const exhausted = vi.fn();
+    await expect(
+      runManagedWorkerJob<string, string, string>({
+        workerFactory: factory,
+        buildRequest: () => ({ request: "run" }),
+        readResponse: (r) => r,
+        retryDelayMs: 1,
+        startupScriptErrors: true,
+        onStartupFailureExhausted: exhausted,
+        fallback: () => "in-process",
+      }),
+    ).resolves.toBe("in-process");
+    expect(factory).toHaveBeenCalledOnce();
+    expect(exhausted).toHaveBeenCalledOnce();
+    expect(exhausted.mock.calls[0][1]).toMatchObject({
+      kind: WorkerFailureKind.Startup,
+      scriptError: true,
+      message: "Uncaught TypeError: Module scripts don't support importScripts().",
+    });
+  });
+
+  it("still reports an opted-in worker error after the worker answered as a runtime failure", async () => {
+    const worker = new EventWorker((self, request) => {
+      if (request.payload === "ok") queueMicrotask(() => self.send({ id: request.id, value: 1 }));
+      else
+        queueMicrotask(() =>
+          self.dispatchEvent(Object.assign(new Event("error"), { message: "boom" })),
+        );
+    });
+    const fallback = vi.fn(() => 0);
+    const client = new ManagedWorkerClient<
+      { id: number; payload?: string },
+      { id: number; value: number }
+    >({ worker, startupScriptErrors: true, fallbackOnUnavailable: true });
+    const run = (payload: string) =>
+      client.request({
+        buildRequest: (id) => ({ request: { id, payload } }),
+        readResponse: (r) => r.value,
+        fallback,
+      });
+    expect(await run("ok")).toBe(1);
+    await expect(run("crash")).rejects.toSatisfy((err: unknown) =>
+      isManagedWorkerError(err, WorkerFailureKind.Runtime),
+    );
+    expect(fallback).not.toHaveBeenCalled();
+    client.close();
+  });
 });
 
 describe("ManagedSerialWorker", () => {

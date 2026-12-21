@@ -240,10 +240,12 @@ describe("recovery-codec", () => {
         return next;
       },
     });
+    // Let the worker answer once: a later error is a crash, not a script that cannot start.
+    await restarting.encode(png);
+    workers[0].posted = new Promise((resolve) => (workers[0].onPost = resolve));
     const failed = restarting.encode(png);
     // Fail the worker while the request is in flight (encode posts after its queue turn).
     await workers[0].posted;
-    // A crash while busy reports a script error (a bare Event before any answer is a missing script).
     workers[0].dispatchEvent(
       Object.assign(new Event("error"), { message: "Uncaught RangeError: crashed" }),
     );

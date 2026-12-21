@@ -8,6 +8,7 @@ import {
   DEFAULT_WORKER_STARTUP_ATTEMPTS,
   DEFAULT_WORKER_STARTUP_RETRY_DELAY_MS,
   importWithRetry as importModuleWithRetry,
+  type WorkerFailureInfo,
 } from "@xprite/bedrock/browser/managed-worker";
 
 /**
@@ -32,8 +33,27 @@ export function workerLoadError(diagnosticMessage: string): Error {
  * that replaced the release this page loaded. Announce it the way a failed lazy chunk is
  * announced, so the page offers a reload and reports it once with service worker context, and
  * return the error that callers show. It never reloads the page.
+ *
+ * A worker script that was delivered but threw before it answered (`info.scriptError`) is not
+ * a stale release: something in this page, typically a proxy that rewrites scripts, stops it
+ * from running. A reload cannot fix that, so nothing is announced; the returned error keeps the
+ * worker-load name so callers with an in-process path still use it.
  */
-export function announceWorkerLoadFailure(report: Error): Error {
+export function announceWorkerLoadFailure(report: Error, info?: WorkerFailureInfo): Error {
+  if (info?.scriptError) {
+    const error = new Error(tUi("ui.pwa.worker.start.failed"));
+    error.name = WORKER_LOAD_ERROR_NAME;
+    (error as Error & { diagnosticDetails?: Readonly<Record<string, unknown>> }).diagnosticDetails =
+      {
+        worker: {
+          stage: "startup",
+          report: report.message,
+          scriptError: info.message ?? null,
+          filename: info.filename ?? null,
+        },
+      };
+    return error;
+  }
   if (typeof window !== "undefined" && typeof window.dispatchEvent === "function")
     window.dispatchEvent(
       new CustomEvent<ChunkLoadFailureDetail>(CHUNK_LOAD_FAILED_EVENT, {
