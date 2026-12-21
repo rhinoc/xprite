@@ -23,6 +23,10 @@ export const FEATURE_DETAILS = [
       "pt-BR": "Desenhe pixel art online: lápis, balde e formas | Xprite",
       es: "Dibuja pixel art online: lápiz, relleno y formas | Xprite",
     },
+    searchDescription: {
+      ko: "설치·가입 없이 브라우저에서 무료로 픽셀 아트와 도트를 그리세요. 연필, 채우기, 그라데이션, 도형, 사용자 브러시, 대칭·타일 모드를 지원합니다.",
+      ru: "Рисуйте пиксель-арт онлайн бесплатно в браузере без установки: карандаш, заливка, градиенты, фигуры, свои кисти, симметрия и режим мозаики для спрайтов.",
+    },
   },
   {
     slug: "layers-and-colors",
@@ -110,6 +114,7 @@ export const FEATURE_DETAILS = [
     searchDescription: {
       ja: "インストール・登録不要、ブラウザで .ase・.aseprite を無料編集。レイヤー・フレーム・タグを保ったまま .aseprite 保存、PNG・GIF 書き出しにも対応。",
       ko: "설치·가입 없이 브라우저에서 .ase·.aseprite 파일을 무료로 열고 편집하세요. 레이어·프레임·태그를 유지해 저장하고 PNG·GIF로 내보낼 수 있습니다.",
+      ru: "Открывайте и редактируйте .ase и .aseprite онлайн бесплатно в браузере без установки и регистрации. Слои, кадры, метки, сохранение в .aseprite, PNG и GIF.",
     },
   },
   {
@@ -133,6 +138,7 @@ export const FEATURE_DETAILS = [
       es: "Exporta pixel art gratis a PNG, GIF y sprite sheet | Xprite",
     },
     searchDescription: {
+      ko: "설치·가입 없이 브라우저에서 픽셀 아트와 .aseprite를 무료로 내보내세요. PNG, GIF, APNG, WebP 애니메이션과 게임용 JSON 스프라이트 시트를 지원합니다.",
       es: "Exporta pixel art y .aseprite gratis en tu navegador, sin instalar ni cuenta: PNG, GIF, APNG, WebP y hojas de sprites con JSON para juegos.",
     },
   },
