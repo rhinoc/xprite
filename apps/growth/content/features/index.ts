@@ -69,6 +69,10 @@ export const FEATURE_DETAILS = [
       "pt-BR": "Animação em pixel art online: quadros e onion skin | Xprite",
       es: "Animación pixel art online: cuadros y papel cebolla | Xprite",
     },
+    searchDescription: {
+      ja: "インストール・登録不要、ブラウザでドット絵アニメを無料制作。タイムライン、オニオンスキン、タグ、リンクセル対応、GIF やスプライトシート書き出しも可能。",
+      ru: "Создавайте покадровую пиксельную анимацию онлайн бесплатно в браузере: таймлайн, калька, метки, связанные ячейки и экспорт в GIF или спрайт-лист.",
+    },
   },
   {
     slug: "tilemaps",
@@ -138,7 +142,9 @@ export const FEATURE_DETAILS = [
       es: "Exporta pixel art gratis a PNG, GIF y sprite sheet | Xprite",
     },
     searchDescription: {
+      en: "Export pixel art and .aseprite projects free in your browser: PNG, animated GIF, APNG, WebP, tilesets, and sprite sheets with JSON data for games.",
       ko: "설치·가입 없이 브라우저에서 픽셀 아트와 .aseprite를 무료로 내보내세요. PNG, GIF, APNG, WebP 애니메이션과 게임용 JSON 스프라이트 시트를 지원합니다.",
+      ru: "Экспортируйте пиксель-арт и .aseprite бесплатно в браузере без установки: PNG, анимации GIF, APNG, WebP, тайлсеты и спрайт-листы с JSON для игр.",
       es: "Exporta pixel art y .aseprite gratis en tu navegador, sin instalar ni cuenta: PNG, GIF, APNG, WebP y hojas de sprites con JSON para juegos.",
     },
   },
@@ -213,6 +219,9 @@ export const FEATURE_DETAILS = [
       ru: "Запишите процесс рисования и экспортируйте GIF | Xprite",
       "pt-BR": "Grave seu processo de pixel art e exporte um GIF | Xprite",
       es: "Graba tu proceso de pixel art y exporta un GIF | Xprite",
+    },
+    searchDescription: {
+      en: "Record your pixel art drawing process free in the browser, replay every stroke, and export a timelapse GIF or .xprite-replay file with no install.",
     },
   },
   {
