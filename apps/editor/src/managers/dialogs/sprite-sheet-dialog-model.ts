@@ -7,6 +7,7 @@ import { timelineTags } from "@xprite/editor-core";
 import type { PixelBuffer } from "@xprite/editor-core";
 import { INT16_MIN, MAX_IMAGE_DIMENSION } from "@xprite/editor-core/base";
 import {
+  canImportSpriteSheet,
   changeImportSpriteSheetOptions,
   defaultImportSpriteSheetOptions,
   defaultSpriteSheetOptions,
@@ -89,6 +90,13 @@ export function getImportSpriteSheetTileCounts(
   options: ImportSpriteSheetDialogOptions,
 ) {
   return spriteSheetTileCounts(image, options);
+}
+
+export function canImportSpriteSheetOptions(
+  image: Pick<SpriteSheetImageView, "width" | "height">,
+  options: ImportSpriteSheetDialogOptions,
+) {
+  return canImportSpriteSheet(image, options);
 }
 
 export function useSpriteSheetDialogModel(documentKey?: string) {

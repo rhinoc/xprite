@@ -4,6 +4,7 @@ import { FormDialog, type FormField } from "$/components/dialogs/form-dialog";
 import { ImportSpriteSheetOverlayHost } from "$/components/dialogs/import-sprite-sheet-overlay";
 import { useImportSheetEditor } from "$/managers/dialogs/import-sprite-sheet";
 import {
+  canImportSpriteSheetOptions,
   createImportSpriteSheetOptions,
   getImportSpriteSheetTileCounts,
   SPRITE_SHEET_DIMENSION_MAX,
@@ -434,6 +435,7 @@ export function ImportSpriteSheetDialog({
       disabled: busy,
     },
   ];
+  const canImport = canImportSpriteSheetOptions(image, o);
   return (
     <FormDialog
       open
@@ -452,7 +454,7 @@ export function ImportSpriteSheetDialog({
         if (!open && !busy) onClose();
       }}
       actions={[
-        { label: "Import", disabled: busy, onClick: () => onImport(o) },
+        { label: "Import", disabled: busy || !canImport, onClick: () => onImport(o) },
         { label: "Cancel", disabled: busy, onClick: onClose },
       ]}
     />

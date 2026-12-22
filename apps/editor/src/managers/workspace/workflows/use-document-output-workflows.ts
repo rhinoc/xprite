@@ -31,7 +31,10 @@ import {
   type RasterEditor,
 } from "@xprite/editor-core";
 import { cloneGraph } from "@xprite/editor-core/base";
-import type { ImportSpriteSheetOptions } from "@xprite/editor-core/import-export";
+import {
+  canImportSpriteSheet,
+  type ImportSpriteSheetOptions,
+} from "@xprite/editor-core/import-export";
 import type { EditorSession } from "@xprite/editor-core/session";
 
 interface DocumentOutputWorkflowOptions {
@@ -195,7 +198,8 @@ export function useDocumentOutputWorkflows(options: DocumentOutputWorkflowOption
     if (
       !sheetImport ||
       sheetImport.core !== core ||
-      sheetImport.id !== core.getSnapshot().document?.id
+      sheetImport.id !== core.getSnapshot().document?.id ||
+      !canImportSpriteSheet(sheetImport.image, importOptions)
     )
       return;
     try {

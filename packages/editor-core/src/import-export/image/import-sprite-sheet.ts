@@ -113,9 +113,16 @@ function tile(
   }
   return { width, height, data };
 }
-export function importSpriteSheet(image: PixelBuffer, o: ImportSpriteSheetOptions): EditorProject {
+const IMPORT_SPRITE_SHEET_LAYOUTS: ReadonlySet<ImportSpriteSheetOptions["layout"]> = new Set([
+  "rows",
+  "columns",
+  "horizontal",
+  "vertical",
+]);
+
+function validateImportSpriteSheetGeometry(o: ImportSpriteSheetOptions): RangeError | null {
   for (const v of [o.width, o.height, o.columns, o.rows, o.horizontalPadding, o.verticalPadding])
-    if (!Number.isInteger(v) || v < 0) throw new RangeError("Invalid sprite sheet tile geometry.");
+    if (!Number.isInteger(v) || v < 0) return new RangeError("Invalid sprite sheet tile geometry.");
   if (
     !Number.isInteger(o.x) ||
     !Number.isInteger(o.y) ||
@@ -124,15 +131,39 @@ export function importSpriteSheet(image: PixelBuffer, o: ImportSpriteSheetOption
     o.x > INT16_MAX ||
     o.y > INT16_MAX
   )
-    throw new RangeError("Invalid sprite-sheet origin.");
+    return new RangeError("Invalid sprite-sheet origin.");
   if (
     !o.width ||
     !o.height ||
     o.width > MAX_IMAGE_DIMENSION ||
     o.height > MAX_IMAGE_DIMENSION ||
-    !["rows", "columns", "horizontal", "vertical"].includes(o.layout)
+    !IMPORT_SPRITE_SHEET_LAYOUTS.has(o.layout)
   )
-    throw new RangeError("Invalid sprite sheet dimensions.");
+    return new RangeError("Invalid sprite sheet dimensions.");
+  return null;
+}
+
+export function canImportSpriteSheet(
+  image: Pick<PixelBuffer, "width" | "height">,
+  o: ImportSpriteSheetOptions,
+): boolean {
+  if (validateImportSpriteSheetGeometry(o)) return false;
+  const duration = o.duration ?? 100;
+  if (!Number.isInteger(duration) || duration < 1 || duration > UINT16_MAX) return false;
+  const { columns, rows } = spriteSheetTileCounts(image, o);
+  const count = columns * rows;
+  if (count === 0 || count > MAX_TIMELINE_FRAMES || count * o.width * o.height > MAX_IMAGE_PIXELS)
+    return false;
+  return (
+    o.x < image.width &&
+    o.y < image.height &&
+    (o.partialTiles || (o.x + o.width <= image.width && o.y + o.height <= image.height))
+  );
+}
+
+export function importSpriteSheet(image: PixelBuffer, o: ImportSpriteSheetOptions): EditorProject {
+  const geometryError = validateImportSpriteSheetGeometry(o);
+  if (geometryError) throw geometryError;
   const { columns, rows } = spriteSheetTileCounts(image, o);
   if (
     columns * rows > MAX_TIMELINE_FRAMES ||
