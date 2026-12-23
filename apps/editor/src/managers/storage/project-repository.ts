@@ -223,13 +223,27 @@ export class ProjectRepository {
     let previous = old?.head;
     if (old) {
       // A recovery save retains the last verified generation, not the damaged head.
-      const valid = await this.load(input.projectId);
-      if (!valid || valid.record.head.id !== input.expectedHead)
-        throw new ProjectStorageError(
-          "conflict",
-          "The project changed while preparing its snapshot",
-        );
-      previous = valid.generation;
+      try {
+        const valid = await this.load(input.projectId);
+        if (!valid || valid.record.head.id !== input.expectedHead)
+          throw new ProjectStorageError(
+            "conflict",
+            "The project changed while preparing its snapshot",
+          );
+        previous = valid.generation;
+      } catch (error) {
+        if (!(error instanceof ProjectStorageError && error.code === "corrupt")) throw error;
+        const latest = await this.options.catalog.get(input.projectId);
+        if (!latest || latest.head.id !== input.expectedHead)
+          throw new ProjectStorageError(
+            "conflict",
+            "The project changed while preparing its snapshot",
+          );
+        // All prior payloads for this project are missing or unreadable (for example,
+        // after external OPFS eviction). Drop the broken predecessor so the incoming
+        // verified snapshot can heal the catalog record instead of blocking saves.
+        previous = undefined;
+      }
     }
     // Existing projects stay pinned to their backend. New projects may demote
     // from OPFS to IndexedDB when OPFS is present but unusable (Safari private,
@@ -243,8 +257,12 @@ export class ProjectRepository {
         input.reuseFromProjectId &&
         input.reuseFromProjectId !== input.projectId
       ) {
-        const source = await this.load(input.reuseFromProjectId);
-        if (source?.generation.backend === backend) candidates.push(source.generation);
+        try {
+          const source = await this.load(input.reuseFromProjectId);
+          if (source?.generation.backend === backend) candidates.push(source.generation);
+        } catch (error) {
+          if (!(error instanceof ProjectStorageError && error.code === "corrupt")) throw error;
+        }
       }
       const head: Generation = {
         id: this.payloadId(),
