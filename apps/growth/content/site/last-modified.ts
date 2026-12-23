@@ -100,7 +100,7 @@ export const SITE_LAST_MODIFIED: Readonly<Record<string, string>> = {
   "/ru/help/": "2026-10-13",
   "/ru/compare/": "2026-10-13",
   "/ru/features/draw-pixel-art/": "2026-12-21",
-  "/ru/features/layers-and-colors/": "2026-10-13",
+  "/ru/features/layers-and-colors/": "2026-12-23",
   "/ru/features/frame-animation/": "2026-12-22",
   "/ru/features/tilemaps/": "2026-10-13",
   "/ru/features/aseprite-projects/": "2026-12-21",

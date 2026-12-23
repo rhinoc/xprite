@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-10-26
+updated: 2026-12-23
 ---
 
 # Xprite vs Piskel: A Free Piskel Alternative That Opens Aseprite Files

@@ -18,17 +18,17 @@ export const RUSSIAN_ARTICLES = {
     topic: "Редактирование в браузере",
   },
   "aseprite-on-ipad": {
-    title: "Aseprite на iPad бесплатно: в браузере и 3 аналога | Xprite",
+    title: "Aseprite на iPad и iOS: бесплатно в Safari и 3 App | Xprite",
     description:
-      "Официального Aseprite для iPad нет. Редактируйте .aseprite бесплатно в Safari без установки с Apple Pencil и касанием — или сравните Pixquare, Resprite, Pixaki.",
+      "Открывайте и сохраняйте .aseprite на iPad и iOS бесплатно в Safari с Apple Pencil без установки — плюс сравнение Pixquare, Resprite и Pixaki Pro.",
     summary:
       "Xprite бесплатно открывает и сохраняет .aseprite в Safari с Apple Pencil и касанием без установки; для двойного касания и iCloud сравните Pixquare, Resprite и Pixaki Pro.",
     topic: "iPad и сенсорный ввод",
   },
   "piskel-alternatives": {
-    title: "Альтернативы Piskel: 3 редактора анимации | Xprite",
+    title: "Аналоги Piskel: Xprite, Pixelorama и Pixilart | Xprite",
     description:
-      "Альтернативы Piskel: Pixelorama открывает .piskel, Xprite редактирует .aseprite в браузере с пером и касанием, а Pixilart удобен, чтобы делиться работами.",
+      "Бесплатные аналоги Piskel в браузере без рекламы: Xprite редактирует .aseprite с пером и касанием, Pixelorama открывает .piskel, Pixilart — для шаринга.",
     summary:
       "Pixelorama открывает .piskel напрямую; Xprite подходит для правки .aseprite и рисования касанием; Pixilart — чтобы делиться работами.",
     topic: "Альтернативные редакторы",

@@ -18,9 +18,9 @@ export const CHINESE_ARTICLES = {
     topic: "浏览器编辑",
   },
   "aseprite-on-ipad": {
-    title: "iPad 用 Aseprite？免费免安装网页版与 3 款 App | Xprite",
+    title: "iPad/iOS 免费用 Aseprite：Safari 网页版与 3 款 App | Xprite",
     description:
-      "Aseprite 没有官方 iPad 版。用 Xprite 在 Safari 免费编辑并存回 .aseprite，免下载安装，支持 Apple Pencil 与触控；也对比 Pixquare、Resprite 和 Pixaki Pro。",
+      "在 iPad 与 iOS 免费打开并存回 .aseprite：Safari 打开 Xprite 即画，免安装无内购，支持 Apple Pencil；同时对比 Pixquare、Resprite 与 Pixaki Pro。",
     summary:
       "Xprite 在 Safari 免费打开并存回 .aseprite，免下载安装，支持 Apple Pencil 和触控；需要轻点笔身和 iCloud 同步可看 Pixquare、Resprite 和 Pixaki Pro。",
     topic: "iPad 与触控",
