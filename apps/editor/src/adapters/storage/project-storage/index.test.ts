@@ -691,4 +691,144 @@ describe("project-storage", () => {
       repo.close();
     }
   });
+
+  it("heals an existing project on save when all prior OPFS payloads are missing or corrupt", async () => {
+    const factory = new IDBFactory();
+    const catalog = new IndexedDbProjectStorage({ factory, databaseName: "opfs-heal-missing" });
+    const values = new Map<string, Uint8Array>();
+    const opfs = {
+      kind: "opfs" as const,
+      async write(id: string, bytes: Uint8Array) {
+        values.set(id, bytes.slice());
+      },
+      async read(id: string) {
+        const bytes = values.get(id);
+        if (!bytes)
+          throw new ProjectStorageError(
+            "corrupt",
+            "A requested file or directory could not be found at the time an operation was processed.",
+          );
+        return bytes;
+      },
+      async remove(id: string) {
+        values.delete(id);
+      },
+    };
+    const repo = new ProjectRepository({
+      makeId: randomId,
+      now: Date.now,
+      checksum: sha256Hex,
+      catalog,
+      stores: { opfs, indexeddb: catalog },
+      preferredBackend: "opfs",
+      exclusive: (operation) => operation(),
+    });
+
+    // Two-generation project where both head and previous OPFS files disappeared.
+    const first = await repo.save({
+      projectId: "evicted-two-gen",
+      expectedHead: null,
+      metadata: { name: "Sprite A" },
+      bytes: new Uint8Array([1, 2, 3]),
+    });
+    const second = await repo.save({
+      projectId: "evicted-two-gen",
+      expectedHead: first.head.id,
+      metadata: { name: "Sprite A" },
+      bytes: new Uint8Array([4, 5, 6]),
+    });
+    values.clear();
+    await assert.rejects(
+      repo.load("evicted-two-gen"),
+      (error: ProjectStorageError) => error.code === "corrupt",
+    );
+
+    const healed = await repo.save({
+      projectId: "evicted-two-gen",
+      expectedHead: second.head.id,
+      metadata: { name: "Sprite A" },
+      bytes: new Uint8Array([7, 8, 9]),
+    });
+    assert.equal(healed.previous, undefined, "unreadable predecessors are dropped when healing");
+    assert.equal(healed.head.backend, "opfs", "existing project stays pinned to OPFS");
+    const loadedHealed = await repo.load("evicted-two-gen");
+    assert.deepEqual([...loadedHealed!.bytes], [7, 8, 9]);
+    assert.equal(loadedHealed!.recovered, false);
+
+    // Single-generation project where head disappeared, plus Save As reuse from a corrupt source.
+    const single = await repo.save({
+      projectId: "evicted-single",
+      expectedHead: null,
+      metadata: { name: "Sprite B" },
+      bytes: new Uint8Array([10, 11]),
+    });
+    values.delete(single.head.id);
+    const copied = await repo.save({
+      projectId: "copy-from-corrupt",
+      expectedHead: null,
+      reuseFromProjectId: "evicted-single",
+      metadata: { name: "Sprite B Copy" },
+      bytes: new Uint8Array([10, 11]),
+    });
+    assert.deepEqual([...(await repo.load(copied.projectId))!.bytes], [10, 11]);
+
+    const healedSingle = await repo.save({
+      projectId: "evicted-single",
+      expectedHead: single.head.id,
+      metadata: { name: "Sprite B" },
+      bytes: new Uint8Array([12, 13]),
+    });
+    assert.equal(healedSingle.previous, undefined);
+    assert.deepEqual([...(await repo.load("evicted-single"))!.bytes], [12, 13]);
+
+    repo.close();
+  });
+
+  it("still rejects saves when loading an existing project fails with non-corrupt storage errors", async () => {
+    const factory = new IDBFactory();
+    const catalog = new IndexedDbProjectStorage({ factory, databaseName: "opfs-non-corrupt-read" });
+    const values = new Map<string, Uint8Array>();
+    let readError: Error | null = null;
+    const opfs = {
+      kind: "opfs" as const,
+      async write(id: string, bytes: Uint8Array) {
+        values.set(id, bytes.slice());
+      },
+      async read(id: string) {
+        if (readError) throw readError;
+        const bytes = values.get(id);
+        if (!bytes) throw new ProjectStorageError("corrupt", "Missing");
+        return bytes;
+      },
+      async remove(id: string) {
+        values.delete(id);
+      },
+    };
+    const repo = new ProjectRepository({
+      makeId: randomId,
+      now: Date.now,
+      checksum: sha256Hex,
+      catalog,
+      stores: { opfs, indexeddb: catalog },
+      preferredBackend: "opfs",
+    });
+
+    const saved = await repo.save({
+      projectId: "permission-project",
+      expectedHead: null,
+      metadata: { name: "Permission Test" },
+      bytes: new Uint8Array([1, 2]),
+    });
+    readError = new DOMException("Denied", "NotAllowedError");
+    await assert.rejects(
+      repo.save({
+        projectId: "permission-project",
+        expectedHead: saved.head.id,
+        metadata: { name: "Permission Test" },
+        bytes: new Uint8Array([3, 4]),
+      }),
+      (error: Error) => error.name === "NotAllowedError",
+    );
+    repo.close();
+  });
 });
