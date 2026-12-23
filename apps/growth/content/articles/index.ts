@@ -59,7 +59,7 @@ export const ARTICLES: readonly PublicArticle[] = [
     collection: "compare",
     slug: "aseprite-on-ipad",
     path: "/compare/aseprite-on-ipad/",
-    title: "Aseprite on iPad: Free Browser Editor & 3 Apps | Xprite",
+    title: "Aseprite on iPad & iOS: Free Safari Editor & 3 Apps | Xprite",
     shortTitle: {
       en: "Aseprite on iPad",
       "zh-CN": "iPad 上的 Aseprite",
@@ -70,7 +70,7 @@ export const ARTICLES: readonly PublicArticle[] = [
       es: "Aseprite en iPad",
     },
     description:
-      "No official Aseprite for iPad. Edit .aseprite files free in Safari with Apple Pencil and touch—no download—or compare Pixquare, Resprite & Pixaki Pro.",
+      "Use Aseprite files on iPad & iOS free in Safari—open and save .aseprite with Apple Pencil and touch, no install. Plus compare Pixquare, Resprite & Pixaki.",
     summary:
       "Xprite opens and saves .aseprite free in Safari with Apple Pencil and touch—no download; for Pencil double-tap, squeeze and iCloud sync, compare Pixquare, Resprite and Pixaki Pro.",
     topic: "iPad and touch",
@@ -80,7 +80,7 @@ export const ARTICLES: readonly PublicArticle[] = [
     collection: "compare",
     slug: "piskel-alternatives",
     path: "/compare/piskel-alternatives/",
-    title: "Piskel Alternative: Xprite vs Piskel vs Pixelorama | Xprite",
+    title: "Best Free Piskel Alternatives: Xprite vs Pixelorama | Xprite",
     shortTitle: {
       en: "Xprite vs Piskel",
       "zh-CN": "Xprite 与 Piskel",
@@ -91,7 +91,7 @@ export const ARTICLES: readonly PublicArticle[] = [
       es: "Alternativas a Piskel",
     },
     description:
-      "Xprite vs Piskel: both are free, open-source browser sprite editors. Xprite also opens and saves .aseprite and works on phones; Pixelorama opens .piskel.",
+      "Compare free, open-source Piskel alternatives in the browser: Xprite edits .aseprite on desktop, iPad and phones with no ads; Pixelorama opens .piskel.",
     summary:
       "Xprite opens and saves .aseprite and works on phones and tablets; Piskel is simpler for small desktop animations; Pixelorama opens .piskel files directly.",
     topic: "Editor alternatives",

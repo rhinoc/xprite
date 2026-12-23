@@ -1,6 +1,6 @@
 ---
 published: 2026-10-29
-updated: 2026-10-29
+updated: 2026-12-23
 ---
 
 # Wplace 팔레트 변환: 이미지 → 맵 색상
@@ -11,7 +11,7 @@ Xprite의 [이미지를 픽셀 아트로](/tools/pixelate/?palette=wplace&utm_so
 
 - 팔레트가 이미 선택된 딥링크: [Pixelate의 Wplace map 팔레트](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette).
 - 오버레이 업로드: wplace.live 공식 [Overlays 가이드](https://wplace.live/guides/overlays).
-- 내보내기 후: **손으로** 칠하세요. Xprite는 자동 페인팅하지 않으며 `.wplace`도 내보내지 않습니다.
+- 내보내기 후: **손으로** 칠하세요. 픽셀을 더 다듬고 싶다면 [Xprite 에디터](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)에서 바로 열어 수정할 수 있습니다. Xprite는 자동 페인팅하지 않으며 `.wplace`도 내보내지 않습니다.
 
 ## 여기서 「Wplace 팔레트 변환」의 의미
 

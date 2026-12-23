@@ -48,6 +48,9 @@ export const FEATURE_DETAILS = [
       "pt-BR": "Camadas, paletas e modos de cor em pixel art | Xprite",
       es: "Capas, paletas y modos de color para pixel art | Xprite",
     },
+    searchDescription: {
+      ru: "Редактируйте пиксель-арт со слоями и палитрами онлайн бесплатно в браузере: RGB, индексированные цвета, градации серого, кривые, коррекция тона и .aseprite.",
+    },
   },
   {
     slug: "frame-animation",

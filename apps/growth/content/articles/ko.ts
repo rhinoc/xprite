@@ -42,9 +42,9 @@ export const KOREAN_ARTICLES = {
     topic: "변환과 격자 복원",
   },
   "wplace-palette": {
-    title: "Wplace 팔레트 변환: 이미지 → 맵 색상 | Xprite",
+    title: "Wplace 팔레트 변환기: 이미지 → 맵 색상 무료 | Xprite",
     description:
-      "무료 비공식 Wplace map 팔레트 변환—브라우저, 업로드 없음. 이미지를 Wplace map 색에 맞추고 Overlays용 PNG를 내보낸 뒤 wplace.live에서 손으로 칠하세요.",
+      "브라우저에서 무료로 이미지를 Wplace map 색상으로 변환해 오버레이용 PNG를 받으세요. 서버 업로드 없이 로컬 처리되며 Xprite에서 바로 수정할 수 있습니다.",
     summary:
       "Pixelate의 비공식 Wplace map 팔레트: 기기에서 이미지를 맞추고 참고 오버레이용 PNG를 내보낸 뒤 wplace.live에서 수동으로 칠합니다.",
     topic: "변환과 맵 팔레트",
