@@ -831,4 +831,202 @@ describe("project-storage", () => {
     );
     repo.close();
   });
+
+  it("preserves published head and avoids CAS desync when WebKit suspends the Web Lock mid-save", async () => {
+    const factory = new IDBFactory();
+    const catalog = new IndexedDbProjectStorage({ factory, databaseName: "safari-lock-suspend" });
+    const values = new Map<string, Uint8Array>();
+    let removedPayloads: string[] = [];
+    const opfs = {
+      kind: "opfs" as const,
+      async write(id: string, bytes: Uint8Array) {
+        values.set(id, bytes.slice());
+      },
+      async read(id: string) {
+        const bytes = values.get(id);
+        if (!bytes) throw new ProjectStorageError("corrupt", "Missing");
+        return bytes;
+      },
+      async remove(id: string) {
+        removedPayloads.push(id);
+        values.delete(id);
+      },
+    };
+
+    let abortNextLock = false;
+    let lockRequests = 0;
+    let rejectActiveLock: ((reason?: unknown) => void) | null = null;
+    vi.stubGlobal("navigator", {
+      locks: {
+        request: (_name: string, _options: unknown, callback: () => Promise<unknown>) => {
+          lockRequests++;
+          if (!abortNextLock) return callback();
+          abortNextLock = false;
+          const inner = callback();
+          return new Promise((resolve, reject) => {
+            rejectActiveLock = reject;
+            inner.then(resolve, reject);
+          });
+        },
+      },
+    });
+
+    try {
+      const { createExclusiveLock } = await import("@xprite/bedrock/browser/exclusive-lock");
+      const exclusive = createExclusiveLock("test-safari-suspend");
+      const originalPublish = catalog.publish.bind(catalog);
+      const originalWrite = opfs.write.bind(opfs);
+
+      // Case 1: Lock aborts AFTER catalog.publish commits (during post-publish GC).
+      catalog.publish = async (record, expectedHead) => {
+        await originalPublish(record, expectedHead);
+        if (rejectActiveLock) {
+          const reject = rejectActiveLock;
+          rejectActiveLock = null;
+          reject(
+            new DOMException(
+              "Promise was rejected because the browsing context is going away",
+              "AbortError",
+            ),
+          );
+        }
+      };
+
+      const repo = new ProjectRepository({
+        makeId: randomId,
+        now: Date.now,
+        checksum: sha256Hex,
+        catalog,
+        stores: { opfs, indexeddb: catalog },
+        preferredBackend: "opfs",
+        exclusive,
+      });
+
+      const first = await repo.save({
+        projectId: "safari-doc",
+        expectedHead: null,
+        metadata: { name: "Sprite" },
+        bytes: new Uint8Array([1, 2, 3]),
+      });
+
+      abortNextLock = true;
+      removedPayloads = [];
+      const second = await repo.save({
+        projectId: "safari-doc",
+        expectedHead: first.head.id,
+        metadata: { name: "Sprite" },
+        bytes: new Uint8Array([4, 5, 6]),
+      });
+      assert.notEqual(second.head.id, first.head.id);
+      assert.equal(
+        removedPayloads.length,
+        0,
+        "must skip shared-payload GC after losing exclusive lock",
+      );
+
+      // Next save using second.head.id must NOT hit a phantom CAS conflict.
+      catalog.publish = originalPublish;
+      const third = await repo.save({
+        projectId: "safari-doc",
+        expectedHead: second.head.id,
+        metadata: { name: "Sprite" },
+        bytes: new Uint8Array([7, 8, 9]),
+      });
+      assert.notEqual(third.head.id, second.head.id);
+
+      // Case 2: Lock aborts BEFORE catalog.publish (during OPFS write) -> aborts cleanly,
+      // cleans up unpublished payload, retries under a fresh lock, and commits without conflict.
+      let publishCallsDuringRetry = 0;
+      let abortedPayloadId: string | null = null;
+      catalog.publish = async (record, expectedHead) => {
+        publishCallsDuringRetry++;
+        return originalPublish(record, expectedHead);
+      };
+      opfs.write = async (id, bytes) => {
+        await originalWrite(id, bytes);
+        if (rejectActiveLock) {
+          abortedPayloadId = id;
+          const reject = rejectActiveLock;
+          rejectActiveLock = null;
+          reject(
+            new DOMException(
+              "Promise was rejected because the browsing context is going away",
+              "AbortError",
+            ),
+          );
+        }
+      };
+
+      abortNextLock = true;
+      removedPayloads = [];
+      const beforeRetryRequests = lockRequests;
+      const fourth = await repo.save({
+        projectId: "safari-doc",
+        expectedHead: third.head.id,
+        metadata: { name: "Sprite" },
+        bytes: new Uint8Array([10, 11, 12]),
+      });
+      assert.equal(
+        publishCallsDuringRetry,
+        1,
+        "aborted pre-publish attempt must not touch catalog before retry",
+      );
+      assert.equal(lockRequests, beforeRetryRequests + 2, "retried once under a fresh Web Lock");
+      assert.ok(
+        abortedPayloadId && removedPayloads.includes(abortedPayloadId),
+        "cleaned up unpublished payload from aborted attempt",
+      );
+      assert.ok(
+        removedPayloads.includes(second.head.id),
+        "successful retry still garbage-collected the superseded predecessor",
+      );
+      assert.deepEqual([...(await repo.load("safari-doc"))!.bytes], [10, 11, 12]);
+
+      // Case 3: Real multi-tab conflict during suspension must still reject with conflict.
+      opfs.write = async (id, bytes) => {
+        await originalWrite(id, bytes);
+        if (rejectActiveLock) {
+          const reject = rejectActiveLock;
+          rejectActiveLock = null;
+          // Simulate another tab publishing a newer snapshot while this tab was suspended.
+          await originalPublish(
+            {
+              projectId: "safari-doc",
+              metadata: { name: "Sprite (Other Tab)" },
+              head: {
+                id: "other-tab-head",
+                backend: "opfs",
+                size: 3,
+                checksum: await sha256Hex(new Uint8Array([99, 98, 97])),
+              },
+              previous: fourth.head,
+              updatedAt: Date.now(),
+            },
+            fourth.head.id,
+          );
+          reject(
+            new DOMException(
+              "Promise was rejected because the browsing context is going away",
+              "AbortError",
+            ),
+          );
+        }
+      };
+
+      abortNextLock = true;
+      await assert.rejects(
+        repo.save({
+          projectId: "safari-doc",
+          expectedHead: fourth.head.id,
+          metadata: { name: "Sprite" },
+          bytes: new Uint8Array([13, 14, 15]),
+        }),
+        (error: ProjectStorageError) => error.code === "conflict",
+      );
+
+      repo.close();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
