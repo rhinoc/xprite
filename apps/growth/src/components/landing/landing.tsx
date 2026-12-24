@@ -111,6 +111,7 @@ export function Landing({ language }: { language: string }) {
                     width={SCREENSHOT_WIDTH}
                     height={SCREENSHOT_HEIGHT}
                     alt={appearance === "light" ? copy.screenshotAlt : ""}
+                    loading={appearance === "light" ? undefined : "lazy"}
                     decoding="async"
                     fetchPriority={appearance === "light" ? "high" : "low"}
                   />
@@ -125,6 +126,7 @@ export function Landing({ language }: { language: string }) {
                     width={PHONE_WIDTH}
                     height={PHONE_HEIGHT}
                     alt={appearance === "light" ? copy.phoneAlt : ""}
+                    loading={appearance === "light" ? undefined : "lazy"}
                     decoding="async"
                   />
                 ))}
@@ -206,6 +208,7 @@ export function Landing({ language }: { language: string }) {
                 width={tile.width}
                 height={tile.height}
                 alt={tile.alt}
+                loading="lazy"
                 decoding="async"
               />
               <figcaption>{tile.tag}</figcaption>

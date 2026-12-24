@@ -7,7 +7,7 @@ import {
   resolvePixelationStrategy,
   strategyCapabilities,
   type PixelationWorkMode,
-} from "@xprite/editor-ui";
+} from "@xprite/editor-ui/pixelation";
 import type { PixelGridAnalysis, PixelationSettings } from "@xprite/pixelate";
 import { Button, Checkbox, Combobox, Input } from "@xprite/ui";
 

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import type { BeadToolManager, BeadToolSnapshot } from "$/managers/beads/bead-tool-manager";
-import { useBeadText } from "$/managers/locale/tool-language";
+import { useBeadText } from "$/managers/locale/use-bead-text";
 import { Text, TextVariant, Button, ButtonAppearance } from "@xprite/ui";
 
 import styles from "$/components/beads/beads.module.css";

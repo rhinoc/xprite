@@ -8,17 +8,24 @@ import {
   type Rgba,
 } from "@xprite/editor-core";
 import { UINT8_MAX, type PixelBuffer } from "@xprite/editor-core/base";
+import type { AsepriteColorProfile } from "@xprite/editor-core/import-export/aseprite";
 import {
   PaletteFileFormat,
+  readPaletteData,
+  serializePaletteFile,
+} from "@xprite/editor-core/import-export/palette";
+import {
   EDITOR_DEFAULT_PALETTE_KEY,
   EDITOR_PALETTE_PRESETS_KEY,
   readStoredPalette,
-  readPaletteData,
-  serializePaletteFile,
-  type AsepriteColorProfile,
-} from "@xprite/editor-core/import-export";
+} from "@xprite/editor-core/import-export/palette/resources";
 import type { SessionProject } from "@xprite/editor-core/session";
-import { readBundledPalettePresets } from "@xprite/editor-ui/palette-presets";
+import defaultDb32PaletteSource from "@xprite/palette-assets/libresprite/db32.gpl?raw";
+
+let cachedDefaultFallbackPalette: readonly Rgba[] | null = null;
+function defaultFallbackPalette(): readonly Rgba[] {
+  return (cachedDefaultFallbackPalette ??= parsePaletteText(defaultDb32PaletteSource));
+}
 
 const defaultKey = EDITOR_DEFAULT_PALETTE_KEY;
 const presetsKey = EDITOR_PALETTE_PRESETS_KEY;
@@ -57,12 +64,10 @@ function writeStorage(key: string, value: unknown): void {
 }
 
 export function readDefaultPalette(): Rgba[] {
-  const bundled = readBundledPalettePresets();
-  const fallback =
-    bundled.find((preset) => preset.id === "DB32") ??
-    bundled.find((preset) => preset.id === "VGA 13h");
   const saved = readStoredPalette(JSON.stringify(readStorage(defaultKey)));
-  return copyPalette(saved) ?? fallback?.colors.map((color) => [...color] as unknown as Rgba) ?? [];
+  return (
+    copyPalette(saved) ?? defaultFallbackPalette().map((color) => [...color] as unknown as Rgba)
+  );
 }
 
 export function saveDefaultPalette(colors: readonly Rgba[], profile?: AsepriteColorProfile): void {

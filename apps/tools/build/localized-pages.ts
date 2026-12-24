@@ -39,6 +39,8 @@ const OPEN_GRAPH_LOCALES: Readonly<Record<PublicLanguage, string>> = {
   [PublicLanguage.Spanish]: "es_ES",
 };
 const DARK_TEMPLATE = '<template data-tool-theme="dark">';
+const DARK_PATCHES_SCRIPT = '<script id="tool-dark-patches" type="application/json">';
+const SCRIPT_CLOSE = "</script>";
 const LOCALE_TEMPLATE = "<template data-tool-locale=";
 const TEMPLATE_CLOSE = "</template>";
 const ARTWORK_SCRIPT = '<script id="tool-initial-artwork"';
@@ -84,17 +86,45 @@ function toolStartupRoot(html: string): { rootId: string; tool: PublicTool } {
 export function localizedToolPage(html: string, language: PublicLanguage): string {
   if (language === PublicLanguage.English) return html;
   const { rootId, tool } = toolStartupRoot(html);
-  const root = slice(html, `<div id="${rootId}" data-tool-startup-view>`, `</div>${DARK_TEMPLATE}`);
-  const dark = slice(html, DARK_TEMPLATE, TEMPLATE_CLOSE, root.close);
-  const artwork = html.indexOf(ARTWORK_SCRIPT, dark.close);
-  const templates = html.slice(dark.close + TEMPLATE_CLOSE.length, artwork);
-  if (artwork < 0 || !templates.startsWith(LOCALE_TEMPLATE))
-    throw Error("Tool startup HTML has no localized templates.");
-  const template = (theme: string) => {
-    const section = slice(templates, `${LOCALE_TEMPLATE}"${language}-${theme}">`, TEMPLATE_CLOSE);
-    return templates.slice(section.contentStart, section.close);
-  };
-  const body = `${html.slice(0, root.contentStart)}${template("light")}</div>${DARK_TEMPLATE}${template("dark")}${TEMPLATE_CLOSE}${html.slice(artwork)}`;
+  let body: string;
+  if (html.includes(DARK_PATCHES_SCRIPT)) {
+    const root = slice(
+      html,
+      `<div id="${rootId}" data-tool-startup-view>`,
+      `</div>${LOCALE_TEMPLATE}`,
+    );
+    const patchesStart = html.indexOf(DARK_PATCHES_SCRIPT, root.close);
+    const templates = html.slice(root.close + "</div>".length, patchesStart);
+    if (patchesStart < 0 || !templates.startsWith(LOCALE_TEMPLATE))
+      throw Error("Tool startup HTML has no localized templates.");
+    const section = slice(templates, `${LOCALE_TEMPLATE}"${language}">`, TEMPLATE_CLOSE);
+    const localizedMarkup = templates.slice(section.contentStart, section.close);
+    const patchesSlice = slice(html, DARK_PATCHES_SCRIPT, SCRIPT_CLOSE, patchesStart);
+    const allPatches = JSON.parse(
+      html.slice(patchesSlice.contentStart, patchesSlice.close),
+    ) as Record<string, unknown>;
+    const singlePatch = JSON.stringify({ [language]: allPatches[language] }).replaceAll(
+      "<",
+      "\\u003c",
+    );
+    body = `${html.slice(0, root.contentStart)}${localizedMarkup}</div>${DARK_PATCHES_SCRIPT}${singlePatch}${SCRIPT_CLOSE}${html.slice(patchesSlice.close + SCRIPT_CLOSE.length)}`;
+  } else {
+    const root = slice(
+      html,
+      `<div id="${rootId}" data-tool-startup-view>`,
+      `</div>${DARK_TEMPLATE}`,
+    );
+    const dark = slice(html, DARK_TEMPLATE, TEMPLATE_CLOSE, root.close);
+    const artwork = html.indexOf(ARTWORK_SCRIPT, dark.close);
+    const templates = html.slice(dark.close + TEMPLATE_CLOSE.length, artwork);
+    if (artwork < 0 || !templates.startsWith(LOCALE_TEMPLATE))
+      throw Error("Tool startup HTML has no localized templates.");
+    const template = (theme: string) => {
+      const section = slice(templates, `${LOCALE_TEMPLATE}"${language}-${theme}">`, TEMPLATE_CLOSE);
+      return templates.slice(section.contentStart, section.close);
+    };
+    body = `${html.slice(0, root.contentStart)}${template("light")}</div>${DARK_TEMPLATE}${template("dark")}${TEMPLATE_CLOSE}${html.slice(artwork)}`;
+  }
   const title = escapeHtml(translateToolText(tool.title, language));
   const description = escapeHtml(translateToolText(tool.description, language));
   const content: readonly (readonly [string, string])[] = [

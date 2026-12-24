@@ -7,8 +7,9 @@ import { PaletteGenerationDialog } from "$/components/palette/palette-generation
 import { tUi, tUiSource, useUiLanguage } from "$/i18n";
 import {
   comparePaletteResources,
+  getCachedBundledPalettePresets,
+  loadBundledPalettePresets,
   loadDefaultEditorPalette,
-  listBundledPalettePresets,
   listSavedPalettePresets,
   usePaletteActionsModel,
   PaletteEntrySize,
@@ -37,7 +38,13 @@ export function PaletteActions() {
   const sceneBounds = useSceneBounds();
   useUiLanguage();
   const [presets, setPresets] = useState(listSavedPalettePresets);
-  const [bundledPresets] = useState(listBundledPalettePresets);
+  const [bundledPresets, setBundledPresets] = useState(getCachedBundledPalettePresets);
+  const ensureBundledPresets = () => {
+    if (bundledPresets.length > 0) return;
+    void loadBundledPalettePresets()
+      .then((loaded) => setBundledPresets(loaded))
+      .catch(() => {});
+  };
   const [dialog, setDialog] = useState<PaletteDialog | null>(null);
   const [generation, setGeneration] = useState<PaletteGenerationDraft>(
     editor.initialGenerationDraft,
@@ -256,7 +263,10 @@ export function PaletteActions() {
         choices={choices}
         activePalette={editor.colors}
         onLoad={(colors) => attempt(() => editor.applyPalette(colors))}
-        onRefresh={() => setPresets(listSavedPalettePresets())}
+        onRefresh={() => {
+          setPresets(listSavedPalettePresets());
+          ensureBundledPresets();
+        }}
       />
       <Menu
         label="Palette options"

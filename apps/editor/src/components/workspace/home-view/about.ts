@@ -1,7 +1,7 @@
 import type { HomeViewFooterSegment } from "$/components/workspace/home-view-base";
 import { EDITOR_EXTERNAL_LINKS } from "$/config/external-links";
 import { currentUiLanguage } from "$/i18n";
-import { showcasePath } from "@xprite/growth-content/navigation";
+import { SHOWCASE_PAGES } from "@xprite/growth-content/showcase-pages";
 
 const AUTHOR_PREFIX = "by";
 const BRAND_LABEL = "Xprite";
@@ -26,7 +26,7 @@ export function getEditorHomeAbout(): EditorHomeAbout {
     footerSegments: [
       {
         text: BRAND_LABEL,
-        href: `${WEBSITE_ORIGIN}${showcasePath(currentUiLanguage())}`,
+        href: `${WEBSITE_ORIGIN}${SHOWCASE_PAGES[currentUiLanguage()].path}`,
       },
       { text: AUTHOR_PREFIX, separator: false },
       { text: XPRITE_GITHUB_PROFILE.handle, href: XPRITE_GITHUB_PROFILE.href, separator: false },

@@ -26,18 +26,41 @@ function disclosureImage(
   pressed: boolean,
 ) {
   const colors: Record<string, string> = { "#": ink, ".": highlight, o: accent };
-  const pixels = TRIANGLE_ROWS.flatMap((row, y) =>
-    [...row].flatMap((pixel, x) =>
-      colors[pixel]
-        ? [`<rect x="${x}" y="${y}" width="1" height="1" fill="${pressed ? ink : colors[pixel]}"/>`]
-        : [],
-    ),
-  ).join("");
+  const runsByColor = new Map<string, string[]>();
+  for (let y = 0; y < TRIANGLE_ROWS.length; y++) {
+    const row = TRIANGLE_ROWS[y];
+    let x = 0;
+    while (x < row.length) {
+      const token = row[x];
+      const color = colors[token] ? (pressed ? ink : colors[token]) : undefined;
+      if (!color) {
+        x++;
+        continue;
+      }
+      let end = x + 1;
+      while (
+        end < row.length &&
+        (colors[row[end]] ? (pressed ? ink : colors[row[end]]) : undefined) === color
+      )
+        end++;
+      const width = end - x;
+      let runs = runsByColor.get(color);
+      if (!runs) {
+        runs = [];
+        runsByColor.set(color, runs);
+      }
+      runs.push(`M${x} ${y}h${width}v1H${x}z`);
+      x = end;
+    }
+  }
+  const paths = [...runsByColor.entries()]
+    .map(([fill, runs]) => `<path fill="${fill}" d="${runs.join("")}"/>`)
+    .join("");
   // Closed triangles align their tip with the open triangle's right edge.
   const transform = open
     ? `translate(${INDICATOR_SIZE} 2) rotate(90)`
     : `translate(${INDICATOR_SIZE - TRIANGLE_WIDTH} 0)`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${INDICATOR_SIZE}" height="${INDICATOR_SIZE}" shape-rendering="crispEdges"><g transform="${transform}">${pixels}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${INDICATOR_SIZE}" height="${INDICATOR_SIZE}" shape-rendering="crispEdges"><g transform="${transform}">${paths}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 

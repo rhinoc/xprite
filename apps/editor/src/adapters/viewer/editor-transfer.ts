@@ -1,7 +1,7 @@
 import type { EditorInitialProject } from "$/managers/ports/editor-host";
 import { loadChunk } from "$/managers/pwa/chunk-load";
 import { IndexedDbDatabase } from "@xprite/bedrock/browser/indexeddb";
-import { copyStoredPalette } from "@xprite/editor-core/import-export";
+import { copyStoredPalette } from "@xprite/editor-core/import-export/palette/resources";
 
 const DATABASE_NAME = "xprite.viewer-transfer";
 const STORE_NAME = "files";
@@ -113,7 +113,8 @@ async function decodeRecord(record: TransferRecord, file: Blob): Promise<EditorI
   }
   if (/\.(?:png|gif|webp|jpe?g)$/i.test(record.name)) {
     const { decodeImageBlob } = await import("@xprite/bedrock/browser/images");
-    const { projectFromClipboardImage } = await import("@xprite/editor-core/import-export");
+    const { projectFromClipboardImage } =
+      await import("@xprite/editor-core/import-export/aseprite");
     const pixels = await decodeImageBlob(file);
     return {
       name: record.name,

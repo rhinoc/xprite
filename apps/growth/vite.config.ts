@@ -91,12 +91,14 @@ export default defineConfig(({ command, isPreview }) => ({
   build: {
     outDir: growthOutput,
     emptyOutDir: true,
-    // Fonts stay files so every stylesheet that declares one can share its URL.
-    assetsInlineLimit: (file) => (/\.(?:woff2?|ttf|otf)$/i.test(file) ? false : undefined),
+    // Keep fonts and image/pattern assets as external files so CSS bundles stay lean and cacheable.
+    assetsInlineLimit: (file) =>
+      /\.(?:woff2?|ttf|otf|png|webp|jpg|jpeg|gif|svg)$/i.test(file) ? false : undefined,
     rolldownOptions: {
       input: {
         showcase: resolve(appRoot, "showcase/index.html"),
         publicControls: resolve(appRoot, "controls/index.html"),
+        landingControls: resolve(appRoot, "landing-controls/index.html"),
       },
     },
   },

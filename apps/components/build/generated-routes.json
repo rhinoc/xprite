@@ -41,5 +41,6 @@
   "/components/pixel-image",
   "/components/color-selector",
   "/components/create-ui-portal",
-  "/components/progress-bar"
+  "/components/progress-bar",
+  "/components/themed-uiprovider"
 ]

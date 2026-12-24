@@ -1,6 +1,6 @@
 import { GUIDE_PAGES } from "../help/pages.ts";
 import { SHOWCASE_PAGES } from "../showcase/pages.ts";
-import { EDITOR_TOOL, TOOLS, translateToolText } from "../tools/index.ts";
+import { EDITOR_TOOL, TOOLS, translateToolLabel } from "../tools/catalog.ts";
 import { documentLinks } from "./documents.ts";
 import {
   localizedSiteHref,
@@ -87,7 +87,7 @@ function navigationTree(language: PublicLanguage, guideHref?: string): Navigatio
           href: EDITOR_TOOL.path,
         },
         ...TOOLS.map((tool) => ({
-          label: translateToolText(tool.label, language),
+          label: translateToolLabel(tool.label, language),
           href: localizedSiteHref(tool.path, language),
         })),
       ],

@@ -1,7 +1,7 @@
 import { type ReplayPort, type ReplayCursorAppearance } from "$/managers/ports/replay";
 import { downloadBlob, selectBrowserFiles } from "@xprite/bedrock/browser/file-system";
 import { keyboardKey } from "@xprite/bedrock/common/keyboard-key";
-import { REPLAY_MAX_BYTES } from "@xprite/editor-core";
+import { REPLAY_MAX_BYTES } from "@xprite/editor-core/editor";
 import { getCursorArtwork, type CursorRole } from "@xprite/ui/cursor";
 import { clientDeltaToLocal, computedStyle, layoutSize, snapLocalToPixels } from "@xprite/ui/utils";
 

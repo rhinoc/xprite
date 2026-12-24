@@ -1,4 +1,3 @@
-import { defaultUiTheme } from "$/base/theme/default-theme";
 import type { UiTheme, UiThemeArtwork } from "$/base/theme/theme-definition";
 import type { UiStyleDefinition, UiColorScheme } from "$/base/theme/theme-types";
 
@@ -20,7 +19,7 @@ const modulePromises = new WeakMap<UiTheme, Map<UiColorScheme, Promise<ThemeModu
 
 export function loadThemeModule(
   colorScheme: UiColorScheme,
-  uiTheme: UiTheme = defaultUiTheme,
+  uiTheme: UiTheme,
 ): Promise<ThemeModule> {
   let cache = modulePromises.get(uiTheme);
   if (!cache) {

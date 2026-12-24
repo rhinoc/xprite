@@ -34,23 +34,16 @@ import {
   AsepriteUserData,
   DEFAULT_ASEPRITE_LIMITS,
 } from "$/import-export/aseprite/model";
+import {
+  ASEPRITE_FRAME_MAGIC,
+  ASEPRITE_MAGIC,
+  ASEPRITE_MAGIC_OFFSET,
+  ASEPRITE_SIGNATURE_BYTES,
+  isAsepriteData,
+} from "$/import-export/aseprite/signature";
 import { decodeUtf8 } from "@xprite/bedrock/common/utf8";
 
-export const ASEPRITE_MAGIC = 0xa5e0;
-export const ASEPRITE_FRAME_MAGIC = 0xf1fa;
-export const ASEPRITE_SIGNATURE_BYTES = 6;
-const ASEPRITE_MAGIC_OFFSET = 4;
-
-/** Identifies the codec from a byte prefix; full decoding still validates the file. */
-export function isAsepriteData(bytes: Uint8Array): boolean {
-  if (bytes.byteLength < ASEPRITE_SIGNATURE_BYTES) return false;
-  return (
-    new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(
-      ASEPRITE_MAGIC_OFFSET,
-      true,
-    ) === ASEPRITE_MAGIC
-  );
-}
+export { ASEPRITE_FRAME_MAGIC, ASEPRITE_MAGIC, ASEPRITE_SIGNATURE_BYTES, isAsepriteData };
 
 const CHUNK_FLI_COLOR2 = 4;
 const CHUNK_FLI_COLOR = 11;

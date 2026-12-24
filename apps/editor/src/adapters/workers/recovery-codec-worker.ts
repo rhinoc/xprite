@@ -1,4 +1,4 @@
-import "$/adapters/platform/structured-clone-compat";
+import { ensureStructuredClone } from "$/adapters/platform/structured-clone-compat";
 import {
   packRecentSnapshot,
   unpackRecentSnapshot,
@@ -69,6 +69,7 @@ function serializeError(reason: unknown): SerializedRecoveryCodecError {
 
 scope.addEventListener("message", async ({ data: request }) => {
   try {
+    await ensureStructuredClone();
     if (!request || !Number.isSafeInteger(request.id))
       throw new Error("Invalid recovery codec request");
     if (request.operation === "stage-delta") {

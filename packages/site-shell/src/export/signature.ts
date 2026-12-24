@@ -1,5 +1,5 @@
-import { FontRole, macintoshTheme, UiColorScheme } from "@xprite/ui";
-import { measureUiText, paintUiText, preloadUiAssets } from "@xprite/ui/assets";
+import { FontRole, macintoshPublicTheme, UiColorScheme } from "@xprite/ui";
+import { measureTypographyText, paintUiText, preloadThemeUiAssets } from "@xprite/ui/assets";
 
 import { artifactTextPixels } from "./raster-text";
 
@@ -53,7 +53,7 @@ export async function renderArtifactSignature(
   pixelFont: boolean,
 ) {
   const assets = pixelFont
-    ? await preloadUiAssets(UiColorScheme.Light, "en", macintoshTheme)
+    ? await preloadThemeUiAssets(UiColorScheme.Light, "en", macintoshPublicTheme)
     : null;
   const renderText = (value: string, font: FontRole): ArtifactPixels => {
     if (!assets)
@@ -62,7 +62,7 @@ export async function renderArtifactSignature(
       );
     const canvas = document.createElement("canvas");
     canvas.width =
-      Math.ceil(measureUiText(value, font, 2, assets.style.typography)) + TEXT_PADDING * 2;
+      Math.ceil(measureTypographyText(value, font, 2, assets.style.typography)) + TEXT_PADDING * 2;
     canvas.height = assets.style.typography[font].fontSize + TEXT_PADDING * 2;
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) throw new Error("Artifact text rendering is unavailable.");

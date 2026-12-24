@@ -5,12 +5,8 @@ import {
   PublicLanguage,
   unlocalizedPath,
 } from "@xprite/growth-content/language";
-import {
-  TOOL_HEADING_ID,
-  TOOLS,
-  toolHeading,
-  translateToolText,
-} from "@xprite/growth-content/tools";
+import { TOOL_HEADING_ID, TOOLS } from "@xprite/growth-content/tools";
+import { loadedToolHeading, translateLoadedToolText } from "@xprite/growth-content/tools-locale";
 import {
   readBrowserLanguagePreference,
   writeBrowserLanguagePreference,
@@ -33,11 +29,11 @@ export function writeToolLanguage(language: PublicLanguage) {
   if (!tool) throw Error(`Unknown tool page: ${window.location.pathname}`);
   writeBrowserLanguagePreference(language);
   document.documentElement.lang = language;
-  document.title = translateToolText(tool.title, language);
+  document.title = translateLoadedToolText(tool.title, language);
   const description = document.querySelector('meta[name="description"]');
-  description?.setAttribute("content", translateToolText(tool.description, language));
+  description?.setAttribute("content", translateLoadedToolText(tool.description, language));
   const heading = document.getElementById(TOOL_HEADING_ID);
-  if (heading) heading.textContent = toolHeading(tool, language);
+  if (heading) heading.textContent = loadedToolHeading(tool, language);
   const url = new URL(window.location.href);
   url.pathname = localizedSiteHref(tool.path, language);
   const canonical = document.querySelector('link[rel="canonical"]');

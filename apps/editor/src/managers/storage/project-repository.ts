@@ -12,7 +12,7 @@ import {
 } from "$/managers/ports/project-storage";
 import { ProjectBytesOwnership } from "$/managers/ports/project-storage";
 import { splitSnapshotParts } from "$/managers/storage/snapshot-parts";
-import { MAX_RECOVERY_BYTES } from "@xprite/editor-core/import-export";
+import { MAX_RECOVERY_BYTES } from "@xprite/editor-core/import-export/recovery";
 
 const SHARED_PAYLOAD_PREFIX = "shared-";
 

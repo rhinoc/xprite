@@ -1,4 +1,3 @@
-import { decodeAsepriteBlob } from "$/adapters/files/aseprite-files";
 import {
   ShareOperation,
   type ShareWorkerRequest,
@@ -21,7 +20,7 @@ import {
   WorkerFailureStage,
   type ManagedWorkerTransport,
 } from "@xprite/bedrock/browser/managed-worker";
-import { SHARE_FRAGMENT_PREFIX } from "@xprite/editor-core/import-export";
+import { SHARE_FRAGMENT_PREFIX } from "@xprite/editor-core/import-export/sharing";
 
 const SHARE_JOB_TIMEOUT_MS = 120_000;
 const SHARE_FILE_MIME = "application/x-aseprite";
@@ -134,6 +133,7 @@ export function takeSharedProject(
     if (result.operation !== ShareOperation.Decode) throw new Error("Invalid share data.");
     const name = result.name || "Shared sprite.aseprite";
     const blob = new Blob([new Uint8Array(result.bytes).buffer], { type: SHARE_FILE_MIME });
+    const { decodeAsepriteBlob } = await import("$/adapters/files/aseprite-files");
     const project = await decodeAsepriteBlob(blob, name, {
       maxProjectBytes: limits.maxProjectBytes,
       maxInflatedBytes: limits.maxProjectBytes,

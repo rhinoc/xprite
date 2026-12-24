@@ -1,9 +1,9 @@
-import "$/adapters/platform/structured-clone-compat";
 import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { BrowserDiagnostics } from "$/adapters/diagnostics/browser-diagnostics";
 import { dismissBrowserStartupScreen } from "$/adapters/platform/browser-startup-screen";
+import { ensureStructuredClone } from "$/adapters/platform/structured-clone-compat";
 import { createBrowserPwaPort } from "$/adapters/pwa/browser-pwa";
 import { readBrowserAttribution } from "$/adapters/telemetry/browser-attribution";
 import { connectBrowserTelemetryLifecycle } from "$/adapters/telemetry/browser-telemetry-lifecycle";
@@ -53,7 +53,7 @@ const showDevelopmentErrorPreview =
 
 const root = createRoot(document.getElementById("root")!);
 
-void prepareUiLanguage().then(() => {
+function renderApp() {
   root.render(
     <StrictMode>
       <AppErrorBoundary
@@ -79,7 +79,14 @@ void prepareUiLanguage().then(() => {
 
   // The HTML guard owns failures before this module and its dependencies can execute.
   window.dispatchEvent(new Event(STARTUP_BOOTSTRAPPED_EVENT));
-});
+}
+
+// Start locale loading immediately, and mount App without waiting so workspace recovery and
+// theme assets load in parallel with the locale chunk.
+void prepareUiLanguage();
+const compat = ensureStructuredClone();
+if (compat) void compat.then(renderApp);
+else renderApp();
 
 if (import.meta.hot) {
   import.meta.hot.accept();

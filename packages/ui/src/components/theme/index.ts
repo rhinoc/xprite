@@ -1,10 +1,12 @@
 export {
-  UIProvider,
+  ThemedUIProvider,
   useUi,
   useUiColorScheme,
   useSystemColorScheme,
-} from "$/components/theme/provider";
-export type { UIProviderProps, UiContextValue, UiColorRole } from "$/components/theme/provider";
+  type ThemedUIProviderProps,
+  type UiContextValue,
+} from "$/components/theme/themed-provider";
+export { UIProvider, type UIProviderProps, type UiColorRole } from "$/components/theme/provider";
 export { createUiPortal, UiPortalRoot } from "$/components/theme/portal";
 export { UiColorScheme } from "$/base/theme/theme-types";
 
@@ -15,6 +17,7 @@ export {
   type ColorFamilyPalette,
 } from "$/base/theme/themes/color-family/palette";
 export { macintoshTheme } from "$/base/theme/themes/macintosh";
+export { macintoshPublicTheme } from "$/base/theme/themes/macintosh/public";
 export type {
   UiTheme,
   UiThemeArtwork,

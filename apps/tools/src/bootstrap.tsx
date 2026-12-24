@@ -8,12 +8,13 @@ import { takeStartupClick } from "$/adapters/tools/startup-click";
 import { FilesManager } from "$/managers/files/files-manager";
 import { ToolApplicationRoot } from "$/tool-application-root";
 import { AppearanceMode, resolveAppearanceMode } from "@xprite/editor-ui/appearance";
+import { preloadToolLocale } from "@xprite/growth-content/tools-locale";
 import { normalizeDesktopPreferences, DesktopAppearance } from "@xprite/site-shell";
 import { readBrowserDesktopPreferences } from "@xprite/site-shell/browser";
 import type { SiteTelemetryPort } from "@xprite/site-shell/telemetry";
 import { createBrowserSiteTelemetry } from "@xprite/site-shell/telemetry/browser";
-import { FontRole, UiColorScheme, macintoshTheme } from "@xprite/ui";
-import { loadUiThemeSnapshot, preloadUiAssets, type UiThemeSnapshot } from "@xprite/ui/assets";
+import { FontRole, UiColorScheme, macintoshPublicTheme } from "@xprite/ui";
+import { loadThemeSnapshot, preloadThemeUiAssets, type UiThemeSnapshot } from "@xprite/ui/assets";
 
 interface ToolApplication {
   view: ReactNode;
@@ -83,10 +84,13 @@ export async function mountToolApplication(
   );
   const colorScheme = appearance === AppearanceMode.Dark ? UiColorScheme.Dark : UiColorScheme.Light;
   const language = readToolLanguage();
-  await preloadUiAssets(colorScheme, language, macintoshTheme);
+  await Promise.all([
+    preloadToolLocale(language),
+    preloadThemeUiAssets(colorScheme, language, macintoshPublicTheme),
+  ]);
   // The page was rendered from this theme module; its asset URLs are content-addressed in both
   // builds, so hydration matches without 279 KB of theme JSON embedded in every page.
-  const initialTheme = await loadUiThemeSnapshot(colorScheme, macintoshTheme);
+  const initialTheme = await loadThemeSnapshot(colorScheme, macintoshPublicTheme);
   const typography = initialTheme.definition.typography;
   // Attach events after the bitmap fonts load and the original static artwork is decoded, keeping
   // its first paint intact. A font or image that fails or stalls must not leave the page inert.

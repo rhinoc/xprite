@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { tUi } from "$/i18n";
 import {
@@ -6,18 +6,15 @@ import {
   SpriteSheetOutputFormat,
   UnsupportedSpriteSheetOutputFormatError,
   type ExportExecutionPorts,
-} from "$/managers/files/export-animation";
+} from "$/managers/files/export-errors";
 import type {
   ExporterContext,
   ExporterResult,
   RegisteredExporter,
 } from "$/managers/files/exporter-registry";
 import { useExporterRegistry } from "$/managers/files/exporter-registry-context";
-import { SheetExporterId } from "$/managers/files/exporters/sheet";
-import {
-  createShareProjectSource,
-  type ShareProjectSource,
-} from "$/managers/files/project-sharing";
+import { SheetExporterId } from "$/managers/files/exporters/sheet-id";
+import type { ShareProjectSource } from "$/managers/files/project-sharing";
 import type { EditorPlatformPorts } from "$/managers/ports/platform";
 import { TelemetryFeature, TelemetryFeatureAction } from "$/managers/ports/telemetry";
 import { reportingExport } from "$/managers/telemetry/reporting-export";
@@ -54,6 +51,11 @@ interface DocumentOutputWorkflowOptions {
 export function useDocumentOutputWorkflows(options: DocumentOutputWorkflowOptions) {
   const { core, session, workspace, platform, telemetry } = options;
   const registry = useExporterRegistry();
+  const registryLoaded = useSyncExternalStore(
+    registry.subscribe,
+    () => registry.loaded,
+    () => registry.loaded,
+  );
   const [shareSource, setShareSource] = useState<ShareProjectSource | null>(null);
   const [exportContext, setExportContext] = useState<ExporterContext | null>(null);
   const [exportDestination, setExportDestination] = useState("");
@@ -263,27 +265,41 @@ export function useDocumentOutputWorkflows(options: DocumentOutputWorkflowOption
   const openExport = (requested?: string) => {
     const document = prepareExport();
     if (!document) return;
-    const context = contextFor(document);
-    const remembered =
-      lastExportDestination.current ?? workspace.getLastExport(workspace.active.id)?.exporter;
-    const id =
-      requested ??
-      (registry.available(remembered, context) ? remembered : registry.firstAvailable(context)?.id);
-    if (!id || !registry.available(id, context)) return;
-    try {
-      const panel = registry.get(id)!.createPanel(context);
-      telemetry.featureUsed(TelemetryFeature.Export, TelemetryFeatureAction.Open);
-      lastExportDestination.current = id;
-      setExportDestination(id);
-      setExportPanels(new Map([[id, panel]]));
-      setExportContext(context);
-    } catch (reason) {
-      session.reportError(reason);
+    const activeKey = workspace.active.id;
+    const finishOpen = () => {
+      if (workspace.active.id !== activeKey) return;
+      const context = contextFor(document);
+      const remembered =
+        lastExportDestination.current ?? workspace.getLastExport(activeKey)?.exporter;
+      const id =
+        requested ??
+        (registry.available(remembered, context)
+          ? remembered
+          : registry.firstAvailable(context)?.id);
+      if (!id || !registry.available(id, context)) return;
+      try {
+        const panel = registry.get(id)!.createPanel(context);
+        telemetry.featureUsed(TelemetryFeature.Export, TelemetryFeatureAction.Open);
+        lastExportDestination.current = id;
+        setExportDestination(id);
+        setExportPanels(new Map([[id, panel]]));
+        setExportContext(context);
+      } catch (reason) {
+        session.reportError(reason);
+      }
+    };
+    if (registry.loaded) {
+      finishOpen();
+      return;
     }
+    void registry.ensureLoaded().then(finishOpen, (reason) => session.reportError(reason));
   };
   const lastExport = workspace.getLastExport(workspace.active.id);
+  useEffect(() => {
+    if (lastExport && !registryLoaded) void registry.ensureLoaded().catch(() => {});
+  }, [lastExport, registry, registryLoaded]);
   const currentDocument = core.getSnapshot().document;
-  const currentExporter = registry.get(lastExport?.exporter);
+  const currentExporter = registryLoaded ? registry.get(lastExport?.exporter) : undefined;
   const actions = {
     exportFile: () => openExport(),
     exportCopy: () => openExport(),
@@ -291,12 +307,18 @@ export function useDocumentOutputWorkflows(options: DocumentOutputWorkflowOption
       ? () => {
           const document = prepareExport(false);
           if (!document) return;
-          try {
-            const snapshot = core.getCommittedPersistenceSnapshot();
-            if (snapshot) setShareSource(createShareProjectSource(document, snapshot));
-          } catch (reason) {
-            session.reportError(reason);
-          }
+          const snapshot = core.getCommittedPersistenceSnapshot();
+          if (!snapshot) return;
+          void import("$/managers/files/project-sharing").then(
+            ({ createShareProjectSource }) => {
+              try {
+                setShareSource(createShareProjectSource(document, snapshot));
+              } catch (reason) {
+                session.reportError(reason);
+              }
+            },
+            (reason) => session.reportError(reason),
+          );
         }
       : undefined,
     exportSpriteSheet: () => openExport(SheetExporterId.SpriteSheet),

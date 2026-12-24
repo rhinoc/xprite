@@ -22,7 +22,6 @@ const HEAD_CLOSE_PATTERN = /<\/head>/i;
 const ALTERNATE_ELEMENT_PATTERN = /\s*<link\b[^>]*rel=["']alternate["'][^>]*>/gi;
 const SHOWCASE_STATIC_PATTERN =
   /<!-- showcase-static-start -->[\s\S]*?<!-- showcase-static-end -->/;
-const CHINESE_FONT_PRELOAD_PATTERN = /\s*<link\b[^>]*id=["']showcase-chinese-font["'][^>]*>/gi;
 const PRODUCT_PAGE_SCHEMA_PATTERN =
   /\s*<script\b[^>]*data-showcase-search[^>]*>[\s\S]*?<\/script>/gi;
 const HTML_ENTITIES: Readonly<Record<string, string>> = {
@@ -85,7 +84,6 @@ export function applyShowcaseSearchMetadata(
       SHOWCASE_STATIC_PATTERN,
       `<!-- showcase-static-start -->${landingPage(language)}<!-- showcase-static-end -->`,
     )
-    .replace(CHINESE_FONT_PRELOAD_PATTERN, language === "en" ? "" : "$&")
     .replace(CANONICAL_ELEMENT_PATTERN, "")
     .replace(ALTERNATE_ELEMENT_PATTERN, "")
     .replace(/(<html\b[^>]*\blang=)["'][^"']*["']/i, `$1"${language}"`)

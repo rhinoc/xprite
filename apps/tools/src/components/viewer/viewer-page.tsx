@@ -1,8 +1,7 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 
 import { FileToolShell } from "$/components/shared/file-tool-shell";
 import { ToolHelp } from "$/components/shared/tool-help";
-import { ViewerPreview } from "$/components/viewer/viewer-preview";
 import { useToolTranslation } from "$/managers/locale/tool-language";
 import { VIEWER_TOOL } from "$/managers/tools/tool-catalog";
 import {
@@ -11,6 +10,12 @@ import {
   type ViewerManager,
 } from "$/managers/viewer/viewer-manager";
 import { VIEWER_EXPORT_HELP, ViewerHelpSection } from "@xprite/growth-content/tools";
+
+const loadViewerPreview = () =>
+  import("$/components/viewer/viewer-preview").then((module) => ({
+    default: module.ViewerPreview,
+  }));
+const LazyViewerPreview = lazy(loadViewerPreview);
 
 export function ViewerPage({ manager }: { manager: ViewerManager }) {
   const t = useToolTranslation();
@@ -42,8 +47,14 @@ export function ViewerPage({ manager }: { manager: ViewerManager }) {
       busy={busy}
       ready={ready}
       error={snapshot.error}
-      onOpen={(file) => manager.open(file)}
-      onExample={() => manager.openExample()}
+      onOpen={(file) => {
+        void loadViewerPreview();
+        return manager.open(file);
+      }}
+      onExample={() => {
+        void loadViewerPreview();
+        return manager.openExample();
+      }}
       onReset={() => manager.clear()}
       flow={{
         exportDisabled: !ready || snapshot.exporting || snapshot.openingEditor,
@@ -67,7 +78,11 @@ export function ViewerPage({ manager }: { manager: ViewerManager }) {
         ],
       }}
     >
-      {ready && <ViewerPreview key={snapshot.name} manager={manager} snapshot={snapshot} />}
+      {ready && (
+        <Suspense fallback={null}>
+          <LazyViewerPreview key={snapshot.name} manager={manager} snapshot={snapshot} />
+        </Suspense>
+      )}
     </FileToolShell>
   );
 }

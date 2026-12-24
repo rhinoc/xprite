@@ -1,18 +1,14 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, hydrateRoot } from "react-dom/client";
 
-import { connectDocumentNavigation } from "$/adapters/public/document-navigation";
-import { PublicArticleDiagram } from "$/components/articles/article-diagram";
-import { FeatureDirectory } from "$/components/features/feature-directory";
-import { PublicFooter, PublicIndex, PublicNavigation } from "$/components/public/static-ui";
-import { DocumentContentsManager } from "$/managers/public/document-contents-manager";
+import { PublicNavigation } from "$/components/public/public-navigation";
+import type { DocumentContentsManager } from "$/managers/public/document-contents-manager";
 import { DesktopProvider } from "@xprite/site-shell";
 import { createBrowserDesktop } from "@xprite/site-shell/browser";
 import { createBrowserSiteTelemetry } from "@xprite/site-shell/telemetry/browser";
-import { macintoshTheme } from "@xprite/ui";
-import { UiColorScheme } from "@xprite/ui";
-import { loadUiThemeSnapshot } from "@xprite/ui/assets";
+import { macintoshPublicTheme, UiColorScheme } from "@xprite/ui";
+import { loadThemeSnapshot } from "@xprite/ui/assets";
 import { connectWindowWorkspace, installPageFragmentContainment } from "@xprite/ui/utils";
 
 createBrowserSiteTelemetry({
@@ -59,19 +55,40 @@ async function mountPublicControls() {
       .uiAppearance === "dark"
       ? UiColorScheme.Dark
       : UiColorScheme.Light;
-  const theme = await loadUiThemeSnapshot(colorScheme, macintoshTheme);
+  const islands = [
+    ...document.querySelectorAll<HTMLElement>(
+      '[data-public-island="index"], [data-public-island="navigation"], [data-public-island="features"], [data-public-island="article-diagram"]',
+    ),
+  ];
+  const scrollViewports = [...document.querySelectorAll<HTMLElement>(DOCUMENT_SCROLL_CONTROLS)];
+  const hasFeatures = islands.some((island) => island.dataset.publicIsland === "features");
+  const hasDiagram = islands.some((island) => island.dataset.publicIsland === "article-diagram");
+  const hasIndex = islands.some((island) => island.dataset.publicIsland === "index");
+  const [theme, featuresMod, diagramMod, indexMod, documentNavMod] = await Promise.all([
+    loadThemeSnapshot(colorScheme, macintoshPublicTheme),
+    hasFeatures ? import("$/components/features/feature-directory") : Promise.resolve(null),
+    hasDiagram ? import("$/components/articles/article-diagram") : Promise.resolve(null),
+    hasIndex
+      ? Promise.all([
+          import("$/components/public/public-index"),
+          import("$/managers/public/document-contents-manager"),
+        ])
+      : Promise.resolve(null),
+    scrollViewports.length > 0
+      ? import("$/adapters/public/document-navigation")
+      : Promise.resolve(null),
+  ]);
   const language = document.documentElement.lang;
   let contents: DocumentContentsManager | undefined;
-  for (const island of document.querySelectorAll<HTMLElement>(
-    '[data-public-island="index"], [data-public-island="navigation"], [data-public-island="site-footer"], [data-public-island="features"], [data-public-island="article-diagram"]',
-  )) {
+  for (const island of islands) {
     const props = JSON.parse(island.dataset.publicProps ?? "{}");
+    let element: ReactNode = null;
     if (island.dataset.publicIsland === "navigation") {
       const brandImage =
         typeof props.brandImage === "string" ? props.brandImage : DEFAULT_BRAND_IMAGE;
       props.brandImage = withViteBase(brandImage);
-    }
-    if (island.dataset.publicIsland === "features") {
+      element = <PublicNavigation {...props} />;
+    } else if (island.dataset.publicIsland === "features" && featuresMod) {
       for (const group of props.groups ?? [])
         for (const item of group.items ?? []) {
           if (item.media?.src) item.media = { ...item.media, src: withViteBase(item.media.src) };
@@ -84,33 +101,32 @@ async function mountPublicControls() {
                 `${attribute}="${withViteBase(path)}"`,
             );
         }
+      const { FeatureDirectory } = featuresMod;
+      element = <FeatureDirectory {...props} />;
+    } else if (island.dataset.publicIsland === "article-diagram" && diagramMod) {
+      const { PublicArticleDiagram } = diagramMod;
+      element = <PublicArticleDiagram {...props} />;
+    } else if (island.dataset.publicIsland === "index" && indexMod) {
+      const [{ PublicIndex }, { DocumentContentsManager }] = indexMod;
+      if (island.closest("[data-public-contents]"))
+        contents = new DocumentContentsManager(
+          props.items.map((item: { href: string }) => item.href),
+        );
+      element = <PublicIndex {...props} contents={contents} />;
     }
-    if (island.dataset.publicIsland === "index" && island.closest("[data-public-contents]"))
-      contents = new DocumentContentsManager(
-        props.items.map((item: { href: string }) => item.href),
-      );
+    if (!element) continue;
     hydrateRoot(
       island,
       <DesktopProvider
         manager={desktop}
-        theme={macintoshTheme}
+        theme={macintoshPublicTheme}
         language={language}
         initialTheme={theme}
         preloadArtwork={false}
         scope={false}
         cursorVariables={false}
       >
-        {island.dataset.publicIsland === "article-diagram" ? (
-          <PublicArticleDiagram {...props} />
-        ) : island.dataset.publicIsland === "features" ? (
-          <FeatureDirectory {...props} />
-        ) : island.dataset.publicIsland === "navigation" ? (
-          <PublicNavigation {...props} />
-        ) : island.dataset.publicIsland === "site-footer" ? (
-          <PublicFooter {...props} />
-        ) : (
-          <PublicIndex {...props} contents={contents} />
-        )}
+        {element}
       </DesktopProvider>,
       {
         identifierPrefix: island.dataset.publicIdentifier,
@@ -122,11 +138,13 @@ async function mountPublicControls() {
     );
   }
   installPageFragmentContainment(document);
-  for (const viewport of document.querySelectorAll<HTMLElement>(DOCUMENT_SCROLL_CONTROLS))
-    connectDocumentNavigation(
-      viewport,
-      viewport.closest("[data-public-document]") ? contents : undefined,
-    );
+  if (documentNavMod) {
+    for (const viewport of scrollViewports)
+      documentNavMod.connectDocumentNavigation(
+        viewport,
+        viewport.closest("[data-public-document]") ? contents : undefined,
+      );
+  }
   const host = document.createElement("div");
   host.style.display = "contents";
   document.body.append(host);
@@ -134,7 +152,7 @@ async function mountPublicControls() {
     createRoot(host).render(
       <DesktopProvider
         manager={desktop}
-        theme={macintoshTheme}
+        theme={macintoshPublicTheme}
         initialTheme={theme}
         language={language}
         preloadArtwork={false}
@@ -148,13 +166,15 @@ async function mountPublicControls() {
   });
 }
 
-void mountPublicControls();
+export const publicControlsReady = mountPublicControls();
 
 const landingHero = document.querySelector<HTMLElement>("[data-landing-hero]");
-if (landingHero)
+if (landingHero && !landingHero.dataset.landingHeroConnected) {
+  landingHero.dataset.landingHeroConnected = "true";
   void import("$/adapters/landing/landing-hero").then(({ connectLandingHero }) =>
     connectLandingHero(landingHero),
   );
+}
 
 // Static document scopes carry inline tokens that CSS-only HMR cannot replace.
 if (import.meta.hot) import.meta.hot.on("public-ui:invalidate", () => location.reload());

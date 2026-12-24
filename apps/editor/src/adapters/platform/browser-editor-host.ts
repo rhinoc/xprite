@@ -1,7 +1,6 @@
 import { rememberEditorImport, takeFilesRecent } from "$/adapters/files/files-library";
 import { createBrowserEditorPlatformPorts } from "$/adapters/platform/browser-editor-platform";
 import { BrowserSessionPorts } from "$/adapters/session/browser-session-ports";
-import { takeSharedProject } from "$/adapters/sharing/browser-project-sharing";
 import { DEFAULT_FILE_HANDLES_DATABASE_NAME } from "$/adapters/storage/indexeddb/file-handles";
 import { DEFAULT_RECENT_DATABASE_NAME } from "$/adapters/storage/indexeddb/recents";
 import { createBrowserProjectStorage } from "$/adapters/storage/project-storage";
@@ -9,10 +8,23 @@ import { DEFAULT_PROJECT_DATABASE_NAME } from "$/adapters/storage/project-storag
 import { takeViewerProject } from "$/adapters/viewer/editor-transfer";
 import { RecoveryCodecClient } from "$/adapters/workers/recovery-codec-client";
 import { DiagnosticSource } from "$/managers/ports/diagnostics";
-import type { EditorHostFactory } from "$/managers/ports/editor-host";
+import type { EditorHostFactory, EditorInitialProject } from "$/managers/ports/editor-host";
+import type { ShareLimits } from "$/managers/ports/sharing";
+
+const SHARE_FRAGMENT_PREFIX = "#s=";
+
+function takeSharedProjectIfPresent(
+  limits: ShareLimits,
+): Promise<EditorInitialProject | null> | null {
+  if (typeof window === "undefined" || !window.location.hash.startsWith(SHARE_FRAGMENT_PREFIX))
+    return null;
+  return import("$/adapters/sharing/browser-project-sharing").then(
+    ({ takeSharedProject }) => takeSharedProject(limits) ?? null,
+  );
+}
 
 export const createBrowserEditorHostPorts: EditorHostFactory = (diagnostics) => ({
-  takeInitialProject: (limits) => takeSharedProject(limits) ?? takeViewerProject(),
+  takeInitialProject: (limits) => takeSharedProjectIfPresent(limits) ?? takeViewerProject(),
   takeInitialRecent: takeFilesRecent,
   platform: createBrowserEditorPlatformPorts(),
   createSessions: () =>

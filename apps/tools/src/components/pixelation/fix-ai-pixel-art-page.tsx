@@ -1,5 +1,9 @@
 import { useSyncExternalStore } from "react";
 
+import {
+  LazyPixelationBaseControls,
+  prefetchPixelationControls,
+} from "$/components/pixelation/lazy-pixelation-adjust";
 import { PixelationCompare } from "$/components/pixelation/pixelation-compare";
 import { PixelationExtraControls } from "$/components/pixelation/pixelation-extras";
 import { PixelationPalette } from "$/components/pixelation/pixelation-palette";
@@ -9,7 +13,6 @@ import { ToolListPane, ToolResultWindow } from "$/components/shared/tool-result-
 import { useToolTranslation } from "$/managers/locale/tool-language";
 import { restoresPixels, type PixelationManager } from "$/managers/pixelation/pixelation-manager";
 import { FIX_AI_PIXEL_ART_TOOL } from "$/managers/tools/tool-catalog";
-import { PixelationBaseControls } from "@xprite/editor-ui";
 import { FIX_AI_PIXEL_ART_HELP, FixAiPixelArtHelpSection } from "@xprite/growth-content/tools";
 
 export function FixAiPixelArtPage({ manager }: { manager: PixelationManager }) {
@@ -27,14 +30,20 @@ export function FixAiPixelArtPage({ manager }: { manager: PixelationManager }) {
       busy={busy}
       error={state.error}
       help={<ToolHelp id={FixAiPixelArtHelpSection.Overview} content={FIX_AI_PIXEL_ART_HELP} />}
-      onOpen={(file) => manager.open(file)}
-      onExample={() => manager.openExample()}
+      onOpen={(file) => {
+        prefetchPixelationControls();
+        return manager.open(file);
+      }}
+      onExample={() => {
+        prefetchPixelationControls();
+        return manager.openExample();
+      }}
       onReset={() => manager.clear()}
       flow={{
         exportDisabled: !ready,
         editMore: { run: () => void manager.edit() },
         adjust: state.source && (
-          <PixelationBaseControls
+          <LazyPixelationBaseControls
             paletteResources={{
               choices: state.paletteChoices,
               previewPalette: state.palettePreview,
@@ -62,7 +71,7 @@ export function FixAiPixelArtPage({ manager }: { manager: PixelationManager }) {
                 onChange={manager.changeSettings}
               />
             )}
-          </PixelationBaseControls>
+          </LazyPixelationBaseControls>
         ),
         exportFormats: [
           {

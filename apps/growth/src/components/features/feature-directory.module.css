@@ -7,7 +7,8 @@
   margin: 0;
 }
 .groupTitle {
-  margin: 0 0 var(--ui-space-3, 12px);
+  margin: 0 0 var(--ui-space-3, 12px) -1px;
+  padding-inline-start: 1px;
   font: inherit;
   font-weight: 600;
 }

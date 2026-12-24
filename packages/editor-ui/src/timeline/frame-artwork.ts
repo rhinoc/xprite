@@ -1,10 +1,10 @@
 import { FontRole } from "@xprite/ui";
 import {
   centerUiPixel,
-  measureUiText,
+  measureTypographyText,
   paintUiPart,
   paintUiText,
-  uiFontHeight,
+  typographyFontHeight,
   type UiAssets,
 } from "@xprite/ui/assets";
 
@@ -43,8 +43,12 @@ export function paintTimelineFrameArtwork(
     ctx,
     assets,
     label,
-    centerUiPixel(x, width, measureUiText(label, FontRole.Compact, 2, assets.style.typography)),
-    centerUiPixel(y, height, uiFontHeight(FontRole.Compact, 2, assets.style.typography)),
+    centerUiPixel(
+      x,
+      width,
+      measureTypographyText(label, FontRole.Compact, 2, assets.style.typography),
+    ),
+    centerUiPixel(y, height, typographyFontHeight(FontRole.Compact, 2, assets.style.typography)),
     {
       font: FontRole.Compact,
       color: selected

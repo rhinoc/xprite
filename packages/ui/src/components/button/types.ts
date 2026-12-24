@@ -6,7 +6,7 @@ import type { ControlPlacement } from "$/components/control-flow/placement";
 import type { FocusRingBehavior } from "$/components/focus-ring";
 import type { IconSize } from "$/components/icon";
 import type { MenuItem } from "$/components/menu";
-import type { UiPartName } from "$/components/theme/provider";
+import type { UiPartName } from "$/components/theme/themed-provider";
 
 export enum ButtonAppearance {
   Quiet = "quiet",

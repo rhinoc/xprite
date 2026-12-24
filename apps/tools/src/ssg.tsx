@@ -26,6 +26,7 @@ import { ViewerManager } from "$/managers/viewer/viewer-manager";
 import { ToolApplicationRoot } from "$/tool-application-root";
 import { AppearanceMode } from "@xprite/editor-ui/appearance";
 import { LOCALIZED_LANGUAGES, PublicLanguage } from "@xprite/growth-content/language";
+import { preloadToolLocale } from "@xprite/growth-content/tools-locale";
 import { DesktopManager, DesktopAppearance } from "@xprite/site-shell";
 import { UiColorScheme, macintoshTheme } from "@xprite/ui";
 import { loadUiThemeSnapshot, type UiThemeSnapshot } from "@xprite/ui/assets";
@@ -42,6 +43,7 @@ export function toolCursorVariables(artworkUrl: (svg: string) => string) {
 
 /** Render the real page components with their managers' ordinary empty state. */
 export async function renderToolPage(rootId: string) {
+  await Promise.all(LOCALIZED_LANGUAGES.map((language) => preloadToolLocale(language)));
   const artwork = Object.fromEntries(
     Object.entries(TOOL_EXAMPLES).map(([path, preview]) => [
       toolArtworkKey(ToolArtworkKind.Example, path),

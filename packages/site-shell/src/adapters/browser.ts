@@ -1,5 +1,3 @@
-import { PATTERNS, patternColorImage } from "@xprite/ui";
-
 import { SITE_LANGUAGE_PREFERENCE_KEY } from "../language-preference";
 import { DesktopAppearance, DesktopManager, type DesktopPreferences } from "../managers/desktop";
 import { SITE_LANGUAGES, type SiteLanguageCode } from "../site-language";
@@ -80,25 +78,19 @@ export function createBrowserDesktop(defaults?: DesktopPreferences) {
               ? "dark"
               : "light"
             : preferences.appearance;
-        if (preferences.pattern)
+        if (preferences.pattern) {
           document.documentElement.dataset.uiPatternOverride = preferences.pattern;
-        else delete document.documentElement.dataset.uiPatternOverride;
-        const pattern = PATTERNS.find((entry) => entry.id === preferences.pattern);
-        const image =
-          pattern &&
-          patternColorImage(pattern, preferences.patternForeground, preferences.patternBackground);
-        if (image) document.documentElement.style.setProperty("--ui-pattern-override-image", image);
-        else document.documentElement.style.removeProperty("--ui-pattern-override-image");
-        // The startup script paints this image before load, so pages do not inline every template.
-        try {
-          if (image)
-            localStorage.setItem(
-              DESKTOP_PATTERN_IMAGE_KEY,
-              JSON.stringify({ pattern: preferences.pattern, image }),
-            );
-          else localStorage.removeItem(DESKTOP_PATTERN_IMAGE_KEY);
-        } catch {
-          // Without storage the pattern still applies once this script runs.
+          void import("./browser-pattern").then(({ applyBrowserPattern }) =>
+            applyBrowserPattern(preferences),
+          );
+        } else {
+          delete document.documentElement.dataset.uiPatternOverride;
+          document.documentElement.style.removeProperty("--ui-pattern-override-image");
+          try {
+            localStorage.removeItem(DESKTOP_PATTERN_IMAGE_KEY);
+          } catch {
+            // Without storage the pattern still applies once this script runs.
+          }
         }
       },
       applyTheme(tokens, colorScheme, themeId) {

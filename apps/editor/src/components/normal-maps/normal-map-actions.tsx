@@ -10,19 +10,16 @@ import {
   type ReactNode,
 } from "react";
 
+import type { NormalMapDialogRequest } from "$/components/normal-maps/normal-map-dialogs-session";
 import { lazyChunk } from "$/components/shared/lazy-chunk";
-import { useNormalMapManager } from "$/managers/normal-maps/normal-map-manager";
+import { useEditorDocumentView } from "$/managers/shell/editor-document-view";
 
-const GenerationDialog = lazyChunk(() =>
-  import("$/components/normal-maps/normal-map-generation-dialog").then((module) => ({
-    default: module.NormalMapGenerationDialog,
+const NormalMapDialogsSession = lazyChunk(() =>
+  import("$/components/normal-maps/normal-map-dialogs-session").then((module) => ({
+    default: module.NormalMapDialogsSession,
   })),
 );
-const LightingPreview = lazyChunk(() =>
-  import("$/components/normal-maps/normal-map-lighting-preview").then((module) => ({
-    default: module.NormalMapLightingPreview,
-  })),
-);
+
 interface Actions {
   openGeneration(): void;
   openMaskGeneration(): void;
@@ -46,23 +43,36 @@ export function NormalMapActionsProvider({ children }: { children: ReactNode }) 
 export const useNormalMapActions = () => useContext(Context)?.actions ?? null;
 export function NormalMapDialogsHost({ enabled }: { enabled: boolean }) {
   const registry = useContext(Context);
-  const manager = useNormalMapManager(enabled);
-  const latest = useRef(manager);
-  latest.current = manager;
+  const { document } = useEditorDocumentView();
+  const canOpen = enabled && !!document;
+  const [request, setRequest] = useState<NormalMapDialogRequest | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const nextId = useRef(0);
+
+  const dispatch = useCallback((kind: NormalMapDialogRequest["kind"]) => {
+    setMounted(true);
+    setRequest({ id: ++nextId.current, kind });
+  }, []);
+
+  const handleIdle = useCallback(() => {
+    setRequest(null);
+  }, []);
+
   useEffect(
     () =>
       registry?.register({
-        openGeneration: () => latest.current.openGeneration(),
-        openMaskGeneration: () => latest.current.openGeneration(true),
-        openLighting: () => latest.current.openLighting(),
-        canOpen: manager.canOpen,
+        openGeneration: () => dispatch("generation"),
+        openMaskGeneration: () => dispatch("mask"),
+        openLighting: () => dispatch("lighting"),
+        canOpen,
       }),
-    [registry?.register, manager.canOpen],
+    [registry?.register, dispatch, canOpen],
   );
+
+  if (!mounted) return null;
   return (
     <Suspense fallback={null}>
-      {manager.lightingOpen && <LightingPreview manager={manager} />}
-      {manager.generationOpen && <GenerationDialog manager={manager} />}
+      <NormalMapDialogsSession enabled={enabled} request={request} onIdle={handleIdle} />
     </Suspense>
   );
 }

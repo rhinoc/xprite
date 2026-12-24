@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, extname, resolve, sep } from "node:path";
@@ -48,6 +48,7 @@ import {
   publicNotFound,
   publicUiScope,
   publicPageStartupScript,
+  publicPatternResources,
   publicSiteFooter,
 } from "./public-theme.ts";
 import { createPublicMiddleware } from "./routing/public-routing.ts";
@@ -148,6 +149,7 @@ function publicPageResources(): Map<string, string> {
   for (const [path, source] of guideImageResources()) resources.set(path, source);
   for (const [path, source] of articleImageResources()) resources.set(path, source);
   for (const [path, source] of documentImageResources()) resources.set(path, source);
+  for (const [path, source] of publicPatternResources()) resources.set(path, source);
   return resources;
 }
 
@@ -384,10 +386,19 @@ function developmentRoutes(
           const language = Object.entries(SHOWCASE_PAGES).find(
             ([, page]) => page.path === pathname,
           )![0] as keyof typeof SHOWCASE_PAGES;
-          const template = readFileSync(resolve(APP_ROOT, `.${SHOWCASE_HTML_PATH}`), "utf8");
-          const html = await controls(
+          const template = readFileSync(
+            resolve(APP_ROOT, `.${SHOWCASE_HTML_PATH}`),
+            "utf8",
+          ).replace(
+            "<!-- landing-inline-css -->",
+            `<style data-landing-ssg-style>${ui.landingCss}</style>`,
+          );
+          const html = await server.transformIndexHtml(
             pathname,
-            applyShowcaseSearchMetadata(template, language, false),
+            applyShowcaseSearchMetadata(template, language, false).replace(
+              "</body>",
+              '<script type="module" src="/src/landing-main.ts"></script></body>',
+            ),
           );
           return send(response, request.method, HTML_TYPE, html);
         }
@@ -519,14 +530,30 @@ export async function growthPublicPages(): Promise<Plugin> {
       if (!enabled || configuration.command !== "build") return;
       const output = resolve(configuration.root, configuration.build.outDir);
       const controlsHtml = readFileSync(resolve(output, "controls/index.html"), "utf8");
-      const controlAssets = [
-        ...controlsHtml.matchAll(
-          /<(?:script\b[^>]*\bsrc=[^>]*><\/script>|link\b[^>]*rel="(?:stylesheet|modulepreload)"[^>]*>)/g,
-        ),
-      ]
-        .map((match) => match[0])
-        .join("\n");
+      const landingControlsHtml = readFileSync(
+        resolve(output, "landing-controls/index.html"),
+        "utf8",
+      );
+      const extractControlAssets = (source: string) =>
+        [
+          ...source.matchAll(
+            /<(?:script\b[^>]*\bsrc=[^>]*><\/script>|link\b[^>]*rel="modulepreload"[^>]*>)/g,
+          ),
+        ]
+          .map((match) => match[0])
+          .join("\n");
+      // growth-desktop.css already ships every statically rendered component stylesheet; only
+      // inject the control runtime script and modulepreloads (lazy chunks load their own CSS).
+      const controlAssets = extractControlAssets(controlsHtml);
+      const landingControlAssets = extractControlAssets(landingControlsHtml);
       const controls = (html: string) => html.replace("</head>", `${controlAssets}\n</head>`);
+      const landingControls = (html: string) =>
+        html
+          .replace(
+            "<!-- landing-inline-css -->",
+            `<style data-landing-ssg-style>${ui.landingCss}</style>`,
+          )
+          .replace("</head>", `${landingControlAssets}\n</head>`);
       // The asset workspace manifest is source configuration, not a public resource.
       await rm(resolve(output, `.${ASSET_MANIFEST_PATH}`), { force: true });
       const showcaseHtml = readFileSync(resolve(output, `.${SHOWCASE_HTML_PATH}`), "utf8");
@@ -535,7 +562,7 @@ export async function growthPublicPages(): Promise<Plugin> {
         await mkdir(dirname(filename), { recursive: true });
         await writeFile(
           filename,
-          controls(
+          landingControls(
             applyShowcaseSearchMetadata(
               showcaseHtml,
               language as keyof typeof SHOWCASE_PAGES,
@@ -572,6 +599,7 @@ export async function growthPublicPages(): Promise<Plugin> {
       const notFoundFile = resolve(output, "404.html");
       await writeFile(notFoundFile, controls(notFoundHtml()));
       await rm(resolve(output, "controls"), { recursive: true, force: true });
+      await rm(resolve(output, "landing-controls"), { recursive: true, force: true });
       for (const [path, source] of publicPageResources()) {
         const filename = resolve(output, `.${path}`);
         await mkdir(dirname(filename), { recursive: true });
@@ -594,7 +622,28 @@ export async function growthPublicPages(): Promise<Plugin> {
         if (missing.length)
           throw new Error(`${GROWTH_DESKTOP_STYLE_PATH} lacks ${path} faces: ${missing.join(" ")}`);
       }
-      // Last step: every page and stylesheet now has its final references and bytes.
+      // Last step: strip already-inlined/shared CSS from Vite's dynamic preload maps so
+      // hydrating islands never re-download or re-inject stylesheets already in growth-desktop.css.
+      const assetsDirectory = resolve(output, "assets");
+      for (const file of readdirSync(assetsDirectory)) {
+        if (!file.endsWith(".js")) continue;
+        const filepath = resolve(assetsDirectory, file);
+        const source = await readFile(filepath, "utf8");
+        if (!source.includes("__vite__mapDeps")) continue;
+        const rewritten = source.replace(
+          /const __vite__mapDeps=\(i,m=__vite__mapDeps,d=\(m\.f\|\|\(m\.f=(\[[^\]]*\])\)\)\)=>i\.map\(i=>d\[i\]\);/,
+          (_match, list: string) => {
+            const deps = (JSON.parse(list) as string[]).map((dep) =>
+              !dep.endsWith(".css") || /(?:^|\/)(?:pattern-menu|cjk-fonts)-[^/]+\.css$/.test(dep)
+                ? dep
+                : "",
+            );
+            return `const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=${JSON.stringify(deps)})))=>i.map(i=>d[i]).filter(Boolean);`;
+          },
+        );
+        if (rewritten !== source) await writeFile(filepath, rewritten);
+      }
+      // Every page and stylesheet now has its final references and bytes.
       await versionOutputDirectory(output);
     },
   };

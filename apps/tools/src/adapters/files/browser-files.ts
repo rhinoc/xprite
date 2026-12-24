@@ -1,5 +1,3 @@
-import { zipSync } from "fflate";
-
 import { openInEditor } from "$/adapters/editor/open-in-editor";
 import { EditorProjectReader, editorRecentId } from "$/adapters/files/editor-projects";
 import { FileEntryKind, type FileEntry, type FilesPort } from "$/managers/ports/files";
@@ -60,19 +58,19 @@ async function imageDataSource(data: ImageData) {
   return canvas;
 }
 
-function archive(files: readonly File[]): Promise<Blob> {
-  return Promise.all(files.map(async (file) => new Uint8Array(await file.arrayBuffer()))).then(
-    (contents) => {
-      const taken = new Set<string>();
-      const entries: Record<string, [Uint8Array, { level: 0 }]> = {};
-      files.forEach((file, index) => {
-        const name = uniqueFileName(file.name, taken);
-        taken.add(name);
-        entries[name] = [contents[index], { level: 0 }];
-      });
-      return new Blob([zipSync(entries).buffer as ArrayBuffer], { type: "application/zip" });
-    },
-  );
+async function archive(files: readonly File[]): Promise<Blob> {
+  const [{ zipSync }, contents] = await Promise.all([
+    import("fflate"),
+    Promise.all(files.map(async (file) => new Uint8Array(await file.arrayBuffer()))),
+  ]);
+  const taken = new Set<string>();
+  const entries: Record<string, [Uint8Array, { level: 0 }]> = {};
+  files.forEach((file, index) => {
+    const name = uniqueFileName(file.name, taken);
+    taken.add(name);
+    entries[name] = [contents[index], { level: 0 }];
+  });
+  return new Blob([zipSync(entries).buffer as ArrayBuffer], { type: "application/zip" });
 }
 
 export function createBrowserFilesPort(telemetry?: SiteTelemetryPort): FilesPort {

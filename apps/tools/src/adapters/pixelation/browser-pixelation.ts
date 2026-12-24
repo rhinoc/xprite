@@ -17,7 +17,7 @@ import {
   ManagedSerialWorker,
   type ManagedWorkerTransport,
 } from "@xprite/bedrock/browser/managed-worker";
-import { createLocalAiPixelator, type LocalAiPixelator } from "@xprite/local-ai-pixelate";
+import type { LocalAiPixelator } from "@xprite/local-ai-pixelate";
 import type { PixelateOptions } from "@xprite/pixelate";
 import defaultExampleUrl from "@xprite/site-assets/tools/pixelate/girl-with-a-pearl-earring.jpg?url";
 
@@ -49,9 +49,12 @@ export function createBrowserPixelationPort(options: PixelationPortOptions = {})
     formatError: () => new Error("Unable to pixelate this image."),
     onStartupFailureExhausted: options.onStartupFailureExhausted,
   });
-  let aiPixelator: LocalAiPixelator | null = null;
+  let aiPixelator: Promise<LocalAiPixelator> | null = null;
   const ensureAiPixelator = () => {
-    if (!aiPixelator) aiPixelator = createLocalAiPixelator();
+    if (!aiPixelator)
+      aiPixelator = import("@xprite/local-ai-pixelate").then(({ createLocalAiPixelator }) =>
+        createLocalAiPixelator(),
+      );
     return aiPixelator;
   };
   function request<T>(
@@ -117,15 +120,21 @@ export function createBrowserPixelationPort(options: PixelationPortOptions = {})
     },
     ai: {
       async checkSupport() {
-        return (await ensureAiPixelator().checkSupport()).supported;
+        const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
+        if (!gpu) return false;
+        try {
+          return (await gpu.requestAdapter()) !== null;
+        } catch {
+          return false;
+        }
       },
-      redraw(image, aiOptions, callbacks) {
-        return ensureAiPixelator().redraw(image, aiOptions, callbacks);
+      async redraw(image, aiOptions, callbacks) {
+        return (await ensureAiPixelator()).redraw(image, aiOptions, callbacks);
       },
-      dispose() {
+      async dispose() {
         const current = aiPixelator;
         aiPixelator = null;
-        return current?.dispose();
+        if (current) await (await current).dispose();
       },
     },
     async save(pixels, name) {
@@ -143,7 +152,7 @@ export function createBrowserPixelationPort(options: PixelationPortOptions = {})
       worker.dispose();
       const current = aiPixelator;
       aiPixelator = null;
-      void current?.dispose();
+      if (current) void current.then((pixelator) => pixelator.dispose());
     },
   };
 }

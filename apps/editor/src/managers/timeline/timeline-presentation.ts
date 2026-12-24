@@ -31,5 +31,5 @@ export type {
 } from "@xprite/editor-core";
 
 export type { PixelBuffer } from "@xprite/editor-core/base";
-export type { AsepriteTag } from "@xprite/editor-core/import-export";
-export { AsepriteTagDirection } from "@xprite/editor-core/import-export";
+export type { AsepriteTag } from "@xprite/editor-core/import-export/aseprite/model";
+export { AsepriteTagDirection } from "@xprite/editor-core/import-export/aseprite/model";

@@ -20,6 +20,8 @@ export interface BrowserTelemetryOptions {
   allowedEvents?: readonly string[];
   visitContext?: SiteTelemetryProperties;
   captureLinks?: boolean;
+  /** Wait for an explicit `markReady()` signal before downloading the PostHog SDK. */
+  deferUntilReady?: boolean;
 }
 
 interface ReportedException {
@@ -186,9 +188,14 @@ export class BrowserTelemetry {
   private readonly allowedEvents: ReadonlySet<string>;
   private readonly commonProperties: SiteTelemetryProperties;
   private readonly initialization: Promise<void>;
+  private readonly deferUntilReady: boolean;
+  private ready = false;
   private resumeInitialization?: () => void;
+  private startIdleGate?: () => void;
 
   constructor(options: BrowserTelemetryOptions) {
+    this.deferUntilReady = Boolean(options.deferUntilReady);
+    this.ready = !this.deferUntilReady;
     this.token = options.token.trim();
     this.region = options.region === "EU" ? "eu" : "us";
     this.apiHost = resolvePostHogApiHost(this.region, options.apiHost);
@@ -223,6 +230,12 @@ export class BrowserTelemetry {
           this.report({ event: SiteTelemetryEvent.CtaClick, properties }, page),
         );
     }
+  }
+
+  markReady(): void {
+    if (this.ready) return;
+    this.ready = true;
+    this.startIdleGate?.();
   }
 
   capture(event: string, properties: SiteTelemetryProperties): void {
@@ -292,15 +305,21 @@ export class BrowserTelemetry {
           window.removeEventListener("pointerdown", resume);
           window.removeEventListener("keydown", resume);
           this.resumeInitialization = undefined;
+          this.startIdleGate = undefined;
           resolve();
         };
         // The SDK download waits for the page's own load; a press or key still starts it at once.
         const idle = () => {
+          if (!this.ready) return;
+          if (timeout !== undefined || request !== undefined) return;
           timeout = setTimeout(resume, TELEMETRY_IDLE_TIMEOUT_MS);
           if (typeof window.requestIdleCallback === "function")
             request = window.requestIdleCallback(resume, { timeout: TELEMETRY_IDLE_TIMEOUT_MS });
         };
         this.resumeInitialization = resume;
+        this.startIdleGate = () => {
+          if (document.readyState === "complete") idle();
+        };
         window.addEventListener("pointerdown", resume, { once: true, passive: true });
         window.addEventListener("keydown", resume, { once: true });
         if (document.readyState === "complete") idle();

@@ -51,6 +51,28 @@ export function publicPattern(path: string): string {
   );
 }
 
+const PATTERN_BY_ID = new Map(DESKTOP_PATTERN_ASSETS.map((pattern) => [pattern.id, pattern]));
+const PUBLIC_PATTERN_PREFIX = "/theme/patterns/";
+const usedPatternFiles = new Map<string, string>();
+
+/** Single-pattern CSS rule for one page so pages do not ship all 125 desktop pattern rules. */
+export function publicPatternStyle(patternId: string): string {
+  const pattern = PATTERN_BY_ID.get(patternId);
+  if (!pattern) return "";
+  const url = `${PUBLIC_PATTERN_PREFIX}${pattern.file}`;
+  usedPatternFiles.set(url, resolve(DESKTOP_PATTERN_ASSET_ROOT, pattern.file));
+  return `<style>[data-ui-desktop-pattern]{background-repeat:repeat;image-rendering:pixelated}[data-ui-desktop-pattern="${pattern.id}"]{background-image:url("${url}");background-size:${pattern.width * 2}px ${pattern.height * 2}px}</style>`;
+}
+
+export function publicPatternResources(): Map<string, string> {
+  for (const pattern of DESKTOP_PATTERN_ASSETS)
+    usedPatternFiles.set(
+      `${PUBLIC_PATTERN_PREFIX}${pattern.file}`,
+      resolve(DESKTOP_PATTERN_ASSET_ROOT, pattern.file),
+    );
+  return usedPatternFiles;
+}
+
 export const GROWTH_DESKTOP_STYLE_PATH = "/theme/growth-desktop.css";
 export const PUBLIC_HELP_ICON_PATH = "/theme/help.svg";
 export const PUBLIC_LANGUAGE_ICON_PATH = "/theme/language.svg";
@@ -76,9 +98,9 @@ export function publicDesktopNavigation(props: Record<string, unknown>): string 
 }
 /** Third-party listing badges required by directory verification, appended below the footer. */
 export const LISTING_BADGES_HTML = `<div data-site-listing-badges style="display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:16px 24px;border-top:1px solid var(--ui-color-line)"><style>[data-site-listing-badges]{justify-content:flex-end}@media(max-width:640px){[data-site-listing-badges]{justify-content:center}}</style>${[
-  `<a href="https://saascity.io" target="_blank" rel="noopener"><img src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="150" height="54" /></a>`,
-  `<a href="https://www.indietools.app/products/xprite" target="_blank" rel="noopener"><img src="https://www.indietools.app/badges/listed-on-indietools-light.png" alt="Listed on IndieTools" width="176" height="56" /></a>`,
-  `<a href="https://openhunts.com" target="_blank" title="OpenHunts Club"><img alt="OpenHunts Club Member" height="105" src="https://cdn.openhunts.com/badges/club.webp" style="width: 195px; height: auto;" width="486" /></a>`,
+  `<a href="https://saascity.io" target="_blank" rel="noopener"><img src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="150" height="54" loading="lazy" decoding="async" /></a>`,
+  `<a href="https://www.indietools.app/products/xprite" target="_blank" rel="noopener"><img src="https://www.indietools.app/badges/listed-on-indietools-light.png" alt="Listed on IndieTools" width="176" height="56" loading="lazy" decoding="async" /></a>`,
+  `<a href="https://openhunts.com" target="_blank" title="OpenHunts Club"><img alt="OpenHunts Club Member" height="105" src="https://cdn.openhunts.com/badges/club.webp" style="width: 195px; height: auto;" width="486" loading="lazy" decoding="async" /></a>`,
 ].join("")}</div>`;
 
 export function publicSiteFooter(language = "en"): string {

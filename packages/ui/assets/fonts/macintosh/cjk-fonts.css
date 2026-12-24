@@ -22,4 +22,5 @@
   font-display: swap;
   /* 16px CSS × 62.5% requests the 10px Fusion Pixel grid. */
   size-adjust: 62.5%;
+  unicode-range: U+2E80-9FFF, U+AC00-D7AF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+20000-10FFFF;
 }

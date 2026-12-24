@@ -11,11 +11,11 @@ import {
 } from "react";
 
 import { lazyChunk } from "$/components/shared/lazy-chunk";
-import { usePhaseManager } from "$/managers/phase/phase-manager";
+import { useEditorDocumentView } from "$/managers/shell/editor-document-view";
 
-const PhaseDialog = lazyChunk(() =>
-  import("$/components/phase/phase-dialog").then((module) => ({
-    default: module.PhaseDialog,
+const PhaseDialogsSession = lazyChunk(() =>
+  import("$/components/phase/phase-dialogs-session").then((module) => ({
+    default: module.PhaseDialogsSession,
   })),
 );
 
@@ -45,18 +45,34 @@ export const usePhaseActions = () => useContext(Context)?.actions ?? null;
 
 export function PhaseDialogsHost({ enabled }: { enabled: boolean }) {
   const registry = useContext(Context);
-  const manager = usePhaseManager(enabled);
-  const latest = useRef(manager);
-  latest.current = manager;
+  const { document } = useEditorDocumentView();
+  const canOpen = enabled && !!document;
+  const [requestId, setRequestId] = useState(0);
+  const [mounted, setMounted] = useState(false);
+  const nextId = useRef(0);
+
+  const open = useCallback(() => {
+    setMounted(true);
+    setRequestId(++nextId.current);
+  }, []);
+
+  const handleIdle = useCallback(() => {
+    setRequestId(0);
+  }, []);
 
   useEffect(
     () =>
       registry?.register({
-        open: () => latest.current.openDialog(),
-        canOpen: manager.canOpen,
+        open,
+        canOpen,
       }),
-    [registry?.register, manager.canOpen],
+    [registry?.register, open, canOpen],
   );
 
-  return <Suspense fallback={null}>{manager.open && <PhaseDialog manager={manager} />}</Suspense>;
+  if (!mounted) return null;
+  return (
+    <Suspense fallback={null}>
+      <PhaseDialogsSession enabled={enabled} requestId={requestId} onIdle={handleIdle} />
+    </Suspense>
+  );
 }

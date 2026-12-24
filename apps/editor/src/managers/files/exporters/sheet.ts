@@ -1,15 +1,13 @@
 import { tUi } from "$/i18n";
 import { exportDocumentSpriteSheet } from "$/managers/files/export-animation";
 import { ExporterGroup, type ExporterDefinition } from "$/managers/files/exporter-registry";
+import { SheetExporterId } from "$/managers/files/exporters/sheet-id";
 import { hasExportableTileset, tilesetExportSource } from "$/managers/files/tileset-export-source";
 import { colorProfileToSrgb, workingColorProfile } from "@xprite/editor-core/color";
 import { SheetLayout } from "@xprite/editor-core/import-export";
 import type { SpriteSheetOptions } from "@xprite/editor-core/import-export";
 
-export enum SheetExporterId {
-  SpriteSheet = "sprite-sheet",
-  Tileset = "tileset",
-}
+export { SheetExporterId };
 export interface SheetExporterSource {
   documentKey: string;
   initialSource: "sprite" | "tilesets";

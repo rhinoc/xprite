@@ -136,6 +136,10 @@ export default defineConfig(({ command }) => ({
         replacement: resolve(repositoryRoot, "apps/growth/content/tools/index.ts"),
       },
       {
+        find: /^@xprite\/growth-content\/tools-locale$/,
+        replacement: resolve(repositoryRoot, "apps/growth/content/tools/runtime-locale.ts"),
+      },
+      {
         find: /^@xprite\/editor-ui$/,
         replacement: resolve(repositoryRoot, "packages/editor-ui/src/index.ts"),
       },

@@ -1625,10 +1625,6 @@ export const PATTERN_DEFAULT_BACKGROUND = "#ffffff";
 export function patternDefinition(id: PatternId): PatternDefinition {
   return PATTERNS.find((pattern) => pattern.id === id)!;
 }
-export function normalizePatternColor(value: string): string | undefined {
-  const match = /^#([0-9a-f]{6})$/i.exec(value.trim());
-  return match ? `#${match[1].toLowerCase()}` : undefined;
-}
 export function patternColorImage(
   pattern: PatternDefinition,
   foreground?: string,

@@ -1,11 +1,43 @@
-import {
-  PixelationAlgorithm,
-  CellColorPicker,
-  OutlinePrepass,
-  getAllColorPickers,
+import type {
+  PixelationAlgorithm as PixelationAlgorithmType,
+  CellColorPicker as CellColorPickerType,
+  OutlinePrepass as OutlinePrepassType,
 } from "@xprite/pixelate";
 
-export { PixelationAlgorithm, CellColorPicker, OutlinePrepass };
+// Keep enum value maps local so startup preferences do not statically pull the 260 KB pixelation engine.
+export const PixelationAlgorithm = {
+  Auto: "auto" as PixelationAlgorithmType.Auto,
+  EdgeGrid: "edge-grid" as PixelationAlgorithmType.EdgeGrid,
+  UniformGrid: "uniform-grid" as PixelationAlgorithmType.UniformGrid,
+  FrameLattice: "frame-lattice" as PixelationAlgorithmType.FrameLattice,
+  PitchLattice: "pitch-lattice" as PixelationAlgorithmType.PitchLattice,
+  ColorPeriod: "color-period" as PixelationAlgorithmType.ColorPeriod,
+  BorderRuns: "border-runs" as PixelationAlgorithmType.BorderRuns,
+  EdgeSpacing: "edge-spacing" as PixelationAlgorithmType.EdgeSpacing,
+  CustomSize: "custom-size" as PixelationAlgorithmType.CustomSize,
+  Resize: "resize" as PixelationAlgorithmType.Resize,
+} as const;
+export type PixelationAlgorithm = PixelationAlgorithmType;
+
+export const CellColorPicker = {
+  MostCommon: "most-common" as CellColorPickerType.MostCommon,
+  Average: "average" as CellColorPickerType.Average,
+  Median: "median" as CellColorPickerType.Median,
+  KMeans: "k-means" as CellColorPickerType.KMeans,
+  Contrast: "contrast" as CellColorPickerType.Contrast,
+  Nearest: "nearest" as CellColorPickerType.Nearest,
+  Structure: "structure" as CellColorPickerType.Structure,
+  TwoStage: "two-stage" as CellColorPickerType.TwoStage,
+  DualRtTwoStage: "dual-rt-two-stage" as CellColorPickerType.DualRtTwoStage,
+} as const;
+export type CellColorPicker = CellColorPickerType;
+
+export const OutlinePrepass = {
+  None: "none" as OutlinePrepassType.None,
+  Pixeloe: "pixeloe" as OutlinePrepassType.Pixeloe,
+  PixeloeLines: "pixeloe-lines" as OutlinePrepassType.PixeloeLines,
+} as const;
+export type OutlinePrepass = OutlinePrepassType;
 
 export enum SaveFileExtension {
   Aseprite = "aseprite",
@@ -32,7 +64,7 @@ type RememberedImportAction = ImportAction | "fix-pixel-art";
 /** Grid algorithms the next import starts with; Custom size and the plain resize are one-offs. */
 export type RememberedPixelationAlgorithm = Exclude<
   PixelationAlgorithm,
-  PixelationAlgorithm.CustomSize | PixelationAlgorithm.Resize
+  typeof PixelationAlgorithm.CustomSize | typeof PixelationAlgorithm.Resize
 >;
 const ONE_OFF_ALGORITHMS: ReadonlySet<PixelationAlgorithm> = new Set([
   PixelationAlgorithm.CustomSize,
@@ -134,7 +166,7 @@ export function normalizeFilePreferences(value: unknown): FilePreferences {
   const importPixelationAlgorithm = isRememberedPixelationAlgorithm(saved.importPixelationAlgorithm)
     ? saved.importPixelationAlgorithm
     : DEFAULT_FILE_PREFERENCES.importPixelationAlgorithm;
-  const importColorPicker = getAllColorPickers().includes(
+  const importColorPicker = Object.values(CellColorPicker).includes(
     saved.importColorPicker as CellColorPicker,
   )
     ? (saved.importColorPicker as CellColorPicker)

@@ -3,7 +3,7 @@ import type { PixelBuffer, Rect, Rgba } from "$/base/primitives";
 import { compositeDocumentFrame, quantizePalette } from "$/color";
 import type { EditorDocument, EditorProject } from "$/document";
 import type { RasterEditor } from "$/editor/RasterEditor";
-import { asepriteFromProject, encodeAseprite, type AsepriteEncodeOptions } from "$/import-export";
+import type { AsepriteEncodeOptions } from "$/import-export/aseprite/model";
 import type { EditorSessionSnapshot } from "$/session/types";
 
 const RGBA_CHANNELS = 4;
@@ -26,10 +26,11 @@ export interface DocumentLayerPixelSource {
  * Shared Aseprite encoding policy: always preserve authored group metadata and default to
  * compressed cels whenever a deflate implementation is supplied.
  */
-export function encodeSessionAsepriteProject(
+export async function encodeSessionAsepriteProject(
   project: SessionAsepriteProjectInput,
   options: AsepriteEncodeOptions = {},
 ): Promise<Uint8Array> {
+  const { asepriteFromProject, encodeAseprite } = await import("$/import-export/aseprite");
   const sprite = asepriteFromProject(project, DEFAULT_ASEPRITE_PROJECT_EXPORT_OPTIONS);
   const compress = options.compress ?? Boolean(options.deflate);
   return encodeAseprite(sprite, {

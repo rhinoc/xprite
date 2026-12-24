@@ -13,11 +13,11 @@ import {
   type Ref,
 } from "react";
 
-import { measureThemeText, useThemeText } from "$/base/theme/text-metrics";
 import { useTheme } from "$/base/theme/theme-context";
 import { ThemeIcon, ThemePart } from "$/base/theme/theme-part";
 import { ThemeRepeat } from "$/base/theme/theme-repeat";
 import { FontRole } from "$/base/theme/theme-types";
+import { useThemeText } from "$/base/theme/typography-metrics";
 import {
   computedStyle,
   viewportContentSize,
@@ -164,7 +164,7 @@ function measureMenu(
   items: readonly MenuItem[],
   rowHeight: number = DEFAULT_MENU_METRICS.rowHeight,
   textScale: number = DEFAULT_MENU_METRICS.textScale,
-  measure: MenuTextMeasurer = measureThemeText,
+  measure: MenuTextMeasurer,
   MENU_METRICS: MenuMetrics = DEFAULT_MENU_METRICS,
   shortcutGlyphs?: Parameters<typeof menuShortcutArtwork>[1],
   labelGlyphs?: Parameters<typeof menuTextArtwork>[1],

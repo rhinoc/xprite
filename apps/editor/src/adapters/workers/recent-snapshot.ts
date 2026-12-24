@@ -2,7 +2,7 @@ import { unzlibSync } from "fflate";
 
 import { RecoveryCompression } from "$/adapters/workers/recovery-compression";
 import { crc32 } from "@xprite/bedrock/common/crc32";
-import { EDITOR_ASEPRITE_LIMITS } from "@xprite/editor-core/import-export";
+import { EDITOR_ASEPRITE_LIMITS } from "@xprite/editor-core/import-export/aseprite/project-limits";
 import type { SessionProject } from "@xprite/editor-core/session";
 
 const MIN_COMPRESSION_BYTES = 1024;

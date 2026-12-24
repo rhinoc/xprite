@@ -20,8 +20,12 @@ export class PostHogTelemetry implements TelemetryPort {
       release: __XPRITE_RELEASE__,
       allowedEvents: Object.values(TelemetryEvent),
       visitContext,
+      deferUntilReady: true,
     });
     this.enabled = this.transport.enabled;
+  }
+  markReady(): void {
+    this.transport.markReady();
   }
   capture(event: TelemetryEvent, properties: TelemetryProperties): void {
     this.transport.capture(event, properties);

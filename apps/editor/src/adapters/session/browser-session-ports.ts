@@ -37,16 +37,19 @@ import { sha256Hex } from "@xprite/bedrock/browser/runtime-crypto";
 import { hasPngSignature } from "@xprite/bedrock/common/png";
 import type { PixelBuffer } from "@xprite/editor-core/base";
 import {
-  AsepriteCodecError,
-  asepriteFileName,
   ASEPRITE_SIGNATURE_BYTES,
   isAsepriteData,
+} from "@xprite/editor-core/import-export/aseprite/signature";
+import {
+  asepriteFileName,
   isAsepriteFileName,
+  pngFileName,
+} from "@xprite/editor-core/import-export/file-names";
+import {
   isPsdData,
   isPsdFileName,
-  pngFileName,
   PSD_SIGNATURE_BYTES,
-} from "@xprite/editor-core/import-export";
+} from "@xprite/editor-core/import-export/psd/signature";
 import {
   SessionSaveIntent,
   type EditorSessionPorts,
@@ -320,7 +323,9 @@ export class BrowserSessionPorts implements EditorSessionPorts<string> {
           diagnosticDetails?: Record<string, unknown>;
         };
         const expectedAsepriteRejection =
-          projectKind === "aseprite" && reason instanceof AsepriteCodecError
+          projectKind === "aseprite" &&
+          reason instanceof
+            (await import("@xprite/editor-core/import-export/aseprite")).AsepriteCodecError
             ? source instanceof File && source.size === 0
               ? ImportRejectionReason.EmptyFile
               : header !== null && !asepriteData

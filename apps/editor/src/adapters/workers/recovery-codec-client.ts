@@ -85,7 +85,7 @@ export class RecoveryCodecClient {
     this.client = new ManagedWorkerClient<RecoveryCodecRequest, RecoveryCodecResponse>({
       worker: options.worker,
       workerFactory,
-      lazy: false,
+      lazy: true,
       maxStartupAttempts: WORKER_LOAD_ATTEMPTS,
       retryDelayMs: this.workerLoadRetryDelayMs,
       retryConstructionFailure: false,

@@ -5,15 +5,15 @@ import { PublicLanguage } from "../../content/site/language.ts";
 import { showcaseLabel } from "../../content/site/navigation.ts";
 import {
   PUBLIC_THEME_ATTRIBUTES,
-  PUBLIC_THEME_STYLE_PATH,
   PUBLIC_FONT_PATH,
   GROWTH_DESKTOP_STYLE_PATH,
   publicPattern,
+  publicPatternStyle,
   publicDesktopNavigation,
   publicSiteFooter,
   publicUiScope,
 } from "../public-theme.ts";
-import { GUIDE_STYLE_PATH, CHINESE_FONT_PATH } from "./document-resources.ts";
+import { GUIDE_STYLE_PATH } from "./document-resources.ts";
 
 const SITE_URL = "https://xprite.cc/";
 export interface PublicDocumentPage {
@@ -97,6 +97,7 @@ export function publicDocumentHtml(
   const schema = indexable
     ? `<script type="application/ld+json">${jsonForHtml(documentSearchMetadata(page))}</script>`
     : "";
+  const pattern = publicPattern(page.path);
   return `<!doctype html>
 <html lang="${page.language}" ${PUBLIC_THEME_ATTRIBUTES}><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -121,11 +122,10 @@ ${indexing}
 ${schema}
 ${siteIcons()}
 <link rel="preload" href="${PUBLIC_FONT_PATH}?v=ec44f36e057a" as="font" type="font/woff2" crossorigin>
-${page.language !== PublicLanguage.English ? `<link rel="preload" href="${CHINESE_FONT_PATH}" as="font" type="font/woff2" crossorigin>` : ""}
-<link rel="stylesheet" href="${PUBLIC_THEME_STYLE_PATH}">
 <link rel="stylesheet" href="${GUIDE_STYLE_PATH}">
 <link rel="stylesheet" href="${GROWTH_DESKTOP_STYLE_PATH}">
-</head><body data-growth-desktop data-ui-desktop-pattern="${publicPattern(page.path)}">
+${publicPatternStyle(pattern)}
+</head><body data-growth-desktop data-ui-desktop-pattern="${pattern}">
 ${publicUiScope(
   `<header>${publicDesktopNavigation({ label: page.navigation, language: page.language, currentHref: page.path, brandLabel: showcaseLabel(page.language), brandHref: SHOWCASE_PAGES[page.language].path, brandImage: "/menu-icon.svg", links })}</header>
 <main class="${mainClass}" data-public-desktop>${body}</main>${publicSiteFooter(page.language)}`,

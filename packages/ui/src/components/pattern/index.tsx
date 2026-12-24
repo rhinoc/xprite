@@ -11,7 +11,6 @@ import { PatternId } from "$/components/pattern/variants";
 
 import styles from "$/components/pattern/pattern.module.css";
 
-export { PatternId } from "$/components/pattern/variants";
 export {
   PATTERNS,
   DEFAULT_PATTERN_ID,
@@ -19,7 +18,6 @@ export {
   PatternKind,
   patternDefinition,
   patternColorImage,
-  normalizePatternColor,
   PATTERN_DEFAULT_FOREGROUND,
   PATTERN_DEFAULT_BACKGROUND,
 } from "$/components/pattern/catalog";

@@ -19,7 +19,7 @@ import {
   type SurfaceBounds,
 } from "@xprite/ui";
 import {
-  uiFontHeight,
+  typographyFontHeight,
   paintUiIcon,
   paintUiPart,
   paintUiText,
@@ -164,7 +164,8 @@ function PaletteResourceList({
           context.fillRect(bounds.x + 6, y, contentWidth - 6, ROW_HEIGHT);
         }
         const ink = selected ? colors.listitem_selected_text : colors.listitem_normal_text;
-        const textY = y + Math.floor((ROW_HEIGHT - uiFontHeight(FontRole.Primary)) / 2) + 1;
+        const fontHeight = typographyFontHeight(FontRole.Primary, 2, assets.style.typography);
+        const textY = y + Math.floor((ROW_HEIGHT - fontHeight) / 2) + 1;
         if (checked(choice)) {
           // Inside the list clip, centred in the gutter before the strip and on the name's line.
           const check = assets.style.parts.check_selected;
@@ -174,7 +175,7 @@ function PaletteResourceList({
             assets,
             "check_selected",
             bounds.x + CHECK_GUTTER_X + Math.floor((CHECK_GUTTER_WIDTH - size.width) / 2),
-            textY + Math.floor((uiFontHeight(FontRole.Primary) - size.height) / 2),
+            textY + Math.floor((fontHeight - size.height) / 2),
           );
         }
         paintUiText(context, assets, choice.name, bounds.x + 26, textY, {

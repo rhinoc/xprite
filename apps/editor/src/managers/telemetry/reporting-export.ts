@@ -1,7 +1,4 @@
-import {
-  downloadExportArtifact,
-  type ExportExecutionPorts,
-} from "$/managers/files/export-animation";
+import { downloadExportArtifact, type ExportExecutionPorts } from "$/managers/files/export-errors";
 import { TelemetryDownloadKind, TelemetryOperationOutcome } from "$/managers/ports/telemetry";
 import { telemetryFileFormat } from "$/managers/telemetry/document-context";
 import type { TelemetryManager } from "$/managers/telemetry/telemetry-manager";

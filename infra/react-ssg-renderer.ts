@@ -23,6 +23,7 @@ const aliases: Record<string, string> = {
   "@xprite/site-shell/startup": "packages/site-shell/src/startup.ts",
   "@xprite/site-shell": "packages/site-shell/src/index.ts",
   "@xprite/growth-content/tools": "apps/growth/content/tools/index.ts",
+  "@xprite/growth-content/tools-locale": "apps/growth/content/tools/runtime-locale.ts",
   "@xprite/ui/pattern-data": "packages/ui/assets/patterns/macintosh/catalog.json",
   "@xprite/ui": "packages/ui/src/index.ts",
   "@xprite/ui/": "packages/ui/src/",
@@ -76,6 +77,8 @@ export async function createReactSsgRenderer<T>(options: {
   entry: string;
   assetPrefix: string;
   cacheDirectory: string;
+  /** Optional filter selecting which bundled CSS files enter the emitted stylesheet. */
+  includeCss?: (relativePath: string) => boolean;
 }) {
   const assets = new Map<string, SsgAsset>();
   const css = new Map<string, string>();
@@ -213,7 +216,8 @@ export async function createReactSsgRenderer<T>(options: {
     for (const dependency of result.metafile!.inputs[file]?.imports ?? [])
       if (!dependency.external) visit(dependency.path);
     const stylesheet = css.get(resolve(ROOT, file));
-    if (stylesheet) orderedCss.push(stylesheet);
+    if (stylesheet && (!options.includeCss || options.includeCss(file)))
+      orderedCss.push(stylesheet);
   };
   visit(options.entry);
   const output = result.outputFiles[0].contents;

@@ -1,8 +1,7 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import { useFilesManager, useFilesSnapshot, useFilesText } from "$/components/files/files-context";
 import { useFilesMenus } from "$/components/files/files-menus";
-import { FilesWindow } from "$/components/files/files-window";
 import {
   ToolActionBarProvider,
   type ToolActionBarProps,
@@ -38,6 +37,11 @@ import {
 } from "@xprite/ui";
 
 import styles from "$/components/shared/tool-frame.module.css";
+
+const loadFilesWindow = () => import("$/components/files/files-window");
+const LazyFilesWindow = lazy(() =>
+  loadFilesWindow().then((module) => ({ default: module.FilesWindow })),
+);
 
 export interface ToolFrameProps {
   tool: PublicTool;
@@ -79,8 +83,15 @@ export function ToolFrame({
   const filesState = useFilesSnapshot(files);
   const filesText = useFilesText();
   const [mounted, setMounted] = useState(false);
+  const [filesEverOpened, setFilesEverOpened] = useState(false);
   const [trashTarget, setTrashTarget] = useState(false);
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (filesState?.open) setFilesEverOpened(true);
+  }, [filesState?.open]);
+  const prefetchFilesWindow = () => {
+    void loadFilesWindow();
+  };
   const trashFull = (filesState?.entries ?? []).some((entry) => entry.trashedAt);
   const filesItem = {
     label: filesText("files.open.window"),
@@ -178,7 +189,12 @@ export function ToolFrame({
                   slots={{ leading: <Icon kind={IconKind.Folder} size={IconSize.Large} /> }}
                   text={filesText("files.title")}
                   aria-haspopup="dialog"
-                  onClick={() => void files?.openWindow(FilesEntryPoint.DesktopIcon)}
+                  onPointerEnter={prefetchFilesWindow}
+                  onFocus={prefetchFilesWindow}
+                  onClick={() => {
+                    setFilesEverOpened(true);
+                    void files?.openWindow(FilesEntryPoint.DesktopIcon);
+                  }}
                 />
                 {onReset && filename ? (
                   <Button
@@ -219,7 +235,12 @@ export function ToolFrame({
                   }}
                   text={filesText("files.trash")}
                   aria-haspopup="dialog"
-                  onClick={() => void files?.openWindow(FilesEntryPoint.Trash, FilesFolder.Trash)}
+                  onPointerEnter={prefetchFilesWindow}
+                  onFocus={prefetchFilesWindow}
+                  onClick={() => {
+                    setFilesEverOpened(true);
+                    void files?.openWindow(FilesEntryPoint.Trash, FilesFolder.Trash);
+                  }}
                   onDragOver={(event) => {
                     if (!files || !event.dataTransfer.types.includes(FILES_DRAG_TYPE)) return;
                     event.preventDefault();
@@ -238,7 +259,11 @@ export function ToolFrame({
               </nav>
               {help && <div className={styles.helpFrame}>{help}</div>}
             </aside>
-            {mounted && <FilesWindow />}
+            {mounted && (filesEverOpened || filesState?.open) && (
+              <Suspense fallback={null}>
+                <LazyFilesWindow />
+              </Suspense>
+            )}
           </WindowWorkspace>
         </div>
         <SiteFooter

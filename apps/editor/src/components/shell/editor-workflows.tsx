@@ -6,7 +6,6 @@ import { readActiveEditorCanvas } from "$/components/canvas/use-editor-canvas-ge
 import { Alert } from "$/components/dialogs/alert";
 import { useEffectActions } from "$/components/dialogs/effect-actions";
 import { FormDialog } from "$/components/dialogs/form-dialog";
-import { PixelationDialog } from "$/components/dialogs/pixelation-dialog";
 import {
   useEditorWorkflowBoundary,
   useEditorWorkflowHandlers,
@@ -16,10 +15,10 @@ import { preloadableLazy, preloadWhenIdle } from "$/components/shared/preloadabl
 import { EditorActionsContext } from "$/components/shell/editor-actions";
 import { useAnimationActions } from "$/components/timeline/animation-actions";
 import { useTimelineActions } from "$/components/timeline/timeline-actions";
-import { TilemapDialog } from "$/components/tools/tilemap-controls";
 import { tUi } from "$/i18n";
 import { ClipboardRegion } from "$/managers/clipboard";
-import { VideoImportStage } from "$/managers/files/video-import-manager";
+import { VideoImportStage } from "$/managers/files/video-import-state";
+import { loadBundledPalettePresets } from "$/managers/palette/palette-actions-model";
 import { useEditorPreferences } from "$/managers/preferences/use-editor-preferences";
 import { formatEditorColor } from "$/managers/tools/color-control";
 import {
@@ -36,9 +35,20 @@ import { clientPoint } from "@xprite/ui/utils";
 
 import styles from "$/components/shell/editor-workflows.module.css";
 
-const NewSpriteDialog = lazyChunk(() =>
-  import("$/components/dialogs/new-sprite-dialog").then((module) => ({
-    default: module.NewSpriteDialog,
+const newSpriteDialog = preloadableLazy(() =>
+  import("$/components/dialogs/new-sprite-dialog").then((module) => module.NewSpriteDialog),
+);
+const NewSpriteDialog = newSpriteDialog.Component;
+const PixelationDialog = lazyChunk(() =>
+  Promise.all([import("$/components/dialogs/pixelation-dialog"), loadBundledPalettePresets()]).then(
+    ([module]) => ({
+      default: module.PixelationDialog,
+    }),
+  ),
+);
+const TilemapDialog = lazyChunk(() =>
+  import("$/components/tools/tilemap-controls").then((module) => ({
+    default: module.TilemapDialog,
   })),
 );
 const VideoImportDialog = lazyChunk(() =>
@@ -92,6 +102,7 @@ const keyboardShortcutsDialog = preloadableLazy(() =>
 const KeyboardShortcutsDialog = keyboardShortcutsDialog.Component;
 /** Dialogs whose first open fetched and parsed a large chunk on demand (UX audit M3). */
 const IDLE_PRELOADED_DIALOGS = [
+  newSpriteDialog.preload,
   exportDialog.preload,
   preferencesDialog.preload,
   keyboardShortcutsDialog.preload,
@@ -131,7 +142,6 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
   const timelineActions = useTimelineActions();
   const animationActions = useAnimationActions();
   const effectActions = useEffectActions();
-  useEffect(() => preloadWhenIdle(IDLE_PRELOADED_DIALOGS), []);
   const sceneBounds = useSceneBounds();
   const workflowBoundary = useEditorWorkflowBoundary();
   const rootElement = workflowBoundary.root;
@@ -291,6 +301,15 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
     getCommandContext,
     clearPointer,
   });
+  useEffect(
+    () =>
+      preloadWhenIdle([
+        ...IDLE_PRELOADED_DIALOGS,
+        () => registry.ensureLoaded(),
+        loadBundledPalettePresets,
+      ]),
+    [registry],
+  );
   useEditorWorkflowHandlers({
     onFocusCapture: (event) => {
       const region = clipboardRegionAt(event.target);
@@ -349,9 +368,9 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
           }}
         />
         {children}
-        {videoImport.stage !== VideoImportStage.Idle && (
+        {videoImport.stage !== VideoImportStage.Idle && videoImportManager.active && (
           <Suspense fallback={null}>
-            <VideoImportDialog manager={videoImportManager} onCancel={cancelFileImport} />
+            <VideoImportDialog manager={videoImportManager.active} onCancel={cancelFileImport} />
           </Suspense>
         )}
         <FormDialog
@@ -448,7 +467,9 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
           ]}
         />
         {newTilemapDialog && (
-          <TilemapDialog convert={false} onClose={() => setNewTilemapDialog(false)} />
+          <Suspense fallback={null}>
+            <TilemapDialog convert={false} onClose={() => setNewTilemapDialog(false)} />
+          </Suspense>
         )}
         <Alert
           open={!!deleteRecoveryIds}
@@ -644,25 +665,27 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
           ]}
         />
         {!!pending && !error && (
-          <PixelationDialog
-            workflow={{
-              pending,
-              importBatch: workspaceSnapshot.importBatch,
-              pixelationOptions,
-              pixelationPreview,
-              pixelationPreviewing,
-              pixelationError,
-              setPixelationOptions,
-              setImportAlgorithm,
-              setImportPreviewFrame,
-              setFilePreferences,
-              getFilePreferences,
-              busy,
-              discardEmptyImport,
-              acceptOriginalImport,
-              acceptPixelatedImport,
-            }}
-          />
+          <Suspense fallback={null}>
+            <PixelationDialog
+              workflow={{
+                pending,
+                importBatch: workspaceSnapshot.importBatch,
+                pixelationOptions,
+                pixelationPreview,
+                pixelationPreviewing,
+                pixelationError,
+                setPixelationOptions,
+                setImportAlgorithm,
+                setImportPreviewFrame,
+                setFilePreferences,
+                getFilePreferences,
+                busy,
+                discardEmptyImport,
+                acceptOriginalImport,
+                acceptPixelatedImport,
+              }}
+            />
+          </Suspense>
         )}
         {saveAsOpen && (
           <Suspense fallback={null}>

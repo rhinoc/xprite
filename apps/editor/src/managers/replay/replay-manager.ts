@@ -27,7 +27,7 @@ import {
   type PixelBuffer,
 } from "@xprite/editor-core";
 import { convertPixelsToSrgb, workingColorProfile } from "@xprite/editor-core/color";
-import { encodeGif, type ExportAnimationFrame } from "@xprite/editor-core/import-export";
+import type { ExportAnimationFrame } from "@xprite/editor-core/import-export/image";
 
 const CAPTURE_INTERVAL_MS = 1000 / 60;
 const MIN_GIF_FRAME_MS = 20;
@@ -972,6 +972,7 @@ export class ReplayManager {
         previousAt = at;
         if (index % 10 === 0) await this.port.yieldTask();
       }
+      const { encodeGif } = await import("@xprite/editor-core/import-export/image");
       this.port.download(encodeGif(frames), this.fileName("gif"), "image/gif");
     } catch (error) {
       this.update({ error: this.errorText(error) });
