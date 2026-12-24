@@ -208,8 +208,14 @@ function EditorApplication({
   }, [runtime.startup, initialRecent, workspace, uiStore]);
 
   useEffect(() => {
-    if (runtime.startup === "ready") telemetry.markReady();
-  }, [runtime.startup, telemetry]);
+    if (runtime.startup === "ready") {
+      telemetry.markReady({
+        appearance_mode: runtime.appearanceMode,
+        appearance_theme: runtime.appearanceTheme,
+        flash_layer: workspace.getEditorPreferences().flashLayer,
+      });
+    }
+  }, [runtime.startup, runtime.appearanceMode, runtime.appearanceTheme, workspace, telemetry]);
 
   useEffect(() => {
     if (runtime.startup === "ready" && runtime.workspaceSnapshot.tabs.length === 0)

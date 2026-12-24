@@ -79,16 +79,36 @@ export enum TelemetryFeature {
   SaveAs = "save_as",
   Export = "export",
   Clipboard = "clipboard",
+  ImageImport = "image_import",
+  VideoImport = "video_import",
+  NormalMap = "normal_map",
+  EnvironmentPhase = "environment_phase",
+  Theme = "theme",
+  FlashLayer = "flash_layer",
 }
 
 export enum TelemetryFeatureAction {
   Open = "open",
   Click = "click",
   Select = "select",
+  Apply = "apply",
+  Toggle = "toggle",
   Reset = "reset",
   Resize = "resize",
   Cancel = "cancel",
   Rejected = "rejected",
+}
+
+export enum TelemetryImportMode {
+  Original = "original",
+  Pixelate = "pixelate",
+  RecoverGrid = "recover_grid",
+}
+
+export enum TelemetryNormalMapKind {
+  NormalMap = "normal_map",
+  LightMask = "light_mask",
+  LightingPreview = "lighting_preview",
 }
 
 export enum TelemetryDownloadKind {

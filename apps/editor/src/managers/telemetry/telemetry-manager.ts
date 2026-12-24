@@ -410,12 +410,13 @@ export class TelemetryManager {
     reconcile();
   }
 
-  markReady(): void {
+  markReady(properties: TelemetryProperties = {}): void {
     if (this.ready) return;
     this.ready = true;
     this.clearStartupTimeout();
     this.capture(TelemetryEvent.EditorReady, {
       ...this.context(),
+      ...properties,
       startup_duration_ms: Math.round(performance.now() - this.startedAt),
     });
     const restoredDocuments = new Set<string>();

@@ -22,7 +22,7 @@ Dialog and layout managers notify the telemetry manager at their existing lifecy
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `$pageview`               | One page visit after optional transport initialization.                                                                                                              |
 | `editor_startup`          | Bootstrap, workspace and UI-asset startup stages, with started/completed/failed status and duration. A still-incomplete startup emits stalled once after 30 seconds. |
-| `editor_ready`            | Workspace and UI assets are ready, once per page visit.                                                                                                              |
+| `editor_ready`            | Workspace and UI assets are ready, once per page visit. Includes initial `appearance_mode`, `appearance_theme` and `flash_layer` preference state.                 |
 | `visit_checkpoint`        | Cumulative page-visible time, Home/editor-visible time, last view and startup state when the page becomes hidden or receives pagehide.                               |
 | `view_changed`            | The committed view changed, including initial entry, user selection, automatic workflow transitions and browser history navigation.                                  |
 | `document_restored`       | A document from the saved workspace is available when startup finishes, once per restored document per page visit.                                                   |
@@ -31,7 +31,7 @@ Dialog and layout managers notify the telemetry manager at their existing lifecy
 | `file_download_requested` | Generated files were handed to the browser's download mechanism. This does not assert that a file reached disk.                                                      |
 | `file_save_as_completed`  | A user-requested Save As completed through the native file picker/file handle.                                                                                       |
 | `editor_operation`        | Document-open intent/cancellation and manual save/export requests/results, distinguished by action, phase, outcome and target.                                       |
-| `feature_used`            | Settings/about/save-as/export dialog entries, Save As dialog cancellation, Support dialog opens/clicks, layout changes and categorized clipboard/export rejections.             |
+| `feature_used`            | Settings/about/save-as/export dialog entries, Save As dialog cancellation, Support dialog opens/clicks, layout changes, image/video import decisions (pixelate/grid recovery), normal-map/lighting & environment-phase opens/applies, theme selection, flash-layer toggles, and categorized clipboard/export rejections. |
 | `feedback_submitted`      | A user explicitly submits the feedback dialog: `category`, `message` and optional `email`, plus the existing visit context.                                          |
 | `$exception`              | A sanitized exception from the existing diagnostic pipeline. Repeated exceptions are suppressed for five seconds, with at most twenty reports per minute.            |
 

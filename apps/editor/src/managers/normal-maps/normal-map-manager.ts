@@ -29,6 +29,12 @@ import { useNormalMapProcessorFactory } from "$/managers/normal-maps/processing-
 import type { NormalLightingScene } from "$/managers/normal-maps/use-normal-map-light-surface";
 import { useProcessedPixels } from "$/managers/normal-maps/use-processed-pixels";
 import { NormalMapProcessingOperation } from "$/managers/ports/normal-map-processing";
+import {
+  TelemetryFeature,
+  TelemetryFeatureAction,
+  TelemetryNormalMapKind,
+} from "$/managers/ports/telemetry";
+import { useTelemetry } from "$/managers/telemetry/telemetry-context";
 import { useEditorRuntimeManagerContext } from "$/managers/workspace/editor-runtime-context";
 import { UINT8_MAX, type PixelBuffer } from "@xprite/editor-core/base";
 import {
@@ -103,6 +109,7 @@ function renderSource(...args: Parameters<typeof normalMapSourcePixels>): {
 export function useNormalMapManager(enabled: boolean) {
   const source = useDialogEditorSource();
   const { workspace } = useEditorRuntimeManagerContext();
+  const telemetry = useTelemetry();
   const createProcessor = useNormalMapProcessorFactory();
   const [target, setTarget] = useState<DialogEditorTarget | null>(null);
   const [generatingMask, setGeneratingMask] = useState(false);
@@ -587,6 +594,12 @@ export function useNormalMapManager(enabled: boolean) {
         }
         setPreviewOpen(true);
         setApplyError("");
+        telemetry.featureUsed(TelemetryFeature.NormalMap, TelemetryFeatureAction.Apply, {
+          kind: capturedGeneratingMask
+            ? TelemetryNormalMapKind.LightMask
+            : TelemetryNormalMapKind.NormalMap,
+          frame_count: results.length,
+        });
         return true;
       };
       // Fast synchronous path when targeting only the already-rendered preview frame.
@@ -707,6 +720,7 @@ export function useNormalMapManager(enabled: boolean) {
       manualAngle,
       suggestPaintedLightAngle,
       createProcessor,
+      telemetry,
     ],
   );
   const choices = layers
@@ -860,6 +874,9 @@ export function useNormalMapManager(enabled: boolean) {
       setAppliedRevision(null);
       setApplyError("");
       setTarget(source.target);
+      telemetry.featureUsed(TelemetryFeature.NormalMap, TelemetryFeatureAction.Open, {
+        kind: mask ? TelemetryNormalMapKind.LightMask : TelemetryNormalMapKind.NormalMap,
+      });
     },
     closeGeneration: () => {
       batchController.current?.abort();
@@ -889,7 +906,14 @@ export function useNormalMapManager(enabled: boolean) {
       setPreviewFrameState(targetFrames[nextIndex]);
     },
     openLighting: () => {
-      if (enabled && document) setPreviewOpen(true);
+      if (enabled && document) {
+        if (!previewOpen) {
+          telemetry.featureUsed(TelemetryFeature.NormalMap, TelemetryFeatureAction.Open, {
+            kind: TelemetryNormalMapKind.LightingPreview,
+          });
+        }
+        setPreviewOpen(true);
+      }
     },
     closeLighting: () => setPreviewOpen(false),
     setSourceId: (value: string) => {

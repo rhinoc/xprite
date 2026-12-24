@@ -22,9 +22,14 @@ const document: EditorDocument = {
 };
 
 describe("export telemetry", () => {
-  it("recognizes PDF output", () => {
+  it("recognizes PDF, PSD/PSB and video formats", () => {
     expect(telemetryFileFormat("hero-beads.pdf")).toBe("pdf");
     expect(telemetryFileFormat("hero.PDF")).toBe("pdf");
+    expect(telemetryFileFormat("character.psd")).toBe("psd");
+    expect(telemetryFileFormat("sheet.PSB")).toBe("psb");
+    expect(telemetryFileFormat("clip.mp4")).toBe("mp4");
+    expect(telemetryFileFormat("clip.WEBM")).toBe("webm");
+    expect(telemetryFileFormat("clip.mov")).toBe("mov");
   });
   it("tags request, result and download events with the exporter id", async () => {
     const events: { event: TelemetryEvent; properties: TelemetryProperties }[] = [];

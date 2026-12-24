@@ -5,6 +5,7 @@ import type { useEditor } from "$/managers/editor/editor-state-manager";
 import { editorSceneForTab } from "$/managers/editor/editor-ui-store";
 import { WheelDevice } from "$/managers/input/wheel-device-context";
 import type { EditorPlatformPorts } from "$/managers/ports/platform";
+import { TelemetryFeature, TelemetryFeatureAction } from "$/managers/ports/telemetry";
 import type { CanvasDisplayPreferences } from "$/managers/preferences/canvas-display-preferences";
 import type { CursorPreferences } from "$/managers/preferences/cursor-preferences";
 import { CanvasDisplayPreferenceTarget } from "$/managers/preferences/document-preferences";
@@ -16,6 +17,7 @@ import { PreferenceResetTarget } from "$/managers/preferences/reset-preferences"
 import { defaultTimelinePanelPreferences } from "$/managers/preferences/timeline-panel-preferences";
 import { DEFAULT_EDITOR_CHROME_PREFERENCES } from "$/managers/shell/editor-chrome-preferences";
 import type { useEditorChromePreferences } from "$/managers/shell/editor-chrome-preferences-context";
+import type { TelemetryManager } from "$/managers/telemetry/telemetry-manager";
 import {
   DEFAULT_TEXT_FONT_SIZE,
   editorTextFontOptions,
@@ -97,6 +99,7 @@ export interface PreferencesAndTextWorkflowOptions {
   session: EditorSession<string>;
   workspace: DocumentWorkspace;
   platform: EditorPlatformPorts;
+  telemetry: TelemetryManager;
   editor: ReturnType<typeof useEditor>;
   chromePreferences: ReturnType<typeof useEditorChromePreferences>;
   setWheelDevice(device: WheelDevice): void;
@@ -115,6 +118,7 @@ export function usePreferencesAndTextWorkflows(options: PreferencesAndTextWorkfl
     session,
     workspace,
     platform,
+    telemetry,
     editor,
     chromePreferences,
     setWheelDevice,
@@ -325,8 +329,15 @@ export function usePreferencesAndTextWorkflows(options: PreferencesAndTextWorkfl
     setGuideSlicePreferences: (preferences: GuideSlicePreferences) =>
       workspace.setGuideSlicePreferences(preferences),
     getEditorPreferences: () => workspace.getEditorPreferences(),
-    setEditorPreferences: (preferences: EditorPreferences) =>
-      workspace.setEditorPreferences(preferences),
+    setEditorPreferences: (preferences: EditorPreferences) => {
+      const previous = workspace.getEditorPreferences();
+      workspace.setEditorPreferences(preferences);
+      if (preferences.flashLayer !== previous.flashLayer) {
+        telemetry.featureUsed(TelemetryFeature.FlashLayer, TelemetryFeatureAction.Toggle, {
+          enabled: preferences.flashLayer,
+        });
+      }
+    },
     getCursorPreferences: () => workspace.getCursorPreferences(),
     setCursorPreferences: (preferences: CursorPreferences) =>
       workspace.setCursorPreferences(preferences),

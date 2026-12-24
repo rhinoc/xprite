@@ -15,6 +15,7 @@ const TOOL_PATHS = [
   "/tools/pixelate/",
   "/tools/fix-ai-pixel-art/",
   "/tools/fuse-beads/",
+  "/tools/normal-map/",
 ];
 
 type ClickListener = (event: Partial<MouseEvent>) => void;

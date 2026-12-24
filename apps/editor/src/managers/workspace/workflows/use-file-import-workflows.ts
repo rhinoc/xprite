@@ -8,7 +8,13 @@ import {
   EditorViewChangeReason,
 } from "$/managers/editor/editor-view-transition";
 import { readDefaultPalette, readPalettePresets } from "$/managers/palette/presets";
-import { DocumentOpenMethod } from "$/managers/ports/telemetry";
+import {
+  DocumentOpenMethod,
+  TelemetryFeature,
+  TelemetryFeatureAction,
+  TelemetryImportMode,
+} from "$/managers/ports/telemetry";
+import { telemetryImportMode } from "$/managers/telemetry/document-context";
 import type { TelemetryManager } from "$/managers/telemetry/telemetry-manager";
 import type { DocumentWorkspace } from "$/managers/workspace/document-workspace";
 import {
@@ -443,6 +449,11 @@ export function useFileImportWorkflows(options: FileImportWorkflowOptions) {
       transform?: (pixels: PixelBuffer) => PixelBuffer,
       importOptions?: { applyToRemaining?: boolean },
     ) => {
+      telemetry.featureUsed(TelemetryFeature.ImageImport, TelemetryFeatureAction.Apply, {
+        import_mode: TelemetryImportMode.Original,
+        remove_background: Boolean(transform),
+        batch: Boolean(importOptions?.applyToRemaining),
+      });
       if (importOptions?.applyToRemaining) captureBatchImportRecipe("import-as-is", transform);
       return session.acceptOriginal(transform);
     },
@@ -450,6 +461,18 @@ export function useFileImportWorkflows(options: FileImportWorkflowOptions) {
       transform?: (pixels: PixelBuffer) => PixelBuffer,
       importOptions?: { applyToRemaining?: boolean },
     ) => {
+      const snapshot = session.getSnapshot();
+      const importMode = telemetryImportMode(
+        snapshot.pixelationOptions,
+        snapshot.pendingImport?.grid,
+        snapshot.pendingImport?.algorithm,
+      );
+      telemetry.featureUsed(TelemetryFeature.ImageImport, TelemetryFeatureAction.Apply, {
+        import_mode: importMode,
+        algorithm: snapshot.pendingImport?.algorithm ?? null,
+        remove_background: Boolean(transform),
+        batch: Boolean(importOptions?.applyToRemaining),
+      });
       if (importOptions?.applyToRemaining) captureBatchImportRecipe("pixelate", transform);
       void session.pixelate(undefined, transform);
     },
