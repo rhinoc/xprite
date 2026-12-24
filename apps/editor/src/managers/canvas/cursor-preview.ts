@@ -15,6 +15,7 @@ import {
   renderTimelineViewport,
   samplePixel,
   snapStrokePoint,
+  TILE_INDEX_MASK,
   TilemapDisplayMode,
   workingColorProfile,
   type EditorSnapshot,
@@ -83,6 +84,12 @@ export function cursorPreviewRaster(
   const timeline = doc?.timeline;
   if (!doc || !timeline) return null;
   const { at, mask, tileset } = geometry;
+  const previewTile = tileset
+    ? state.settings.tool === "eraser"
+      ? EMPTY_TILE
+      : (state.settings.selectedTile ?? EMPTY_TILE)
+    : EMPTY_TILE;
+  if (tileset && (previewTile & TILE_INDEX_MASK) >= tileset.tileCount) return null;
   const bounds = { x: at.x + mask.x, y: at.y + mask.y, width: mask.width, height: mask.height };
   const margin =
     !tileset && ["blur", "jumble"].includes(state.settings.tool) ? EFFECT_SAMPLE_MARGIN : 0;
@@ -105,10 +112,8 @@ export function cursorPreviewRaster(
       );
     }
   if (tileset) {
-    const tile =
-      state.settings.tool === "eraser" ? EMPTY_TILE : (state.settings.selectedTile ?? EMPTY_TILE);
     const image = rasterizeTilemap(
-      { width: 1, height: 1, tiles: new Uint32Array([tile]) },
+      { width: 1, height: 1, tiles: new Uint32Array([previewTile]) },
       tileset,
       timeline.colorDepth,
       doc.palette ?? state.palette,

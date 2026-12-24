@@ -306,6 +306,16 @@ export class TilemapController {
     });
   }
 
+  private clampSelectedTile(): void {
+    const timeline = this.port.getTimeline();
+    const active = timeline?.tilesets?.find(
+      (candidate) => candidate.id === timeline.layers[timeline.activeLayer]?.tilesetId,
+    );
+    const selectedTile = this.port.getSettings().selectedTile ?? 0;
+    if (active && (selectedTile & TILE_INDEX_MASK) >= active.tileCount)
+      this.setSelectedTile(active.tileCount - 1);
+  }
+
   deleteSelectedTilesetTiles(indices: readonly number[]): void {
     if (!this.isActiveLayerTilemap() || !this.port.canEditActiveLayer()) return;
     this.port.changeTimeline("Edit Layer", (timeline) => {
@@ -327,6 +337,7 @@ export class TilemapController {
         ),
       );
     });
+    this.clampSelectedTile();
   }
 
   resizeTileset(tileCount: number): void {
@@ -376,13 +387,7 @@ export class TilemapController {
         ),
       };
     });
-    const timeline = this.port.getTimeline();
-    const active = timeline?.tilesets?.find(
-      (candidate) => candidate.id === timeline.layers[timeline.activeLayer]?.tilesetId,
-    );
-    const selectedTile = this.port.getSettings().selectedTile ?? 0;
-    if (active && (selectedTile & TILE_INDEX_MASK) >= active.tileCount)
-      this.setSelectedTile(active.tileCount - 1);
+    this.clampSelectedTile();
   }
 
   remapTilesetReferences(oldSet: AsepriteTileset): void {
