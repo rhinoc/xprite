@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
-import { beadText, type BeadText } from "$/managers/locale/bead-text";
 import { PublicLanguage } from "@xprite/growth-content/language";
-import { translateToolText } from "@xprite/growth-content/tools";
+import { preloadToolLocale, translateLoadedToolText } from "@xprite/growth-content/tools-locale";
 
 interface ToolLanguageState {
   language: PublicLanguage;
@@ -29,8 +28,10 @@ export function ToolLanguageProvider({
   const [language, updateLanguage] = useState(initialLanguage);
   const setLanguage = useCallback(
     (next: PublicLanguage) => {
-      updateLanguage(next);
-      onChange?.(next);
+      void preloadToolLocale(next).then(() => {
+        updateLanguage(next);
+        onChange?.(next);
+      });
     },
     [onChange],
   );
@@ -38,7 +39,7 @@ export function ToolLanguageProvider({
     () => ({
       language,
       setLanguage,
-      translate: (source: string) => translateToolText(source, language),
+      translate: (source: string) => translateLoadedToolText(source, language),
     }),
     [language, setLanguage],
   );
@@ -51,10 +52,4 @@ export function useToolLanguage() {
 
 export function useToolTranslation() {
   return useToolLanguage().translate;
-}
-
-/** Keyed copy for the fuse bead tool in the page language. */
-export function useBeadText(): BeadText {
-  const { language } = useToolLanguage();
-  return useMemo(() => beadText(language), [language]);
 }

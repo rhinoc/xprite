@@ -1,6 +1,5 @@
 import * as React from "react";
 
-import { defaultUiTheme } from "$/base/theme/default-theme";
 import {
   getThemeAssets,
   preloadThemeAssets,
@@ -77,7 +76,9 @@ export function UIProvider({
   children,
 }: UIProviderProps) {
   const parent = React.useContext(ThemeContext);
-  const uiTheme = requestedTheme ?? parent?.uiTheme ?? defaultUiTheme;
+  const uiTheme = requestedTheme ?? parent?.uiTheme;
+  if (!uiTheme)
+    throw new Error("UIProvider requires a theme when not nested inside another UIProvider");
   const colorScheme =
     requestedColorScheme ?? parent?.colorScheme ?? initialTheme?.colorScheme ?? UiColorScheme.Light;
   const resolvedLanguage = language ?? parent?.language ?? "en";

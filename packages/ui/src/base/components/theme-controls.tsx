@@ -4,14 +4,6 @@ import { entrySelection } from "$/base/controls/control-policy";
 import { themeFontFamily } from "$/base/theme/font-families";
 import { paintPartSurface } from "$/base/theme/paint-part-surface";
 import {
-  isPixelFallbackGlyph,
-  pixelFallbackAdvance,
-  measureThemeText,
-  themeFontHeight,
-  useThemeText,
-  themeFontKey,
-} from "$/base/theme/text-metrics";
-import {
   getThemeAssets,
   preloadThemeAssets,
   reportThemeAssetError,
@@ -29,6 +21,14 @@ import { ThemePart, type AtlasPartName, type UiPartName } from "$/base/theme/the
 import { themeTextCache } from "$/base/theme/theme-text-cache";
 import { FontRole } from "$/base/theme/theme-types";
 import { UiFontRenderer, type UiFontDefinition } from "$/base/theme/theme-types";
+import {
+  isPixelFallbackGlyph,
+  pixelFallbackAdvance,
+  measureTypographyText,
+  typographyFontHeight,
+  useThemeText,
+  themeFontKey,
+} from "$/base/theme/typography-metrics";
 import { cn } from "$/base/utils/cn";
 import {
   borderSize,
@@ -427,12 +427,13 @@ export function themeControlSize(
       Math.max(
         frame?.width ?? 0,
         borderWidth +
-          Math.max(measureThemeText(text, font, 1, theme.typography), glyph?.width ?? 0),
+          Math.max(measureTypographyText(text, font, 1, theme.typography), glyph?.width ?? 0),
       ) * RASTER_SCALE,
     height:
       Math.max(
         frame?.height ?? 0,
-        borderHeight + Math.max(themeFontHeight(font, 1, theme.typography), glyph?.height ?? 0),
+        borderHeight +
+          Math.max(typographyFontHeight(font, 1, theme.typography), glyph?.height ?? 0),
       ) * RASTER_SCALE,
   };
 }

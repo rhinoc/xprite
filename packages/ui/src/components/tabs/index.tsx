@@ -26,7 +26,7 @@ import { scrollOffsetForTab } from "$/components/tabs/scroll-offset";
 import { useTabInteractions, type TabDragPoint } from "$/components/tabs/use-tab-interactions";
 import { Text, TextVariant } from "$/components/text";
 import { createUiPortal } from "$/components/theme/portal";
-import { UiPart, uiMetrics, useUi, type UiPartName } from "$/components/theme/provider";
+import { UiPart, uiMetrics, useUi, type UiPartName } from "$/components/theme/themed-provider";
 
 import styles from "$/components/tabs/tabs.module.css";
 

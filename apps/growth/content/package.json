@@ -2,10 +2,12 @@
   "name": "@xprite/growth-content",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./features": "./features/index.ts",
     "./help": "./help/index.ts",
     "./tools": "./tools/index.ts",
+    "./tools-locale": "./tools/runtime-locale.ts",
     "./navigation": "./site/navigation.ts",
     "./language": "./site/language.ts",
     "./pages": "./site/pages.ts"

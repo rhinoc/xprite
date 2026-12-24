@@ -3,7 +3,7 @@ import { type ReactNode } from "react";
 import { useToolLanguage } from "$/managers/locale/tool-language";
 import { AppearanceMode } from "@xprite/editor-ui/appearance";
 import { DesktopAppearance, DesktopProvider, type DesktopManager } from "@xprite/site-shell";
-import { macintoshTheme, UiColorScheme } from "@xprite/ui";
+import { macintoshPublicTheme, UiColorScheme } from "@xprite/ui";
 import type { UiThemeSnapshot } from "@xprite/ui/assets";
 
 export function desktopAppearanceForColorScheme(colorScheme?: UiColorScheme) {
@@ -30,7 +30,7 @@ export function ToolAppearance({
   return (
     <DesktopProvider
       manager={desktop}
-      theme={macintoshTheme}
+      theme={macintoshPublicTheme}
       language={language}
       translateSource={translate}
       translateKey={translate}

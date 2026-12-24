@@ -8,8 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
-import { themeFontHeight } from "$/base/theme/text-metrics";
 import { FontRole } from "$/base/theme/theme-types";
+import { typographyFontHeight } from "$/base/theme/typography-metrics";
 import { layoutSize, observeResize } from "$/base/utils/dom-geometry";
 import { scrollFragmentTarget } from "$/base/utils/page-fragment";
 import { UI_SCALE } from "$/components/canvas-surface/metrics";
@@ -48,7 +48,6 @@ const DOCUMENT_TEXT_SCALE = 3;
 const DOCUMENT_CAPTION_SCALE = 2;
 const DOCUMENT_HEADING_SCALE = 4;
 const DOCUMENT_TITLE_SCALE = 5;
-const DOCUMENT_LINE_GAP = themeFontHeight(FontRole.Primary, 1);
 
 function headingId(text: string): string {
   return text
@@ -137,15 +136,16 @@ export function MarkdownDocument({
     measure();
     return observeResize([node], measure);
   }, []);
+  const documentLineGap = typographyFontHeight(FontRole.Primary, 1, uiStyle.typography);
   const documentStyle = {
     "--ui-document-face": uiStyle.colors.textbox_face,
     "--ui-document-text": uiStyle.colors.text,
     "--ui-document-link": uiStyle.colors.link_text,
     "--ui-document-link-hover": uiStyle.colors.link_hover,
     "--ui-document-inset": `${DOCUMENT_CONTENT_INSET}px`,
-    "--ui-document-font-size": `${themeFontHeight(FontRole.Primary, DOCUMENT_TEXT_SCALE)}px`,
-    "--ui-document-line-height": `${themeFontHeight(FontRole.Primary, DOCUMENT_TEXT_SCALE) + DOCUMENT_LINE_GAP}px`,
-    "--ui-document-list-indent": `${themeFontHeight(FontRole.Primary, DOCUMENT_HEADING_SCALE)}px`,
+    "--ui-document-font-size": `${typographyFontHeight(FontRole.Primary, DOCUMENT_TEXT_SCALE, uiStyle.typography)}px`,
+    "--ui-document-line-height": `${typographyFontHeight(FontRole.Primary, DOCUMENT_TEXT_SCALE, uiStyle.typography) + documentLineGap}px`,
+    "--ui-document-list-indent": `${typographyFontHeight(FontRole.Primary, DOCUMENT_HEADING_SCALE, uiStyle.typography)}px`,
     ...style,
   } as CSSProperties;
   const textRun = (text: string, scale: number, key?: number) => (
@@ -255,8 +255,12 @@ export function MarkdownDocument({
               )}
               <Heading
                 style={{
-                  fontSize: themeFontHeight(FontRole.Primary, headingScale),
-                  lineHeight: `${themeFontHeight(FontRole.Primary, headingScale) + DOCUMENT_LINE_GAP}px`,
+                  fontSize: typographyFontHeight(
+                    FontRole.Primary,
+                    headingScale,
+                    uiStyle.typography,
+                  ),
+                  lineHeight: `${typographyFontHeight(FontRole.Primary, headingScale, uiStyle.typography) + documentLineGap}px`,
                 }}
               >
                 {inline(block.text, headingScale)}

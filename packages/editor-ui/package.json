@@ -3,9 +3,14 @@
   "private": true,
   "license": "GPL-2.0-only",
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./timeline": "./src/timeline/index.ts",
+    "./pixelation": "./src/pixelation/index.tsx",
+    "./pixelation/base-panel": "./src/pixelation/base-panel.tsx",
     "./appearance": "./src/appearance/index.ts",
     "./palette-presets": "./src/palette-presets.ts",
     "./palette/model": "./src/palette/model.ts",

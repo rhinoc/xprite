@@ -10,8 +10,8 @@ import {
   paintUiIcon,
   paintUiPart,
   paintUiText,
-  measureUiText,
-  uiFontHeight,
+  measureTypographyText,
+  typographyFontHeight,
   type UiAssets,
   type UiPartName,
 } from "@xprite/ui/assets";
@@ -115,7 +115,8 @@ export function paintLayerRowArtwork(
     assets,
     layer.name,
     tx + 8,
-    y + Math.floor((height - uiFontHeight(FontRole.Primary, 2, assets.style.typography)) / 2),
+    y +
+      Math.floor((height - typographyFontHeight(FontRole.Primary, 2, assets.style.typography)) / 2),
     { color },
   );
   if (layer.flags & (8 | 64)) {
@@ -123,7 +124,7 @@ export function paintLayerRowArtwork(
     ctx.fillRect(
       tx + 8,
       y + (layer.flags & 8 ? height - 4 : Math.floor(height / 2)),
-      measureUiText(layer.name, FontRole.Primary, 2, assets.style.typography),
+      measureTypographyText(layer.name, FontRole.Primary, 2, assets.style.typography),
       2,
     );
   }

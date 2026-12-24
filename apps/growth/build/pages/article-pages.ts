@@ -24,13 +24,13 @@ import {
 import { languageSwitchLinks, showcaseLabel } from "../../content/site/navigation.ts";
 import {
   PUBLIC_THEME_ATTRIBUTES,
-  PUBLIC_THEME_STYLE_PATH,
   PUBLIC_FONT_PATH,
   GROWTH_DESKTOP_STYLE_PATH,
   publicDesktopWindow,
   publicReaderScroll,
   publicIconLink,
   publicPattern,
+  publicPatternStyle,
   publicDesktopNavigation,
   publicDesktopButton,
   publicIndex,
@@ -42,7 +42,7 @@ import {
 import { siteNavigationHref } from "../site-navigation.ts";
 import { publicArticleClasses, renderPublicUi } from "../static-ui-renderer.ts";
 import { articleImageAsset, readArticleDocument } from "./article-source.ts";
-import { GUIDE_STYLE_PATH, CHINESE_FONT_PATH } from "./document-resources.ts";
+import { GUIDE_STYLE_PATH } from "./document-resources.ts";
 
 const SITE_URL = "https://xprite.cc/";
 const SOCIAL_IMAGE_URL = new URL("social-preview.png", SITE_URL).href;
@@ -227,6 +227,7 @@ function articlePageHtml(
           })),
       };
   const faqSchema = faqPageSchema(faq, { url: canonical, language });
+  const pattern = publicPattern(page.path);
   return `<!doctype html>
 <html lang="${language}" ${PUBLIC_THEME_ATTRIBUTES}><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -257,14 +258,13 @@ ${article ? `<meta property="article:modified_time" content="${article.dateModif
 <meta name="twitter:image" content="${SOCIAL_IMAGE_URL}">
 ${siteIcons()}
 <link rel="preload" href="${PUBLIC_FONT_PATH}?v=ec44f36e057a" as="font" type="font/woff2" crossorigin>
-${language !== PublicLanguage.English ? `<link rel="preload" href="${CHINESE_FONT_PATH}" as="font" type="font/woff2" crossorigin>` : ""}
-<link rel="stylesheet" href="${PUBLIC_THEME_STYLE_PATH}">
 <link rel="stylesheet" href="${GUIDE_STYLE_PATH}">
 <link rel="stylesheet" href="${GROWTH_DESKTOP_STYLE_PATH}">
+${publicPatternStyle(pattern)}
 <script type="application/ld+json">${jsonForHtml(schema)}</script>
 <script type="application/ld+json">${jsonForHtml(breadcrumbData(collection, article))}</script>
 ${faqSchema ? `<script type="application/ld+json">${jsonForHtml({ "@context": "https://schema.org", ...faqSchema })}</script>` : ""}
-</head><body data-growth-desktop data-ui-desktop-pattern="${publicPattern(page.path)}">
+</head><body data-growth-desktop data-ui-desktop-pattern="${pattern}">
 ${publicUiScope(
   `<a class="${classes.skipLink}" href="#main">${text("Skip to content", "跳到正文", "本文へスキップ", "본문으로 건너뛰기", "Перейти к содержимому", "Pular para o conteúdo", "Saltar al contenido")}</a>
 <header class="${classes.header}">${publicDesktopNavigation({

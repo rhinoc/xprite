@@ -1,4 +1,3 @@
-import { defaultUiTheme } from "$/base/theme/default-theme";
 import type { UiTheme, UiThemeTokens } from "$/base/theme/theme-definition";
 import { loadThemeModule } from "$/base/theme/theme-module-loader";
 import type { UiColorRole } from "$/base/theme/theme-name-types";
@@ -208,11 +207,7 @@ async function ensureThemeCjkFonts(assets: UiAssetBundle): Promise<UiAssetBundle
 }
 
 /** Load the selected theme module, its atlas, and its declared fonts once. */
-export function preloadThemeAssets(
-  colorScheme: UiColorScheme,
-  language = "en",
-  uiTheme: UiTheme = defaultUiTheme,
-) {
+export function preloadThemeAssets(colorScheme: UiColorScheme, language: string, uiTheme: UiTheme) {
   const { promises: assetsPromises, assets: cachedAssets } = themeCache(uiTheme);
   const existing = assetsPromises.get(colorScheme);
   if (existing) {
@@ -268,6 +263,6 @@ export function preloadThemeAssets(
   return promise;
 }
 
-export function getThemeAssets(colorScheme: UiColorScheme, uiTheme: UiTheme = defaultUiTheme) {
+export function getThemeAssets(colorScheme: UiColorScheme, uiTheme: UiTheme) {
   return themeCache(uiTheme).assets.get(colorScheme) ?? null;
 }

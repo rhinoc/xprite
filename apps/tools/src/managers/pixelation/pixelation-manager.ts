@@ -6,14 +6,14 @@ import type {
 import { ToolViewport } from "$/managers/preview/tool-viewport";
 import type { Rgba } from "@xprite/editor-core/base";
 import type { PixelBuffer } from "@xprite/editor-core/base";
+import type { PaletteBrowserChoice } from "@xprite/editor-ui/palette/model";
 import {
   AI_PIXELATION_DEFAULT_SEED,
   buildAiPostprocessOptions,
   clampAiPixelationSize,
   effectivePixelationSize,
   nextAiPixelationSeed,
-} from "@xprite/editor-ui";
-import type { PaletteBrowserChoice } from "@xprite/editor-ui/palette/model";
+} from "@xprite/editor-ui/pixelation";
 import {
   PixelationAlgorithm,
   PixelationMode,

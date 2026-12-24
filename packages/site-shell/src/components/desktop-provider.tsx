@@ -8,9 +8,9 @@ import {
 } from "react";
 
 import {
-  UIProvider,
+  ThemedUIProvider,
   UiColorScheme,
-  macintoshTheme,
+  macintoshPublicTheme,
   useUi,
   useSystemColorScheme,
   type UiTheme,
@@ -40,7 +40,7 @@ function DocumentTheme({ manager }: { manager: DesktopManager }) {
 export function DesktopProvider({
   manager,
   children,
-  theme = macintoshTheme,
+  theme = macintoshPublicTheme,
   language = "en",
   translateSource,
   translateKey,
@@ -77,7 +77,7 @@ export function DesktopProvider({
         : UiColorScheme.Light;
   return (
     <DesktopContext.Provider value={manager}>
-      <UIProvider
+      <ThemedUIProvider
         theme={theme}
         colorScheme={colorScheme}
         language={language}
@@ -91,7 +91,7 @@ export function DesktopProvider({
           {documentTheme && <DocumentTheme manager={manager} />}
           {children}
         </CursorProvider>
-      </UIProvider>
+      </ThemedUIProvider>
     </DesktopContext.Provider>
   );
 }

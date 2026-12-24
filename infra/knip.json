@@ -29,7 +29,7 @@
       ]
     },
     "apps/growth": {
-      "entry": ["src/public-main.tsx"]
+      "entry": ["src/public-main.tsx", "src/public-loader.ts", "src/landing-main.ts"]
     },
     "apps/tools": {
       "entry": [

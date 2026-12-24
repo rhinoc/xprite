@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, extname, isAbsolute, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import type { Plugin, ViteDevServer } from "vite";
 
@@ -25,6 +26,21 @@ import { TOOL_BY_ROOT } from "./localized-pages.ts";
 import { createSsgRenderer } from "./ssg-renderer.ts";
 
 const SITE_LANGUAGE_PREFERENCE_KEY = "xse.ui.language.v1";
+const MACINTOSH_FONT_FILES = [
+  fileURLToPath(
+    new URL("../../../packages/ui/assets/fonts/macintosh/chikarego2.woff2", import.meta.url),
+  ),
+  fileURLToPath(
+    new URL("../../../packages/ui/assets/fonts/macintosh/finderskeepers.woff2", import.meta.url),
+  ),
+] as const;
+const TOOL_WALLPAPER_PATTERN_ID = "macos8-copland-blue";
+const TOOL_WALLPAPER_FILE = fileURLToPath(
+  new URL(
+    "../../../packages/ui/assets/patterns/macintosh/macos8-copland-blue.png",
+    import.meta.url,
+  ),
+);
 const ASSET_PATH = "/ssg-assets/";
 const PUBLIC_ASSET_PATH = `/tools${ASSET_PATH}`;
 const ASSET_TYPES: Readonly<Record<string, string>> = {
@@ -50,6 +66,53 @@ const ATTRIBUTE_ENTITIES: Readonly<Record<string, string>> = {
   "&gt;": ">",
   "&amp;": "&",
 };
+const unescapeAttr = (value: string) =>
+  value.replace(/&(?:quot|#x27|#39|lt|gt|amp);/g, (entity) => ATTRIBUTE_ENTITIES[entity]);
+
+function parseElementTags(html: string): { tag: string; attrs: Map<string, string> }[] {
+  const cleaned = html.replace(/<!--[\s\S]*?-->/g, "");
+  const elements: { tag: string; attrs: Map<string, string> }[] = [];
+  for (const match of cleaned.matchAll(/<([a-zA-Z][a-zA-Z0-9:-]*)((?:\s+[^<>]*)?)\s*\/?>/g)) {
+    const attrs = new Map<string, string>();
+    const raw = match[2] ?? "";
+    for (const attr of raw.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)) {
+      attrs.set(attr[1], attr[2] !== undefined ? unescapeAttr(attr[2]) : "");
+    }
+    elements.push({ tag: match[1].toLowerCase(), attrs });
+  }
+  return elements;
+}
+
+type DarkPatchEntry = [index: number, changes: [name: string, value: string | null][]];
+
+/**
+ * Compute exact DOM-attribute mutations from `light` to `dark` HTML. Because light and dark tool
+ * pages have identical DOM trees and text and differ on only ~6 attributes, patching avoids
+ * duplicating ~135 KB of dark-mode `<template>` markup in every tool HTML page.
+ */
+function computeDarkAttributePatch(light: string, dark: string): DarkPatchEntry[] {
+  const lightTags = parseElementTags(light);
+  const darkTags = parseElementTags(dark);
+  if (lightTags.length !== darkTags.length || lightTags.some((el, i) => el.tag !== darkTags[i].tag))
+    throw new Error("Tool light and dark SSG trees must share identical element structure.");
+  const stripTags = (s: string) => s.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, "");
+  if (stripTags(light) !== stripTags(dark))
+    throw new Error("Tool light and dark SSG trees must share identical text content.");
+  const patch: DarkPatchEntry[] = [];
+  for (let i = 0; i < lightTags.length; i++) {
+    const lAttrs = lightTags[i].attrs;
+    const dAttrs = darkTags[i].attrs;
+    const changes: [string, string | null][] = [];
+    for (const [name, value] of dAttrs) {
+      if (lAttrs.get(name) !== value) changes.push([name, value]);
+    }
+    for (const name of lAttrs.keys()) {
+      if (!dAttrs.has(name)) changes.push([name, null]);
+    }
+    if (changes.length) patch.push([i, changes]);
+  }
+  return patch;
+}
 
 /** Split an inline style into declarations, keeping `;` inside quotes and `url()` intact. */
 function styleDeclarations(style: string): Map<string, string> {
@@ -194,7 +257,7 @@ export function toolsStartupPages(): Plugin {
             ],
           ]),
         );
-        const localeSwitch = `{const root=document.getElementById(${JSON.stringify(rootId)});const lang=document.documentElement.lang;const copy=${jsonForHtml(localizedCopy)}[lang]||${jsonForHtml(localizedCopy[PublicLanguage.English])};const dark=document.documentElement.dataset.toolAppearance==='dark';const template=lang!=='en'&&document.querySelector('template[data-tool-locale="'+lang+'-'+(dark?'dark':'light')+'"]')||(dark?document.querySelector('template[data-tool-theme="dark"]'):null);if(template)root.innerHTML=template.innerHTML;document.title=copy[0];const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=copy[1];const heading=document.getElementById(${JSON.stringify(TOOL_HEADING_ID)});if(heading)heading.textContent=copy[2]}`;
+        const localeSwitch = `{const root=document.getElementById(${JSON.stringify(rootId)});const lang=document.documentElement.lang;const copy=${jsonForHtml(localizedCopy)}[lang]||${jsonForHtml(localizedCopy[PublicLanguage.English])};const dark=document.documentElement.dataset.toolAppearance==='dark';const template=lang!=='en'&&document.querySelector('template[data-tool-locale="'+lang+'"]');if(template)root.innerHTML=template.innerHTML;if(dark){const patches=JSON.parse(document.getElementById('tool-dark-patches').textContent);const patch=patches[lang]||patches.en;if(patch){const els=root.querySelectorAll('*');for(const[i,cs]of patch){const el=els[i];if(el)for(const[k,v]of cs){if(v===null)el.removeAttribute(k);else el.setAttribute(k,v)}}}}document.title=copy[0];const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=copy[1];const heading=document.getElementById(${JSON.stringify(TOOL_HEADING_ID)});if(heading)heading.textContent=copy[2]}`;
         // Outside the hydrated root, so React keeps it; the tool UI has no visible page heading.
         const heading = `<h1 id="${TOOL_HEADING_ID}" style="${VISUALLY_HIDDEN_STYLE}">${escapeHtml(toolHeading(tool, PublicLanguage.English))}</h1>`;
         const themed = hoistThemeStyles([
@@ -203,34 +266,51 @@ export function toolsStartupPages(): Plugin {
           ...page.localized.flatMap(({ light, dark }) => [light, dark]),
         ]);
         const [light, dark, ...localizedHtml] = themed.html;
+        const darkPatches: Record<string, DarkPatchEntry[]> = {
+          [PublicLanguage.English]: computeDarkAttributePatch(light, dark),
+        };
         const localeTemplates = page.localized
-          .map(
-            ({ language }, index) =>
-              `<template data-tool-locale="${language}-light">${localizedHtml[index * 2]}</template><template data-tool-locale="${language}-dark">${localizedHtml[index * 2 + 1]}</template>`,
-          )
+          .map(({ language }, index) => {
+            const locLight = localizedHtml[index * 2];
+            const locDark = localizedHtml[index * 2 + 1];
+            darkPatches[language] = computeDarkAttributePatch(locLight, locDark);
+            return `<template data-tool-locale="${language}">${locLight}</template>`;
+          })
           .join("");
-        const root = `${heading}<div id="${rootId}" data-tool-startup-view>${light}</div><template data-tool-theme="dark">${dark}</template>${localeTemplates}<script id="tool-initial-artwork" type="application/json">${jsonForHtml(page.artwork)}</script><script>${localeSwitch}${themed.restore}${startupClickScript(rootId)}</script>`;
+        const root = `${heading}<div id="${rootId}" data-tool-startup-view>${light}</div>${localeTemplates}<script id="tool-dark-patches" type="application/json">${jsonForHtml(darkPatches)}</script><script id="tool-initial-artwork" type="application/json">${jsonForHtml(page.artwork)}</script><script>${localeSwitch}${themed.restore}${startupClickScript(rootId)}</script>`;
         const appearance = publicDesktopStartupScript(APPEARANCE_MODE_STORAGE_KEY);
-        const wallpaper = desktopWallpaperUrl(light, runtime.css + themed.css);
+        const wallpaperStyle = `[data-ui-desktop-pattern]{background-repeat:repeat;image-rendering:pixelated}[data-ui-desktop-pattern="${TOOL_WALLPAPER_PATTERN_ID}"]{background-image:url("${assetUrl(TOOL_WALLPAPER_FILE)}");background-size:256px 256px}`;
+        const wallpaper = desktopWallpaperUrl(light, runtime.css + wallpaperStyle + themed.css);
         const bodyStyle = `html[data-tool-appearance="light"]{color-scheme:light;background:${page.themes[UiColorScheme.Light].definition.colors.workspace}}html[data-tool-appearance="dark"]{color-scheme:dark;background:${page.themes[UiColorScheme.Dark].definition.colors.workspace}}`;
+        // Static SSG `<style data-tool-ssg-style>` already embeds 100% of the initial bundle CSS;
+        // stripping duplicate Vite stylesheet links eliminates 5 blocking requests per tool page.
+        const cleanedHtml = server
+          ? html
+          : html.replace(
+              /\s*<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/tools\/assets\/[^"]+\.css")[^>]*>/g,
+              "",
+            );
+        const priorityPreloads = [
+          ...MACINTOSH_FONT_FILES.map(
+            (fontFile) =>
+              `<link rel="preload" as="font" type="font/woff2" href="${assetUrl(fontFile)}" crossorigin fetchpriority="high">`,
+          ),
+          ...(wallpaper
+            ? [`<link rel="preload" as="image" href="${wallpaper}" fetchpriority="high">`]
+            : []),
+        ].join("");
         return {
-          html: prependSiteHeadContent(html, `${localeHead}<script>${appearance}</script>`)
+          html: prependSiteHeadContent(
+            cleanedHtml,
+            `${priorityPreloads}${localeHead}<script>${appearance}</script>`,
+          )
             .replace('<html lang="en">', '<html lang="en" data-tool-appearance="light">')
             .replace(new RegExp(`<div id="${rootId}">[\\s\\S]*?<\\/div>`), root),
           tags: [
-            ...(wallpaper
-              ? [
-                  {
-                    tag: "link",
-                    attrs: { rel: "preload", as: "image", href: wallpaper, fetchpriority: "high" },
-                    injectTo: "head" as const,
-                  },
-                ]
-              : []),
             {
               tag: "style",
               attrs: { "data-tool-ssg-style": "" },
-              children: runtime.css + runtime.cursors + bodyStyle + themed.css,
+              children: runtime.css + wallpaperStyle + runtime.cursors + bodyStyle + themed.css,
               injectTo: "head",
             },
           ],

@@ -1,5 +1,9 @@
 import { useSyncExternalStore, type ComponentType } from "react";
 
+import {
+  LazyPixelationBaseControls,
+  prefetchPixelationControls,
+} from "$/components/pixelation/lazy-pixelation-adjust";
 import { PixelationCompare } from "$/components/pixelation/pixelation-compare";
 import { PixelationExtraControls } from "$/components/pixelation/pixelation-extras";
 import { PixelationPalette } from "$/components/pixelation/pixelation-palette";
@@ -11,7 +15,6 @@ import { ToolListPane, ToolResultWindow } from "$/components/shared/tool-result-
 import { useToolTranslation } from "$/managers/locale/tool-language";
 import { restoresPixels, type PixelationManager } from "$/managers/pixelation/pixelation-manager";
 import { PIXELATE_TOOL } from "$/managers/tools/tool-catalog";
-import { PixelationBaseControls } from "@xprite/editor-ui";
 import { PIXELATE_HELP, PixelateHelpSection } from "@xprite/growth-content/tools";
 
 /** A host outside the website: its own frame, and two direct output actions in place of export. */
@@ -74,8 +77,14 @@ export function PixelationPage({
         host ? undefined : <ToolHelp id={PixelateHelpSection.Overview} content={PIXELATE_HELP} />
       }
       frame={host?.frame}
-      onOpen={(file) => manager.open(file)}
-      onExample={() => manager.openExample()}
+      onOpen={(file) => {
+        prefetchPixelationControls();
+        return manager.open(file);
+      }}
+      onExample={() => {
+        prefetchPixelationControls();
+        return manager.openExample();
+      }}
       onReset={() => manager.clear()}
       flow={{
         exportDisabled: !ready,
@@ -88,7 +97,7 @@ export function PixelationPage({
           },
         },
         adjust: state.source && (
-          <PixelationBaseControls
+          <LazyPixelationBaseControls
             paletteResources={{
               choices: state.paletteChoices,
               previewPalette: state.palettePreview,
@@ -124,7 +133,7 @@ export function PixelationPage({
                 onAiReroll={manager.rerollAiSeed}
               />
             )}
-          </PixelationBaseControls>
+          </LazyPixelationBaseControls>
         ),
         exportFormats: [
           {

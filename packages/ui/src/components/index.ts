@@ -37,7 +37,21 @@ export {
 export * from "$/components/combobox";
 export * from "$/components/divider";
 export * from "$/components/disclosure";
-export * from "$/components/pattern";
+export { PatternId } from "$/components/pattern/variants";
+export { normalizePatternColor } from "$/components/pattern/color";
+export {
+  Pattern,
+  PATTERNS,
+  DEFAULT_PATTERN_ID,
+  PatternGroup,
+  PatternKind,
+  patternDefinition,
+  patternColorImage,
+  PATTERN_DEFAULT_FOREGROUND,
+  PATTERN_DEFAULT_BACKGROUND,
+  type PatternProps,
+  type PatternDefinition,
+} from "$/components/pattern";
 export * from "$/components/icon";
 export * from "$/components/window-workspace";
 export * from "$/components/splitter";

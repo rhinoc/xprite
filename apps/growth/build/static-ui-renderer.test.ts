@@ -228,15 +228,15 @@ describe("public static UI rendering", () => {
   it("place both light and dark ThemeScope tokens in the shared stylesheet and keep light/dark inner markup identical", async () => {
     assert.match(
       ui.css,
-      /div\[data-ui-theme="macintosh"\]\[data-ui-appearance="light"\][^}]*--ui-color-ink:#000000/,
+      /\[data-ui-theme="macintosh"\]\[data-ui-appearance="light"\][^}]*--ui-color-ink:#000000/,
     );
     assert.match(
       ui.css,
-      /div\[data-ui-theme="macintosh"\]\[data-ui-appearance="dark"\][^}]*--ui-color-ink:#ffffff/,
+      /\[data-ui-theme="macintosh"\]\[data-ui-appearance="dark"\][^}]*--ui-color-ink:#ffffff/,
     );
     assert.match(
       ui.css,
-      /div\[data-ui-theme="macintosh"\]\[data-ui-appearance="light"\],div\[data-ui-theme="macintosh"\]\[data-ui-appearance="dark"\][^}]*--ui-panel-utility-line-height:8px/,
+      /\[data-ui-theme="macintosh"\]\[data-ui-appearance="light"\],\[data-ui-theme="macintosh"\]\[data-ui-appearance="dark"\][^}]*--ui-panel-utility-line-height:8px/,
     );
 
     const prepared = await ui.renderer.preparePublicUi();

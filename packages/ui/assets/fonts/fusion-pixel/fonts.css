@@ -1,9 +1,23 @@
 @font-face {
   font-family: FusionPixel12;
+  src: url("./fusion-12-base.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range:
+    U+0-2E7F, U+4E2D, U+4F53, U+6587, U+7B80, U+A000-ABFF, U+D7B0-F8FF, U+FB00-FE2F, U+FE50-FEFF,
+    U+FFF0-1FFFF;
+}
+
+@font-face {
+  font-family: FusionPixel12;
   src: url("./fusion-12.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  unicode-range:
+    U+2E80-4E2C, U+4E2E-4F52, U+4F54-6586, U+6588-7B7F, U+7B81-9FFF, U+AC00-D7AF, U+F900-FAFF,
+    U+FE30-FE4F, U+FF00-FFEF, U+20000-10FFFF;
 }
 
 @font-face {

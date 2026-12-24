@@ -1,6 +1,7 @@
 import { UINT8_MAX } from "@xprite/editor-core/base";
 import type { AsepriteTag } from "@xprite/editor-core/import-export";
-import { measureUiText, paintUiPart, paintUiText, type UiAssets } from "@xprite/ui/assets";
+import { FontRole } from "@xprite/ui";
+import { measureTypographyText, paintUiPart, paintUiText, type UiAssets } from "@xprite/ui/assets";
 
 export interface TimelineTagArtwork {
   tag: AsepriteTag;
@@ -20,6 +21,11 @@ export function paintTimelineTagArtwork(
     tag.color[0] * 299 + tag.color[1] * 587 + tag.color[2] * 114 > 150000 ? "#000000" : "#ffffff";
   paintUiPart(ctx, assets, "timeline_loop_range", x, y + 30, Math.max(24, width), 32, { color });
   ctx.fillStyle = color;
-  ctx.fillRect(x + 6, y + 12, measureUiText(tag.name) + 8, 18);
+  ctx.fillRect(
+    x + 6,
+    y + 12,
+    measureTypographyText(tag.name, FontRole.Primary, 2, assets.style.typography) + 8,
+    18,
+  );
   paintUiText(ctx, assets, tag.name, x + 10, y + 16, { color: ink });
 }

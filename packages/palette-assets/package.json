@@ -2,6 +2,7 @@
   "name": "@xprite/palette-assets",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./beads": "./beads/index.ts",
     "./*": "./*"

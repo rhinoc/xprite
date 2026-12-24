@@ -14,9 +14,10 @@ import type {
   BeadToolSnapshot,
 } from "$/managers/beads/bead-tool-manager";
 import { beadDocumentLabels } from "$/managers/locale/bead-text";
-import { useBeadText, useToolTranslation } from "$/managers/locale/tool-language";
+import { useToolTranslation } from "$/managers/locale/tool-language";
+import { useBeadText } from "$/managers/locale/use-bead-text";
 import { BEADS_TOOL } from "$/managers/tools/tool-catalog";
-import { PixelationBaseControls, PixelationSlot } from "@xprite/editor-ui";
+import { PixelationBaseControls, PixelationSlot } from "@xprite/editor-ui/pixelation";
 import { BEADS_HELP, BeadsHelpSection } from "@xprite/growth-content/tools";
 import { PixelationMode, defaultPixelationSettings } from "@xprite/pixelate";
 

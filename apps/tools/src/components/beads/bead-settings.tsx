@@ -9,7 +9,7 @@ import type {
 } from "$/managers/beads/bead-tool-manager";
 import { MIN_BEAD_BOARD_EDGE, MAX_BEAD_BOARD_EDGE } from "$/managers/beads/bead-tool-manager";
 import type { BeadTextKey } from "$/managers/locale/bead-text";
-import { useBeadText } from "$/managers/locale/tool-language";
+import { useBeadText } from "$/managers/locale/use-bead-text";
 import { BEAD_BOARD_PRESETS } from "@xprite/editor-core/import-export";
 import { OutlinePrepass, PIXELATION_METHOD_OPTIONS } from "@xprite/pixelate";
 import {

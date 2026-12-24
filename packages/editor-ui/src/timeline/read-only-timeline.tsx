@@ -17,7 +17,7 @@ import { TIMELINE_TAG_BAND_HEIGHT, useTimelineTagBands } from "$/timeline/tag-ba
 import { workingColorProfile } from "@xprite/editor-core/color";
 import { timelineTags, type SpriteTimeline } from "@xprite/editor-core/timeline";
 import { CanvasSurface, FontRole, ScrollArea, useUi } from "@xprite/ui";
-import { getUiChecker, measureUiText, paintUiPart, useUiAssets } from "@xprite/ui/assets";
+import { getUiChecker, measureTypographyText, paintUiPart, useUiAssets } from "@xprite/ui/assets";
 import {
   clientDeltaToLocal,
   layoutSize,
@@ -92,8 +92,13 @@ export function ReadOnlyTimeline({
   const tags = timelineTags(timeline);
   const measureText = useCallback(
     (text: string) =>
-      measureUiText(text, FontRole.Primary, ARTWORK_SCALE, assets?.style.typography),
-    [assets],
+      measureTypographyText(
+        text,
+        FontRole.Primary,
+        ARTWORK_SCALE,
+        assets?.style.typography ?? theme.typography,
+      ),
+    [assets, theme.typography],
   );
   const bands = useTimelineTagBands(tags, identity, FRAME_WIDTH, measureText);
   const tagHeight = tags.length ? bands.height : 0;

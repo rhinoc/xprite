@@ -3,6 +3,9 @@
   "private": true,
   "license": "GPL-2.0-only",
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./browser": "./src/adapters/browser.ts",
