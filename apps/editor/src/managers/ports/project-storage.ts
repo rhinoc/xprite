@@ -95,5 +95,8 @@ export interface ProjectRepositoryOptions {
   now: () => number;
   checksum: (bytes: Uint8Array) => Promise<string>;
   /** Must serialize mutations across every context using this catalog. */
-  exclusive?: <T>(operation: () => Promise<T>) => Promise<T>;
+  exclusive?: <T>(
+    operation: (signal?: AbortSignal) => Promise<T>,
+    signal?: AbortSignal,
+  ) => Promise<T>;
 }

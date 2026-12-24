@@ -73,12 +73,21 @@ async function perform(request: OpfsRequest): Promise<ArrayBuffer | undefined> {
     return (await file.getFile()).arrayBuffer();
   }
 
+  let aborted = false;
+  let started = false;
+  let innerWrite: Promise<void> | undefined;
   const write = async () => {
     try {
       await directory.getFileHandle(request.key);
       throw new DOMException("OPFS key already exists", "InvalidModificationError");
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "NotFoundError")) throw error;
+    }
+    if (aborted) {
+      throw new DOMException(
+        "Promise was rejected because the browsing context is going away",
+        "AbortError",
+      );
     }
     const file = await directory.getFileHandle(request.key, { create: true });
     try {
@@ -90,10 +99,24 @@ async function perform(request: OpfsRequest): Promise<ArrayBuffer | undefined> {
       throw error;
     }
   };
-  await scope.navigator.locks.request(
-    `opfs-write:${encodeURIComponent(request.namespace)}:${request.key}`,
-    write,
-  );
+  try {
+    await scope.navigator.locks.request(
+      `opfs-write:${encodeURIComponent(request.namespace)}:${request.key}`,
+      () => {
+        started = true;
+        innerWrite = write();
+        void innerWrite.catch(() => {});
+        return innerWrite;
+      },
+    );
+  } catch (error) {
+    if (started && innerWrite) {
+      aborted = true;
+      await innerWrite;
+      return;
+    }
+    throw error;
+  }
 }
 
 scope.onmessage = (event) => {

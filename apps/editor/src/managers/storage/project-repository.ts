@@ -32,9 +32,23 @@ function retainedPayloads(generations: readonly Generation[]): Set<string> {
   );
 }
 
+function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    (error as { name?: unknown }).name === "AbortError"
+  );
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) throw signal.reason;
+}
+
 /** Binary snapshots are immutable. Only a catalog transaction publishes a head. */
 export class ProjectRepository {
   private closed = false;
+  private readonly closeController = new AbortController();
   /** May demote from OPFS to IndexedDB when OPFS is advertised but unusable. */
   private preferredBackend: PayloadKind;
   constructor(private readonly options: ProjectRepositoryOptions) {
@@ -48,8 +62,10 @@ export class ProjectRepository {
     const id = this.options.makeId();
     return this.options.exclusive ? `${SHARED_PAYLOAD_PREFIX}${id}` : id;
   }
-  private mutate<T>(operation: () => Promise<T>): Promise<T> {
-    return this.options.exclusive ? this.options.exclusive(operation) : operation();
+  private mutate<T>(operation: (signal?: AbortSignal) => Promise<T>): Promise<T> {
+    return this.options.exclusive
+      ? this.options.exclusive(operation, this.closeController.signal)
+      : operation();
   }
   private async protectedPayloads(generations: readonly Generation[]): Promise<Set<string>> {
     const keep = [...generations];
@@ -209,12 +225,14 @@ export class ProjectRepository {
       throw new RangeError("Project snapshot exceeds the supported storage size");
     const metadata = structuredClone(input.metadata);
     const owned = { ...input, bytes, metadata };
-    return this.mutate(() => this.saveOwned(owned));
+    return this.mutate((signal) => this.saveOwned(owned, signal));
   }
-  private async saveOwned(input: SaveProject): Promise<ProjectRecord> {
+  private async saveOwned(input: SaveProject, signal?: AbortSignal): Promise<ProjectRecord> {
     this.assertOpen();
+    throwIfAborted(signal);
     const { bytes, metadata } = input;
     const old = await this.options.catalog.get(input.projectId);
+    throwIfAborted(signal);
     if ((old?.head.id ?? null) !== input.expectedHead)
       throw new ProjectStorageError(
         "conflict",
@@ -225,6 +243,7 @@ export class ProjectRepository {
       // A recovery save retains the last verified generation, not the damaged head.
       try {
         const valid = await this.load(input.projectId);
+        throwIfAborted(signal);
         if (!valid || valid.record.head.id !== input.expectedHead)
           throw new ProjectStorageError(
             "conflict",
@@ -234,6 +253,7 @@ export class ProjectRepository {
       } catch (error) {
         if (!(error instanceof ProjectStorageError && error.code === "corrupt")) throw error;
         const latest = await this.options.catalog.get(input.projectId);
+        throwIfAborted(signal);
         if (!latest || latest.head.id !== input.expectedHead)
           throw new ProjectStorageError(
             "conflict",
@@ -251,6 +271,7 @@ export class ProjectRepository {
     // already have written is never treated as a reason to copy the project.
     let backend = old?.head.backend ?? this.preferredBackend;
     for (;;) {
+      throwIfAborted(signal);
       const candidates: Generation[] = previous?.backend === backend ? [previous] : [];
       if (
         this.options.exclusive &&
@@ -259,6 +280,7 @@ export class ProjectRepository {
       ) {
         try {
           const source = await this.load(input.reuseFromProjectId);
+          throwIfAborted(signal);
           if (source?.generation.backend === backend) candidates.push(source.generation);
         } catch (error) {
           if (!(error instanceof ProjectStorageError && error.code === "corrupt")) throw error;
@@ -288,6 +310,7 @@ export class ProjectRepository {
         updatedAt: this.options.now(),
       };
       try {
+        throwIfAborted(signal);
         if (identical) {
           // Metadata gets a new CAS token, while identical content keeps its bytes.
           head.parts = payloads(identical).map(({ id, size, checksum }) => ({
@@ -311,6 +334,7 @@ export class ProjectRepository {
           );
           const references: GenerationPart[] = [];
           for (const value of parts) {
+            throwIfAborted(signal);
             const digest = await this.options.checksum(value);
             const key = `${value.byteLength}:${digest}`;
             let part = reusable.get(key);
@@ -320,6 +344,7 @@ export class ProjectRepository {
                 size: value.byteLength,
                 checksum: digest,
               };
+              throwIfAborted(signal);
               await this.store(backend).write(part.id, value);
               written.push(part);
               reusable.set(key, part);
@@ -329,12 +354,25 @@ export class ProjectRepository {
           head.parts = references;
         }
         // Read-back catches truncated writes before publication.
+        throwIfAborted(signal);
         await this.verifyReadBack(head, bytes);
+        // Never publish to the catalog after the exclusive lock has been lost.
+        throwIfAborted(signal);
         await this.options.catalog.publish(record, input.expectedHead);
       } catch (error) {
         // This generation was successfully created by this writer and never
         // published. Never remove on write failure (it could be an ID collision).
         for (const part of written) await this.discard({ ...part, backend });
+        if (
+          signal?.aborted &&
+          (error === signal.reason ||
+            isAbortError(error) ||
+            (error instanceof ProjectStorageError &&
+              error.code === "io" &&
+              error.message === "Project publication aborted"))
+        ) {
+          throw signal.reason;
+        }
         if (
           !old &&
           backend === PayloadKind.Opfs &&
@@ -348,42 +386,58 @@ export class ProjectRepository {
         }
         throw error;
       }
-      try {
-        const retained = await this.protectedPayloads(previous ? [head, previous] : [head]);
-        if (old?.previous && old.previous.id !== previous?.id)
-          await this.discard(old.previous, retained);
-        if (old && old.head.id !== previous?.id) await this.discard(old.head, retained);
-      } catch {
-        // Publication succeeded. A failed garbage-collection scan must not make
-        // the coordinator retry a durable save using an obsolete head token.
+      if (!signal?.aborted) {
+        try {
+          const retained = await this.protectedPayloads(previous ? [head, previous] : [head]);
+          if (!signal?.aborted) {
+            if (old?.previous && old.previous.id !== previous?.id)
+              await this.discard(old.previous, retained, signal);
+            if (old && old.head.id !== previous?.id) await this.discard(old.head, retained, signal);
+          }
+        } catch {
+          // Publication succeeded. A failed garbage-collection scan must not make
+          // the coordinator retry a durable save using an obsolete head token.
+        }
       }
       return record;
     }
   }
   async remove(projectId: string, expectedHead: string): Promise<void> {
     this.assertOpen();
-    return this.mutate(() => this.removeOwned(projectId, expectedHead));
+    return this.mutate((signal) => this.removeOwned(projectId, expectedHead, signal));
   }
-  private async removeOwned(projectId: string, expectedHead: string): Promise<void> {
+  private async removeOwned(
+    projectId: string,
+    expectedHead: string,
+    signal?: AbortSignal,
+  ): Promise<void> {
     this.assertOpen();
+    throwIfAborted(signal);
     if (!this.options.catalog.removeRecord)
       throw new ProjectStorageError("unavailable", "Project removal is unavailable");
     const removed = await this.options.catalog.removeRecord(projectId, expectedHead);
     // Shared objects remain live until no catalog head or predecessor uses them.
-    if (removed) {
+    if (removed && !signal?.aborted) {
       try {
         const retained = await this.protectedPayloads([]);
-        await this.discard(removed.head, retained);
+        if (signal?.aborted) return;
+        await this.discard(removed.head, retained, signal);
         for (const key of retainedPayloads([removed.head])) retained.add(key);
-        if (removed.previous) await this.discard(removed.previous, retained);
+        if (removed.previous && !signal?.aborted)
+          await this.discard(removed.previous, retained, signal);
       } catch {
         // Catalog deletion succeeded; retain uncertain payloads for safety.
       }
     }
   }
-  private async discard(generation: Generation, retained = new Set<string>()): Promise<void> {
+  private async discard(
+    generation: Generation,
+    retained = new Set<string>(),
+    signal?: AbortSignal,
+  ): Promise<void> {
     const visited = new Set<string>();
     for (const part of payloads(generation)) {
+      if (signal?.aborted) return;
       // A context without a shared catalog lock cannot safely collect shared payloads.
       // Its newly written, independent payloads retain the normal cleanup policy.
       if (!this.options.exclusive && part.id.startsWith(SHARED_PAYLOAD_PREFIX)) continue;
@@ -399,6 +453,7 @@ export class ProjectRepository {
   close(): void {
     if (this.closed) return;
     this.closed = true;
+    this.closeController.abort(new ProjectStorageError("closed", "Project repository is closed"));
     this.options.catalog.close?.();
     for (const store of Object.values(this.options.stores)) store?.close?.();
   }
