@@ -1,5 +1,5 @@
 import { tUi } from "$/i18n";
-import { AsepriteCodecError, AsepriteIssueCode } from "@xprite/editor-core/import-export";
+import { AsepriteCodecError, AsepriteIssueCode } from "@xprite/editor-core/import-export/aseprite";
 
 /** Keep detailed issues for local diagnostics, but never put arbitrary parser text in a hint. */
 export function localizeAsepriteRejection(reason: unknown): unknown {

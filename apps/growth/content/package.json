@@ -6,6 +6,7 @@
   "exports": {
     "./features": "./features/index.ts",
     "./help": "./help/index.ts",
+    "./showcase-pages": "./showcase/pages.ts",
     "./tools": "./tools/index.ts",
     "./tools-locale": "./tools/runtime-locale.ts",
     "./navigation": "./site/navigation.ts",

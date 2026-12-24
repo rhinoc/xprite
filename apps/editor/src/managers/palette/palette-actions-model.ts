@@ -34,12 +34,9 @@ import {
   workingColorProfile,
   type PaletteGenerationOptions,
 } from "@xprite/editor-core";
-import {
-  comparePaletteResourceNames,
-  PaletteFileFormat,
-  serializePaletteFile,
-} from "@xprite/editor-core/import-export";
-import { readBundledPalettePresets } from "@xprite/editor-ui/palette-presets";
+import { PaletteFileFormat, serializePaletteFile } from "@xprite/editor-core/import-export/palette";
+import { comparePaletteResourceNames } from "@xprite/editor-core/import-export/palette/resources";
+import type { BundledPalettePreset } from "@xprite/editor-ui/palette-presets";
 
 export const PaletteColorSelectorMode = ColorSelectorMode;
 export const PaletteGenerationMode = PaletteGenerationTarget;
@@ -80,7 +77,20 @@ export const PALETTE_EXPORT_FORMATS = Object.values(PaletteFileFormat).map((exte
 }));
 export const comparePaletteResources = comparePaletteResourceNames;
 export const listSavedPalettePresets = readPalettePresets;
-export const listBundledPalettePresets = readBundledPalettePresets;
+let bundledPresetsCache: readonly BundledPalettePreset[] | null = null;
+let bundledPresetsPromise: Promise<readonly BundledPalettePreset[]> | null = null;
+export function getCachedBundledPalettePresets(): readonly BundledPalettePreset[] {
+  return bundledPresetsCache ?? [];
+}
+export function loadBundledPalettePresets(): Promise<readonly BundledPalettePreset[]> {
+  if (bundledPresetsCache) return Promise.resolve(bundledPresetsCache);
+  return (bundledPresetsPromise ??= import("@xprite/editor-ui/palette-presets").then(
+    ({ readBundledPalettePresets }) => {
+      bundledPresetsCache = readBundledPalettePresets();
+      return bundledPresetsCache;
+    },
+  ));
+}
 export const loadDefaultEditorPalette = readDefaultPalette;
 
 export function paletteSizeValue(expression: string): number | null {

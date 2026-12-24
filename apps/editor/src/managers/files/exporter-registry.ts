@@ -1,7 +1,7 @@
 import { createElement, type ComponentType, type ReactNode } from "react";
 
 import { tUi, type UiMessageKey } from "$/i18n";
-import type { ExportExecutionPorts } from "$/managers/files/export-animation";
+import type { ExportExecutionPorts } from "$/managers/files/export-errors";
 import type { DocumentExportPreferences } from "$/managers/files/export-preferences";
 import type { EditorPlatformPorts } from "$/managers/ports/platform";
 import type { FilePreferences } from "$/managers/preferences/file-preferences";
@@ -112,19 +112,71 @@ export function registerExporter<Source, Options>(
 }
 
 export class ExporterRegistry {
-  readonly entries: readonly RegisteredExporter[];
-  constructor(entries: readonly RegisteredExporter[]) {
+  private currentEntries: readonly RegisteredExporter[];
+  private readonly loadEntries?: () => Promise<readonly RegisteredExporter[]>;
+  private loadingPromise: Promise<void> | null = null;
+  private isLoaded: boolean;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(
+    entries: readonly RegisteredExporter[],
+    loadEntries?: () => Promise<readonly RegisteredExporter[]>,
+  ) {
     if (new Set(entries.map((entry) => entry.id)).size !== entries.length)
       throw new Error(tUi("ui.export.registry.duplicate"));
-    this.entries = Object.freeze([...entries]);
+    this.currentEntries = Object.freeze([...entries]);
+    this.loadEntries = loadEntries;
+    this.isLoaded = !loadEntries;
   }
+
+  static lazy(load: () => Promise<readonly RegisteredExporter[]>): ExporterRegistry {
+    return new ExporterRegistry([], load);
+  }
+
+  get entries(): readonly RegisteredExporter[] {
+    return this.currentEntries;
+  }
+
+  get loaded(): boolean {
+    return this.isLoaded;
+  }
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  ensureLoaded(): Promise<void> {
+    if (this.isLoaded || !this.loadEntries) return Promise.resolve();
+    if (!this.loadingPromise) {
+      this.loadingPromise = this.loadEntries().then(
+        (loaded) => {
+          if (new Set(loaded.map((entry) => entry.id)).size !== loaded.length)
+            throw new Error(tUi("ui.export.registry.duplicate"));
+          this.currentEntries = Object.freeze([...loaded]);
+          this.isLoaded = true;
+          this.loadingPromise = null;
+          for (const listener of this.listeners) listener();
+        },
+        (error) => {
+          this.loadingPromise = null;
+          throw error;
+        },
+      );
+    }
+    return this.loadingPromise;
+  }
+
   get(id: string | undefined) {
-    return this.entries.find((entry) => entry.id === id);
+    return this.currentEntries.find((entry) => entry.id === id);
   }
   available(id: string | undefined, context: ExporterContext) {
     return this.get(id)?.available(context) ?? false;
   }
   async execute(id: string, context: ExporterContext, value: unknown, ports: ExportExecutionPorts) {
+    if (!this.isLoaded) await this.ensureLoaded();
     const entry = this.get(id);
     if (!entry?.available(context)) throw new Error(tUi("ui.export.unavailable"));
     const options = entry.normalizeOptions(value);
@@ -135,6 +187,6 @@ export class ExporterRegistry {
     return result;
   }
   firstAvailable(context: ExporterContext) {
-    return this.entries.find((entry) => entry.available(context));
+    return this.currentEntries.find((entry) => entry.available(context));
   }
 }

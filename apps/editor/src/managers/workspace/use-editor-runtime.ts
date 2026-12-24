@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { prepareUiLanguage } from "$/i18n";
 import { useEditorPlatformPorts } from "$/managers/platform/editor-platform-context";
 import {
   TelemetryFeature,
@@ -136,7 +137,7 @@ export function useEditorRuntime(
         throw reason;
       },
     );
-    void Promise.all([initialized, assets])
+    void Promise.all([prepareUiLanguage(), initialized, assets])
       .then(async () => {
         let readyAppearance = appearanceRef.current;
         let readyTheme = themeRef.current;

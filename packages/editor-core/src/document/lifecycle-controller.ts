@@ -1,5 +1,6 @@
 import type { PixelBuffer, Rgba } from "$/base/primitives";
 import type { CanvasController } from "$/canvas/controller";
+import { extractFramesPalette } from "$/color/palette/extract";
 import { ensureTimeline } from "$/document/document";
 import type { EditorDocument } from "$/document/types";
 import type { BitmapTextController } from "$/drawing/text/controller";
@@ -10,7 +11,6 @@ import type { TilemapGestureController } from "$/tilemap/gesture-controller";
 import type { TimelineController } from "$/timeline/controller";
 import { ensureLayerUuids } from "$/timeline/layer-uuid";
 import { compositeTimeline } from "$/timeline/operations/composite-timeline";
-import { extractPalette } from "@xprite/pixelate";
 
 export interface EditorDocumentLifecyclePort {
   kernel: {
@@ -99,7 +99,7 @@ export class EditorDocumentLifecycleController {
     this.port.canvas.clearCache();
     const palette = initialPalette
       ? initialPalette.map((color) => [...color] as unknown as Rgba)
-      : extractPalette(fallbackImage ?? compositeTimeline(document)).map((entry) => entry.color);
+      : extractFramesPalette([fallbackImage ?? compositeTimeline(document)]);
     this.port.state.setPalette(palette);
     document.palette = palette;
     this.port.state.setStatus(`${document.name} · ${document.width} × ${document.height}`);

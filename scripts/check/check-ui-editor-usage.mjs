@@ -135,6 +135,14 @@ function findLazyTargets(symbol) {
   const targets = new Set();
   for (const declaration of canonicalSymbol(symbol)?.declarations ?? []) {
     if (!ts.isVariableDeclaration(declaration) || !declaration.initializer) continue;
+    let initializer = declaration.initializer;
+    if (ts.isPropertyAccessExpression(initializer) && ts.isIdentifier(initializer.expression)) {
+      const baseSymbol = canonicalSymbol(checker.getSymbolAtLocation(initializer.expression));
+      const baseDeclaration = baseSymbol?.declarations?.find(
+        (candidate) => ts.isVariableDeclaration(candidate) && candidate.initializer,
+      );
+      if (baseDeclaration) initializer = baseDeclaration.initializer;
+    }
     const imports = [];
     const memberNames = new Set();
     const visit = (node) => {
@@ -151,11 +159,11 @@ function findLazyTargets(symbol) {
       }
       ts.forEachChild(node, visit);
     };
-    visit(declaration.initializer);
+    visit(initializer);
     for (const specifier of imports) {
       const resolved = resolveModule(
         specifier,
-        declaration.getSourceFile().fileName,
+        initializer.getSourceFile().fileName,
       )?.resolvedFileName;
       const moduleFile = resolved && program.getSourceFile(resolved);
       const moduleSymbol = moduleFile && checker.getSymbolAtLocation(moduleFile);

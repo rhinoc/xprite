@@ -9,7 +9,7 @@ import {
 } from "$/editor/persistence-snapshot";
 import { RasterEditor } from "$/editor/RasterEditor";
 import type { EditorSnapshot } from "$/editor/types";
-import { defaultImportPixelationSettings, rasterAnimationProject } from "$/import-export/image";
+import { rasterAnimationProject } from "$/import-export/image/animation";
 import { resolvePixelatedProjectPalette } from "$/session/pixelated-frames-palette";
 import {
   RecentImageStore,
@@ -34,26 +34,85 @@ import {
   type TimelineCel,
   type TimelineFrame,
 } from "$/timeline/timeline";
-import {
-  type PixelationSettings,
-  type PixelArtAnalysis,
-  type PixelGridAnalysis,
-  type PixelationSize,
+import type {
+  PixelationSettings,
+  PixelArtAnalysis,
+  PixelGridAnalysis,
+  PixelationSize,
   PixelArtClassification,
   PixelationAlgorithm,
   PixelationMode,
+  PixelationMethod,
+  PixelationDither,
+  PaletteColorMode,
+  LineGuideMode,
   CellColorPicker,
   OutlinePrepass,
-  getAllAlgorithms,
-  getListedAlgorithms,
-  pixelationMethodOf,
-  getAllColorPickers,
-  defaultPixelationSettings,
-  extractPixelationPalette,
-  updatePixelationSettings,
-  applyPixelationGrid,
-  pixelationSettingsOptions,
 } from "@xprite/pixelate";
+
+const PIXEL_ART_LIKELY = "likely-pixel-art" as PixelArtClassification;
+const PIXEL_ART_UNCERTAIN = "uncertain" as PixelArtClassification;
+const PIXELATION_ALGORITHM_AUTO = "auto" as PixelationAlgorithm;
+const PIXELATION_ALGORITHM_CUSTOM_SIZE = "custom-size" as PixelationAlgorithm;
+const PIXELATION_ALGORITHM_RESIZE = "resize" as PixelationAlgorithm;
+const PIXELATION_MODE_CONVERT = "convert" as PixelationMode;
+const PIXELATION_MODE_RECOVER_GRID = "recover-grid" as PixelationMode;
+const PIXELATION_METHOD_CRISP = "crisp" as PixelationMethod;
+const PIXELATION_DITHER_NONE = "none" as PixelationDither;
+const PALETTE_COLOR_MODE_FIXED = "fixed" as PaletteColorMode;
+const LINE_GUIDE_MODE_REPLACE = "replace" as LineGuideMode;
+const CELL_COLOR_PICKER_MOST_COMMON = "most-common" as CellColorPicker;
+const CELL_COLOR_PICKER_CONTRAST = "contrast" as CellColorPicker;
+const OUTLINE_PREPASS_NONE = "none" as OutlinePrepass;
+
+type PixelateRuntimeModule = {
+  pixelate: typeof import("@xprite/pixelate");
+  defaultImportPixelationSettings: typeof import("$/import-export/image/import-pixelation-settings").defaultImportPixelationSettings;
+};
+
+let cachedPixelateRuntime: PixelateRuntimeModule | null = null;
+let loadingPixelateRuntime: Promise<PixelateRuntimeModule> | null = null;
+
+function loadPixelateRuntime(): Promise<PixelateRuntimeModule> {
+  if (cachedPixelateRuntime) return Promise.resolve(cachedPixelateRuntime);
+  return (loadingPixelateRuntime ??= Promise.all([
+    import("@xprite/pixelate"),
+    import("$/import-export/image/import-pixelation-settings"),
+  ]).then(([pixelate, importSettings]) => {
+    cachedPixelateRuntime = {
+      pixelate,
+      defaultImportPixelationSettings: importSettings.defaultImportPixelationSettings,
+    };
+    return cachedPixelateRuntime;
+  }));
+}
+
+function initialIdlePixelationSettings(): PixelationSettings {
+  return {
+    mode: PIXELATION_MODE_CONVERT,
+    reduceColors: true,
+    outlineStrength: 50,
+    kuwahara: true,
+    prepass: OUTLINE_PREPASS_NONE,
+    lineGuide: LINE_GUIDE_MODE_REPLACE,
+    colorPicker: CELL_COLOR_PICKER_CONTRAST,
+    autoGrid: true,
+    gridCellWidth: 8,
+    gridCellHeight: 8,
+    targetWidth: 64,
+    targetHeight: 64,
+    maxColors: 18,
+    method: PIXELATION_METHOD_CRISP,
+    blockPicker: false,
+    preserveDimensions: false,
+    removeNoise: false,
+    lockAspectRatio: true,
+    dither: PIXELATION_DITHER_NONE,
+    paletteColorMode: PALETTE_COLOR_MODE_FIXED,
+    palette: null,
+    paletteName: "",
+  };
+}
 
 type Checkpoint = Pick<
   EditorSnapshot,
@@ -190,7 +249,7 @@ export class EditorSession<Source> {
       saving: false,
       pendingImport: null,
       replacement: null,
-      pixelationOptions: defaultPixelationSettings({ width: 64, height: 64 }),
+      pixelationOptions: initialIdlePixelationSettings(),
       pixelationPreview: null,
       pixelationPalette: [],
       pixelationPreviewing: false,
@@ -583,9 +642,7 @@ export class EditorSession<Source> {
         ),
         pixels,
         name: source.name,
-        classification: project
-          ? PixelArtClassification.LikelyPixelArt
-          : PixelArtClassification.Uncertain,
+        classification: project ? PIXEL_ART_LIKELY : PIXEL_ART_UNCERTAIN,
         checkpoint: before,
         ...(recentIdentity ? { recentIdentity } : {}),
         ...(recentAlias ? { recentAlias } : {}),
@@ -593,6 +650,10 @@ export class EditorSession<Source> {
       };
 
       this.candidate = candidate;
+
+      // Ensure the pixelation engine is loaded before opening the import dialog or applying rules.
+      if (!cachedPixelateRuntime) await loadPixelateRuntime();
+      if (!this.valid(generation)) return SessionOutcome.Ignored;
 
       if (this.changedSince(before)) {
         this.askReplacement({ kind: "candidate", candidate });
@@ -613,28 +674,37 @@ export class EditorSession<Source> {
       }
     }
   }
+  private requirePixelateRuntime(): PixelateRuntimeModule {
+    if (!cachedPixelateRuntime)
+      throw new Error("Pixelation engine has not been initialized for this import");
+    return cachedPixelateRuntime;
+  }
   /** The remembered grid algorithm; anything unknown (e.g. from an older build) means Auto. */
   private importAlgorithm(): PixelationAlgorithm {
+    const { getAllAlgorithms, getListedAlgorithms, pixelationMethodOf } =
+      this.requirePixelateRuntime().pixelate;
     const remembered = getAllAlgorithms().find(
       (id) => id === this.ports.getImportPreference?.()?.algorithm,
     );
     return remembered && getListedAlgorithms().includes(pixelationMethodOf(remembered))
       ? remembered
-      : PixelationAlgorithm.Auto;
+      : PIXELATION_ALGORITHM_AUTO;
   }
   /** The remembered per-cell colour rule; anything unknown means the default. */
   private importColorPicker(): CellColorPicker {
+    const { getAllColorPickers } = this.requirePixelateRuntime().pixelate;
     const remembered = this.ports.getImportPreference?.()?.colorPicker;
-    return getAllColorPickers().find((id) => id === remembered) ?? CellColorPicker.MostCommon;
+    return getAllColorPickers().find((id) => id === remembered) ?? CELL_COLOR_PICKER_MOST_COMMON;
   }
   private defaultOptions(candidate: Candidate) {
-    return defaultImportPixelationSettings(
+    return this.requirePixelateRuntime().defaultImportPixelationSettings(
       candidate.pixels,
       candidate.grid,
       this.importColorPicker(),
     );
   }
   private gridOptions(candidate: Candidate, grid: PixelGridAnalysis): PixelationSettings {
+    const { applyPixelationGrid } = this.requirePixelateRuntime().pixelate;
     const current = this.state.pixelationOptions;
     const located = this.gridOptionsCustomized
       ? current
@@ -681,11 +751,7 @@ export class EditorSession<Source> {
         candidate.recentIdentity ?? null,
         candidate.recentAlias ?? null,
       );
-    if (
-      candidate.classification === PixelArtClassification.LikelyPixelArt &&
-      !candidate.grid?.reliable &&
-      !pref
-    )
+    if (candidate.classification === PIXEL_ART_LIKELY && !candidate.grid?.reliable && !pref)
       return this.install(
         candidate.pixels,
         candidate.name,
@@ -701,10 +767,10 @@ export class EditorSession<Source> {
     this.deferAnalysis = deferAnalysis;
     this.candidate = candidate;
     const initialAlgorithm =
-      pref?.action === "pixelate" ? PixelationAlgorithm.CustomSize : this.importAlgorithm();
+      pref?.action === "pixelate" ? PIXELATION_ALGORITHM_CUSTOM_SIZE : this.importAlgorithm();
     const initialOptions =
       pref?.action === "pixelate"
-        ? defaultImportPixelationSettings(
+        ? this.requirePixelateRuntime().defaultImportPixelationSettings(
             candidate.pixels,
             {
               reliable: false,
@@ -719,7 +785,7 @@ export class EditorSession<Source> {
             this.importColorPicker(),
           )
         : pref?.action === "fix-pixel-art"
-          ? { ...this.defaultOptions(candidate), mode: PixelationMode.RecoverGrid }
+          ? { ...this.defaultOptions(candidate), mode: PIXELATION_MODE_RECOVER_GRID }
           : this.defaultOptions(candidate);
     this.publish({
       busy: false,
@@ -818,11 +884,12 @@ export class EditorSession<Source> {
     }
     // Switching the pre-pass off brings back the colour rule remembered for plain imports.
     const patch =
-      options.prepass === OutlinePrepass.None &&
-      current.prepass !== OutlinePrepass.None &&
+      options.prepass === OUTLINE_PREPASS_NONE &&
+      current.prepass !== OUTLINE_PREPASS_NONE &&
       options.colorPicker === undefined
         ? { ...options, colorPicker: this.importColorPicker() }
         : options;
+    const { updatePixelationSettings } = this.requirePixelateRuntime().pixelate;
     const next = updatePixelationSettings(current, patch, this.candidate.pixels);
     if (options.mode !== undefined) {
       if (options.reduceColors === undefined) next.reduceColors = current.reduceColors;
@@ -844,6 +911,7 @@ export class EditorSession<Source> {
     const pending = this.state.pendingImport;
     const candidate = this.candidate;
     if (this.disposed || this.state.busy || !candidate || !pending) return;
+    const { getAllAlgorithms, updatePixelationSettings } = (await loadPixelateRuntime()).pixelate;
     if (!getAllAlgorithms().includes(algorithm)) return;
     if (
       pending.algorithm === algorithm &&
@@ -856,7 +924,7 @@ export class EditorSession<Source> {
       return;
     }
     ++this.algorithmVersion;
-    if (algorithm !== PixelationAlgorithm.CustomSize && algorithm !== PixelationAlgorithm.Resize)
+    if (algorithm !== PIXELATION_ALGORITHM_CUSTOM_SIZE && algorithm !== PIXELATION_ALGORITHM_RESIZE)
       this.deferAnalysis = false;
     this.gridOptionsCustomized = false;
     this.importSize = size ? { ...size } : undefined;
@@ -960,7 +1028,7 @@ export class EditorSession<Source> {
     try {
       const pending = this.state.pendingImport;
       const skipDeferredAnalysis =
-        this.deferAnalysis && this.state.pixelationOptions.mode === PixelationMode.Convert;
+        this.deferAnalysis && this.state.pixelationOptions.mode === PIXELATION_MODE_CONVERT;
       if (pending && !skipDeferredAnalysis && this.analyzedAlgorithmVersion !== algorithmVersion) {
         this.deferAnalysis = false;
         const analysis = await this.analyzeImport(
@@ -1000,6 +1068,8 @@ export class EditorSession<Source> {
       if (!current) return;
       const settings = this.state.pixelationOptions;
       const sourcePixels = this.state.pendingImport?.pixels ?? current.pixels;
+      const { pixelationSettingsOptions, extractPixelationPalette } = (await loadPixelateRuntime())
+        .pixelate;
       const options = pixelationSettingsOptions(settings, sourcePixels, current.grid);
       const pixels = await this.ports.pixelate(sourcePixels, options);
       if (this.valid(generation) && version === this.previewVersion)
@@ -1179,7 +1249,8 @@ export class EditorSession<Source> {
       return this.pixelate(undefined, recipe.transform);
     }
 
-    if (recipe.pixelationOptions.mode === PixelationMode.RecoverGrid) {
+    if (recipe.pixelationOptions.mode === PIXELATION_MODE_RECOVER_GRID) {
+      const { updatePixelationSettings } = (await loadPixelateRuntime()).pixelate;
       this.processingOptionsCustomized = true;
       const processingPatch: Partial<PixelationSettings> = {
         colorPicker: recipe.pixelationOptions.colorPicker,
@@ -1224,6 +1295,7 @@ export class EditorSession<Source> {
     this.gridOptionsCustomized = true;
     this.processingOptionsCustomized = true;
     this.candidate = { ...candidate, grid: undefined };
+    const { updatePixelationSettings } = (await loadPixelateRuntime()).pixelate;
     this.publish({
       pendingImport: { ...pending, algorithm: recipe.algorithm, grid: null },
       pixelationOptions: updatePixelationSettings(
@@ -1254,6 +1326,7 @@ export class EditorSession<Source> {
     if (timeline.layers.length > 1) {
       return this.pixelateLayeredProject(candidate, previewPixels, transform);
     }
+    const { pixelationSettingsOptions } = (await loadPixelateRuntime()).pixelate;
     const frames = [] as { pixels: PixelBuffer; durationMs: number }[];
     for (const [index, frame] of timeline.frames.entries()) {
       let pixels = previewPixels;
@@ -1292,6 +1365,7 @@ export class EditorSession<Source> {
     const { timeline } = project;
     const canvasWidth = project.image.width;
     const canvasHeight = project.image.height;
+    const { pixelationSettingsOptions } = (await loadPixelateRuntime()).pixelate;
     const allCels: PixelBuffer[] = [];
     const nextFrames: TimelineFrame[] = [];
     for (const frame of timeline.frames) {

@@ -163,6 +163,11 @@ export function currentUiLanguage(): UiLanguage {
   return language;
 }
 
+/** Target UI language known immediately on startup, before its async locale chunk finishes. */
+export function targetUiLanguage(): UiLanguage {
+  return languageReady ? language : detectedLanguage;
+}
+
 export function useUiLanguage() {
   return useSyncExternalStore(subscribeLanguage, languageSnapshot, languageSnapshot);
 }

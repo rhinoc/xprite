@@ -111,38 +111,42 @@ export function AnimationDialogsHost({
   if (!timelineManager.active || !enabled || !state?.document) return null;
   return (
     <Suspense fallback={null}>
-      <OnionSkinSettingsPanel
-        open={onionOpen}
-        onOpenChange={setOnionOpen}
-        value={
-          state.view.onionSkin ?? timelinePanelPreferences?.onionSkin ?? defaultOnionSkinSettings
-        }
-        onChange={(value) => {
-          commands.setOnionSkin(value);
-          onTimelinePanelPreferencesChange?.({ onionSkin: value });
-        }}
-        timelinePosition={timelinePosition}
-        onTimelinePositionChange={onTimelinePositionChange}
-        timelinePanelPreferences={timelinePanelPreferences}
-        onTimelinePanelPreferencesChange={onTimelinePanelPreferencesChange}
-        firstFrame={timelinePanelPreferences?.firstFrame ?? 1}
-        onFirstFrameChange={(value) => onTimelinePanelPreferencesChange?.({ firstFrame: value })}
-        onSetAsDefaults={onSetTimelinePanelPreferencesAsDefaults}
-      />
-      <AnimationPreview
-        snapshot={state}
-        identity={timelineManager.identity ?? 0}
-        open={previewOpen}
-        onOpenChange={onPreviewOpenChange}
-        playRequest={playRequest}
-        rewindOnStop={timelineInteractionPreferences.rewindOnStop}
-        onRewindOnStopChange={(rewindOnStop) =>
-          onTimelineInteractionPreferencesChange?.({
-            ...timelineInteractionPreferences,
-            rewindOnStop,
-          })
-        }
-      />
+      {onionOpen && (
+        <OnionSkinSettingsPanel
+          open={onionOpen}
+          onOpenChange={setOnionOpen}
+          value={
+            state.view.onionSkin ?? timelinePanelPreferences?.onionSkin ?? defaultOnionSkinSettings
+          }
+          onChange={(value) => {
+            commands.setOnionSkin(value);
+            onTimelinePanelPreferencesChange?.({ onionSkin: value });
+          }}
+          timelinePosition={timelinePosition}
+          onTimelinePositionChange={onTimelinePositionChange}
+          timelinePanelPreferences={timelinePanelPreferences}
+          onTimelinePanelPreferencesChange={onTimelinePanelPreferencesChange}
+          firstFrame={timelinePanelPreferences?.firstFrame ?? 1}
+          onFirstFrameChange={(value) => onTimelinePanelPreferencesChange?.({ firstFrame: value })}
+          onSetAsDefaults={onSetTimelinePanelPreferencesAsDefaults}
+        />
+      )}
+      {previewOpen && (
+        <AnimationPreview
+          snapshot={state}
+          identity={timelineManager.identity ?? 0}
+          open={previewOpen}
+          onOpenChange={onPreviewOpenChange}
+          playRequest={playRequest}
+          rewindOnStop={timelineInteractionPreferences.rewindOnStop}
+          onRewindOnStopChange={(rewindOnStop) =>
+            onTimelineInteractionPreferencesChange?.({
+              ...timelineInteractionPreferences,
+              rewindOnStop,
+            })
+          }
+        />
+      )}
       {fullscreenOpen && (
         <FullscreenPreview
           snapshot={state}

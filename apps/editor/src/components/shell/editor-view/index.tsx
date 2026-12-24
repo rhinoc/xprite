@@ -1,99 +1,78 @@
-import {
-  useEffect,
-  useCallback,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-} from "react";
+import { Suspense, useEffect, useState } from "react";
 
-import { EditorViewport } from "$/components/canvas/editor-viewport";
 import {
   DocumentFeatureActionsProvider,
   DocumentFeatureDialogs,
 } from "$/components/dialogs/document-feature-dialogs";
 import { EffectActionsProvider, EffectDialogsHost } from "$/components/dialogs/effect-actions";
 import { GridActionsProvider, GridSettingsHost } from "$/components/dialogs/grid-settings";
-import { EditorTileset } from "$/components/inspector/editor-tileset";
 import {
   NormalMapActionsProvider,
   NormalMapDialogsHost,
 } from "$/components/normal-maps/normal-map-actions";
-import { EditorColorbar } from "$/components/palette/editor-colorbar";
-import { EditorPalette } from "$/components/palette/editor-palette";
 import { PhaseActionsProvider, PhaseDialogsHost } from "$/components/phase/phase-actions";
-import {
-  MAX_COLORBAR_WIDTH,
-  MIN_COLORBAR_WIDTH,
-  useEditorLayout,
-} from "$/components/shared/editor-layout-context";
+import { useEditorLayout } from "$/components/shared/editor-layout-context";
+import { lazyChunk } from "$/components/shared/lazy-chunk";
+import { preloadableLazy } from "$/components/shared/preloadable-lazy";
 import { useEditorActions } from "$/components/shell/editor-actions";
 import { EditorMenubar } from "$/components/shell/editor-menubar";
-import { EditorStatusbar } from "$/components/shell/editor-statusbar-host";
+import type { WorkspaceTabDropPreview } from "$/components/shell/editor-view/document-stage";
 import { EditorWorkflows } from "$/components/shell/editor-workflows";
 import {
   AnimationActionsProvider,
   AnimationDialogsHost,
 } from "$/components/timeline/animation-actions";
-import { TimelineView } from "$/components/timeline/editor-timeline";
 import {
   LayerCommandActionsProvider,
   LayerCommandHost,
 } from "$/components/timeline/layer-command-actions";
 import { TimelineActionsProvider } from "$/components/timeline/timeline-actions";
-import { TimelineDialogs } from "$/components/timeline/timeline-dialogs";
 import { ColorProfileProvider } from "$/components/tools/color-profile";
-import { EditorContextBar } from "$/components/tools/editor-context-bar";
-import { EditorToolRail } from "$/components/tools/editor-tool-rail";
 import {
   SelectionActionsProvider,
   SelectionDialogsHost,
 } from "$/components/tools/selection-actions";
-import { TouchShortcutRail } from "$/components/tools/touch-editor-controls";
 import { EditorDocumentTabs } from "$/components/workspace/editor-document-tabs-host";
 import { EditorHomeView } from "$/components/workspace/home-view";
-import { EditorRecoveryView } from "$/components/workspace/recovery-view";
-import { UserGuideView } from "$/components/workspace/user-guide-view";
-import {
-  WorkspacePanelDock,
-  type WorkspacePanelId,
-} from "$/components/workspace/workspace-panel-dock";
 import { useUiLanguage, tUi } from "$/i18n";
 import { useEditorFields } from "$/managers/editor/editor-state-manager";
-import { useTilesetInspectorView } from "$/managers/inspector/tileset-view";
-import { readDefaultPalette } from "$/managers/palette/presets";
 import { useEditorChromePreferences } from "$/managers/shell/editor-chrome-preferences-context";
 import { useEditorDocumentView } from "$/managers/shell/editor-document-view";
 import { HelpDocumentTab } from "$/managers/shell/help";
 import { useEditorLocation } from "$/managers/shell/use-editor-location";
 import { DockEdge } from "$/managers/workspace/dock-edge";
-import {
-  type WorkspaceDockNode,
-  type WorkspacePaneSnapshot,
+import type {
+  WorkspaceDockNode,
+  WorkspacePaneSnapshot,
 } from "$/managers/workspace/document-workspace";
-import { EditorDocumentPane } from "$/managers/workspace/editor-document-pane";
-import { WORKSPACE_WINDOW_GAP } from "$/managers/workspace/workspace-panel-geometry";
-import { useWorkspaceResizeScheduler } from "$/managers/workspace/workspace-resize-scheduler";
 import type { AppearanceMode, AppearanceTheme } from "@xprite/editor-ui/appearance";
-import examplePreview from "@xprite/site-assets/showcase/ipad/hello/hello-frame-01.png?url";
-import { ScrollArea, Splitter, SplitterDirection, type TabDragPoint } from "@xprite/ui";
+import type { TabDragPoint } from "@xprite/ui";
 
 import "$/components/shell/editor-view/workspace-docking.module.css";
-import {
-  hitElement,
-  layoutSize,
-  clientRect,
-  PointerDragAxis,
-  PointerResizeGesture,
-} from "@xprite/ui/utils";
+import { hitElement, clientRect } from "@xprite/ui/utils";
 
 const APP_NAME = "Xprite";
-type WorkspaceTabDropPreview = {
-  paneId: string;
-  kind: "split" | "merge";
-  rect: { left: number; top: number; width: number; height: number };
-};
+const documentStageLazy = preloadableLazy(() =>
+  import("$/components/shell/editor-view/document-stage").then(
+    (module) => module.EditorDocumentStage,
+  ),
+);
+const EditorDocumentStage = documentStageLazy.Component;
+
+/** Preload the canvas/tools/timeline workspace chunk ahead of document entry. */
+export function preloadDocumentStage() {
+  return documentStageLazy.preload();
+}
+
+const recoveryViewLazy = preloadableLazy(() =>
+  import("$/components/workspace/recovery-view").then((module) => module.EditorRecoveryView),
+);
+const EditorRecoveryView = recoveryViewLazy.Component;
+const UserGuideView = lazyChunk(() =>
+  import("$/components/workspace/user-guide-view").then((module) => ({
+    default: module.UserGuideView,
+  })),
+);
 
 const removePaneForPreview = (
   node: WorkspaceDockNode,
@@ -225,6 +204,7 @@ export function EditorView({
     </GridActionsProvider>
   );
 }
+
 function DocumentScene() {
   const language = useUiLanguage();
   const editor = useEditorFields([
@@ -251,18 +231,9 @@ function DocumentScene() {
         ? `${activeDocument.name} | ${APP_NAME}`
         : tUi("ui.online.pixel.art.editor.animation.tool", { value1: APP_NAME });
   }, [activeDocument?.name, editor.tab, language]);
-  const { hasTileset } = useTilesetInspectorView();
-  const {
-    width: editorWidth,
-    colorbarWidth,
-    colorbarSplitPosition,
-    setColorbarWidth,
-    setColorbarSplitPosition,
-    workspaceLayoutConfiguration,
-  } = useEditorLayout();
+  const { workspaceLayoutConfiguration } = useEditorLayout();
   const compactWorkspaceLayout =
     workspaceLayoutConfiguration.panelLayout.defaultArrangement === "stacked";
-  const shortcutPanelVisible = chromePreferences.showShortcutToolbar;
   const actions = useEditorActions()!;
   const hasDocuments = actions.documentTabs.length > 0;
   useEditorLocation(editor.tab, editor.openTab, hasDocuments);
@@ -279,10 +250,23 @@ function DocumentScene() {
     <EditorMenubar presentation="rail" />
   ) : undefined;
   const workspaceLayoutAvailable = documentMode;
-  const showStatusbar = documentMode;
   useEffect(() => {
     if (!workspaceLayoutAvailable) setWorkspaceLayoutOpen(false);
   }, [workspaceLayoutAvailable]);
+
+  // Warm the canvas/tools/timeline workspace immediately after first paint so opening or
+  // creating a sprite transitions straight to canvas editing without waiting on a fetch.
+  useEffect(() => {
+    if (!isHomePage) return;
+    let raf = requestAnimationFrame(() => {
+      raf = 0;
+      void preloadDocumentStage().catch(() => {});
+    });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [isHomePage]);
+
   const edgeAt = (x: number, y: number): { paneId: string; edge: DockEdge } | null => {
     for (const node of document.querySelectorAll<HTMLElement>("[data-workspace-pane-id]")) {
       const paneId = node.dataset.workspacePaneId;
@@ -392,43 +376,6 @@ function DocumentScene() {
       if (drop) actions.splitDocumentTab(id, drop.paneId, drop.edge);
     };
   const timelinePosition = editor.timelinePosition ?? "bottom";
-  const workspacePanelDefaults = {
-    timelinePosition: editor.timelinePosition ?? "bottom",
-    colorbarRatio: editorWidth > 0 ? colorbarWidth / editorWidth : 0.16,
-    colorbarSplitPosition: colorbarSplitPosition / 100,
-  } as const;
-  const workspacePanelContent = useCallback(
-    (id: WorkspacePanelId): ReactNode => {
-      if (id === "shortcuts")
-        return <TouchShortcutRail showShortcutToolbar={chromePreferences.showShortcutToolbar} />;
-      if (id === "tools") return <EditorToolRail />;
-      if (id === "context")
-        return (
-          <div className="xse-workspace-context-panel">
-            <EditorContextBar />
-          </div>
-        );
-      if (id === "palette") return <EditorPalette colors={readDefaultPalette()} panelDocked />;
-      if (id === "timeline") return <TimelineView renderDialogs={false} docked />;
-      if (id === "picker") return <EditorColorbar />;
-      return <EditorTileset />;
-    },
-    [chromePreferences.showShortcutToolbar],
-  );
-  const viewport = (
-    <WorkspaceViewportTree
-      tree={actions.workspaceDockTree}
-      panes={actions.workspacePanes}
-      rootPaneId={rootPane?.id ?? rootPaneId}
-      dropPreview={dropPreview}
-      onDragMove={onTabDragMove}
-      onDragEnd={onTabDragEnd}
-      onSelectTab={actions.selectPaneTab}
-      onReorderTab={actions.reorderDocumentTab}
-      onActivatePane={actions.activateWorkspacePane}
-      onResizeSplit={actions.resizeWorkspaceSplit}
-    />
-  );
   const recoveryView = (
     <EditorRecoveryView
       items={actions.recoveryItems ?? []}
@@ -493,65 +440,54 @@ function DocumentScene() {
       onWorkspaceLayoutToggle={() => setWorkspaceLayoutOpen((open) => !open)}
     />
   );
+  const nonDocumentMain = (
+    <div
+      className={
+        compactWorkspaceLayout
+          ? "xse-touch-composition xse-touch-main xse-compact-editor-layout"
+          : "xse-touch-composition xse-touch-main"
+      }
+    >
+      {editor.openTabs.includes(HelpDocumentTab.Guide) && (
+        <Suspense fallback={null}>
+          <UserGuideView hidden={!guideSelected} />
+        </Suspense>
+      )}
+      {guideSelected ? null : actions.recoveryOpen ? (
+        <Suspense fallback={null}>{recoveryView}</Suspense>
+      ) : (
+        homeView
+      )}
+    </div>
+  );
   return (
     <ColorProfileProvider profile={activeDocument?.colorProfile}>
       {chromePreferences.showEditorMenuBar && <EditorMenubar presentation="bar" />}
       <div className="xse-fixed-document-header">{documentTabs}</div>
-      <div
-        className={
-          compactWorkspaceLayout
-            ? "xse-touch-composition xse-touch-main xse-compact-editor-layout"
-            : "xse-touch-composition xse-touch-main"
-        }
-      >
-        {editor.openTabs.includes(HelpDocumentTab.Guide) && (
-          <UserGuideView hidden={!guideSelected} />
-        )}
-        {guideSelected ? null : isHomePage ? (
-          <>{actions.recoveryOpen ? recoveryView : homeView}</>
-        ) : (
-          <>
-            <ScrollArea
-              className="xse-editor-workspace"
-              contentClassName="xse-editor-workspace-content"
-              scrollX={workspaceLayoutConfiguration.surface.workspaceOverflow === "auto"}
-              scrollY={workspaceLayoutConfiguration.surface.workspaceOverflow === "auto"}
-            >
-              <div className="xse-editor-document-dock">
-                <WorkspacePanelDock
-                  renderCanvas={() => (
-                    <div className="xse-workspace-canvas-content">{viewport}</div>
-                  )}
-                  renderPanel={workspacePanelContent}
-                  tilesetAvailable={hasTileset}
-                  timelineVisible={editor.timelineVisible}
-                  timelinePosition={editor.timelinePosition ?? "bottom"}
-                  onTimelinePositionChange={editor.setTimelinePosition}
-                  layoutEditing={workspaceLayoutOpen}
-                  onLayoutEditingChange={setWorkspaceLayoutOpen}
-                  layoutDefaults={workspacePanelDefaults}
-                  shortcutPanelVisible={shortcutPanelVisible}
-                  onSplitRatioChange={(target, ratio, extent) => {
-                    if (target === "colorbar-width")
-                      setColorbarWidth(
-                        Math.min(
-                          MAX_COLORBAR_WIDTH,
-                          Math.max(
-                            MIN_COLORBAR_WIDTH,
-                            ratio * Math.max(1, extent - WORKSPACE_WINDOW_GAP),
-                          ),
-                        ),
-                      );
-                    else if (target === "colorbar-split-position")
-                      setColorbarSplitPosition(ratio * 100);
-                  }}
-                />
-              </div>
-            </ScrollArea>
-          </>
-        )}
-      </div>
-      <TimelineDialogs />
+      {documentMode ? (
+        <>
+          {editor.openTabs.includes(HelpDocumentTab.Guide) && (
+            <Suspense fallback={null}>
+              <UserGuideView hidden />
+            </Suspense>
+          )}
+          <Suspense fallback={null}>
+            <EditorDocumentStage
+              compactWorkspaceLayout={compactWorkspaceLayout}
+              rootPaneId={rootPane?.id ?? rootPaneId}
+              dropPreview={dropPreview}
+              onDragMove={onTabDragMove}
+              onDragEnd={onTabDragEnd}
+              workspaceLayoutOpen={workspaceLayoutOpen}
+              onWorkspaceLayoutOpenChange={setWorkspaceLayoutOpen}
+              filename={name}
+              dimensions={`${activeDocument?.width ?? 0} x ${activeDocument?.height ?? 0}`}
+            />
+          </Suspense>
+        </>
+      ) : (
+        nonDocumentMain
+      )}
       <GridSettingsHost enabled={documentMode} />
       <EffectDialogsHost enabled={documentMode} />
       <NormalMapDialogsHost enabled={documentMode} />
@@ -571,246 +507,6 @@ function DocumentScene() {
       <LayerCommandHost enabled={documentMode} onError={editor.setNotice} />
       <SelectionDialogsHost enabled={documentMode} />
       <DocumentFeatureDialogs enabled={documentMode} />
-      {showStatusbar && (
-        <EditorStatusbar
-          filename={name}
-          dimensions={`${activeDocument?.width ?? 0} x ${activeDocument?.height ?? 0}`}
-          directory="Browser document"
-        />
-      )}
     </ColorProfileProvider>
-  );
-}
-
-function WorkspaceViewportTree({
-  tree,
-  panes,
-  rootPaneId,
-  dropPreview,
-  onDragMove,
-  onDragEnd,
-  onSelectTab,
-  onReorderTab,
-  onActivatePane,
-  onResizeSplit,
-}: {
-  tree: WorkspaceDockNode;
-  panes: readonly WorkspacePaneSnapshot[];
-  rootPaneId: string;
-  dropPreview: WorkspaceTabDropPreview | null;
-  onDragMove: (paneId: string) => (id: string, point: TabDragPoint) => void;
-  onDragEnd: (paneId: string) => (id: string, point: TabDragPoint, cancelled: boolean) => void;
-  onSelectTab: (paneId: string, id: string) => void;
-  onReorderTab: (id: string, targetId: string, paneId?: string) => void;
-  onActivatePane: (paneId: string) => void;
-  onResizeSplit: (splitId: string, ratio: number) => void;
-}) {
-  const actions = useEditorActions()!;
-  const renderNode = (node: WorkspaceDockNode): ReactNode => {
-    if (node.kind === "split") {
-      const first = renderNode(node.first),
-        second = renderNode(node.second);
-      const horizontal = node.axis === "horizontal";
-      return (
-        <div
-          key={node.id}
-          className="xse-workspace-split"
-          data-axis={node.axis}
-          style={
-            horizontal
-              ? {
-                  gridTemplateColumns: `minmax(0, ${node.ratio}fr) 4px minmax(0, ${1 - node.ratio}fr)`,
-                }
-              : {
-                  gridTemplateRows: `minmax(0, ${node.ratio}fr) 4px minmax(0, ${1 - node.ratio}fr)`,
-                }
-          }
-        >
-          {first}
-          <WorkspaceSplitHandle node={node} onResize={onResizeSplit} />
-          {second}
-        </div>
-      );
-    }
-    const pane = panes.find((item) => item.id === node.id);
-    if (!pane) return null;
-    const filename =
-      actions.documentTabs.find((tab) => tab.id === pane.activeId)?.name ?? "Untitled";
-    const modified = actions.documentTabs.find((tab) => tab.id === pane.activeId)?.modified;
-    return (
-      <section
-        key={pane.id}
-        className="xse-workspace-pane"
-        data-workspace-pane-id={pane.id}
-        data-active={actions.activeDocumentId === pane.activeId}
-        onPointerDownCapture={() => onActivatePane(pane.id)}
-      >
-        {pane.activeId ? (
-          <EditorDocumentPane documentId={pane.activeId}>
-            <WorkspacePaneDocument>
-              {pane.id !== rootPaneId && (
-                <EditorDocumentTabs
-                  filename={filename}
-                  modified={modified}
-                  paneId={pane.id}
-                  visibleDocumentIds={pane.tabs}
-                  activeDocumentId={pane.activeId}
-                  showGlobalTabs={false}
-                  showWorkspaceControls={false}
-                  onDocumentTabSelect={(id) => onSelectTab(pane.id, id)}
-                  onDocumentTabReorder={(id, targetId, paneId) =>
-                    onReorderTab(id, targetId, paneId)
-                  }
-                  onTabDragMove={onDragMove(pane.id)}
-                  onTabDragEnd={onDragEnd(pane.id)}
-                />
-              )}
-              <div className="xse-workspace-pane-content">
-                <EditorViewport
-                  src={examplePreview}
-                  previewSrc={examplePreview}
-                  alt={tUi("ui.sprite.canvas.2", { value1: filename })}
-                />
-              </div>
-            </WorkspacePaneDocument>
-          </EditorDocumentPane>
-        ) : null}
-      </section>
-    );
-  };
-  return (
-    <div className="xse-workspace-viewport-tree">
-      {renderNode(tree)}
-      {dropPreview && (
-        <div
-          className="xse-workspace-drop-mask"
-          data-preview-kind={dropPreview.kind}
-          data-preview-pane={dropPreview.paneId}
-          style={{
-            left: dropPreview.rect.left,
-            top: dropPreview.rect.top,
-            width: dropPreview.rect.width,
-            height: dropPreview.rect.height,
-            pointerEvents: "none",
-          }}
-          aria-hidden="true"
-        />
-      )}
-    </div>
-  );
-}
-
-function WorkspacePaneDocument({ children }: { children: ReactNode }) {
-  const { document } = useEditorDocumentView();
-  return <ColorProfileProvider profile={document?.colorProfile}>{children}</ColorProfileProvider>;
-}
-
-function WorkspaceSplitHandle({
-  node,
-  onResize,
-}: {
-  node: Extract<WorkspaceDockNode, { kind: "split" }>;
-  onResize: (id: string, ratio: number) => void;
-}) {
-  const resizeScheduler = useWorkspaceResizeScheduler();
-  const onResizeRef = useRef(onResize);
-  onResizeRef.current = onResize;
-  const drag = useRef<{
-    pointer: number;
-    host: HTMLElement;
-    gesture: PointerResizeGesture;
-    ratio: number;
-    moved: boolean;
-  } | null>(null);
-  const update = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const current = drag.current;
-    if (!current || current.pointer !== event.pointerId) return;
-    const horizontal = node.axis === "horizontal";
-    const candidate = current.gesture.valueAt(event);
-    if (candidate === null) return;
-    const ratio = Math.min(0.85, Math.max(0.15, candidate));
-    resizeScheduler.schedule(() => {
-      if (current.ratio === ratio) return;
-      current.ratio = ratio;
-      current.moved = true;
-      const tracks = `minmax(0, ${ratio}fr) 4px minmax(0, ${1 - ratio}fr)`;
-      if (horizontal) current.host.style.gridTemplateColumns = tracks;
-      else current.host.style.gridTemplateRows = tracks;
-    });
-  };
-  const finish = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const current = drag.current;
-    if (!current || current.pointer !== event.pointerId) return;
-    if (event.type === "pointerup") update(event);
-    resizeScheduler.flush();
-    drag.current = null;
-    if (current.moved) onResizeRef.current(node.id, current.ratio);
-    if (event.currentTarget.hasPointerCapture(event.pointerId))
-      event.currentTarget.releasePointerCapture(event.pointerId);
-  };
-  useEffect(() => {
-    const end = () => {
-      resizeScheduler.flush();
-      const current = drag.current;
-      drag.current = null;
-      if (current?.moved) onResizeRef.current(node.id, current.ratio);
-    };
-    window.addEventListener("blur", end);
-    return () => {
-      window.removeEventListener("blur", end);
-      end();
-    };
-  }, [node.id, resizeScheduler]);
-  const step = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const towardFirst =
-      node.axis === "horizontal" ? event.key === "ArrowLeft" : event.key === "ArrowUp";
-    const towardSecond =
-      node.axis === "horizontal" ? event.key === "ArrowRight" : event.key === "ArrowDown";
-    if (towardFirst || towardSecond) {
-      event.preventDefault();
-      onResize(node.id, node.ratio + (towardSecond ? 0.02 : -0.02));
-    } else if (event.key === "Home" || event.key === "End") {
-      event.preventDefault();
-      onResize(node.id, event.key === "Home" ? 0.15 : 0.85);
-    }
-  };
-  return (
-    <Splitter
-      className="xse-workspace-splitter"
-      direction={
-        node.axis === "horizontal" ? SplitterDirection.Horizontal : SplitterDirection.Vertical
-      }
-      aria-valuemin={15}
-      aria-valuemax={85}
-      aria-valuenow={Math.round(node.ratio * 100)}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return;
-        event.preventDefault();
-        const host = event.currentTarget.parentElement;
-        if (!host || drag.current) return;
-        const horizontal = node.axis === "horizontal";
-        const rect = clientRect(host);
-        const extent = horizontal ? layoutSize(host).width : layoutSize(host).height;
-        drag.current = {
-          pointer: event.pointerId,
-          host,
-          gesture: new PointerResizeGesture(event, {
-            axis: horizontal ? PointerDragAxis.Horizontal : PointerDragAxis.Vertical,
-            initialValue: node.ratio,
-            pixelsPerUnit:
-              (Math.max(1, extent - 4) * (horizontal ? rect.width : rect.height)) /
-              Math.max(1, extent),
-          }),
-          ratio: node.ratio,
-          moved: false,
-        };
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }}
-      onPointerMove={update}
-      onPointerUp={finish}
-      onPointerCancel={finish}
-      onLostPointerCapture={finish}
-      onKeyDown={step}
-    />
   );
 }

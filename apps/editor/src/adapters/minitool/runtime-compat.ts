@@ -1,5 +1,7 @@
-import "$/adapters/platform/structured-clone-compat";
+import { ensureStructuredClone } from "$/adapters/platform/structured-clone-compat";
 import { installResizeObserverFallback, scrollSize } from "@xprite/ui/utils";
+
+void ensureStructuredClone();
 
 /** Only APIs used by the editor; the container's prohibited APIs are never polyfilled. */
 if (typeof globalThis === "undefined")

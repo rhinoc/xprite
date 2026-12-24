@@ -11,7 +11,7 @@ import {
 } from "$/managers/editor/editor-view-transition";
 import { useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
 import { useFeedback } from "$/managers/feedback/use-feedback";
-import { VideoImportStage } from "$/managers/files/video-import-manager";
+import { VideoImportStage } from "$/managers/files/video-import-state";
 import { useWheelDevice } from "$/managers/input/wheel-device-context";
 import { useEditorPaletteModel } from "$/managers/palette/editor-palette-model";
 import { useEditorPlatformPorts } from "$/managers/platform/editor-platform-context";

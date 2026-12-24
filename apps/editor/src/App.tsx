@@ -1,33 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { createBrowserAgentToolsPort } from "$/adapters/agent/browser-agent-tools";
 import { createBrowserAiPixelator } from "$/adapters/pixelation/browser-ai-pixelation";
 import { createBrowserEditorHostPorts } from "$/adapters/platform/browser-editor-host";
 import { createBrowserPwaPort } from "$/adapters/pwa/browser-pwa";
-import { createBrowserNormalMapLightRenderer } from "$/adapters/rendering/normal-map-light-renderer";
-import { createBrowserPhaseWebGLRenderer } from "$/adapters/rendering/phase-webgl-renderer";
 import { createBrowserReplayPort } from "$/adapters/replay/browser-replay";
 import { BrowserReplayStorage } from "$/adapters/replay/browser-replay-storage";
 import { DEFAULT_PROJECT_DATABASE_NAME } from "$/adapters/storage/project-storage/indexeddb";
 import { RecoverySettingsStore } from "$/adapters/storage/recovery-settings-store";
-import { createBrowserNormalMapProcessor } from "$/adapters/workers/normal-map-client";
-import { createBrowserPhaseProcessor } from "$/adapters/workers/phase-client";
 import { EditorSurface } from "$/components/canvas/editor-surface";
-import { animalCrossingExporter } from "$/components/dialogs/export-dialog/exporters/animal-crossing";
-import { beadExporter } from "$/components/dialogs/export-dialog/exporters/beads";
-import { imageExporter } from "$/components/dialogs/export-dialog/exporters/image";
-import {
-  spriteSheetExporter,
-  tilesetExporter,
-} from "$/components/dialogs/export-dialog/exporters/sheet";
 import { ReplayHost } from "$/components/replay/replay-host";
 import { editorUiTheme } from "$/components/shared/editor-themes";
 import { EditorStartup } from "$/components/shell/editor-startup";
-import { EditorView } from "$/components/shell/editor-view";
+import { EditorView, preloadDocumentStage } from "$/components/shell/editor-view";
 import { PwaNotifications } from "$/components/shell/pwa";
 import { ColorProfileProvider } from "$/components/tools/color-profile";
-import { currentUiLanguage, tUi, tUiSource, useUiLanguage } from "$/i18n";
-import { AgentToolsManager } from "$/managers/agent/agent-tools-manager";
+import { currentUiLanguage, targetUiLanguage, tUi, tUiSource, useUiLanguage } from "$/i18n";
 import { ColorSourcesProvider } from "$/managers/colors/color-sources";
 import { useDiagnosticsPort } from "$/managers/diagnostics/diagnostics-context";
 import { EditorProvider } from "$/managers/editor/editor-state-manager";
@@ -54,6 +41,8 @@ import type {
   EditorHostPorts,
   EditorInitialProject,
 } from "$/managers/ports/editor-host";
+import type { NormalMapProcessingPort } from "$/managers/ports/normal-map-processing";
+import type { PhaseProcessingPort } from "$/managers/ports/phase-processing";
 import type { PwaPort } from "$/managers/ports/pwa";
 import { PwaProvider } from "$/managers/pwa/pwa-context";
 import { PwaManager } from "$/managers/pwa/pwa-manager";
@@ -87,6 +76,74 @@ const defaultHostFactory =
   import.meta.env.VITE_EMBEDDED_HOST === EMBEDDED_HOST_ENABLED
     ? undefined
     : createBrowserEditorHostPorts;
+
+function createLazyNormalMapProcessor(): NormalMapProcessingPort {
+  let disposed = false;
+  let instance: NormalMapProcessingPort | null = null;
+  let loading: Promise<NormalMapProcessingPort> | null = null;
+  const load = () => {
+    if (disposed) return Promise.reject(new Error("Normal map processing is closed"));
+    return (loading ??= import("$/adapters/workers/normal-map-client").then(
+      ({ createBrowserNormalMapProcessor }) => {
+        const created = createBrowserNormalMapProcessor();
+        if (disposed) {
+          created.dispose();
+          throw new Error("Normal map processing is closed");
+        }
+        instance = created;
+        return created;
+      },
+    ));
+  };
+  return {
+    process: (input) => load().then((processor) => processor.process(input)),
+    dispose: () => {
+      disposed = true;
+      instance?.dispose();
+      instance = null;
+    },
+  };
+}
+
+function createLazyPhaseProcessor(): PhaseProcessingPort {
+  let disposed = false;
+  let instance: PhaseProcessingPort | null = null;
+  let loading: Promise<PhaseProcessingPort> | null = null;
+  const load = () => {
+    if (disposed) return Promise.reject(new Error("Phase processing is closed"));
+    return (loading ??= import("$/adapters/workers/phase-client").then(
+      ({ createBrowserPhaseProcessor }) => {
+        const created = createBrowserPhaseProcessor();
+        if (disposed) {
+          created.dispose();
+          throw new Error("Phase processing is closed");
+        }
+        instance = created;
+        return created;
+      },
+    ));
+  };
+  return {
+    bake: (input) => load().then((processor) => processor.bake(input)),
+    evaluate: (options) => load().then((processor) => processor.evaluate(options)),
+    readMaps: () => load().then((processor) => processor.readMaps()),
+    dispose: () => {
+      disposed = true;
+      instance?.dispose();
+      instance = null;
+    },
+  };
+}
+
+const loadBrowserNormalMapLightRenderer = () =>
+  import("$/adapters/rendering/normal-map-light-renderer").then(
+    ({ createBrowserNormalMapLightRenderer }) => createBrowserNormalMapLightRenderer,
+  );
+
+const loadBrowserPhaseWebGLRenderer = () =>
+  import("$/adapters/rendering/phase-webgl-renderer").then(
+    ({ createBrowserPhaseWebGLRenderer }) => createBrowserPhaseWebGLRenderer,
+  );
 
 function createEditorWorkspace(
   host: EditorHostPorts,
@@ -144,13 +201,16 @@ function EditorApplication({
       const colorScheme =
         appearance === AppearanceMode.Dark ? UiColorScheme.Dark : UiColorScheme.Light;
       const uiTheme = editorUiTheme(theme);
-      // The text tool draws with the Aseprite font, whichever skin the interface uses.
-      return Promise.all([
-        preloadUiAssets(colorScheme, currentUiLanguage(), uiTheme),
-        uiTheme === asepriteTheme
-          ? null
-          : preloadUiAssets(colorScheme, currentUiLanguage(), asepriteTheme),
-      ]);
+      const targetLanguage = targetUiLanguage();
+      const primary = preloadUiAssets(colorScheme, targetLanguage, uiTheme);
+      // The text tool draws with the Aseprite font, whichever skin the interface uses;
+      // warm it in the background after the active theme is ready.
+      if (uiTheme !== asepriteTheme) {
+        void primary.then(() =>
+          preloadUiAssets(colorScheme, targetLanguage, asepriteTheme).catch(() => {}),
+        );
+      }
+      return primary;
     },
     [],
   );
@@ -170,10 +230,26 @@ function EditorApplication({
 
   useEffect(() => {
     if (runtime.startup !== "ready") return;
-    const agent = new AgentToolsManager(workspace, createBrowserAgentToolsPort(), (transition) =>
-      uiStore.getState().setTab("document", transition),
-    );
-    return agent.start();
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    void Promise.all([
+      import("$/managers/agent/agent-tools-manager"),
+      import("$/adapters/agent/browser-agent-tools"),
+    ])
+      .then(([{ AgentToolsManager }, { createBrowserAgentToolsPort }]) => {
+        if (cancelled) return;
+        const agent = new AgentToolsManager(
+          workspace,
+          createBrowserAgentToolsPort(),
+          (transition) => uiStore.getState().setTab("document", transition),
+        );
+        stop = agent.start();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
   }, [runtime.startup, workspace, uiStore]);
 
   useEffect(() => {
@@ -206,6 +282,12 @@ function EditorApplication({
           .setTab("document", automaticViewTransition(EditorViewChangeReason.DocumentOpened));
     });
   }, [runtime.startup, initialRecent, workspace, uiStore]);
+
+  useEffect(() => {
+    if (initialTab === "document" || initialProject || initialRecent) {
+      void preloadDocumentStage().catch(() => {});
+    }
+  }, [initialTab, initialProject, initialRecent]);
 
   useEffect(() => {
     if (runtime.startup === "ready") {
@@ -365,14 +447,12 @@ export default function App({
   useEffect(() => pwa.start(), [pwa]);
   const exporters = useMemo(
     () =>
-      new ExporterRegistry([
-        imageExporter,
-        spriteSheetExporter,
-        tilesetExporter,
-        animalCrossingExporter,
-        beadExporter,
-      ]),
-    [imageExporter, spriteSheetExporter, tilesetExporter, animalCrossingExporter, beadExporter],
+      ExporterRegistry.lazy(() =>
+        import("$/components/dialogs/export-dialog/exporters").then(
+          (module) => module.defaultExporters,
+        ),
+      ),
+    [],
   );
   const [fontCatalog] = useState(() => new FontCatalogManager(platform.font.localFonts));
   useEffect(() => fontCatalog.start(), [fontCatalog]);
@@ -384,12 +464,12 @@ export default function App({
     <ExporterRegistryProvider registry={exporters}>
       <EditorPlatformProvider ports={platform}>
         <NormalMapProcessingProvider
-          createProcessor={createBrowserNormalMapProcessor}
-          createLightRenderer={createBrowserNormalMapLightRenderer}
+          createProcessor={createLazyNormalMapProcessor}
+          loadLightRenderer={loadBrowserNormalMapLightRenderer}
         >
           <PhaseProcessingProvider
-            createProcessor={createBrowserPhaseProcessor}
-            createWebGLRenderer={createBrowserPhaseWebGLRenderer}
+            createProcessor={createLazyPhaseProcessor}
+            loadWebGLRenderer={loadBrowserPhaseWebGLRenderer}
           >
             <AiPixelationProvider createPixelator={createBrowserAiPixelator}>
               <FontCatalogProvider manager={fontCatalog}>

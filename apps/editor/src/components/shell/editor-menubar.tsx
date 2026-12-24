@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 
 import { useDocumentFeatureActions } from "$/components/dialogs/document-feature-dialogs";
-import { useEffectActions } from "$/components/dialogs/effect-actions";
+import { preloadEffectDialogs, useEffectActions } from "$/components/dialogs/effect-actions";
 import { FormDialog } from "$/components/dialogs/form-dialog";
 import { useGridActions } from "$/components/dialogs/grid-settings";
-import { UndoHistoryWindow } from "$/components/dialogs/undo-history-window";
 import { useNormalMapActions } from "$/components/normal-maps/normal-map-actions";
 import { usePhaseActions } from "$/components/phase/phase-actions";
 import { useEditorLayout } from "$/components/shared/editor-layout-context";
+import { lazyChunk } from "$/components/shared/lazy-chunk";
 import { PixelArtIcon } from "$/components/shared/pixel-art-icon";
 import { useEditorActions } from "$/components/shell/editor-actions";
 import { mapMenuCatalog, type MenuCommandCapability } from "$/components/shell/menu-catalog";
@@ -15,7 +15,6 @@ import { useAnimationActions } from "$/components/timeline/animation-actions";
 import { useLayerCommandActions } from "$/components/timeline/layer-command-actions";
 import { useTimelineActions } from "$/components/timeline/timeline-actions";
 import { useSelectionActions } from "$/components/tools/selection-actions";
-import { TilemapDialog } from "$/components/tools/tilemap-controls";
 import { tUi, useUiLanguage } from "$/i18n";
 import { useEditorFields } from "$/managers/editor/editor-state-manager";
 import { useInputInteractionMode } from "$/managers/input/input-interaction-context";
@@ -44,6 +43,16 @@ import { UI_SCALE_Y } from "@xprite/ui/canvas";
 import "$/components/shell/editor-menubar.module.css";
 
 const PLAYBACK_SPEEDS = [0.25, 0.5, 1, 1.5, 2, 3] as const;
+const UndoHistoryWindow = lazyChunk(() =>
+  import("$/components/dialogs/undo-history-window").then((module) => ({
+    default: module.UndoHistoryWindow,
+  })),
+);
+const TilemapDialog = lazyChunk(() =>
+  import("$/components/tools/tilemap-controls").then((module) => ({
+    default: module.TilemapDialog,
+  })),
+);
 const PLAYBACK_TOGGLES: Readonly<
   Record<string, "playOnce" | "playAll" | "playSubtags" | "rewindOnStop">
 > = {
@@ -1072,7 +1081,10 @@ export function EditorMenubar({ presentation }: { presentation?: "bar" | "rail" 
             expandOnHover={chromePreferences.expandMenuBarItemsOnMouseover}
             onMenuOpen={(index) => {
               if (index === 0) actions.loadRecentFiles?.();
-              if (index === 1) actions.prepareText?.();
+              if (index === 1) {
+                actions.prepareText?.();
+                void preloadEffectDialogs().catch(() => {});
+              }
               // File / Edit: peek only when clipboard-read is already granted (probe skips
               // otherwise) so the first Open from Clipboard click can still request permission.
               if (index === 0 || index === 1) actions.probeClipboardImage?.();
@@ -1081,15 +1093,21 @@ export function EditorMenubar({ presentation }: { presentation?: "bar" | "rail" 
         </div>
       )}
       {tilemapDialog && !documentUnavailable && (
-        <TilemapDialog
-          convert={tilemapDialog === "convert"}
-          onClose={() => setTilemapDialog(null)}
-        />
+        <Suspense fallback={null}>
+          <TilemapDialog
+            convert={tilemapDialog === "convert"}
+            onClose={() => setTilemapDialog(null)}
+          />
+        </Suspense>
       )}
-      <UndoHistoryWindow
-        open={undoHistoryOpen && !documentUnavailable}
-        onOpenChange={setUndoHistoryOpen}
-      />
+      {undoHistoryOpen && !documentUnavailable && (
+        <Suspense fallback={null}>
+          <UndoHistoryWindow
+            open={undoHistoryOpen && !documentUnavailable}
+            onOpenChange={setUndoHistoryOpen}
+          />
+        </Suspense>
+      )}
       <FormDialog
         open={colorModeOptionsOpen && !documentUnavailable}
         onOpenChange={setColorModeOptionsOpen}

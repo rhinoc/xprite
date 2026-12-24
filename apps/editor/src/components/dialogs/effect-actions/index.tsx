@@ -1,5 +1,6 @@
 import {
   createContext,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -9,8 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { EffectDialogs } from "$/components/dialogs/effect-dialogs";
-import { CleanPixelsDialog } from "$/components/dialogs/effect-dialogs/clean-pixels-dialog";
+import { preloadableLazy } from "$/components/shared/preloadable-lazy";
 import {
   DIALOG_CLEAN_PIXELS_KIND,
   useEffectDialogManager,
@@ -19,6 +19,21 @@ import {
   type DialogEffectTarget,
 } from "$/managers/dialogs/effect-dialog-manager";
 import type { DialogEditorTarget } from "$/managers/dialogs/internal-editor-source";
+
+const effectDialogs = preloadableLazy(() =>
+  import("$/components/dialogs/effect-dialogs").then((module) => module.EffectDialogs),
+);
+const EffectDialogs = effectDialogs.Component;
+const cleanPixelsDialog = preloadableLazy(() =>
+  import("$/components/dialogs/effect-dialogs/clean-pixels-dialog").then(
+    (module) => module.CleanPixelsDialog,
+  ),
+);
+const CleanPixelsDialog = cleanPixelsDialog.Component;
+
+export function preloadEffectDialogs() {
+  return Promise.all([effectDialogs.preload(), cleanPixelsDialog.preload()]);
+}
 
 type EffectActionKind = DialogEffectKind | typeof DIALOG_CLEAN_PIXELS_KIND;
 
@@ -92,30 +107,34 @@ export function EffectDialogsHost({ enabled = true }: { enabled?: boolean }) {
   };
   if (kind === DIALOG_CLEAN_PIXELS_KIND)
     return (
-      <CleanPixelsDialog
-        key={key}
-        availabilityFor={manager.cleanupAvailability}
-        onPreview={onPreview}
-        onApply={onApply}
-        onClose={close}
-      />
+      <Suspense fallback={null}>
+        <CleanPixelsDialog
+          key={key}
+          availabilityFor={manager.cleanupAvailability}
+          onPreview={onPreview}
+          onApply={onApply}
+          onClose={close}
+        />
+      </Suspense>
     );
   return (
-    <EffectDialogs
-      key={key}
-      kind={kind}
-      depth={view.depth}
-      foreground={view.foreground}
-      background={view.background}
-      foregroundIndex={view.foregroundIndex}
-      backgroundIndex={view.backgroundIndex}
-      outlineBackgroundIndex={view.outlineBackgroundIndex}
-      backgroundLayer={view.backgroundLayer}
-      backgroundPixel={view.backgroundPixel}
-      tiledMode={view.tiledMode}
-      onClose={close}
-      onPreview={onPreview}
-      onApply={onApply}
-    />
+    <Suspense fallback={null}>
+      <EffectDialogs
+        key={key}
+        kind={kind}
+        depth={view.depth}
+        foreground={view.foreground}
+        background={view.background}
+        foregroundIndex={view.foregroundIndex}
+        backgroundIndex={view.backgroundIndex}
+        outlineBackgroundIndex={view.outlineBackgroundIndex}
+        backgroundLayer={view.backgroundLayer}
+        backgroundPixel={view.backgroundPixel}
+        tiledMode={view.tiledMode}
+        onClose={close}
+        onPreview={onPreview}
+        onApply={onApply}
+      />
+    </Suspense>
   );
 }

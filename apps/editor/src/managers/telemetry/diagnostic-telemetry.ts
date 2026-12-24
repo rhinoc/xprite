@@ -10,7 +10,7 @@ import {
 } from "$/managers/ports/diagnostics";
 import { PwaOfflineStatus } from "$/managers/ports/pwa";
 import type { TelemetryProperties } from "$/managers/ports/telemetry";
-import { AsepriteIssueCode } from "@xprite/editor-core/import-export";
+import { AsepriteIssueCode } from "@xprite/editor-core/import-export/aseprite/model";
 
 enum WorkerState {
   Parsed = "parsed",

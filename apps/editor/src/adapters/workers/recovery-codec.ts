@@ -5,12 +5,12 @@ import {
 } from "$/adapters/files/aseprite-files";
 import { compressRecoveryBytes } from "$/adapters/workers/recovery-compression";
 import type { EditorPersistenceSnapshot } from "@xprite/editor-core/document";
+import type { AsepriteEncodeOptions } from "@xprite/editor-core/import-export/aseprite";
 import {
   decodeRecoveryEnvelope,
   decodeRecoverySnapshot as decodeSnapshot,
   encodeRecoverySnapshot as encodeSnapshot,
-  type AsepriteEncodeOptions,
-} from "@xprite/editor-core/import-export";
+} from "@xprite/editor-core/import-export/recovery";
 
 type BrowserRecoveryDecodeOptions = Pick<
   AsepriteFileOptions,

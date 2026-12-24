@@ -1,4 +1,7 @@
-import { isRecoveryEnvelope, readRecoveryChunkRanges } from "@xprite/editor-core/import-export";
+import {
+  isRecoveryEnvelope,
+  readRecoveryChunkRanges,
+} from "@xprite/editor-core/import-export/recovery";
 
 const MIN_SPLIT_BYTES = 256 * 1024;
 const MAX_PART_BYTES = 1024 * 1024;

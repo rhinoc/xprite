@@ -1,7 +1,7 @@
 import { strToU8 } from "fflate";
 
 import type { EditorDocument } from "$/document";
-import { EDITOR_ASEPRITE_LIMITS } from "$/import-export/aseprite";
+import { EDITOR_ASEPRITE_LIMITS } from "$/import-export/aseprite/project-limits";
 import { decodeUtf8 } from "@xprite/bedrock/common/utf8";
 
 /** Current recovery envelope, shared with persistence object partitioning. */

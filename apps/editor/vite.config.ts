@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+import { compactCursorSvgs } from "../../infra/compact-cursor-svgs.ts";
 import { contentVersionedOutput } from "../../infra/content-versions.ts";
 import {
   DEVELOPMENT_PORTS,
@@ -42,11 +43,13 @@ const uiStylesheet = resolve(repositoryRoot, "packages/ui/dist/style.css");
 const REACT_RUNTIME_CHUNK_NAME = "react-runtime";
 const REACT_RUNTIME_MODULE_PATTERN = /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/;
 const CORE_CHUNK_NAME = "editor-core";
-const CORE_MODULE_PATTERN = /[\\/]packages[\\/]editor-core[\\/]/;
+const CORE_MODULE_PATTERN = /[\\/]packages[\\/]editor-core[\\/]src[\\/]/;
 const UI_CHUNK_NAME = "ui";
 const UI_MODULE_PATTERN = /[\\/]packages[\\/]ui[\\/]/;
 const BEDROCK_CHUNK_NAME = "bedrock";
 const BEDROCK_MODULE_PATTERN = /[\\/]packages[\\/]bedrock[\\/]/;
+const APP_SHARED_CHUNK_NAME = "app-shared";
+const APP_MODULE_PATTERN = /[\\/]apps[\\/]editor[\\/]src[\\/]/;
 // The editor and growth apps share the site root, and both bundle some of the same modules
 // (PostHog, for example) into same-named chunks. Production rewrites the editor's scripts after
 // the build (PostHog debug-ID injection, then the offline manifest is sealed over the final
@@ -354,6 +357,7 @@ export default defineConfig({
       "favicon-32.png",
     ]),
     react(),
+    compactCursorSvgs(),
     debugInputMiddleware(),
     bundleLicenseNotices(),
     preserveEditorStyleEffects(),
@@ -429,13 +433,37 @@ export default defineConfig({
           if (name.endsWith(".css")) return EDITOR_STYLE_FILE_NAMES;
           return EDITOR_ASSET_FILE_NAMES;
         },
-        // Preserve package dependency direction so shared initializers do not form chunk cycles.
+        // Preserve package dependency direction so shared initializers do not form chunk cycles,
+        // restrict eager groups to `$initial` modules so lazy-only code stays out of first paint,
+        // and collapse tiny entry-shared chunks to cut initial HTTP round-trips.
         codeSplitting: {
           groups: [
-            { name: REACT_RUNTIME_CHUNK_NAME, test: REACT_RUNTIME_MODULE_PATTERN },
-            { name: CORE_CHUNK_NAME, test: CORE_MODULE_PATTERN },
-            { name: UI_CHUNK_NAME, test: UI_MODULE_PATTERN },
-            { name: BEDROCK_CHUNK_NAME, test: BEDROCK_MODULE_PATTERN },
+            { name: REACT_RUNTIME_CHUNK_NAME, test: REACT_RUNTIME_MODULE_PATTERN, priority: 40 },
+            {
+              name: BEDROCK_CHUNK_NAME,
+              test: BEDROCK_MODULE_PATTERN,
+              tags: ["$initial"],
+              priority: 30,
+            },
+            {
+              name: CORE_CHUNK_NAME,
+              test: CORE_MODULE_PATTERN,
+              tags: ["$initial"],
+              priority: 25,
+            },
+            {
+              name: UI_CHUNK_NAME,
+              test: UI_MODULE_PATTERN,
+              tags: ["$initial"],
+              priority: 20,
+            },
+            {
+              name: APP_SHARED_CHUNK_NAME,
+              test: APP_MODULE_PATTERN,
+              tags: ["$initial"],
+              minShareCount: 2,
+              priority: 10,
+            },
           ],
         },
       },

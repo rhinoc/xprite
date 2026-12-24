@@ -1,17 +1,22 @@
 import { tUi } from "$/i18n";
 import { defaultVideoImportSettings, videoImportPlan } from "$/managers/files/video-import-plan";
 import {
+  IDLE_VIDEO_IMPORT_SNAPSHOT,
+  VideoImportStage,
+  type VideoImportSnapshot,
+} from "$/managers/files/video-import-state";
+import {
   VideoImportFailure,
   VideoImportPhase,
   type VideoImportHandle,
-  type VideoImportMetadata,
   type VideoImportPort,
   type VideoImportPreview,
-  type VideoImportProgress,
   type VideoImportSettings,
 } from "$/managers/ports/video-import";
-import { defaultImportPixelationSettings } from "@xprite/editor-core/import-export";
-import { rasterAnimationProject } from "@xprite/editor-core/import-export";
+import {
+  defaultImportPixelationSettings,
+  rasterAnimationProject,
+} from "@xprite/editor-core/import-export/image";
 import type { SessionProject, SessionSource } from "@xprite/editor-core/session";
 import {
   CellColorPicker,
@@ -19,45 +24,17 @@ import {
   PixelationAlgorithm,
   applyPixelationGrid,
   updatePixelationSettings,
-  type PixelGridAnalysis,
   type PixelationSettings,
   type PixelationSize,
 } from "@xprite/pixelate";
 
 export { PixelationAlgorithm } from "@xprite/pixelate";
+export { VideoImportStage, type VideoImportSnapshot } from "$/managers/files/video-import-state";
 
 export const EMPTY_VIDEO_PIXELATION_SETTINGS = defaultImportPixelationSettings({
   width: 1,
   height: 1,
 });
-
-export enum VideoImportStage {
-  Idle = "idle",
-  Loading = "loading",
-  Ready = "ready",
-  Importing = "importing",
-  Error = "error",
-}
-
-export interface VideoImportSnapshot {
-  stage: VideoImportStage;
-  name: string;
-  metadata: VideoImportMetadata | null;
-  grid: PixelGridAnalysis | null;
-  analyzing: boolean;
-  outputSize: { width: number; height: number };
-  settings: VideoImportSettings | null;
-  previewUrl: string | null;
-  previewTime: number;
-  previewing: boolean;
-  playing: boolean;
-  thumbnails: readonly (string | null)[];
-  previewError: string | null;
-  error: string | null;
-  validationError: string | null;
-  frameCount: number;
-  progress: VideoImportProgress;
-}
 
 const PREVIEW_MAX_DIMENSION = 640;
 const PREVIEW_DEBOUNCE_MS = 40;
@@ -68,25 +45,7 @@ const PREVIEW_MAX_FRAME_RATE = 24;
 const MILLISECONDS_PER_SECOND = 1000;
 const PREVIEW_FRAME_EPSILON = 1e-9;
 const SOURCE_OPENING_SHARE = 1 / 3;
-const IDLE: VideoImportSnapshot = {
-  stage: VideoImportStage.Idle,
-  name: "",
-  metadata: null,
-  grid: null,
-  analyzing: false,
-  outputSize: { width: 1, height: 1 },
-  settings: null,
-  previewUrl: null,
-  previewTime: 0,
-  previewing: false,
-  playing: false,
-  thumbnails: [],
-  previewError: null,
-  error: null,
-  validationError: null,
-  frameCount: 0,
-  progress: { phase: VideoImportPhase.Reading, completed: 0, total: 0, fraction: 0 },
-};
+const IDLE: VideoImportSnapshot = IDLE_VIDEO_IMPORT_SNAPSHOT;
 
 function failureMessage(reason: unknown): string {
   const code = reason && typeof reason === "object" && "code" in reason ? reason.code : undefined;

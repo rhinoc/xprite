@@ -1,3 +1,4 @@
+import { MAX_ANIMATION_SOURCE_BYTES } from "$/adapters/files/animation-limits";
 import { decodeImage, readImageAssetBlob } from "$/adapters/files/images";
 import { tUi } from "$/i18n";
 import {
@@ -14,7 +15,7 @@ import {
 } from "@xprite/editor-core/import-export";
 import type { SessionProject } from "@xprite/editor-core/session";
 
-export const MAX_ANIMATION_SOURCE_BYTES = 128 * 1024 * 1024;
+export { MAX_ANIMATION_SOURCE_BYTES };
 const ANIMATION_PROBE_BYTES = 12;
 const WEBP_MIME_TYPE = "image/webp";
 const RGBA_CHANNELS = 4;

@@ -1,8 +1,8 @@
-import { MAX_ANIMATION_SOURCE_BYTES } from "$/adapters/files/animated-images";
-import { DEFAULT_MAX_ASEPRITE_PROJECT_BYTES } from "$/adapters/files/aseprite-files";
+import { MAX_ANIMATION_SOURCE_BYTES } from "$/adapters/files/animation-limits";
 import { LocalFileLibrary } from "@xprite/bedrock/browser/local-file-library";
 import { OpfsByteStore, supportsOpfs } from "@xprite/bedrock/browser/opfs";
-import { EDITOR_PSD_LIMITS } from "@xprite/editor-core/import-export";
+import { EDITOR_ASEPRITE_LIMITS } from "@xprite/editor-core/import-export/aseprite/project-limits";
+import { EDITOR_PSD_LIMITS } from "@xprite/editor-core/import-export/psd/signature";
 
 /** The Files library shared with the tools on the same origin. */
 const FILES_DATABASE = "xprite.files.v1";
@@ -14,7 +14,7 @@ const IMPORTABLE = /\.(?:png|gif|webp|jpe?g|ase|aseprite|psd|psb)$/i;
 
 /** Import limits reuse the editor's own: .ase/.psd, animations, then still images. */
 function editorImportLimit(name: string): number {
-  if (/\.(?:ase|aseprite)$/i.test(name)) return DEFAULT_MAX_ASEPRITE_PROJECT_BYTES;
+  if (/\.(?:ase|aseprite)$/i.test(name)) return EDITOR_ASEPRITE_LIMITS.maxFileBytes;
   if (/\.(?:psd|psb)$/i.test(name)) return EDITOR_PSD_LIMITS.maxFileBytes;
   if (/\.(?:gif|webp)$/i.test(name)) return MAX_ANIMATION_SOURCE_BYTES;
   return STILL_IMAGE_MAX_BYTES;

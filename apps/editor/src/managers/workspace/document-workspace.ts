@@ -7,8 +7,8 @@ import {
   type DocumentExportPreferences,
   type ExportRecord,
 } from "$/managers/files/export-preferences";
-import { VideoImportManager } from "$/managers/files/video-import-manager";
-import { videoProjectFileName } from "$/managers/files/video-import-plan";
+import { LazyVideoImportManager } from "$/managers/files/lazy-video-import";
+import { videoProjectFileName } from "$/managers/files/video-import-state";
 import { CanvasPointerController } from "$/managers/input/controllers/pointer-controller";
 import { NormalMapPreferences } from "$/managers/normal-maps/normal-map-preferences";
 import { PhasePreferences } from "$/managers/phase/phase-preferences";
@@ -122,13 +122,13 @@ import {
   type Rgba,
 } from "@xprite/editor-core";
 import { colorProfileToSrgb, workingColorProfile } from "@xprite/editor-core/color";
+import { projectFromDocument } from "@xprite/editor-core/import-export/aseprite/project";
 import {
   rasterAnimationProject,
   rasterFramesProject,
   rasterLayersProject,
   assertRasterAnimationCapacity,
-  projectFromDocument,
-} from "@xprite/editor-core/import-export";
+} from "@xprite/editor-core/import-export/image/animation";
 import {
   EditorSession,
   SessionOperation,
@@ -259,7 +259,7 @@ function snapshotByteLength(value: unknown, seen = new WeakSet<object>()): numbe
 /** Owns document views. Linked views share content, history and IO while keeping
  * their own canvas and active-cel state. */
 export class DocumentWorkspace {
-  readonly videoImport: VideoImportManager;
+  readonly videoImport: LazyVideoImportManager;
   readonly clipboard = new ImageClipboard();
   readonly shortcuts: ShortcutManager;
   readonly effectPreferences: EffectDialogPreferences;
@@ -378,6 +378,7 @@ export class DocumentWorkspace {
   private disposed = false;
   private disposal: Promise<void> | null = null;
   private backgroundClosedProjectsTimer: number | null = null;
+  private backgroundPlaygroundTimer: number | null = null;
   private unsubscribeRecovery: () => void;
 
   constructor({
@@ -392,7 +393,7 @@ export class DocumentWorkspace {
     onSessionError,
   }: DocumentWorkspaceDependencies) {
     this.ports = ports;
-    this.videoImport = new VideoImportManager(
+    this.videoImport = new LazyVideoImportManager(
       ports.videoImport,
       () => this.filePreferences.importColorPicker,
     );
@@ -2686,7 +2687,7 @@ export class DocumentWorkspace {
     this.removeEmptyStartupSlots();
     await Promise.all([
       presets,
-      this.initializeDefaultPlayground(),
+      typeof window === "undefined" ? this.initializeDefaultPlayground() : undefined,
       canPickSaveFile()
         ? this.ports.hydrateDocumentHandles?.(this.recoveryLayout().slotIds)
         : undefined,
@@ -2773,7 +2774,10 @@ export class DocumentWorkspace {
           isPlaygroundName(slot.core.getSnapshot().document?.name) ||
           slot.session.getActiveRecentId() === exampleProjectId,
       );
-      if (!playgroundIsOpen) this.closedProjects = [existingProject, ...this.closedProjects];
+      if (!playgroundIsOpen) {
+        this.closedProjects = [existingProject, ...this.closedProjects];
+        this.notify();
+      }
       return;
     }
     if (
@@ -2803,12 +2807,14 @@ export class DocumentWorkspace {
       if (!snapshot)
         throw new Error(bootstrap.getSnapshot().error?.message ?? tUi("ui.playground.load.failed"));
       const playground = await this.recovery.seedProject(exampleProjectId, snapshot);
-      if (playground)
+      if (playground) {
         this.closedProjects = [
           playground,
           ...this.closedProjects.filter((project) => project.id !== playground.id),
         ];
-      if (playground) this.recentFilesCatalog.linkProject(playground.id, exampleProjectId);
+        this.recentFilesCatalog.linkProject(playground.id, exampleProjectId);
+        this.notify();
+      }
     } catch (reason) {
       await this.rememberBundledProjectFallback();
       this.active.session.reportError(reason, SessionOperation.Initialization);
@@ -2827,9 +2833,15 @@ export class DocumentWorkspace {
     );
   }
 
-  /** Start project-list scans after the first editor paint. */
+  /** Start project-list scans and bundled sample seeding after the first editor paint. */
   startBackgroundInitialization() {
     if (this.disposed || !this.ready || typeof window === "undefined") return;
+    if (this.backgroundPlaygroundTimer === null) {
+      this.backgroundPlaygroundTimer = window.setTimeout(() => {
+        this.backgroundPlaygroundTimer = null;
+        if (!this.disposed) void this.initializeDefaultPlayground();
+      }, 0);
+    }
     if (this.backgroundClosedProjectsTimer === null) {
       this.backgroundClosedProjectsTimer = window.setTimeout(() => {
         this.backgroundClosedProjectsTimer = null;
@@ -3081,6 +3093,8 @@ export class DocumentWorkspace {
     this.userPresets.dispose();
     this.disposed = true;
     if (typeof window !== "undefined") {
+      if (this.backgroundPlaygroundTimer !== null)
+        window.clearTimeout(this.backgroundPlaygroundTimer);
       if (this.backgroundClosedProjectsTimer !== null)
         window.clearTimeout(this.backgroundClosedProjectsTimer);
     }

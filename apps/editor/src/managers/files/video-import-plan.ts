@@ -115,7 +115,3 @@ export function videoImportPlan(
     })),
   };
 }
-
-export function videoProjectFileName(name: string): string {
-  return `${name.replace(/\.[^.]+$/, "") || "Video"}.aseprite`;
-}

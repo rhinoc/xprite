@@ -232,17 +232,23 @@ describe("recovery-codec", () => {
     threaded.close();
     assert.equal(worker.terminated, true);
     const workers: FakeWorker[] = [];
+    let resolveFirstWorker!: (worker: FakeWorker) => void;
+    const firstWorker = new Promise<FakeWorker>((resolve) => {
+      resolveFirstWorker = resolve;
+    });
     const restarting = new api.RecoveryCodecClient({
       workerFactory: () => {
         const next = new FakeWorker();
         next.posted = new Promise((resolve) => (next.onPost = resolve));
         workers.push(next);
+        if (workers.length === 1) resolveFirstWorker(next);
         return next;
       },
     });
     const failed = restarting.encode(png);
     // Fail the worker while the request is in flight (encode posts after its queue turn).
-    await workers[0].posted;
+    const first = await firstWorker;
+    await first.posted;
     // A crash while busy reports a script error (a bare Event before any answer is a missing script).
     workers[0].dispatchEvent(
       Object.assign(new Event("error"), { message: "Uncaught RangeError: crashed" }),

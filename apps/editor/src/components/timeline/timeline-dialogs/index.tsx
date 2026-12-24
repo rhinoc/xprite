@@ -1,16 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { useSceneBounds } from "$/components/canvas/scene-bounds";
 import { FormDialog } from "$/components/dialogs/form-dialog";
 import { EditorDialog, type DialogContext } from "$/components/dialogs/overlay";
-import { CelProperties } from "$/components/inspector/cel-properties";
-import { SpriteProperties } from "$/components/inspector/sprite-properties";
 import { IconControl } from "$/components/shared/icon-control";
+import { lazyChunk } from "$/components/shared/lazy-chunk";
 import { useRegisterTimelineActions } from "$/components/timeline/timeline-actions";
-import { TagPropertiesDialog, type TagDialogRequest } from "$/components/timeline/timeline-tags";
-import { ColorPicker } from "$/components/tools/color-picker";
+import type { TagDialogRequest } from "$/components/timeline/timeline-tags";
 import { EditorColorButton } from "$/components/tools/editor-color-button";
-import { TilemapDialog } from "$/components/tools/tilemap-controls";
 import { tUi } from "$/i18n";
 import { useTimelineManager } from "$/managers/timeline/timeline-manager";
 import { BLEND_MODES, UINT16_MAX } from "$/managers/timeline/timeline-presentation";
@@ -38,6 +35,31 @@ import {
 } from "@xprite/ui";
 
 const LAYER_PROPERTIES_DEFAULT_WIDTH = 390;
+const CelProperties = lazyChunk(() =>
+  import("$/components/inspector/cel-properties").then((module) => ({
+    default: module.CelProperties,
+  })),
+);
+const SpriteProperties = lazyChunk(() =>
+  import("$/components/inspector/sprite-properties").then((module) => ({
+    default: module.SpriteProperties,
+  })),
+);
+const TagPropertiesDialog = lazyChunk(() =>
+  import("$/components/timeline/timeline-tags").then((module) => ({
+    default: module.TagPropertiesDialog,
+  })),
+);
+const ColorPicker = lazyChunk(() =>
+  import("$/components/tools/color-picker").then((module) => ({
+    default: module.ColorPicker,
+  })),
+);
+const TilemapDialog = lazyChunk(() =>
+  import("$/components/tools/tilemap-controls").then((module) => ({
+    default: module.TilemapDialog,
+  })),
+);
 const LAYER_PROPERTIES_MIN_WIDTH = 300;
 const LAYER_PROPERTIES_VIEWPORT_GUTTER = 16;
 const LAYER_PROPERTIES_IMAGE_HEIGHT = 156;
@@ -427,16 +449,20 @@ function LayerPropertiesWindow({
           })()
         }
       </EditorDialog>
-      <ColorPicker
-        open={colorPickerOpen}
-        onOpenChange={setColorPickerOpen}
-        value={userColor}
-        anchor={colorPickerAnchor}
-        onValueChange={(value) => {
-          setUserColor(value);
-          updateUserData(userText, value);
-        }}
-      />
+      {colorPickerOpen && (
+        <Suspense fallback={null}>
+          <ColorPicker
+            open={colorPickerOpen}
+            onOpenChange={setColorPickerOpen}
+            value={userColor}
+            anchor={colorPickerAnchor}
+            onValueChange={(value) => {
+              setUserColor(value);
+              updateUserData(userText, value);
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -840,9 +866,15 @@ export function TimelineDialogs({ layerName = "Layer", firstFrame = 1 }: Timelin
         createUiPortal(
           <>
             {dialog === "cel-properties" && (
-              <CelProperties onClose={() => setDialog(null)} flushRef={celFlush} />
+              <Suspense fallback={null}>
+                <CelProperties onClose={() => setDialog(null)} flushRef={celFlush} />
+              </Suspense>
             )}
-            {dialog === "sprite-properties" && <SpriteProperties onClose={() => setDialog(null)} />}
+            {dialog === "sprite-properties" && (
+              <Suspense fallback={null}>
+                <SpriteProperties onClose={() => setDialog(null)} />
+              </Suspense>
+            )}
             <LayerPropertiesWindow
               open={dialog === "layer-properties"}
               onOpenChange={(open) => {
@@ -888,11 +920,13 @@ export function TimelineDialogs({ layerName = "Layer", firstFrame = 1 }: Timelin
               }}
             />
             {tilesetPropertiesOpen && timelineManager.active && (
-              <TilemapDialog
-                convert={false}
-                properties
-                onClose={() => setTilesetPropertiesOpen(false)}
-              />
+              <Suspense fallback={null}>
+                <TilemapDialog
+                  convert={false}
+                  properties
+                  onClose={() => setTilesetPropertiesOpen(false)}
+                />
+              </Suspense>
             )}
             <FramePropertiesWindow
               open={dialog === "frame-properties"}
@@ -905,15 +939,17 @@ export function TimelineDialogs({ layerName = "Layer", firstFrame = 1 }: Timelin
           </>,
           portalTarget,
         )}
-      {timeline && (
-        <TagPropertiesDialog
-          key={tagRequest?.id ?? "closed"}
-          timeline={timeline}
-          request={tagRequest}
-          onClose={() => setTagRequest(null)}
-          container={portalTarget}
-          firstFrame={firstFrame}
-        />
+      {tagRequest && timeline && (
+        <Suspense fallback={null}>
+          <TagPropertiesDialog
+            key={tagRequest.id}
+            timeline={timeline}
+            request={tagRequest}
+            onClose={() => setTagRequest(null)}
+            container={portalTarget}
+            firstFrame={firstFrame}
+          />
+        </Suspense>
       )}
       {gotoFrameOpen &&
         timeline &&

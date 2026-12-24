@@ -1,19 +1,22 @@
 import { tUi } from "$/i18n";
 import {
+  downloadExportArtifact,
+  SpriteSheetOutputEncoderUnavailableError,
+  SpriteSheetOutputFormat,
+  UnsupportedSpriteSheetOutputFormatError,
+  type ExportExecutionPorts,
+} from "$/managers/files/export-errors";
+import {
   DEFAULT_IMAGE_EXPORT_QUALITY,
   DEFAULT_JPEG_MATTE,
   ImageExportFormat,
   writeImageExportPreferences,
 } from "$/managers/files/export-format-preferences";
-import type { ExportRecord } from "$/managers/files/export-preferences";
 import {
   validateImageExport,
   localizeImageExportError,
 } from "$/managers/files/image-export-validation";
 import type { ExportArtifact } from "$/managers/ports/export-output";
-import type { RasterExportPort } from "$/managers/ports/raster-export";
-import type { WebpExportPort } from "$/managers/ports/webp-export";
-import { downloadBlob } from "@xprite/bedrock/browser/file-system";
 import {
   compressPngScanlines,
   encodePngBlob as encodePng,
@@ -22,7 +25,6 @@ import {
   ImageEncodingFormat,
   isImageEncodingSupported,
 } from "@xprite/bedrock/browser/images";
-import type { JsonStoragePort } from "@xprite/bedrock/browser/json-storage";
 import {
   CANVAS_ENCODE_SAFE_PIXELS,
   CANVAS_IMAGE_MAX_DIMENSION,
@@ -52,40 +54,10 @@ import {
 } from "@xprite/editor-core/import-export";
 import { animationExportLoopCount } from "@xprite/editor-core/timeline";
 
-export interface ExportExecutionPorts {
-  webp?: WebpExportPort;
-  raster?: RasterExportPort;
-  encodePng?: typeof encodePng;
-  encodeImage?: typeof encodeImageBlob;
-  save?(artifact: ExportArtifact): Promise<void>;
-  storage?: JsonStoragePort;
-  rememberExport?(record: ExportRecord): void;
-}
-export enum SpriteSheetOutputFormat {
-  Png = "png",
-  Jpeg = "jpeg",
-  Gif = "gif",
-  Webp = "webp",
-  Apng = "apng",
-}
 const SPRITE_SHEET_FRAME_DURATION_MS = 100;
 const SPRITE_SHEET_SOURCE_FRAME_INDEX = 0;
 const SINGLE_SPRITE_SHEET_PLAY_COUNT = 1;
 const IMAGE_QUALITY_PERCENT_SCALE = 100;
-
-export class UnsupportedSpriteSheetOutputFormatError extends Error {
-  constructor() {
-    super("Unsupported sprite sheet output format.");
-    this.name = "UnsupportedSpriteSheetOutputFormatError";
-  }
-}
-
-export class SpriteSheetOutputEncoderUnavailableError extends Error {
-  constructor(readonly format: SpriteSheetOutputFormat) {
-    super(`The ${format} sprite sheet encoder is unavailable.`);
-    this.name = "SpriteSheetOutputEncoderUnavailableError";
-  }
-}
 
 function spriteSheetOutputFormat(name: string): SpriteSheetOutputFormat | null {
   if (/\.png$/i.test(name)) return SpriteSheetOutputFormat.Png;
@@ -94,10 +66,6 @@ function spriteSheetOutputFormat(name: string): SpriteSheetOutputFormat | null {
   if (/\.webp$/i.test(name)) return SpriteSheetOutputFormat.Webp;
   if (/\.apng$/i.test(name)) return SpriteSheetOutputFormat.Apng;
   return null;
-}
-
-export async function downloadExportArtifact({ name, blob }: ExportArtifact): Promise<void> {
-  downloadBlob(blob, name);
 }
 
 function canUseCanvasJpeg(width: number, height: number): boolean {

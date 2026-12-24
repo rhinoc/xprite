@@ -44,13 +44,18 @@ const TEXT_TOOL_CJK_FACES = [
   { family: "FusionPixel12", size: 12 },
 ];
 
-function cjkFaceRequests(typography: UiStyleDefinition["typography"]) {
+function primaryCjkFaceRequest(typography: UiStyleDefinition["typography"]) {
+  return {
+    family: typography[FontRole.Primary].cjkFontFamily,
+    size: typography[FontRole.Primary].cjkFontSize,
+  };
+}
+
+function uiCjkFaceRequests(typography: UiStyleDefinition["typography"]) {
   const faces = FONT_ROLES.map((role) => ({
     family: typography[role].cjkFontFamily,
     size: typography[role].cjkFontSize,
   }));
-  if (typography[FontRole.Primary].renderer === UiFontRenderer.Bitmap)
-    faces.push(...TEXT_TOOL_CJK_FACES);
   const seen = new Set<string>();
   return faces.filter((face) => {
     if (seen.has(face.family)) return false;
@@ -59,12 +64,71 @@ function cjkFaceRequests(typography: UiStyleDefinition["typography"]) {
   });
 }
 
-async function loadThemeCjkFonts(typography: UiStyleDefinition["typography"], uiTheme: UiTheme) {
+function deferredCjkFaceRequests(typography: UiStyleDefinition["typography"]) {
+  const primaryFamily = typography[FontRole.Primary].cjkFontFamily;
+  const faces = [
+    ...uiCjkFaceRequests(typography),
+    ...(typography[FontRole.Primary].renderer === UiFontRenderer.Bitmap ? TEXT_TOOL_CJK_FACES : []),
+  ];
+  const seen = new Set<string>([primaryFamily]);
+  return faces.filter((face) => {
+    if (seen.has(face.family)) return false;
+    seen.add(face.family);
+    return true;
+  });
+}
+
+async function loadThemePrimaryCjkFont(
+  typography: UiStyleDefinition["typography"],
+  uiTheme: UiTheme,
+) {
+  await uiTheme.loadCjkFonts?.();
+  const face = primaryCjkFaceRequest(typography);
+  return loadCjkFont(face.family, face.size);
+}
+
+async function loadThemeUiCjkFonts(typography: UiStyleDefinition["typography"], uiTheme: UiTheme) {
   await uiTheme.loadCjkFonts?.();
   const ready = await Promise.all(
-    cjkFaceRequests(typography).map((face) => loadCjkFont(face.family, face.size)),
+    uiCjkFaceRequests(typography).map((face) => loadCjkFont(face.family, face.size)),
   );
   return ready.every(Boolean);
+}
+
+async function loadThemeDeferredCjkFonts(
+  typography: UiStyleDefinition["typography"],
+  uiTheme: UiTheme,
+) {
+  const faces = deferredCjkFaceRequests(typography);
+  if (!faces.length) return true;
+  await uiTheme.loadCjkFonts?.();
+  const ready = await Promise.all(faces.map((face) => loadCjkFont(face.family, face.size)));
+  return ready.every(Boolean);
+}
+
+const IDLE_CJK_FONT_TIMEOUT_MS = 4_000;
+const IDLE_CJK_FONT_FALLBACK_MS = 2_000;
+
+function scheduleBackgroundFontLoad(task: () => void) {
+  if (typeof window === "undefined") {
+    task();
+    return;
+  }
+  const runWhenIdle = () => {
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+    };
+    if (typeof idleWindow.requestIdleCallback === "function") {
+      idleWindow.requestIdleCallback(task, { timeout: IDLE_CJK_FONT_TIMEOUT_MS });
+    } else {
+      window.setTimeout(task, IDLE_CJK_FONT_FALLBACK_MS);
+    }
+  };
+  if (typeof document !== "undefined" && document.readyState !== "complete") {
+    window.addEventListener("load", runWhenIdle, { once: true });
+  } else {
+    runWhenIdle();
+  }
 }
 
 export function subscribeThemeAssets(
@@ -197,7 +261,10 @@ async function ensureThemeCjkFonts(assets: UiAssetBundle): Promise<UiAssetBundle
   const { assets: cachedAssets, listeners } = themeCache(assets.uiTheme);
   const current = cachedAssets.get(assets.colorScheme) ?? assets;
   if (current.cjkFontReady) return current;
-  const cjkFontReady = await loadThemeCjkFonts(current.theme.typography, current.uiTheme);
+  const cjkFontReady = await loadThemeUiCjkFonts(current.theme.typography, current.uiTheme);
+  void loadThemeDeferredCjkFonts(current.theme.typography, current.uiTheme).catch(
+    reportThemeAssetError,
+  );
   const latest = cachedAssets.get(assets.colorScheme) ?? current;
   if (latest.cjkFontReady || !cjkFontReady) return latest;
   const ready = { ...latest, cjkFontReady };
@@ -231,7 +298,7 @@ export function preloadThemeAssets(colorScheme: UiColorScheme, language: string,
           ] as const;
         }),
       ),
-      needsCjkFont ? loadThemeCjkFonts(typography, uiTheme) : Promise.resolve(false),
+      needsCjkFont ? loadThemePrimaryCjkFont(typography, uiTheme) : Promise.resolve(false),
       loadThemeFonts(typography),
     ]);
     const fontAtlases = Object.fromEntries(fonts.filter(([, atlas]) => atlas !== undefined));
@@ -249,10 +316,22 @@ export function preloadThemeAssets(colorScheme: UiColorScheme, language: string,
     };
     cachedAssets.set(colorScheme, assets);
     for (const listener of themeCache(uiTheme).listeners.get(colorScheme) ?? []) listener();
-    if (!needsCjkFont && typography[FontRole.Primary].renderer === UiFontRenderer.Bitmap) {
+    if (needsCjkFont) {
+      // Compact and text-tool-only CJK faces load after window load/idle so startup
+      // only waits on the primary UI CJK face.
+      scheduleBackgroundFontLoad(() => {
+        void loadThemeDeferredCjkFonts(typography, uiTheme)
+          .then(() => {
+            for (const listener of themeCache(uiTheme).listeners.get(colorScheme) ?? []) listener();
+          })
+          .catch(reportThemeAssetError);
+      });
+    } else if (typography[FontRole.Primary].renderer === UiFontRenderer.Bitmap) {
       // User-provided text can contain CJK even when the interface language does not.
-      // Start after the initial assets are ready, without holding up the first screen.
-      void ensureThemeCjkFonts(assets).catch(reportThemeAssetError);
+      // Defer until after page load + idle so first-screen startup and editing stay fast.
+      scheduleBackgroundFontLoad(() => {
+        void ensureThemeCjkFonts(assets).catch(reportThemeAssetError);
+      });
     }
     return assets;
   });

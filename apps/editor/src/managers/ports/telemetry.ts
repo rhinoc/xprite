@@ -153,6 +153,8 @@ export interface TelemetryPort {
   readonly enabled: boolean;
   capture(event: TelemetryEvent, properties: TelemetryProperties): void;
   captureException(exception: TelemetryException, properties: TelemetryProperties): void;
+  /** Signal that initial startup finished so deferred transport loading may proceed. */
+  markReady?(): void;
   /** Explicit user submission; resolves only after the server accepts the event. */
   submitFeedback?(properties: TelemetryProperties): Promise<void>;
 }

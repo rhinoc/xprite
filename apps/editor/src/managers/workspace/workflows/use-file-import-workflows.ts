@@ -7,6 +7,10 @@ import {
   automaticViewTransition,
   EditorViewChangeReason,
 } from "$/managers/editor/editor-view-transition";
+import {
+  getCachedBundledPalettePresets,
+  loadBundledPalettePresets,
+} from "$/managers/palette/palette-actions-model";
 import { readDefaultPalette, readPalettePresets } from "$/managers/palette/presets";
 import {
   DocumentOpenMethod,
@@ -37,7 +41,7 @@ import {
   type RasterEditor,
 } from "@xprite/editor-core";
 import type { PixelBuffer, Rgba } from "@xprite/editor-core/base";
-import { comparePaletteResourceNames } from "@xprite/editor-core/import-export";
+import { comparePaletteResourceNames } from "@xprite/editor-core/import-export/palette/resources";
 import {
   SessionOperation,
   SessionOutcome,
@@ -45,7 +49,6 @@ import {
   type SessionSource,
 } from "@xprite/editor-core/session";
 import { MAX_TIMELINE_LAYERS } from "@xprite/editor-core/timeline";
-import { readBundledPalettePresets } from "@xprite/editor-ui/palette-presets";
 import { PalettePresetKind } from "@xprite/editor-ui/palette/model";
 
 export enum MultiImageImportMode {
@@ -476,7 +479,9 @@ export function useFileImportWorkflows(options: FileImportWorkflowOptions) {
       if (importOptions?.applyToRemaining) captureBatchImportRecipe("pixelate", transform);
       void session.pixelate(undefined, transform);
     },
-    getPixelationPaletteChoices: () =>
-      buildPixelationPaletteChoices(readBundledPalettePresets(), readPalettePresets()),
+    getPixelationPaletteChoices: () => {
+      void loadBundledPalettePresets().catch(() => {});
+      return buildPixelationPaletteChoices(getCachedBundledPalettePresets(), readPalettePresets());
+    },
   };
 }

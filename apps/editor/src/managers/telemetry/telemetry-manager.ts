@@ -414,6 +414,7 @@ export class TelemetryManager {
     if (this.ready) return;
     this.ready = true;
     this.clearStartupTimeout();
+    this.port.markReady?.();
     this.capture(TelemetryEvent.EditorReady, {
       ...this.context(),
       ...properties,
