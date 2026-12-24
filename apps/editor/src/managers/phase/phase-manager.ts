@@ -36,6 +36,8 @@ import {
   type PhaseSettings,
 } from "$/managers/phase/phase-draft";
 import { usePhaseProcessor, usePhaseProcessorFactory } from "$/managers/phase/processing-context";
+import { TelemetryFeature, TelemetryFeatureAction } from "$/managers/ports/telemetry";
+import { useTelemetry } from "$/managers/telemetry/telemetry-context";
 import { useEditorRuntimeManagerContext } from "$/managers/workspace/editor-runtime-context";
 import type { PixelBuffer, PixelMask } from "@xprite/editor-core/base";
 import {
@@ -176,6 +178,7 @@ export function usePhaseManager(enabled: boolean) {
   const language = useUiLanguage();
   const source = useDialogEditorSource();
   const { workspace } = useEditorRuntimeManagerContext();
+  const telemetry = useTelemetry();
   const createProcessor = usePhaseProcessorFactory();
 
   const [target, setTarget] = useState<DialogEditorTarget | null>(null);
@@ -606,7 +609,8 @@ export function usePhaseManager(enabled: boolean) {
     setWorkerError("");
     setAppliedSignature(null);
     setTarget(source.target);
-  }, [enabled, source.core, source.target, workspace.phasePreferences, association]);
+    telemetry.featureUsed(TelemetryFeature.EnvironmentPhase, TelemetryFeatureAction.Open);
+  }, [enabled, source.core, source.target, workspace.phasePreferences, association, telemetry]);
 
   const closeDialog = useCallback(() => {
     batchController.current?.abort();
@@ -745,6 +749,13 @@ export function usePhaseManager(enabled: boolean) {
         workspace.phasePreferences.accepted(capturedSettings, capturedOutput, rememberedScope);
         setApplyError("");
         setAppliedSignature(capturedApplySig);
+        telemetry.featureUsed(TelemetryFeature.EnvironmentPhase, TelemetryFeatureAction.Apply, {
+          preset: capturedSettings.preset,
+          output_kind: capturedOutput.kind,
+          destination: capturedOutput.destination,
+          source_mode: capturedSourceMode,
+          frame_count: capturedFrames.length,
+        });
         if (closeOnSuccess) {
           setPlaying(false);
           setTarget(null);
@@ -1013,6 +1024,7 @@ export function usePhaseManager(enabled: boolean) {
       frameCount,
       workspace,
       previewProcessor,
+      telemetry,
       previewFrame,
       createProcessor,
     ],

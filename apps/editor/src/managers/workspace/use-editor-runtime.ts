@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useEditorPlatformPorts } from "$/managers/platform/editor-platform-context";
-import { TelemetryStartupStage, TelemetryStartupStatus } from "$/managers/ports/telemetry";
+import {
+  TelemetryFeature,
+  TelemetryFeatureAction,
+  TelemetryStartupStage,
+  TelemetryStartupStatus,
+} from "$/managers/ports/telemetry";
 import { useTelemetry } from "$/managers/telemetry/telemetry-context";
 import type { DocumentWorkspace } from "$/managers/workspace/document-workspace";
 import type { WorkspaceLifetime } from "$/managers/workspace/workspace-lifetime";
@@ -43,6 +48,8 @@ export function useEditorRuntime(
   const [appearanceMode, setAppearanceMode] = useState<AppearanceMode>(() =>
     readAppearanceMode(preferenceStorage),
   );
+  const appearanceModeRef = useRef(appearanceMode);
+  appearanceModeRef.current = appearanceMode;
   const resolvedAppearance = resolveAppearanceMode(appearanceMode, systemAppearanceMode);
   const appearance: ResolvedAppearance = resolvedAppearance;
   const appearanceRef = useRef(appearance);
@@ -52,6 +59,7 @@ export function useEditorRuntime(
   );
   const themeRef = useRef(appearanceTheme);
   themeRef.current = appearanceTheme;
+  const committedThemeRef = useRef(appearanceTheme);
   const changeAppearanceMode = useCallback((mode: AppearanceMode) => setAppearanceMode(mode), []);
   const changeAppearanceTheme = useCallback(
     (theme: AppearanceTheme) => setAppearanceTheme(theme),
@@ -59,6 +67,7 @@ export function useEditorRuntime(
   );
   const persistAppearanceMode = useCallback(
     (mode: AppearanceMode) => {
+      appearanceModeRef.current = mode;
       try {
         preferenceStorage.setItem(APPEARANCE_MODE_STORAGE_KEY, mode);
       } catch {
@@ -69,13 +78,21 @@ export function useEditorRuntime(
   );
   const persistAppearanceTheme = useCallback(
     (theme: AppearanceTheme) => {
+      const changed = theme !== committedThemeRef.current;
+      committedThemeRef.current = theme;
       try {
         preferenceStorage.setItem(APPEARANCE_THEME_STORAGE_KEY, theme);
       } catch {
         /* Keep the in-session preference. */
       }
+      if (changed) {
+        telemetry.featureUsed(TelemetryFeature.Theme, TelemetryFeatureAction.Select, {
+          theme,
+          appearance_mode: appearanceModeRef.current,
+        });
+      }
     },
-    [preferenceStorage],
+    [preferenceStorage, telemetry],
   );
   const colorProfile = useSyncExternalStore(
     active.core.subscribe,

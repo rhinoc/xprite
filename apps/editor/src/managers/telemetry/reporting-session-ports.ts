@@ -1,6 +1,13 @@
-import { DocumentOpenMethod, TelemetryDownloadKind } from "$/managers/ports/telemetry";
+import {
+  DocumentOpenMethod,
+  TelemetryDownloadKind,
+  TelemetryFeature,
+  TelemetryFeatureAction,
+  TelemetryImportMode,
+} from "$/managers/ports/telemetry";
+import type { VideoImportPort } from "$/managers/ports/video-import";
 import type { WorkspaceSessionPorts } from "$/managers/ports/workspace-session";
-import { telemetryFileFormat } from "$/managers/telemetry/document-context";
+import { telemetryFileFormat, telemetryImportMode } from "$/managers/telemetry/document-context";
 import type { TelemetryManager } from "$/managers/telemetry/telemetry-manager";
 import {
   SessionSaveIntent,
@@ -19,6 +26,39 @@ export function reportingSessionPorts(
     sources.set(source.source, { method, format: telemetryFileFormat(source.name) });
     return source;
   };
+  const videoImport: VideoImportPort | undefined = ports.videoImport
+    ? {
+        isVideoSource: (source) => ports.videoImport!.isVideoSource(source),
+        open: async (source, signal, onProgress) => {
+          const inputFormat = sources.get(source)?.format ?? "unknown";
+          const handle = await ports.videoImport!.open(source, signal, onProgress);
+          telemetry.featureUsed(TelemetryFeature.VideoImport, TelemetryFeatureAction.Open, {
+            input_format: inputFormat,
+          });
+          return {
+            get metadata() {
+              return handle.metadata;
+            },
+            analyze: (...args) => handle.analyze(...args),
+            thumbnails: (...args) => handle.thumbnails(...args),
+            preview: (...args) => handle.preview(...args),
+            decode: async (plan, onDecodeProgress) => {
+              const animation = await handle.decode(plan, onDecodeProgress);
+              const importMode = !plan.pixelate
+                ? TelemetryImportMode.Original
+                : telemetryImportMode(plan.pixelation, plan.grid);
+              telemetry.featureUsed(TelemetryFeature.VideoImport, TelemetryFeatureAction.Apply, {
+                input_format: inputFormat,
+                import_mode: importMode,
+                frame_count: plan.frames.length,
+              });
+              return animation;
+            },
+            dispose: () => handle.dispose(),
+          };
+        },
+      }
+    : undefined;
   const write = (
     writing: () => Promise<SessionWriteResult>,
     intent: SessionSaveIntent,
@@ -55,7 +95,7 @@ export function reportingSessionPorts(
     });
   };
   return {
-    videoImport: ports.videoImport,
+    videoImport,
     listRecentImages: ports.listRecentImages?.bind(ports),
     readRecentImage: ports.readRecentImage?.bind(ports),
     saveRecentImages: ports.saveRecentImages?.bind(ports),

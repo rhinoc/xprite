@@ -207,6 +207,7 @@ export function useEditorWorkflows(managerOptions: EditorWorkflowOptions) {
     session,
     workspace,
     platform,
+    telemetry,
     editor,
     chromePreferences,
     setWheelDevice,

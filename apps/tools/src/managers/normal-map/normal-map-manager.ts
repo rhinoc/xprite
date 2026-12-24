@@ -295,6 +295,7 @@ export class NormalMapManager {
   /** Opens the generated normal map in the editor as a new project. */
   async openEditor() {
     if (this.closed || !this.result || this.snapshot.openingEditor) return;
+    this.telemetry.editorEntry();
     this.update({ openingEditor: true, error: null });
     try {
       const base = this.snapshot.name.replace(IMAGE_FILENAME, "");

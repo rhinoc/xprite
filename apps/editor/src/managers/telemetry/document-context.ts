@@ -1,6 +1,12 @@
-import type { TelemetryProperties } from "$/managers/ports/telemetry";
+import { TelemetryImportMode, type TelemetryProperties } from "$/managers/ports/telemetry";
 import type { DocumentWorkspace } from "$/managers/workspace/document-workspace";
 import type { EditorDocument } from "@xprite/editor-core/document";
+import {
+  PixelationAlgorithm,
+  PixelationMode,
+  type PixelGridAnalysis,
+  type PixelationSettings,
+} from "@xprite/pixelate";
 
 export function documentTelemetryContext(document: EditorDocument | null): TelemetryProperties {
   if (!document) return {};
@@ -33,12 +39,20 @@ export function workspaceTelemetryContext(
 const KNOWN_FILE_FORMATS = new Set([
   "ase",
   "aseprite",
+  "psd",
+  "psb",
   "png",
   "apng",
   "gif",
   "jpg",
   "jpeg",
   "webp",
+  "mp4",
+  "webm",
+  "mov",
+  "m4v",
+  "mkv",
+  "ogv",
   "json",
   "pdf",
 ]);
@@ -52,4 +66,21 @@ export function telemetryFileFormat(name: string): string {
         ? "jpg"
         : extension
     : "unknown";
+}
+
+/** Matches PixelationBaseControls / resolvePixelationStrategy: real grid recovery vs general pixelation. */
+export function telemetryImportMode(
+  settings: Readonly<PixelationSettings>,
+  grid?: PixelGridAnalysis | null,
+  algorithm?: PixelationAlgorithm,
+): TelemetryImportMode.Pixelate | TelemetryImportMode.RecoverGrid {
+  if (settings.mode !== PixelationMode.RecoverGrid) return TelemetryImportMode.Pixelate;
+  if (!settings.autoGrid) return TelemetryImportMode.RecoverGrid;
+  const activeAlgorithm = grid?.algorithm ?? algorithm;
+  const isRealGrid = Boolean(
+    grid?.reliable &&
+    activeAlgorithm !== PixelationAlgorithm.CustomSize &&
+    activeAlgorithm !== PixelationAlgorithm.Resize,
+  );
+  return isRealGrid ? TelemetryImportMode.RecoverGrid : TelemetryImportMode.Pixelate;
 }

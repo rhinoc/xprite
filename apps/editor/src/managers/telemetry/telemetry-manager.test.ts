@@ -20,15 +20,22 @@ import {
 import {
   DocumentOpenMethod,
   TelemetryEvent,
+  TelemetryFeature,
+  TelemetryFeatureAction,
+  TelemetryImportMode,
   TelemetryOperationAction,
   TelemetryOperationOutcome,
   TelemetryOperationPhase,
   type TelemetryProperties,
 } from "$/managers/ports/telemetry";
+import type { WorkspaceSessionPorts } from "$/managers/ports/workspace-session";
+import { telemetryImportMode } from "$/managers/telemetry/document-context";
+import { reportingSessionPorts } from "$/managers/telemetry/reporting-session-ports";
 import { TelemetryManager } from "$/managers/telemetry/telemetry-manager";
 import { OpfsByteStore } from "@xprite/bedrock/browser/opfs";
 import { BrowserStorageError } from "@xprite/bedrock/browser/storage-error";
 import { AsepriteCodecError, AsepriteIssueCode } from "@xprite/editor-core/import-export";
+import { PixelationAlgorithm, PixelationMode } from "@xprite/pixelate";
 
 describe("view telemetry", () => {
   it("reports initial entry once and preserves user, automatic and navigation causes", () => {
@@ -474,5 +481,142 @@ describe("codec reason transport privacy", () => {
       stack: expect.stringContaining("AsepriteCodecError"),
     });
     expect(JSON.stringify(captured[3])).not.toMatch(/private|secret/);
+  });
+});
+
+describe("feature penetration telemetry", () => {
+  it("includes startup preference snapshot once on editor_ready", () => {
+    const events: { event: TelemetryEvent; properties: TelemetryProperties }[] = [];
+    const telemetry = new TelemetryManager({
+      enabled: true,
+      capture: (event, properties) => events.push({ event, properties }),
+      captureException: () => {},
+    });
+    telemetry.markReady({
+      appearance_mode: "dark",
+      appearance_theme: "ocean",
+      flash_layer: false,
+    });
+    telemetry.markReady({
+      appearance_mode: "light",
+      appearance_theme: "aseprite",
+      flash_layer: true,
+    });
+    expect(events).toHaveLength(1);
+    expect(events[0].event).toBe(TelemetryEvent.EditorReady);
+    expect(events[0].properties).toMatchObject({
+      appearance_mode: "dark",
+      appearance_theme: "ocean",
+      flash_layer: false,
+    });
+  });
+
+  it("reports video import open and apply decisions with format and mode", async () => {
+    const events: { event: TelemetryEvent; properties: TelemetryProperties }[] = [];
+    const telemetry = new TelemetryManager({
+      enabled: true,
+      capture: (event, properties) => events.push({ event, properties }),
+      captureException: () => {},
+    });
+    const fakePorts = {
+      registerFile: (file: File) => ({ source: `file:${file.name}`, name: file.name }),
+      registerAsset: () => ({ source: "", name: "" }),
+      registerProject: () => ({ source: "", name: "" }),
+      pickFiles: () => null,
+      bindSourceToDocument: () => {},
+      releaseDocumentHandle: () => {},
+      decode: async () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) }),
+      analyze: async () => ({ reliable: false }) as never,
+      pixelate: async () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) }),
+      write: async () => ({ method: "download" as const, name: "a.png", format: "png" }),
+      videoImport: {
+        isVideoSource: () => true,
+        open: async () => ({
+          metadata: {
+            width: 64,
+            height: 64,
+            durationSeconds: 1,
+            frameRate: 12,
+            codec: "vp9",
+            grid: { reliable: true } as never,
+          },
+          analyze: async () => ({ reliable: true }) as never,
+          thumbnails: async () => {},
+          preview: async () => ({ url: "", release: () => {} }),
+          decode: async () => ({ frames: [], width: 32, height: 32 }) as never,
+          dispose: () => {},
+        }),
+      },
+    } as unknown as WorkspaceSessionPorts;
+
+    const wrapped = reportingSessionPorts(fakePorts, telemetry);
+    const source = wrapped.registerFile(new File([], "walk-cycle.webm"));
+    const handle = await wrapped.videoImport!.open(
+      source.source,
+      new AbortController().signal,
+      () => {},
+    );
+    await handle.decode(
+      {
+        width: 32,
+        height: 32,
+        pixelate: true,
+        pixelation: { mode: PixelationMode.RecoverGrid, autoGrid: true } as never,
+        grid: { reliable: true, algorithm: PixelationAlgorithm.Auto } as never,
+        frames: [
+          { timestampSeconds: 0, durationMs: 100 },
+          { timestampSeconds: 0.1, durationMs: 100 },
+        ],
+      },
+      () => {},
+    );
+
+    expect(events).toEqual([
+      {
+        event: TelemetryEvent.FeatureUsed,
+        properties: {
+          feature: TelemetryFeature.VideoImport,
+          action: TelemetryFeatureAction.Open,
+          input_format: "webm",
+        },
+      },
+      {
+        event: TelemetryEvent.FeatureUsed,
+        properties: {
+          feature: TelemetryFeature.VideoImport,
+          action: TelemetryFeatureAction.Apply,
+          input_format: "webm",
+          import_mode: TelemetryImportMode.RecoverGrid,
+          frame_count: 2,
+        },
+      },
+    ]);
+  });
+
+  it("distinguishes real grid recovery from custom-size or unreliable-grid pixelation", () => {
+    expect(
+      telemetryImportMode(
+        { mode: PixelationMode.RecoverGrid, autoGrid: true } as never,
+        { reliable: true, algorithm: PixelationAlgorithm.Auto } as never,
+      ),
+    ).toBe(TelemetryImportMode.RecoverGrid);
+    expect(
+      telemetryImportMode(
+        { mode: PixelationMode.RecoverGrid, autoGrid: true } as never,
+        { reliable: true, algorithm: PixelationAlgorithm.CustomSize } as never,
+      ),
+    ).toBe(TelemetryImportMode.Pixelate);
+    expect(
+      telemetryImportMode(
+        { mode: PixelationMode.RecoverGrid, autoGrid: true } as never,
+        { reliable: false, algorithm: PixelationAlgorithm.Auto } as never,
+      ),
+    ).toBe(TelemetryImportMode.Pixelate);
+    expect(
+      telemetryImportMode(
+        { mode: PixelationMode.Convert, autoGrid: true } as never,
+        { reliable: true, algorithm: PixelationAlgorithm.Auto } as never,
+      ),
+    ).toBe(TelemetryImportMode.Pixelate);
   });
 });

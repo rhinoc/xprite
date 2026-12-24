@@ -35,6 +35,7 @@ export enum SiteToolName {
   Pixelate = "pixelate",
   FixAiPixelArt = "fix-ai-pixel-art",
   FuseBeads = "fuse-beads",
+  NormalMap = "normal-map",
 }
 
 export type SiteTelemetryProperties = Readonly<Record<string, string | number | boolean | null>>;
