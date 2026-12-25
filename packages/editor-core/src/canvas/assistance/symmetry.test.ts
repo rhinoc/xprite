@@ -62,4 +62,71 @@ describe("symmetry-handles [feature-7-12]", () => {
       "Aseprite symmetry handle integer-centering regression passes: axis flags, half positions, fractional zoom and tiled canvas.",
     );
   }, 60_000);
+
+  it("mirrors diagonal and 8-way symmetry strokes without 1px drift for odd and even brushes", async () => {
+    const { outputFiles } = await build({
+      entryPoints: ["packages/editor-core/src/canvas/assistance/symmetry.ts"],
+      bundle: true,
+      platform: "node",
+      format: "esm",
+      write: false,
+    });
+    const { generateSymmetryStrokes } = await import(
+      `data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString("base64")}`
+    );
+
+    const cover = (pt: { x: number; y: number }, size: number) => {
+      const center = Math.trunc(size / 2);
+      const set = new Set<string>();
+      for (let dy = 0; dy < size; dy++)
+        for (let dx = 0; dx < size; dx++) set.add(`${pt.x - center + dx},${pt.y - center + dy}`);
+      return set;
+    };
+
+    for (const size of [1, 2, 3]) {
+      const center = Math.trunc(size / 2);
+      const brush = { width: size, height: size, center: { x: center, y: center } };
+      const stroke = [{ x: 2, y: 3 }];
+      // 45° anti-diagonal (mode 4) across axis (8, 8): (x, y) <-> (15 - y, 15 - x)
+      const diag45 = generateSymmetryStrokes(stroke, { enabled: true, mode: 4, x: 8, y: 8 }, brush);
+      const basePixels = cover(diag45[0][0], size);
+      const expected45 = new Set(
+        [...basePixels].map((key) => {
+          const [px, py] = key.split(",").map(Number);
+          return `${15 - py},${15 - px}`;
+        }),
+      );
+      assert.deepEqual(cover(diag45[1][0], size), expected45);
+
+      // 8-way (mode 15) across axis (8, 8) yields 8 distinct symmetric brush footprints
+      const eightWay = generateSymmetryStrokes(
+        stroke,
+        { enabled: true, mode: 15, x: 8, y: 8 },
+        brush,
+      );
+      assert.equal(eightWay.length, 8);
+      const allCovered = new Set<string>();
+      for (const replica of eightWay) {
+        for (const pixel of cover(replica[0], size)) allCovered.add(pixel);
+      }
+      for (const pixel of basePixels) {
+        const [px, py] = pixel.split(",").map(Number);
+        for (const [mx, my] of [
+          [px, py],
+          [15 - px, py],
+          [px, 15 - py],
+          [15 - px, 15 - py],
+          [py, px],
+          [py, 15 - px],
+          [15 - py, px],
+          [15 - py, 15 - px],
+        ]) {
+          assert.ok(
+            allCovered.has(`${mx},${my}`),
+            `size=${size} missing mirrored pixel (${mx},${my})`,
+          );
+        }
+      }
+    }
+  });
 });

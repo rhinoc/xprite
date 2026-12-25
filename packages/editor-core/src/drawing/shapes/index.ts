@@ -296,6 +296,8 @@ export function paintGradient(
         : options.gradientDither === GradientDither.Bayer8
           ? 8
           : 1;
+  const originX = Math.trunc(options.patternOrigin?.x ?? 0),
+    originY = Math.trunc(options.patternOrigin?.y ?? 0);
   for (let y = 0; y < image.height; y++)
     for (let x = 0; x < image.width; x++) {
       if (!region[y * image.width + x]) continue;
@@ -307,12 +309,14 @@ export function paintGradient(
               (y - (a.y + b.y) / 2) / (Math.abs(dy) / 2),
             )
           : ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy);
+      const bayerX = size > 1 ? (((x + originX) % size) + size) % size : 0;
+      const bayerY = size > 1 ? (((y + originY) % size) + size) % size : 0;
       const color: Rgba = degenerate
         ? radial
           ? c1
           : c0
         : size > 1
-          ? f * (size * size + 1) < bayer(size, x % size, y % size) + 1
+          ? f * (size * size + 1) < bayer(size, bayerX, bayerY) + 1
             ? c0
             : c1
           : f < 0

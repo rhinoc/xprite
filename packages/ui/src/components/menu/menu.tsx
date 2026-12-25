@@ -838,8 +838,24 @@ export function Menu<Trigger extends HTMLElement = HTMLButtonElement>({
       )
         close(false);
     };
+    const closeDeepest = () => {
+      cancelTimer();
+      if (path.length > 0) {
+        setPath((old) => old.slice(0, -1));
+        setActive((old) => old.slice(0, path.length));
+        setFocusLevel(path.length - 1);
+      } else close();
+    };
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (tree.current?.contains(event.target as Node)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeDeepest();
+    };
     document.addEventListener("focusin", focusOutside);
     document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", keydown, true);
     window.addEventListener("blur", dismiss);
     window.addEventListener("resize", dismiss);
     const scroll = (event: Event) => {
@@ -849,11 +865,12 @@ export function Menu<Trigger extends HTMLElement = HTMLButtonElement>({
     return () => {
       document.removeEventListener("focusin", focusOutside);
       document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", keydown, true);
       window.removeEventListener("blur", dismiss);
       window.removeEventListener("resize", dismiss);
       window.removeEventListener("scroll", scroll, true);
     };
-  }, [layout, close, activation]);
+  }, [layout, close, activation, cancelTimer, path.length]);
   const openChild = (depth: number, index: number, keyboard: boolean) => {
     cancelTimer();
     const item = panels[depth]?.items[index];
@@ -1116,13 +1133,20 @@ export function Menu<Trigger extends HTMLElement = HTMLButtonElement>({
                       event.stopPropagation();
                       cancelTimer();
                     };
-                    if (event.key === "Escape" || (event.key === "ArrowLeft" && depth > 0)) {
+                    if (event.key === "Escape") {
                       handled();
-                      if (depth > 0) {
-                        setPath((old) => old.slice(0, depth - 1));
-                        setActive((old) => old.slice(0, depth));
-                        setFocusLevel(depth - 1);
+                      if (path.length > 0) {
+                        setPath((old) => old.slice(0, -1));
+                        setActive((old) => old.slice(0, path.length));
+                        setFocusLevel(path.length - 1);
                       } else close();
+                      return;
+                    }
+                    if (event.key === "ArrowLeft" && depth > 0) {
+                      handled();
+                      setPath((old) => old.slice(0, depth - 1));
+                      setActive((old) => old.slice(0, depth));
+                      setFocusLevel(depth - 1);
                       return;
                     }
                     if (event.key === "ArrowRight") {

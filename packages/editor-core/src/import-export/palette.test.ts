@@ -113,4 +113,69 @@ describe("palette file workflows", () => {
       );
     }
   });
+
+  it("handles Aseprite legacy 8-bit/6-bit palette chunks and rejects malformed palette headers", () => {
+    const buildAseWithChunk = (type: number, payload: Uint8Array, ncolors = 4) => {
+      const frameSize = 16 + 6 + payload.length;
+      const bytes = new Uint8Array(128 + frameSize);
+      const view = new DataView(bytes.buffer);
+      view.setUint32(0, bytes.length, true);
+      view.setUint16(4, 0xa5e0, true);
+      view.setUint16(6, 1, true);
+      view.setUint16(8, 1, true);
+      view.setUint16(10, 1, true);
+      view.setUint16(12, 8, true);
+      view.setUint16(32, ncolors, true);
+      view.setUint32(128, frameSize, true);
+      view.setUint16(132, 0xf1fa, true);
+      view.setUint16(134, 1, true);
+      view.setUint32(144, 6 + payload.length, true);
+      view.setUint16(148, type, true);
+      bytes.set(payload, 150);
+      return bytes;
+    };
+
+    // 0x0004 (FLI_COLOR2): 8-bit RGB values preserved without 6-bit expansion
+    const eightBit = buildAseWithChunk(4, new Uint8Array([1, 0, 0, 2, 100, 150, 200, 10, 20, 30]));
+    expect(readPaletteData(eightBit, "ase")?.slice(0, 2)).toEqual([
+      [100, 150, 200, 255],
+      [10, 20, 30, 255],
+    ]);
+
+    // 0x000B (FLI_COLOR, decimal 11): 6-bit RGB expanded to 8-bit
+    const sixBit = buildAseWithChunk(11, new Uint8Array([1, 0, 0, 1, 63, 32, 0]));
+    expect(readPaletteData(sixBit, "ase")?.[0]).toEqual([255, 130, 0, 255]);
+
+    // Reject 6-bit channel > 63, oversized legacy packet range, and truncated 0x2019 chunk
+    expect(() =>
+      readPaletteData(buildAseWithChunk(11, new Uint8Array([1, 0, 0, 1, 64, 0, 0])), "ase"),
+    ).toThrow();
+    expect(() =>
+      readPaletteData(
+        buildAseWithChunk(4, new Uint8Array([1, 0, 255, 2, 0, 0, 0, 0, 0, 0])),
+        "ase",
+      ),
+    ).toThrow();
+    expect(() => readPaletteData(buildAseWithChunk(0x2019, new Uint8Array(8)), "ase")).toThrow();
+
+    // Reject invalid TGA palette ranges, invalid TGA depths, and truncated RLE streams
+    const badTgaRange = new Uint8Array(24);
+    const badTgaView = new DataView(badTgaRange.buffer);
+    badTgaRange[1] = 1;
+    badTgaView.setUint16(3, 65500, true);
+    badTgaView.setUint16(5, 100, true);
+    badTgaRange[7] = 24;
+    expect(() => readPaletteData(badTgaRange, "tga")).toThrow();
+
+    const badIndexedDepth = serializePaletteFile(colors, PaletteFileFormat.Tga).slice();
+    badIndexedDepth[16] = 24; // indexed image with 24-bit sample depth
+    expect(() => decodePaletteTga(badIndexedDepth)).toThrow();
+
+    const truncatedRle = new Uint8Array(18);
+    truncatedRle[2] = 10; // RLE true-color
+    truncatedRle[12] = 2; // width = 2
+    truncatedRle[14] = 2; // height = 2
+    truncatedRle[16] = 24;
+    expect(() => decodePaletteTga(truncatedRle)).toThrow();
+  });
 });

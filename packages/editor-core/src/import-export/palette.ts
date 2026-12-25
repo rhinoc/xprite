@@ -89,6 +89,7 @@ export function readPaletteData(bytes: Uint8Array, extension: string): Rgba[] | 
       if (size < 6 || at + size > end) throw new Error("Invalid Aseprite palette chunk.");
       let cursor = at + 6;
       if (type === 0x2019) {
+        if (cursor + 20 > at + size) throw new Error("Incomplete Aseprite palette.");
         const count = view.getUint32(cursor, true),
           from = view.getUint32(cursor + 4, true),
           to = view.getUint32(cursor + 8, true);
@@ -114,19 +115,28 @@ export function readPaletteData(bytes: Uint8Array, extension: string): Rgba[] | 
           if (cursor > at + size) throw new Error("Incomplete Aseprite palette name.");
         }
         modern = true;
-      } else if (!modern && (type === 4 || type === 17)) {
+      } else if (!modern && (type === 4 || type === 11)) {
+        if (cursor + 2 > at + size) throw new Error("Incomplete Aseprite palette.");
         const packets = view.getUint16(cursor, true);
         cursor += 2;
-        colors ??= Array.from({ length: view.getUint16(32, true) || LEGACY_COLORS }, () => BLACK);
+        const initialCount = Math.min(LEGACY_COLORS, view.getUint16(32, true) || LEGACY_COLORS);
+        colors ??= Array.from({ length: initialCount }, () => BLACK);
         let index = 0;
         for (let packet = 0; packet < packets; packet++) {
+          if (cursor + 2 > at + size) throw new Error("Incomplete Aseprite palette.");
           index += bytes[cursor++];
           const count = bytes[cursor++] || LEGACY_COLORS;
+          if (index + count > LEGACY_COLORS)
+            throw new Error("Invalid Aseprite legacy palette range.");
           for (let color = 0; color < count; color++) {
             if (cursor + 3 > at + size) throw new Error("Incomplete Aseprite palette.");
-            const rgb = Array.from(bytes.subarray(cursor, cursor + 3), (value) =>
-              type === 4 ? (value << 2) | (value >>> 4) : value,
-            );
+            const rgb = Array.from(bytes.subarray(cursor, cursor + 3), (value) => {
+              if (type === 11) {
+                if (value > 63) throw new Error("Invalid 6-bit Aseprite palette value.");
+                return (value << 2) | (value >>> 4);
+              }
+              return value;
+            });
             while (colors.length <= index) colors.push(BLACK);
             colors[index++] = [rgb[0], rgb[1], rgb[2], UINT8_MAX];
             cursor += 3;
@@ -211,7 +221,10 @@ export function readPaletteData(bytes: Uint8Array, extension: string): Rgba[] | 
       const end = at + 12 + length;
       if (end > bytes.length) throw new Error("Incomplete PNG chunk.");
       const type = decodeUtf8(bytes.subarray(at + 4, at + 8));
-      if (type === "PLTE") colors = rgbTriples(bytes, length / RGB_CHANNELS, at + 8);
+      if (type === "PLTE") {
+        if (length % RGB_CHANNELS !== 0) throw new Error("Invalid PNG palette chunk length.");
+        colors = rgbTriples(bytes, length / RGB_CHANNELS, at + 8);
+      }
       if (type === "tRNS" && colors)
         colors = colors.map((color, index) => [
           color[0],
@@ -243,30 +256,50 @@ export function readPaletteData(bytes: Uint8Array, extension: string): Rgba[] | 
         );
       }
       if (bytes[at] !== 33) break;
-      if (bytes[at + 1] === 249 && bytes[at + 2] === 4 && bytes[at + 3] & 1)
+      if (
+        at + 7 <= bytes.length &&
+        bytes[at + 1] === 249 &&
+        bytes[at + 2] === 4 &&
+        bytes[at + 3] & 1
+      )
         transparent = bytes[at + 6];
       at += 2;
-      while (at < bytes.length && bytes[at]) at += bytes[at] + 1;
+      while (at < bytes.length && bytes[at]) {
+        const blockSize = bytes[at];
+        if (at + 1 + blockSize > bytes.length) throw new Error("Incomplete GIF block.");
+        at += blockSize + 1;
+      }
+      if (at >= bytes.length) break;
       at++;
     }
     return colors;
   }
   if (format === PaletteFileFormat.Bmp && bytes.length >= 54) {
+    const dibSize = view.getUint32(14, true);
+    if (dibSize < 12 || 14 + dibSize > bytes.length) throw new Error("Invalid BMP header.");
     const bits = view.getUint16(28, true);
-    if (bits > 8) return null;
+    if (bits < 1 || bits > 8) return null;
     const count = view.getUint32(46, true) || 1 << bits;
-    return rgbTriples(bytes, count, 14 + view.getUint32(14, true), 4, true);
+    return rgbTriples(bytes, count, 14 + dibSize, 4, true);
   }
   if (format === PaletteFileFormat.Pcx && bytes.length >= 128) {
-    if (bytes[3] === 8 && bytes[65] === 1 && bytes[bytes.length - 769] === 12)
+    if (
+      bytes[3] === 8 &&
+      bytes[65] === 1 &&
+      bytes.length >= 769 &&
+      bytes[bytes.length - 769] === 12
+    )
       return rgbTriples(bytes, LEGACY_COLORS, bytes.length - 768);
     if (bytes[3] < 8) return rgbTriples(bytes, 16, 16);
     return null;
   }
   if (format === PaletteFileFormat.Tga && bytes.length >= 18 && bytes[1] === 1) {
+    const firstEntry = view.getUint16(3, true);
     const count = view.getUint16(5, true);
     const depth = bytes[7];
     const start = 18 + bytes[0];
+    if (count < 1 || firstEntry + count > MAX_PALETTE_COLORS)
+      throw new Error("Invalid TGA palette range.");
     let colors: Rgba[];
     if (depth === 15 || depth === 16) {
       if (start + count * 2 > bytes.length) throw new Error("Incomplete TGA palette.");
@@ -291,19 +324,21 @@ export function readPaletteData(bytes: Uint8Array, extension: string): Rgba[] | 
           bytes[start + index * 4 + 3],
         ]);
     }
-    return [...Array.from({ length: view.getUint16(3, true) }, () => BLACK), ...colors];
+    return [...Array.from({ length: firstEntry }, () => BLACK), ...colors];
   }
   if (format === PaletteFileFormat.Ico && bytes.length >= 62) {
     const offset = view.getUint32(18, true);
     if (offset + 40 > bytes.length) throw new Error("Incomplete ICO image.");
     if (bytes[offset] === 137 && bytes[offset + 1] === 80)
       return readPaletteData(bytes.subarray(offset), PaletteFileFormat.Png);
+    const dibSize = view.getUint32(offset, true);
+    if (dibSize < 12 || offset + dibSize > bytes.length) throw new Error("Invalid ICO header.");
     const bits = view.getUint16(offset + 14, true);
-    if (bits > 8) return null;
+    if (bits < 1 || bits > 8) return null;
     return rgbTriples(
       bytes,
       view.getUint32(offset + 32, true) || 1 << bits,
-      offset + view.getUint32(offset, true),
+      offset + dibSize,
       4,
       true,
     );
@@ -330,17 +365,24 @@ export function readPaletteData(bytes: Uint8Array, extension: string): Rgba[] | 
       const type = view.getUint16(at + 4, true);
       if (size < 6 || at + size > bytes.length) throw new Error("Invalid FLI chunk.");
       if (type === 4 || type === 11) {
+        if (size < 8) throw new Error("Incomplete FLI palette.");
         let cursor = at + 8;
         let index = 0;
-        for (let packet = 0; packet < view.getUint16(at + 6, true); packet++) {
+        const packets = view.getUint16(at + 6, true);
+        for (let packet = 0; packet < packets; packet++) {
+          if (cursor + 2 > at + size) throw new Error("Incomplete FLI palette.");
           index += bytes[cursor++];
           const count = bytes[cursor++] || LEGACY_COLORS;
           for (let color = 0; color < count; color++) {
             if (cursor + 3 > at + size || index >= LEGACY_COLORS)
               throw new Error("Incomplete FLI palette.");
-            const rgb = Array.from(bytes.subarray(cursor, cursor + 3), (value) =>
-              type === 11 ? (value << 2) | (value >>> 4) : value,
-            );
+            const rgb = Array.from(bytes.subarray(cursor, cursor + 3), (value) => {
+              if (type === 11) {
+                if (value > 63) throw new Error("Invalid 6-bit FLI palette value.");
+                return (value << 2) | (value >>> 4);
+              }
+              return value;
+            });
             colors[index++] = [rgb[0], rgb[1], rgb[2], UINT8_MAX];
             cursor += 3;
           }
