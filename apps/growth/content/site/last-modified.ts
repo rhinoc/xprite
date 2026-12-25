@@ -79,7 +79,7 @@ export const SITE_LAST_MODIFIED: Readonly<Record<string, string>> = {
   "/ja/features/tilemaps/": "2026-10-13",
   "/ko/features/tilemaps/": "2026-10-13",
   "/ja/features/aseprite-projects/": "2026-12-18",
-  "/ko/features/aseprite-projects/": "2026-12-09",
+  "/ko/features/aseprite-projects/": "2026-12-25",
   "/ja/features/export-images-and-animation/": "2026-10-13",
   "/ko/features/export-images-and-animation/": "2026-12-21",
   "/ja/features/touch-drawing/": "2026-10-13",

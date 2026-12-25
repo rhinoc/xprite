@@ -1,11 +1,11 @@
 ---
 published: 2026-10-10
-updated: 2026-12-09
+updated: 2026-12-25
 ---
 
 # Aseprite en iPad e iOS: editor gratis en Safari y 3 apps
 
-No existe una app oficial de Aseprite para iPad ni iOS: las descargas [oficiales](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) son solo para Windows, macOS y Ubuntu. Con [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) en Safari puedes abrir, editar y guardar archivos `.aseprite` gratis usando Apple Pencil o los dedos, sin descargar nada ni compras dentro de la app.
+Abre, edita y guarda archivos `.aseprite` gratis en iPad e iOS desde Safari con [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad), usando Apple Pencil o los dedos sin descargar nada ni compras dentro de la app. Las descargas [oficiales](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) de Aseprite siguen siendo solo para Windows, macOS y Ubuntu.
 
 ¿Prefieres una app nativa de la App Store? Pixquare, Resprite y Pixaki Pro importan proyectos `.aseprite` y admiten el doble toque del Apple Pencil (Pixquare y Resprite también admiten el gesto de apretar del Apple Pencil Pro). El precio no es la única diferencia: la tabla compara los cuatro editores función por función.
 

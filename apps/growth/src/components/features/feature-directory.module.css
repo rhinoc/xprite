@@ -7,10 +7,11 @@
   margin: 0;
 }
 .groupTitle {
-  margin: 0 0 var(--ui-space-3, 12px) -1px;
-  padding-inline-start: 1px;
+  margin: 0 0 var(--ui-space-3, 12px);
   font: inherit;
   font-weight: 600;
+  /* Pixel-grid CJK headings must avoid CoreText anti-aliasing bleed past x=0 on font swap. */
+  -webkit-font-smoothing: none;
 }
 .items {
   margin: 0;

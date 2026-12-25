@@ -1,11 +1,11 @@
 ---
 published: 2026-10-10
-updated: 2026-12-09
+updated: 2026-12-25
 ---
 
 # Aseprite online: edita archivos .aseprite gratis en el navegador
 
-No hay una versión web oficial de Aseprite: las descargas [oficiales](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) son solo aplicaciones de escritorio para Windows, macOS y Ubuntu. Para abrir y editar archivos `.aseprite` online sin instalar nada, usa [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) gratis en tu navegador sin cuenta y guarda de vuelta en `.aseprite`. Aquí comparamos Xprite, Novaboard, Manabit y Pixelorama en fidelidad de importación, guardado, inicio de sesión y uso sin conexión:
+Abre, edita y guarda archivos `.aseprite` gratis en tu navegador con [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online), sin instalar nada ni crear cuenta. Como las descargas [oficiales](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) de Aseprite son solo aplicaciones de escritorio para Windows, macOS y Ubuntu, aquí comparamos Xprite, Novaboard, Manabit y Pixelorama en fidelidad de importación, guardado, inicio de sesión y uso sin conexión:
 
 - Para revisar un archivo o exportar un PNG o un GIF: usa el [visor de archivos Aseprite online](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
 - Para editar archivos `.aseprite` online y devolvérselos a alguien que usa Aseprite de escritorio: usa Xprite o Pixelorama. Ambos guardan `.aseprite`.
