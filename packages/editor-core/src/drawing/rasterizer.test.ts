@@ -9,6 +9,7 @@ import {
   type DrawingRasterSettings,
 } from "$/drawing/rasterizer";
 import { PaintInk } from "$/drawing/tool-settings";
+import { GradientDither, GradientType } from "$/drawing/types";
 
 const red: Rgba = [240, 30, 20, 255];
 const transparent: Rgba = [0, 0, 0, 0];
@@ -251,5 +252,63 @@ describe("DrawingRasterizer", () => {
     expect(() =>
       broken.rasterizer.draw(gesture(), [{ x: 2, y: 2 }], "pencil", 1, makeSettings()),
     ).toThrow(unexpected);
+  });
+
+  it("keeps gradient Bayer dithering aligned with document coordinates on negative-origin cels", () => {
+    const gradientSettings = makeSettings({
+      tool: "gradient",
+      foreground: red,
+      background: blue,
+      gradientType: GradientType.Linear,
+      gradientDither: GradientDither.Bayer4,
+    });
+    const zeroOriginTarget = makeTarget({
+      image: { width: 8, height: 6, data: new Uint8ClampedArray(8 * 6 * 4) },
+      documentWidth: 8,
+      documentHeight: 6,
+      layerOffset: { x: 0, y: 0 },
+    });
+    const negativeOriginTarget = makeTarget({
+      image: { width: 11, height: 11, data: new Uint8ClampedArray(11 * 11 * 4) },
+      documentWidth: 8,
+      documentHeight: 6,
+      layerOffset: { x: -3, y: -5 },
+    });
+
+    const zeroHarness = makeHarness({ target: zeroOriginTarget });
+    const negHarness = makeHarness({ target: negativeOriginTarget });
+    const points = [
+      { x: 0, y: 0 },
+      { x: 7, y: 5 },
+    ];
+
+    expect(
+      zeroHarness.rasterizer.draw(
+        gesture({ tool: "gradient", points }),
+        points,
+        "gradient",
+        1,
+        gradientSettings,
+      ),
+    ).toBe(true);
+    expect(
+      negHarness.rasterizer.draw(
+        gesture({ tool: "gradient", points }),
+        points,
+        "gradient",
+        1,
+        gradientSettings,
+      ),
+    ).toBe(true);
+
+    for (let y = 0; y < 6; y++) {
+      for (let x = 0; x < 8; x++) {
+        const z = (y * 8 + x) * 4;
+        const n = ((y + 5) * 11 + (x + 3)) * 4;
+        expect(Array.from(negativeOriginTarget.image.data.subarray(n, n + 4))).toEqual(
+          Array.from(zeroOriginTarget.image.data.subarray(z, z + 4)),
+        );
+      }
+    }
   });
 });

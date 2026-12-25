@@ -693,7 +693,7 @@ function parseCelHeader(
           ),
         );
       }
-      if (type === CEL_COMPRESSED && r.remaining < 1) {
+      if ((type === CEL_COMPRESSED || type === CEL_COMPRESSED_TILEMAP) && r.remaining < 1) {
         issues.push(
           issue(AsepriteIssueCode.Truncated, "Compressed cel has no compressed payload", true, {
             offset: r.offset,
@@ -861,6 +861,42 @@ function scan(
         }
         const cel = parseCelHeader(chunk, frameIndex, layers.length, limits, header.depth);
         issues.push(...cel.issues);
+        const celLayer = layers[cel.layerIndex];
+        if (celLayer) {
+          if (celLayer.type === LAYER_GROUP) {
+            issues.push(
+              issue(
+                AsepriteIssueCode.InvalidData,
+                `Cel cannot target group layer ${cel.layerIndex}`,
+                true,
+                {
+                  offset: chunk.start,
+                  frameIndex,
+                  layerIndex: cel.layerIndex,
+                  chunkType: chunk.type,
+                },
+              ),
+            );
+          } else if (
+            cel.type !== CEL_LINK &&
+            cel.type >= 0 &&
+            (celLayer.type === LAYER_TILEMAP) !== (cel.type === CEL_COMPRESSED_TILEMAP)
+          ) {
+            issues.push(
+              issue(
+                AsepriteIssueCode.InvalidData,
+                `Cel type ${cel.type} does not match layer ${cel.layerIndex} type ${celLayer.type}`,
+                true,
+                {
+                  offset: chunk.start,
+                  frameIndex,
+                  layerIndex: cel.layerIndex,
+                  chunkType: chunk.type,
+                },
+              ),
+            );
+          }
+        }
         if (
           cel.type === CEL_RAW ||
           cel.type === CEL_COMPRESSED ||
@@ -1243,6 +1279,7 @@ function parseLegacyPalette(
         alpha: UINT8_MAX,
       };
     }
+    skip += count;
   }
   return { entries, frameIndex };
 }

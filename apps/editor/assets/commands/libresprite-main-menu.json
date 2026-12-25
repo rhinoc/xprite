@@ -746,14 +746,14 @@
         },
         {
           "kind": "item",
-          "label": "Crop",
+          "label": "Crop to Selection",
           "mnemonic": "o",
           "mnemonicIndex": 2,
           "command": "CropSprite"
         },
         {
           "kind": "item",
-          "label": "Trim",
+          "label": "Trim Unused Pixels",
           "mnemonic": "T",
           "mnemonicIndex": 0,
           "command": "AutocropSprite"

@@ -258,6 +258,7 @@ export function Checkbox({
       onKeyDown={composeEventHandlers((event) => {
         if (event.key === " ") {
           event.preventDefault();
+          if (event.repeat) return;
           keyValue.current =
             keyValue.current === null ? nextValue(checked) : nextValue(keyValue.current);
           setPreview(keyValue.current);

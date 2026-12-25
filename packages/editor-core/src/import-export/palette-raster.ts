@@ -51,7 +51,7 @@ export function decodePaletteTga(bytes: Uint8Array): PaletteRasterImage | null {
   dimensions(width, height);
   const grayscale = type === 3 || type === 11,
     indexed = type === 1 || type === 9;
-  if (![8, 16, 24, 32].includes(bits) || (!indexed && !grayscale && bits === 8))
+  if (indexed || grayscale ? bits !== 8 && bits !== 16 : bits !== 16 && bits !== 24 && bits !== 32)
     throw new Error("Invalid TGA depth.");
   const palette = indexed ? readPaletteData(bytes, "tga") : null;
   if (indexed && !palette) throw new Error("Missing TGA palette.");
@@ -91,6 +91,7 @@ export function decodePaletteTga(bytes: Uint8Array): PaletteRasterImage | null {
   };
   let index = 0;
   while (index < width * height) {
+    if (type >= 9 && offset >= bytes.length) throw new Error("Incomplete TGA samples.");
     const packet = type >= 9 ? bytes[offset++] : 0;
     const count = type >= 9 ? (packet & 127) + 1 : 1;
     if (index + count > width * height) throw new Error("TGA packet exceeds the image.");
