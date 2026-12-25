@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { TimelineRangeGeometry } from "$/managers/timeline/timeline-range-geometry";
 import { CanvasSurface } from "@xprite/ui";
+import { startVisibleInterval } from "@xprite/ui/utils";
 
 const COPY_OUTLINE_TOP = 2;
 const COPY_OUTLINE_TICK_MS = 100;
@@ -24,32 +25,14 @@ export function TimelineCopyOutline({
   top: number;
 }) {
   const [phase, setPhase] = useState(0);
-  useEffect(() => {
-    let timer: ReturnType<typeof window.setInterval> | null = null;
-    const stop = () => {
-      if (timer !== null) {
-        window.clearInterval(timer);
-        timer = null;
-      }
-    };
-    const start = () => {
-      if (timer !== null || document.hidden) return;
-      timer = window.setInterval(
+  useEffect(
+    () =>
+      startVisibleInterval(
         () => setPhase((value) => (value + 1) % COPY_OUTLINE_PERIOD),
         COPY_OUTLINE_TICK_MS,
-      );
-    };
-    const visibility = () => {
-      if (document.hidden) stop();
-      else start();
-    };
-    document.addEventListener("visibilitychange", visibility);
-    start();
-    return () => {
-      document.removeEventListener("visibilitychange", visibility);
-      stop();
-    };
-  }, []);
+      ),
+    [],
+  );
   const paint = useCallback(
     (context: CanvasRenderingContext2D) => {
       const bounds = geometry.bounds;

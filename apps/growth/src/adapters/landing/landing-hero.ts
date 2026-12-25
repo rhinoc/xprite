@@ -99,7 +99,12 @@ export function connectLandingHero(hero: HTMLElement): () => void {
 
   let visible = true;
   const syncAnimationPause = () => {
-    hero.toggleAttribute("data-landing-offscreen", !visible || document.hidden);
+    const paused = !visible || document.hidden;
+    hero.toggleAttribute("data-landing-offscreen", paused);
+    if (paused && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
   };
   const intersection =
     typeof IntersectionObserver === "function"

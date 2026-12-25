@@ -108,6 +108,8 @@ export function PixelSurface({
     size.height,
     presentation.scale,
     presentation.pixelRatio,
+    presentation.offsetX,
+    presentation.offsetY,
     styleLeft,
     styleTop,
     styleRight,

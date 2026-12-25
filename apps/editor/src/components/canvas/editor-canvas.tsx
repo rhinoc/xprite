@@ -191,12 +191,14 @@ const NON_CANVAS_KEY_TARGET_SELECTOR =
   'input,textarea,select,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"],[role="dialog"],[role="menu"],dialog';
 
 type RgbTuple = readonly [number, number, number];
-const CSS_RGB_CACHE = new Map<string, RgbTuple | null>();
+type RgbaTuple = readonly [number, number, number, number];
+const CSS_RGBA_CACHE = new Map<string, RgbaTuple | null>();
+const MAX_CPU_SELECTION_ANTS_SEGMENTS = 128;
 
-function parseCssRgb(color: string): RgbTuple | null {
-  const cached = CSS_RGB_CACHE.get(color);
+function parseCssRgba(color: string): RgbaTuple | null {
+  const cached = CSS_RGBA_CACHE.get(color);
   if (cached !== undefined) return cached;
-  let parsed: RgbTuple | null = null;
+  let parsed: RgbaTuple | null = null;
   const trimmed = color.trim();
   if (trimmed.startsWith("#")) {
     const hex = trimmed.slice(1);
@@ -204,19 +206,37 @@ function parseCssRgb(color: string): RgbTuple | null {
       const r = Number.parseInt(hex[0] + hex[0], 16);
       const g = Number.parseInt(hex[1] + hex[1], 16);
       const b = Number.parseInt(hex[2] + hex[2], 16);
-      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) parsed = [r, g, b];
+      const a = hex.length === 4 ? Number.parseInt(hex[3] + hex[3], 16) : UINT8_MAX;
+      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b) && !Number.isNaN(a))
+        parsed = [r, g, b, a];
     } else if (hex.length === 6 || hex.length === 8) {
       const r = Number.parseInt(hex.slice(0, 2), 16);
       const g = Number.parseInt(hex.slice(2, 4), 16);
       const b = Number.parseInt(hex.slice(4, 6), 16);
-      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) parsed = [r, g, b];
+      const a = hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) : UINT8_MAX;
+      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b) && !Number.isNaN(a))
+        parsed = [r, g, b, a];
     }
   } else {
-    const match = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(trimmed);
-    if (match) parsed = [Number(match[1]), Number(match[2]), Number(match[3])];
+    const match = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([0-9.]+))?\s*\)$/i.exec(
+      trimmed,
+    );
+    if (match) {
+      const alpha =
+        match[4] === undefined
+          ? UINT8_MAX
+          : Math.max(0, Math.min(UINT8_MAX, Math.round(Number(match[4]) * UINT8_MAX)));
+      if (!Number.isNaN(alpha))
+        parsed = [Number(match[1]), Number(match[2]), Number(match[3]), alpha];
+    }
   }
-  CSS_RGB_CACHE.set(color, parsed);
+  CSS_RGBA_CACHE.set(color, parsed);
   return parsed;
+}
+
+function parseOpaqueCssRgb(color: string): RgbTuple | null {
+  const rgba = parseCssRgba(color);
+  return rgba && rgba[3] === UINT8_MAX ? [rgba[0], rgba[1], rgba[2]] : null;
 }
 
 interface CpuCanvasImage {
@@ -247,7 +267,7 @@ interface CpuGridOverlay {
 
 interface CpuLayerEdgesOverlay {
   edges: readonly SurfaceBounds[];
-  color: RgbTuple;
+  color: RgbaTuple;
 }
 
 interface CpuSelectionAntsOverlay {
@@ -256,22 +276,35 @@ interface CpuSelectionAntsOverlay {
   antsOffset: number;
 }
 
+/** Returns null when the grid has no visible lines, or undefined when CPU sampling cannot
+ * reproduce fractional coordinates or unparseable CSS colors exactly. */
 function buildCpuGridOverlay(
   lines: readonly SurfaceBounds[],
   bounds: SurfaceBounds,
   colorStr: string,
   alpha: number,
-): CpuGridOverlay | null {
+): CpuGridOverlay | null | undefined {
   if (!lines.length || alpha <= 0) return null;
-  const color = parseCssRgb(colorStr);
-  if (!color) return null;
-  const horizontalYs = new Set<number>([bounds.y + bounds.height - 1]);
-  const verticalXs = new Set<number>([bounds.x + bounds.width - 1]);
+  const rgba = parseCssRgba(colorStr);
+  if (!rgba) return undefined;
+  const effectiveAlpha = Math.round((alpha * rgba[3]) / UINT8_MAX);
+  if (effectiveAlpha <= 0) return null;
+  const terminalX = bounds.x + bounds.width - 1;
+  const terminalY = bounds.y + bounds.height - 1;
+  if (!Number.isInteger(terminalX) || !Number.isInteger(terminalY)) return undefined;
+  const horizontalYs = new Set<number>([terminalY]);
+  const verticalXs = new Set<number>([terminalX]);
   for (const line of lines) {
-    if (line.height === 1) horizontalYs.add(line.y);
-    if (line.width === 1) verticalXs.add(line.x);
+    if (line.height === 1) {
+      if (!Number.isInteger(line.y)) return undefined;
+      horizontalYs.add(line.y);
+    }
+    if (line.width === 1) {
+      if (!Number.isInteger(line.x)) return undefined;
+      verticalXs.add(line.x);
+    }
   }
-  return { horizontalYs, verticalXs, color, alpha };
+  return { horizontalYs, verticalXs, color: [rgba[0], rgba[1], rgba[2]], alpha: effectiveAlpha };
 }
 
 interface CpuCanvasSampleState {
@@ -418,7 +451,8 @@ function sampleCpuCanvasRgb(state: CpuCanvasSampleState, sx: number, sy: number)
   if (state.layerEdges) {
     for (const edge of state.layerEdges.edges) {
       if (lx >= edge.x && lx < edge.x + edge.width && ly >= edge.y && ly < edge.y + edge.height) {
-        rgb = state.layerEdges.color;
+        const [lr, lg, lb, la] = state.layerEdges.color;
+        rgb = blendRgbaOverRgb(lr, lg, lb, la, rgb);
         break;
       }
     }
@@ -558,6 +592,69 @@ const defaultSurfaceBounds: SurfaceBounds = {
   height: 672,
 };
 
+/** Resolves contrast polarity for backing-pixel probes using pure-memory sampling when
+ * available, or a single coalesced bounding-box getImageData readback as fallback. */
+function createCanvasContrastSampler(
+  context: CanvasRenderingContext2D,
+  cpuSample: CpuCanvasSampleState | null | undefined,
+  points: readonly (readonly [number, number])[],
+): (px: number, py: number) => boolean {
+  let regionData: Uint8ClampedArray | null = null;
+  let regionMinX = 0;
+  let regionMinY = 0;
+  let regionWidth = 0;
+  let regionHeight = 0;
+  const canvasWidth = context.canvas.width;
+  const canvasHeight = context.canvas.height;
+  if (!cpuSample && points.length) {
+    let minX = canvasWidth;
+    let minY = canvasHeight;
+    let maxX = -1;
+    let maxY = -1;
+    for (const [px, py] of points) {
+      if (px >= 0 && py >= 0 && px < canvasWidth && py < canvasHeight) {
+        if (px < minX) minX = px;
+        if (py < minY) minY = py;
+        if (px > maxX) maxX = px;
+        if (py > maxY) maxY = py;
+      }
+    }
+    if (maxX >= minX && maxY >= minY) {
+      regionMinX = minX;
+      regionMinY = minY;
+      regionWidth = maxX - minX + 1;
+      regionHeight = maxY - minY + 1;
+      regionData = context.getImageData(regionMinX, regionMinY, regionWidth, regionHeight).data;
+    }
+  }
+  const cache = new Map<number, boolean>();
+  return (px: number, py: number) => {
+    const key = py * canvasWidth + px;
+    const cached = cache.get(key);
+    if (cached !== undefined) return cached;
+    let white: boolean;
+    if (px < 0 || py < 0 || px >= canvasWidth || py >= canvasHeight) {
+      white = cursorNeedsWhite(0, 0, 0);
+    } else if (cpuSample) {
+      const rgb = sampleCpuCanvasRgb(cpuSample, px, py);
+      white = cursorNeedsWhite(rgb[0], rgb[1], rgb[2]);
+    } else if (
+      regionData &&
+      px >= regionMinX &&
+      py >= regionMinY &&
+      px < regionMinX + regionWidth &&
+      py < regionMinY + regionHeight
+    ) {
+      const offset = ((py - regionMinY) * regionWidth + (px - regionMinX)) * RGBA_CHANNEL_COUNT;
+      white = cursorNeedsWhite(regionData[offset], regionData[offset + 1], regionData[offset + 2]);
+    } else {
+      white = cursorNeedsWhite(0, 0, 0);
+    }
+    cache.set(key, white);
+    return white;
+  };
+}
+
 /** Pixel-corner cross, with size independent of sprite zoom. */
 function paintSelectionCross(
   context: CanvasRenderingContext2D,
@@ -592,52 +689,9 @@ function paintSelectionCross(
     context.restore();
     return;
   }
-  let regionData: Uint8ClampedArray | null = null;
-  let regionMinX = 0;
-  let regionMinY = 0;
-  let regionWidth = 0;
-  let regionHeight = 0;
-  if (!cpuSample) {
-    const canvasWidth = context.canvas.width;
-    const canvasHeight = context.canvas.height;
-    let minX = canvasWidth;
-    let minY = canvasHeight;
-    let maxX = -1;
-    let maxY = -1;
-    for (const [px, py] of points) {
-      if (px >= 0 && py >= 0 && px < canvasWidth && py < canvasHeight) {
-        if (px < minX) minX = px;
-        if (py < minY) minY = py;
-        if (px > maxX) maxX = px;
-        if (py > maxY) maxY = py;
-      }
-    }
-    if (maxX >= minX && maxY >= minY) {
-      regionMinX = minX;
-      regionMinY = minY;
-      regionWidth = maxX - minX + 1;
-      regionHeight = maxY - minY + 1;
-      regionData = context.getImageData(regionMinX, regionMinY, regionWidth, regionHeight).data;
-    }
-  }
+  const needsWhite = createCanvasContrastSampler(context, cpuSample, points);
   for (const [px, py] of points) {
-    let white: boolean;
-    if (cpuSample) {
-      const rgb = sampleCpuCanvasRgb(cpuSample, px, py);
-      white = cursorNeedsWhite(rgb[0], rgb[1], rgb[2]);
-    } else if (
-      regionData &&
-      px >= regionMinX &&
-      py >= regionMinY &&
-      px < regionMinX + regionWidth &&
-      py < regionMinY + regionHeight
-    ) {
-      const offset = ((py - regionMinY) * regionWidth + (px - regionMinX)) * RGBA_CHANNEL_COUNT;
-      white = cursorNeedsWhite(regionData[offset], regionData[offset + 1], regionData[offset + 2]);
-    } else {
-      white = cursorNeedsWhite(0, 0, 0);
-    }
-    context.fillStyle = white ? "#fff" : "#000";
+    context.fillStyle = needsWhite(px, py) ? "#fff" : "#000";
     context.fillRect(px, py, scale, scale);
   }
   context.restore();
@@ -946,8 +1000,8 @@ export function EditorCanvas({
     let imageActiveLayer: number | undefined;
     let imageTimelineRange: unknown = null;
     let cpuImage: CpuCanvasImage | null = null;
-    let cpuPixelGrid: CpuGridOverlay | null = null;
-    let cpuGrid: CpuGridOverlay | null = null;
+    let cpuPixelGrid: CpuGridOverlay | null | undefined = null;
+    let cpuGrid: CpuGridOverlay | null | undefined = null;
     let referenceViewportUsed = false;
     let cpuSampleState: CpuCanvasSampleState | null = null;
     const resetImageUpload = () => {
@@ -1957,6 +2011,8 @@ export function EditorCanvas({
         doc.height,
         state.pixelRevision,
         workingColorProfile(doc.timeline),
+        doc.timeline?.activeLayer,
+        doc.timeline?.range,
         state.view,
         state.playing,
         state.settings,
@@ -2548,66 +2604,19 @@ export function EditorCanvas({
           }
           return;
         }
-        let regionData: Uint8ClampedArray | null = null;
-        let regionMinX = width;
-        let regionMinY = height;
-        let regionWidth = 0;
-        if (!cpuSample && edges.length) {
-          let regionMaxX = -1;
-          let regionMaxY = -1;
-          for (const [x1, y1, x2, y2] of edges) {
-            const sampleX = Math.floor((origin.x + (x1 + x2) * 0.5 * zoom) * 2);
-            const sampleY = Math.floor((origin.y + (y1 + y2) * 0.5 * zoom) * 2);
-            if (sampleX >= 0 && sampleY >= 0 && sampleX < width && sampleY < height) {
-              if (sampleX < regionMinX) regionMinX = sampleX;
-              if (sampleY < regionMinY) regionMinY = sampleY;
-              if (sampleX > regionMaxX) regionMaxX = sampleX;
-              if (sampleY > regionMaxY) regionMaxY = sampleY;
-            }
-          }
-          if (regionMaxX >= regionMinX && regionMaxY >= regionMinY) {
-            regionWidth = regionMaxX - regionMinX + 1;
-            regionData = context.getImageData(
-              regionMinX,
-              regionMinY,
-              regionWidth,
-              regionMaxY - regionMinY + 1,
-            ).data;
-          }
-        }
-        const sampled = new Map<number, boolean>();
-        for (const [x1, y1, x2, y2] of edges) {
-          const horizontal = y1 === y2;
-          const sampleX = Math.floor((origin.x + (x1 + x2) * 0.5 * zoom) * 2);
-          const sampleY = Math.floor((origin.y + (y1 + y2) * 0.5 * zoom) * 2);
-          const key = sampleY * width + sampleX;
-          let white: boolean;
-          const cached = sampled.get(key);
-          if (cached !== undefined) white = cached;
-          else {
-            if (sampleX >= 0 && sampleY >= 0 && sampleX < width && sampleY < height) {
-              if (cpuSample) {
-                const rgb = sampleCpuCanvasRgb(cpuSample, sampleX, sampleY);
-                white = cursorNeedsWhite(rgb[0], rgb[1], rgb[2]);
-              } else if (regionData) {
-                const offset =
-                  ((sampleY - regionMinY) * regionWidth + (sampleX - regionMinX)) *
-                  RGBA_CHANNEL_COUNT;
-                white = cursorNeedsWhite(
-                  regionData[offset],
-                  regionData[offset + 1],
-                  regionData[offset + 2],
-                );
-              } else {
-                white = cursorNeedsWhite(0, 0, 0);
-              }
-            } else {
-              white = cursorNeedsWhite(0, 0, 0);
-            }
-            sampled.set(key, white);
-          }
-          context.fillStyle = white ? "#fff" : "#000";
-          if (horizontal) context.fillRect(x1, y1 - 0.5 / zoom, x2 - x1, 1 / zoom);
+        const probes = edges.map(
+          ([x1, y1, x2, y2]) =>
+            [
+              Math.floor((origin.x + (x1 + x2) * 0.5 * zoom) * 2),
+              Math.floor((origin.y + (y1 + y2) * 0.5 * zoom) * 2),
+            ] as const,
+        );
+        const needsWhite = createCanvasContrastSampler(context, cpuSample, probes);
+        for (let i = 0; i < edges.length; i++) {
+          const [x1, y1, x2, y2] = edges[i];
+          const [sampleX, sampleY] = probes[i];
+          context.fillStyle = needsWhite(sampleX, sampleY) ? "#fff" : "#000";
+          if (y1 === y2) context.fillRect(x1, y1 - 0.5 / zoom, x2 - x1, 1 / zoom);
           else context.fillRect(x1 - 0.5 / zoom, y1, 1 / zoom, y2 - y1);
         }
       };
@@ -2620,7 +2629,7 @@ export function EditorCanvas({
         allowLayerEdges,
         screenScale: zoom,
       });
-      let cpuLayerEdges: CpuLayerEdgesOverlay | null = null;
+      let cpuLayerEdges: CpuLayerEdgesOverlay | null | undefined = null;
       if (allowLayerEdges && (state.view.layerEdges || autoGuides.showBounds)) {
         const edges = documentLayerEdgeGeometry(
           {
@@ -2634,9 +2643,11 @@ export function EditorCanvas({
         );
         const layerEdgesColor =
           state.settings.layerEdgesColor ?? DEFAULT_GUIDE_SLICE_PREFERENCES.layerEdgesColor;
-        const parsedLayerEdgesColor = parseCssRgb(layerEdgesColor);
-        if (parsedLayerEdgesColor && edges.length)
-          cpuLayerEdges = { edges, color: parsedLayerEdgesColor };
+        const parsedLayerEdgesColor = parseCssRgba(layerEdgesColor);
+        if (edges.length)
+          cpuLayerEdges = parsedLayerEdgesColor
+            ? { edges, color: parsedLayerEdgesColor }
+            : undefined;
         context.save();
         context.setTransform(2, 0, 0, 2, 0, 0);
         context.fillStyle = layerEdgesColor;
@@ -3033,6 +3044,10 @@ export function EditorCanvas({
         activeTimelineLayer?.kind === "tilemap";
       const canUseCpuSample =
         cpuImage !== null &&
+        cpuPixelGrid !== undefined &&
+        cpuGrid !== undefined &&
+        cpuLayerEdges !== undefined &&
+        !(showSelectionEdges && selectionScreenSegments.length > MAX_CPU_SELECTION_ANTS_SEGMENTS) &&
         !referenceViewportUsed &&
         !showTileNumbers &&
         !autoGuides.comparisonBounds &&
@@ -3056,12 +3071,21 @@ export function EditorCanvas({
       const buildCpuSample = (
         hoverPreview: CpuCanvasHoverPreview | null,
       ): CpuCanvasSampleState | null => {
-        if (!canUseCpuSample || !cpuImage) return null;
-        const checkerColor1 = parseCssRgb(displayPreferences.checkerboardColor1);
-        const checkerColor2 = parseCssRgb(displayPreferences.checkerboardColor2);
-        const editorFace = parseCssRgb(assets.style.colors.editor_face);
-        const borderColor = parseCssRgb(assets.style.colors.editor_sprite_border);
-        const bottomBorderColor = parseCssRgb(assets.style.colors.editor_sprite_bottom_border);
+        if (
+          !canUseCpuSample ||
+          !cpuImage ||
+          cpuPixelGrid === undefined ||
+          cpuGrid === undefined ||
+          cpuLayerEdges === undefined
+        )
+          return null;
+        const checkerColor1 = parseOpaqueCssRgb(displayPreferences.checkerboardColor1);
+        const checkerColor2 = parseOpaqueCssRgb(displayPreferences.checkerboardColor2);
+        const editorFace = parseOpaqueCssRgb(assets.style.colors.editor_face);
+        const borderColor = parseOpaqueCssRgb(assets.style.colors.editor_sprite_border);
+        const bottomBorderColor = parseOpaqueCssRgb(
+          assets.style.colors.editor_sprite_bottom_border,
+        );
         if (!checkerColor1 || !checkerColor2 || !editorFace || !borderColor || !bottomBorderColor)
           return null;
         const cell = checkerboardCellSize(displayPreferences);

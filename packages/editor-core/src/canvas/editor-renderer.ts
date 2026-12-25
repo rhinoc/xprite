@@ -10,6 +10,7 @@ import { compositeTimeline } from "$/timeline/operations/composite-timeline";
 import { LAYER_REFERENCE } from "$/timeline/timeline";
 import type { SpriteTimeline } from "$/timeline/types";
 import {
+  MAX_VIEWPORT_RENDER_PIXELS,
   renderTimelineViewport,
   type TimelineViewport,
   type TimelineViewportOverlay,
@@ -47,20 +48,27 @@ export class EditorCanvasRenderer {
     private readonly isPlaying: () => boolean,
   ) {}
 
-  clearCache(): void {
+  private clearCompositeCache(): void {
     this.cachedDocument = null;
     this.cachedComposite = null;
     this.cachedFrame = -1;
     this.cachedWidth = 0;
     this.cachedHeight = 0;
     this.cachedDirtyBounds = null;
+  }
+
+  clearCache(): void {
+    this.clearCompositeCache();
     this.onionSkinCache.clear();
   }
 
   invalidateCache(dirtyBounds?: Rect | null): void {
+    if (!dirtyBounds) {
+      this.clearCache();
+      return;
+    }
     const document = this.getDocument();
     if (
-      dirtyBounds &&
       document &&
       this.cachedDocument === document &&
       this.cachedComposite &&
@@ -73,7 +81,9 @@ export class EditorCanvasRenderer {
         : { ...dirtyBounds };
       return;
     }
-    this.clearCache();
+    // Active-cel pixel strokes keep onionSkinCache intact; OnionSkinLayerCache
+    // detects linked cels and structural changes directly in its own key.
+    this.clearCompositeCache();
   }
 
   private editorPreviewInput(): EditorRenderInput | null {
@@ -222,7 +232,8 @@ export class EditorCanvasRenderer {
     if (!settings.onionSkin?.active || this.isPlaying())
       return this.previewRaster(allowOffsetRaster);
     const input = this.editorPreviewInput();
-    if (!input) return this.previewRaster(allowOffsetRaster);
+    if (!input || input.document.width * input.document.height > MAX_VIEWPORT_RENDER_PIXELS)
+      return this.previewRaster(allowOffsetRaster);
     const timeline = this.resolvedTimelineForInput(input);
     if (timeline.frames.length < 2) return this.previewRaster(allowOffsetRaster);
     const pixels = this.onionSkinCache.render(

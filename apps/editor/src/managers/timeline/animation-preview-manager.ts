@@ -1,9 +1,15 @@
 import { useState } from "react";
 
 import {
+  startPlaybackLoop,
+  type DemandPlaybackOptions,
+} from "@xprite/bedrock/browser/playback-scheduler";
+import {
   AnimationPreviewPlayer,
   convertPixelsToSrgb,
   documentToScreen,
+  effectiveLayerVisible,
+  hasVisibleReferenceLayers,
   renderAnimationPreview,
   renderTimelineFrame,
   workingColorProfile,
@@ -36,6 +42,37 @@ function createAnimationPreviewController() {
 export function useAnimationPreviewManager() {
   const [controller] = useState(createAnimationPreviewController);
   return controller;
+}
+
+export function startAnimationPreviewLoop(options: DemandPlaybackOptions): () => void {
+  return startPlaybackLoop(options);
+}
+
+/** True when fullscreen panning via cached document-resolution drawImage matches
+ * viewport sampling (no reference layers, no out-of-bounds cels, integer display scale). */
+export function canFastPanFullscreenPreview(
+  timeline: SpriteTimeline,
+  frame: number,
+  document: { width: number; height: number },
+  zoom: number,
+): boolean {
+  if (hasVisibleReferenceLayers(timeline) || !Number.isInteger(zoom * 2) || zoom <= 0) return false;
+  const frameData = timeline.frames[frame];
+  if (!frameData) return false;
+  for (let i = 0; i < timeline.layers.length; i++) {
+    if (!effectiveLayerVisible(timeline, i)) continue;
+    const cel = frameData.cels[i];
+    if (!cel) continue;
+    const b = cel.preciseBounds ?? {
+      x: cel.x,
+      y: cel.y,
+      width: cel.pixels.width,
+      height: cel.pixels.height,
+    };
+    if (b.x < 0 || b.y < 0 || b.x + b.width > document.width || b.y + b.height > document.height)
+      return false;
+  }
+  return true;
 }
 
 /** Render the selected timeline frame for the preview surface. */

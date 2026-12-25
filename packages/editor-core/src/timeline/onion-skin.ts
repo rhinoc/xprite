@@ -15,6 +15,8 @@ import {
   type TimelineViewportOverlay,
 } from "$/timeline/viewport-renderer";
 
+const ONION_SKIN_CACHE_BUDGET_BYTES = 16 * 1024 * 1024;
+
 const over = (target: PixelBuffer, source: PixelBuffer) => {
   const dst = target.data;
   const src = source.data;
@@ -31,6 +33,13 @@ const over = (target: PixelBuffer, source: PixelBuffer) => {
     }
   }
 };
+
+const cloneBuffer = (buffer: PixelBuffer): PixelBuffer => ({
+  width: buffer.width,
+  height: buffer.height,
+  data: new Uint8ClampedArray(buffer.data),
+});
+
 /** Source rgba_blender_{red,blue}_tint uses Rec.709 integer luma. */
 export function tintOnionPixels(pixels: PixelBuffer, previous: boolean): PixelBuffer {
   const data = pixels.data.slice();
@@ -44,6 +53,7 @@ export function tintOnionPixels(pixels: PixelBuffer, previous: boolean): PixelBu
   }
   return { ...pixels, data };
 }
+
 const filterLayers = (
   t: SpriteTimeline,
   keep: (layer: TimelineLayer, index: number) => boolean,
@@ -106,18 +116,85 @@ function sameCacheKey(a: readonly unknown[], b: readonly unknown[]): boolean {
   return a.length === b.length && a.every((value, index) => Object.is(value, b[index]));
 }
 
-/** Caches rendered onion-skin ghost frames across live strokes on the active frame. */
+function buildGhostCacheKey(
+  t: SpriteTimeline,
+  view: TimelineViewport,
+  s: OnionSkinSettings,
+  frame: number,
+  selected: ReadonlySet<number>,
+  ghosts: readonly { frame: number; offset: number; opacity: number }[],
+): { key: unknown[]; hasLinkedGhost: boolean } {
+  const activeFrameData = t.frames[frame];
+  const activePixels = new Set<PixelBuffer>();
+  if (activeFrameData) {
+    for (const cel of activeFrameData.cels) {
+      if (cel) activePixels.add(cel.pixels);
+    }
+  }
+  let hasLinkedGhost = false;
+  const key: unknown[] = [
+    view.x,
+    view.y,
+    view.width,
+    view.height,
+    view.zoom,
+    frame,
+    s.type,
+    s.position,
+    s.previousFrames,
+    s.nextFrames,
+    s.opacityBase,
+    s.opacityStep,
+    s.loopTag,
+    s.currentLayer,
+    t.composeGroups,
+    s.currentLayer ? t.activeLayer : -1,
+    s.loopTag ? t.tags : null,
+    t.layers.length,
+  ];
+  for (let i = 0; i < t.layers.length; i++) {
+    const layer = t.layers[i];
+    key.push(
+      layer.id,
+      layer.kind,
+      layer.parentId,
+      layer.visible,
+      layer.opacity,
+      layer.flags,
+      selected.has(i),
+    );
+  }
+  key.push(ghosts.length);
+  for (const ghost of ghosts) {
+    key.push(ghost.frame, ghost.offset, ghost.opacity);
+    const ghostFrame = t.frames[ghost.frame];
+    for (let i = 0; i < t.layers.length; i++) {
+      if (!selected.has(i) || !t.layers[i].visible) continue;
+      const cel = ghostFrame?.cels[i];
+      if (cel) {
+        if (activePixels.has(cel.pixels)) hasLinkedGhost = true;
+        key.push(cel, cel.pixels, cel.x, cel.y, cel.opacity, cel.zIndex);
+      } else {
+        key.push(null);
+      }
+    }
+  }
+  return { key, hasLinkedGhost };
+}
+
+/** Caches rendered onion-skin ghost frames across live strokes on the active frame
+ * with O(1) peak memory in behind mode and a strict byte budget in in-front mode. */
 export class OnionSkinLayerCache {
-  private ghostKey: unknown[] = [];
-  private ghostBuffers: PixelBuffer[] = [];
   private behindKey: unknown[] = [];
   private behindBase: PixelBuffer | null = null;
+  private frontKey: unknown[] = [];
+  private frontBuffers: PixelBuffer[] = [];
 
   clear(): void {
-    this.ghostKey = [];
-    this.ghostBuffers = [];
     this.behindKey = [];
     this.behindBase = null;
+    this.frontKey = [];
+    this.frontBuffers = [];
   }
 
   render(
@@ -127,93 +204,39 @@ export class OnionSkinLayerCache {
     frame = t.activeFrame,
     overlay?: TimelineViewportOverlay,
   ): PixelBuffer {
-    const s = normalizeOnionSkin(settings);
-    if (!s.active || t.frames.length < 2) return renderTimelineViewport(t, view, frame, overlay);
+    return renderOnionSkin(t, view, settings, frame, overlay, this);
+  }
 
-    const selected = selectedOnionLayerIndices(t, s.currentLayer);
-    const ghosts = onionSkinFrames(t, s, frame);
-    const activeFrameData = t.frames[frame];
-    const activePixels = new Set<PixelBuffer>();
-    if (activeFrameData) {
-      for (const cel of activeFrameData.cels) {
-        if (cel) activePixels.add(cel.pixels);
-      }
-    }
-
-    let hasLinkedGhost = false;
-    const ghostKey: unknown[] = [
-      view.x,
-      view.y,
-      view.width,
-      view.height,
-      view.zoom,
+  /** @internal */
+  renderCached(
+    t: SpriteTimeline,
+    view: TimelineViewport,
+    s: OnionSkinSettings,
+    frame: number,
+    overlay: TimelineViewportOverlay | undefined,
+    selected: ReadonlySet<number>,
+    ghosts: readonly { frame: number; offset: number; opacity: number }[],
+  ): PixelBuffer {
+    const { key: ghostKey, hasLinkedGhost } = buildGhostCacheKey(
+      t,
+      view,
+      s,
       frame,
-      s.type,
-      s.position,
-      s.previousFrames,
-      s.nextFrames,
-      s.opacityBase,
-      s.opacityStep,
-      s.loopTag,
-      s.currentLayer,
-      t.composeGroups,
-      s.currentLayer ? t.activeLayer : -1,
-      s.loopTag ? t.tags : null,
-      t.layers.length,
-    ];
-    for (let i = 0; i < t.layers.length; i++) {
-      const layer = t.layers[i];
-      ghostKey.push(
-        layer.id,
-        layer.kind,
-        layer.parentId,
-        layer.visible,
-        layer.opacity,
-        layer.flags,
-        selected.has(i),
-      );
-    }
-    ghostKey.push(ghosts.length);
-    for (const ghost of ghosts) {
-      ghostKey.push(ghost.frame, ghost.offset, ghost.opacity);
-      const ghostFrame = t.frames[ghost.frame];
-      for (let i = 0; i < t.layers.length; i++) {
-        if (!selected.has(i) || !t.layers[i].visible) continue;
-        const cel = ghostFrame?.cels[i];
-        if (cel) {
-          if (activePixels.has(cel.pixels)) hasLinkedGhost = true;
-          ghostKey.push(cel, cel.pixels, cel.x, cel.y, cel.opacity, cel.zIndex);
-        } else {
-          ghostKey.push(null);
-        }
-      }
-    }
-
-    let ghostBuffers: PixelBuffer[];
-    if (!hasLinkedGhost && sameCacheKey(this.ghostKey, ghostKey)) {
-      ghostBuffers = this.ghostBuffers;
-    } else {
-      ghostBuffers = ghosts.map((ghost) => renderGhostFrameBuffer(t, view, s, selected, ghost));
-      if (hasLinkedGhost) {
-        this.ghostKey = [];
-        this.ghostBuffers = [];
-        this.behindKey = [];
-        this.behindBase = null;
-      } else {
-        this.ghostKey = ghostKey;
-        this.ghostBuffers = ghostBuffers;
-      }
-    }
+      selected,
+      ghosts,
+    );
+    const viewBytes = view.width * view.height * 4;
 
     if (s.position === "behind") {
       const editingBackground = isBackgroundLayer(t.layers[t.activeLayer]);
-      const bgKey: unknown[] = [ghostBuffers];
+      const activeFrameData = t.frames[frame];
+      const behindKey = [...ghostKey];
       if (!editingBackground && activeFrameData) {
         for (let i = 0; i < t.layers.length; i++) {
           const layer = t.layers[i];
           if (!isBackgroundLayer(layer) || !layer.visible) continue;
           const cel = activeFrameData.cels[i];
-          bgKey.push(
+          behindKey.push(
             i,
             layer.opacity,
             layer.blendMode,
@@ -226,35 +249,25 @@ export class OnionSkinLayerCache {
           );
         }
       }
+      const canCache =
+        !hasLinkedGhost && !editingBackground && viewBytes <= ONION_SKIN_CACHE_BUDGET_BYTES;
       let base: PixelBuffer;
-      if (
-        !hasLinkedGhost &&
-        !editingBackground &&
-        this.behindBase &&
-        sameCacheKey(this.behindKey, bgKey)
-      ) {
-        base = {
-          width: this.behindBase.width,
-          height: this.behindBase.height,
-          data: new Uint8ClampedArray(this.behindBase.data),
-        };
+      if (canCache && this.behindBase && sameCacheKey(this.behindKey, behindKey)) {
+        base = cloneBuffer(this.behindBase);
       } else {
         base = renderTimelineViewport(
           filterLayers(t, (l) => isBackgroundLayer(l)),
           view,
           frame,
         );
-        for (const ghostBuffer of ghostBuffers) over(base, ghostBuffer);
-        if (!hasLinkedGhost && !editingBackground) {
-          this.behindKey = bgKey;
-          this.behindBase = {
-            width: base.width,
-            height: base.height,
-            data: new Uint8ClampedArray(base.data),
-          };
+        for (const ghost of ghosts) over(base, renderGhostFrameBuffer(t, view, s, selected, ghost));
+        if (canCache) {
+          this.frontKey = [];
+          this.frontBuffers = [];
+          this.behindKey = behindKey;
+          this.behindBase = cloneBuffer(base);
         } else {
-          this.behindKey = [];
-          this.behindBase = null;
+          this.clear();
         }
       }
       over(
@@ -270,9 +283,63 @@ export class OnionSkinLayerCache {
     }
 
     const current = renderTimelineViewport(t, view, frame, overlay);
-    for (const ghostBuffer of ghostBuffers) over(current, ghostBuffer);
+    const canCacheFront =
+      !hasLinkedGhost && ghosts.length * viewBytes <= ONION_SKIN_CACHE_BUDGET_BYTES;
+    if (canCacheFront && sameCacheKey(this.frontKey, ghostKey)) {
+      for (const buffer of this.frontBuffers) over(current, buffer);
+    } else if (canCacheFront) {
+      const buffers: PixelBuffer[] = [];
+      for (const ghost of ghosts) {
+        const buffer = renderGhostFrameBuffer(t, view, s, selected, ghost);
+        buffers.push(buffer);
+        over(current, buffer);
+      }
+      this.behindKey = [];
+      this.behindBase = null;
+      this.frontKey = ghostKey;
+      this.frontBuffers = buffers;
+    } else {
+      this.clear();
+      for (const ghost of ghosts)
+        over(current, renderGhostFrameBuffer(t, view, s, selected, ghost));
+    }
     return current;
   }
+}
+
+function renderOnionSkin(
+  t: SpriteTimeline,
+  view: TimelineViewport,
+  settings: OnionSkinSettings,
+  frame: number,
+  overlay: TimelineViewportOverlay | undefined,
+  cache?: OnionSkinLayerCache,
+): PixelBuffer {
+  const s = normalizeOnionSkin(settings);
+  if (!s.active || t.frames.length < 2) return renderTimelineViewport(t, view, frame, overlay);
+  const selected = selectedOnionLayerIndices(t, s.currentLayer);
+  const ghosts = onionSkinFrames(t, s, frame);
+  if (cache) return cache.renderCached(t, view, s, frame, overlay, selected, ghosts);
+  const current =
+    s.position === "behind"
+      ? renderTimelineViewport(
+          filterLayers(t, (l) => isBackgroundLayer(l)),
+          view,
+          frame,
+        )
+      : renderTimelineViewport(t, view, frame, overlay);
+  for (const ghost of ghosts) over(current, renderGhostFrameBuffer(t, view, s, selected, ghost));
+  if (s.position === "behind")
+    over(
+      current,
+      renderTimelineViewport(
+        filterLayers(t, (l) => !isBackgroundLayer(l)),
+        view,
+        frame,
+        overlay,
+      ),
+    );
+  return current;
 }
 
 /** View-only renderer; callers must never use onion pixels for export/eyedropper.
@@ -285,29 +352,5 @@ export function renderOnionSkinViewport(
   frame = t.activeFrame,
   overlay?: TimelineViewportOverlay,
 ): PixelBuffer {
-  const s = normalizeOnionSkin(settings);
-  if (!s.active || t.frames.length < 2) return renderTimelineViewport(t, view, frame, overlay);
-  const current =
-    s.position === "behind"
-      ? renderTimelineViewport(
-          filterLayers(t, (l) => isBackgroundLayer(l)),
-          view,
-          frame,
-        )
-      : renderTimelineViewport(t, view, frame, overlay);
-  const selected = selectedOnionLayerIndices(t, s.currentLayer);
-  for (const ghost of onionSkinFrames(t, s, frame)) {
-    over(current, renderGhostFrameBuffer(t, view, s, selected, ghost));
-  }
-  if (s.position === "behind")
-    over(
-      current,
-      renderTimelineViewport(
-        filterLayers(t, (l) => !isBackgroundLayer(l)),
-        view,
-        frame,
-        overlay,
-      ),
-    );
-  return current;
+  return renderOnionSkin(t, view, settings, frame, overlay);
 }

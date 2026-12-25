@@ -265,6 +265,11 @@ export const ElementScrollArea = forwardRef<HTMLDivElement, ScrollAreaElementPro
 
       const mutation = new MutationObserver((records) => {
         const geometryChanged = records.some((record) => {
+          if (
+            record.type === "attributes" &&
+            record.attributeName === "data-scroll-ignore-mutations"
+          )
+            return true;
           const element =
             record.target instanceof Element ? record.target : record.target.parentElement;
           if (element?.closest('[data-scroll-ignore-mutations="true"]')) return false;
@@ -293,6 +298,7 @@ export const ElementScrollArea = forwardRef<HTMLDivElement, ScrollAreaElementPro
           "data-active",
           "data-collapsed",
           "data-expanded",
+          "data-scroll-ignore-mutations",
           "data-ui-compact",
           "data-ui-x",
           "data-ui-y",

@@ -752,7 +752,9 @@ export class DocumentWorkspace {
         if (!activeSlotId || activeSlotId === active.id) continue;
         const slot = this.getSlot(activeSlotId);
         if (!slot) continue;
-        slot.core.drawing.settings.applyPreferences(preferences);
+        slot.core.drawing.settings.applyPreferences(preferences, {
+          preserveDocumentState: true,
+        });
         if (slot.core.getSnapshot().view.appearance !== appearance)
           slot.core.canvas.setView({ appearance });
       }

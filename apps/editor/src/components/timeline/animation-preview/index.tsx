@@ -10,6 +10,7 @@ import {
 } from "$/managers/input/use-wheel-input";
 import {
   renderTimelinePreview,
+  startAnimationPreviewLoop,
   useAnimationPreviewManager,
 } from "$/managers/timeline/animation-preview-manager";
 import type { TimelineSnapshot } from "$/managers/timeline/timeline-manager";
@@ -47,8 +48,6 @@ interface PreviewView {
   pan: { x: number; y: number };
   follow: boolean;
 }
-const PLAYBACK_RAF_THRESHOLD_MS = 24;
-const PLAYBACK_WAKE_LEAD_MS = 10;
 
 const preferences = new Map<number, Map<number | string, PreviewView>>();
 export function asepritePreviewWindowBounds(width: number, height: number): SurfaceBounds {
@@ -146,68 +145,24 @@ export function AnimationPreview({
   const playing = open && player.playing;
   useEffect(() => {
     if (!playing) return;
-    let handle = 0;
-    let timer: ReturnType<typeof window.setTimeout> | null = null;
-    let previous = performance.now();
-    const clearScheduled = () => {
-      if (timer !== null) {
-        window.clearTimeout(timer);
-        timer = null;
-      }
-      if (handle) {
-        cancelAnimationFrame(handle);
-        handle = 0;
-      }
-    };
-    const scheduleNext = () => {
-      if (document.hidden || handle || timer !== null || !player.playing) return;
-      const current = latest.current;
-      const timeline = current.snapshot.document?.timeline;
-      if (!timeline) return;
-      const delay = player.nextFrameDelay(timeline, current.options);
-      if (delay === null) return;
-      if (delay > PLAYBACK_RAF_THRESHOLD_MS) {
-        timer = window.setTimeout(
-          () => {
-            timer = null;
-            if (!document.hidden && !handle && player.playing) handle = requestAnimationFrame(tick);
-          },
-          Math.max(1, Math.floor(delay - PLAYBACK_WAKE_LEAD_MS)),
-        );
-      } else {
-        handle = requestAnimationFrame(tick);
-      }
-    };
-    const tick = (now: number) => {
-      handle = 0;
-      const current = latest.current;
-      const timeline = current.snapshot.document?.timeline;
-      if (!timeline || !player.playing || document.hidden) return;
-      const before = player.playing;
-      if (
-        player.advance(timeline, Math.max(0, now - previous), current.options) ||
-        before !== player.playing
-      )
-        render((v) => v + 1);
-      previous = now;
-      scheduleNext();
-    };
-    const start = () => {
-      if (handle || timer !== null || document.hidden || !player.playing) return;
-      previous = performance.now();
-      scheduleNext();
-    };
-    const visibility = () => {
-      if (document.hidden) clearScheduled();
-      else start();
-    };
-    document.addEventListener("visibilitychange", visibility);
-    start();
-    return () => {
-      document.removeEventListener("visibilitychange", visibility);
-      clearScheduled();
-    };
-  }, [playing, player, options.speed]);
+    return startAnimationPreviewLoop({
+      isPlaying: () => player.playing,
+      nextFrameDelay: () => {
+        const current = latest.current;
+        const timeline = current.snapshot.document?.timeline;
+        return timeline ? player.nextFrameDelay(timeline, current.options) : null;
+      },
+      advance: (elapsed) => {
+        const current = latest.current;
+        const timeline = current.snapshot.document?.timeline;
+        if (!timeline || !player.playing) return;
+        const before = player.playing;
+        if (player.advance(timeline, elapsed, current.options) || before !== player.playing)
+          render((v) => v + 1);
+      },
+      flushOnRestart: true,
+    });
+  }, [playing, player, options.speed, options.playAll, options.playOnce, options.playSubtags]);
   useEffect(() => {
     if (!open) return;
     const canvas = previewHost.current?.querySelector("canvas");

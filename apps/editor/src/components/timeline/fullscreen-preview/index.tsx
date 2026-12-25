@@ -3,18 +3,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSceneBounds } from "$/components/canvas/scene-bounds";
 import { tUi } from "$/i18n";
 import {
+  canFastPanFullscreenPreview,
   previewSpriteOrigin,
   renderTimelineFrameSrgb,
+  renderTimelinePreview,
 } from "$/managers/timeline/animation-preview-manager";
 import {
   fullscreenPreviewKeyAction,
   FullscreenPreviewKeyAction,
 } from "$/managers/timeline/fullscreen-preview";
 import type { TimelineSnapshot } from "$/managers/timeline/timeline-manager";
+import { parseEditorColor } from "$/managers/tools/color-control";
 import { CanvasSurface, createUiPortal } from "@xprite/ui";
 import { useUiAssets } from "@xprite/ui/assets";
 import { surfaceLayout } from "@xprite/ui/canvas";
-import { clientPoint, clientRect, isImeKeyboardEvent } from "@xprite/ui/utils";
+import { clientDeltaToLocal, clientPoint, isImeKeyboardEvent } from "@xprite/ui/utils";
 
 import styles from "$/components/timeline/fullscreen-preview/fullscreen-preview.module.css";
 
@@ -57,8 +60,14 @@ export function FullscreenPreview({ snapshot, onClose, onStepFrame }: Fullscreen
   }, []);
   const document = snapshot.document;
   const timeline = document?.timeline;
+  const zoom = snapshot.view.zoom;
+  const fastPan =
+    !!document &&
+    !!timeline &&
+    canFastPanFullscreenPreview(timeline, timeline.activeFrame, document, zoom);
   const spriteCanvas = useMemo(() => {
-    if (!document || !timeline || typeof globalThis.document === "undefined") return null;
+    if (!fastPan || !document || !timeline || typeof globalThis.document === "undefined")
+      return null;
     const pixels = renderTimelineFrameSrgb(timeline, timeline.activeFrame, document);
     const offscreen = globalThis.document.createElement("canvas");
     offscreen.width = pixels.width;
@@ -72,14 +81,30 @@ export function FullscreenPreview({ snapshot, onClose, onStepFrame }: Fullscreen
       );
     }
     return offscreen;
-  }, [document, timeline, timeline?.activeFrame, snapshot.pixelRevision]);
+  }, [fastPan, document, timeline, timeline?.activeFrame, snapshot.pixelRevision]);
   const width = Math.max(1, Math.round(scene.width));
   const height = Math.max(1, Math.round(scene.height));
-  const zoom = snapshot.view.zoom;
   const faceColor = assets?.style.colors.editor_face;
   const paint = useCallback(
     (ctx: CanvasRenderingContext2D) => {
-      if (!faceColor || !document || !spriteCanvas) return;
+      if (!faceColor || !document || !timeline) return;
+      if (!spriteCanvas) {
+        const pixels = renderTimelinePreview(
+          timeline,
+          timeline.activeFrame,
+          document,
+          { width, height },
+          zoom,
+          pan,
+          parseEditorColor(faceColor),
+        );
+        ctx.putImageData(
+          new ImageData(pixels.data as Uint8ClampedArray<ArrayBuffer>, pixels.width, pixels.height),
+          0,
+          0,
+        );
+        return;
+      }
       const origin = previewSpriteOrigin({ width, height }, document, zoom, pan);
       const spriteWidth = document.width * zoom * 2;
       const spriteHeight = document.height * zoom * 2;
@@ -119,7 +144,7 @@ export function FullscreenPreview({ snapshot, onClose, onStepFrame }: Fullscreen
       ctx.drawImage(spriteCanvas, origin.x, origin.y, spriteWidth, spriteHeight);
       ctx.restore();
     },
-    [faceColor, document, spriteCanvas, width, height, zoom, pan],
+    [faceColor, document, timeline, spriteCanvas, width, height, zoom, pan],
   );
   if (!document || !timeline) return null;
   const bounds = { x: 0, y: 0, width: scene.width, height: scene.height };
@@ -134,12 +159,13 @@ export function FullscreenPreview({ snapshot, onClose, onStepFrame }: Fullscreen
         const previous = last.current;
         last.current = point;
         if (!previous) return;
-        const rect = clientRect(event.currentTarget);
-        const sx = rect.width / bounds.width || 1,
-          sy = rect.height / bounds.height || 1;
+        const delta = clientDeltaToLocal(event.currentTarget, {
+          x: point.x - previous.x,
+          y: point.y - previous.y,
+        });
         setPan((current) => ({
-          x: current.x + (point.x - previous.x) / sx / 2,
-          y: current.y + (point.y - previous.y) / sy / 2,
+          x: current.x + delta.x / 2,
+          y: current.y + delta.y / 2,
         }));
       }}
       onPointerUp={() => onClose()}

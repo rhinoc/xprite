@@ -117,11 +117,9 @@ export function renderTimelineFrame(
   // A freshly allocated target is transparent everywhere, including RGB. The
   // first unscaled, full-opacity cel can therefore be copied exactly by rows.
   const pristine = new WeakSet<PixelBuffer>();
-  const empty = (originX = 0, originY = 0, w = width, h = height): PixelBuffer => {
+  const empty = (w = width, h = height): PixelBuffer => {
     const out = { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) };
     pristine.add(out);
-    void originX;
-    void originY;
     return out;
   };
   if (dirty) pristine.add(dirty.target);
@@ -226,7 +224,7 @@ export function renderTimelineFrame(
         const child = render(
           layer.id,
           new Set([...seen, layer.id]),
-          empty(clipLeft, clipTop, regionWidth, regionHeight),
+          empty(regionWidth, regionHeight),
           clipLeft,
           clipTop,
         );
@@ -243,7 +241,7 @@ export function renderTimelineFrame(
       }
       let image = cel;
       if (overlay && index === t.activeLayer) {
-        const merged = empty(clipLeft, clipTop, regionWidth, regionHeight);
+        const merged = empty(regionWidth, regionHeight);
         if (cel) draw(merged, cel, UINT8_MAX, 0, false, clipLeft, clipTop);
         draw(
           merged,
