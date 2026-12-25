@@ -338,6 +338,11 @@ export class ViewerManager {
     this.update({ playing: this.player.playing });
     this.render(this.player.frame);
   }
+  nextFrameDelay(): number | null {
+    const timeline = this.timeline();
+    if (!timeline || !this.player.playing) return null;
+    return this.player.nextFrameDelay(timeline, this.playbackSettings());
+  }
   advance(elapsed: number) {
     const timeline = this.timeline();
     if (!timeline || !this.player.playing) return;

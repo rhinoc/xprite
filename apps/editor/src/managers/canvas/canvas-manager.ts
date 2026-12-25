@@ -113,10 +113,12 @@ function createCanvasCommands(
   primaryModifier = EditorPrimaryModifier.Control,
   shortcuts?: ShortcutManager,
 ) {
+  let currentQuickTool: CanvasQuickTool | null = null;
   const setQuickTool = (tool: CanvasQuickTool | null) => {
+    currentQuickTool = tool;
     core.drawing.settings.setQuickTool(tool);
-    uiStore.getState().setQuickTool(tool);
-    if (!tool) uiStore.getState().setAutoSelectLayerModifier(false);
+    uiStore.getState().setQuickTool(tool, core);
+    if (!tool) uiStore.getState().setAutoSelectLayerModifier(false, core);
   };
   return {
     getDrawingDiagnostics() {
@@ -196,12 +198,14 @@ function createCanvasCommands(
         actions,
         primaryModifier,
         context,
-        uiStore.getState().quickTool,
+        currentQuickTool,
         shortcuts,
       );
       setQuickTool(tool);
       if (!context.pointerActive)
-        uiStore.getState().setAutoSelectLayerModifier(!!actions.autoSelectLayer && context.inside);
+        uiStore
+          .getState()
+          .setAutoSelectLayerModifier(!!actions.autoSelectLayer && context.inside, core);
       return tool;
     },
     beginShortcutDrag(
@@ -245,6 +249,8 @@ function createCanvasCommands(
     previewComposite: (...args: Parameters<typeof core.canvas.previewComposite>) =>
       core.canvas.previewComposite(...args),
     previewRaster: (allowOffsetRaster = true) => core.canvas.previewRaster(allowOffsetRaster),
+    previewDisplayRaster: (allowOffsetRaster = true) =>
+      core.canvas.previewDisplayRaster(allowOffsetRaster),
     setView: (...args: Parameters<typeof core.canvas.setView>) => core.canvas.setView(...args),
     zoomTo: (...args: Parameters<typeof core.canvas.zoomTo>) => core.canvas.zoomTo(...args),
     colorAt: (...args: Parameters<typeof core.drawing.eyedropper.colorAt>) =>
@@ -389,10 +395,14 @@ export function useCanvasManager(includePan = true) {
   const platform = useEditorPlatformPorts();
   const input = platform?.canvasInput ?? null;
   const snapshot = useEditorSnapshot(core, includePan);
+  const getDisplayPreferences = useCallback(
+    () => workspace.getCanvasDisplayPreferencesForCore(core),
+    [workspace, core],
+  );
   const displayPreferences = useSyncExternalStore(
     workspace.subscribe,
-    workspace.getCanvasDisplayPreferences,
-    workspace.getCanvasDisplayPreferences,
+    getDisplayPreferences,
+    getDisplayPreferences,
   );
   const cursorPreferences = useSyncExternalStore(
     workspace.subscribe,

@@ -25,11 +25,30 @@ export function TimelineCopyOutline({
 }) {
   const [phase, setPhase] = useState(0);
   useEffect(() => {
-    const timer = window.setInterval(
-      () => setPhase((value) => (value + 1) % COPY_OUTLINE_PERIOD),
-      COPY_OUTLINE_TICK_MS,
-    );
-    return () => window.clearInterval(timer);
+    let timer: ReturnType<typeof window.setInterval> | null = null;
+    const stop = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+    const start = () => {
+      if (timer !== null || document.hidden) return;
+      timer = window.setInterval(
+        () => setPhase((value) => (value + 1) % COPY_OUTLINE_PERIOD),
+        COPY_OUTLINE_TICK_MS,
+      );
+    };
+    const visibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+    document.addEventListener("visibilitychange", visibility);
+    start();
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      stop();
+    };
   }, []);
   const paint = useCallback(
     (context: CanvasRenderingContext2D) => {

@@ -1,20 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useSceneBounds } from "$/components/canvas/scene-bounds";
 import { tUi } from "$/i18n";
-import { renderTimelinePreview } from "$/managers/timeline/animation-preview-manager";
+import {
+  previewSpriteOrigin,
+  renderTimelineFrameSrgb,
+} from "$/managers/timeline/animation-preview-manager";
 import {
   fullscreenPreviewKeyAction,
   FullscreenPreviewKeyAction,
 } from "$/managers/timeline/fullscreen-preview";
 import type { TimelineSnapshot } from "$/managers/timeline/timeline-manager";
-import { parseEditorColor } from "$/managers/tools/color-control";
 import { CanvasSurface, createUiPortal } from "@xprite/ui";
 import { useUiAssets } from "@xprite/ui/assets";
 import { surfaceLayout } from "@xprite/ui/canvas";
 import { clientPoint, clientRect, isImeKeyboardEvent } from "@xprite/ui/utils";
 
 import styles from "$/components/timeline/fullscreen-preview/fullscreen-preview.module.css";
+
+const PREVIEW_CHECKER_DARK = "#808080";
+const PREVIEW_CHECKER_LIGHT = "#c0c0c0";
+const PREVIEW_OUTLINE_COLOR = "#000000";
+const PREVIEW_OUTLINE_WIDTH = 2;
+const PREVIEW_CHECKER_STEP = 32;
 
 export interface FullscreenPreviewProps {
   snapshot: TimelineSnapshot;
@@ -49,9 +57,72 @@ export function FullscreenPreview({ snapshot, onClose, onStepFrame }: Fullscreen
   }, []);
   const document = snapshot.document;
   const timeline = document?.timeline;
+  const spriteCanvas = useMemo(() => {
+    if (!document || !timeline || typeof globalThis.document === "undefined") return null;
+    const pixels = renderTimelineFrameSrgb(timeline, timeline.activeFrame, document);
+    const offscreen = globalThis.document.createElement("canvas");
+    offscreen.width = pixels.width;
+    offscreen.height = pixels.height;
+    const context = offscreen.getContext("2d");
+    if (context && pixels.width > 0 && pixels.height > 0) {
+      context.putImageData(
+        new ImageData(pixels.data as Uint8ClampedArray<ArrayBuffer>, pixels.width, pixels.height),
+        0,
+        0,
+      );
+    }
+    return offscreen;
+  }, [document, timeline, timeline?.activeFrame, snapshot.pixelRevision]);
+  const width = Math.max(1, Math.round(scene.width));
+  const height = Math.max(1, Math.round(scene.height));
+  const zoom = snapshot.view.zoom;
+  const faceColor = assets?.style.colors.editor_face;
+  const paint = useCallback(
+    (ctx: CanvasRenderingContext2D) => {
+      if (!faceColor || !document || !spriteCanvas) return;
+      const origin = previewSpriteOrigin({ width, height }, document, zoom, pan);
+      const spriteWidth = document.width * zoom * 2;
+      const spriteHeight = document.height * zoom * 2;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = faceColor;
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = PREVIEW_OUTLINE_COLOR;
+      ctx.fillRect(
+        origin.x - PREVIEW_OUTLINE_WIDTH,
+        origin.y - PREVIEW_OUTLINE_WIDTH,
+        spriteWidth + PREVIEW_OUTLINE_WIDTH * 2,
+        spriteHeight + PREVIEW_OUTLINE_WIDTH * 2,
+      );
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(origin.x, origin.y, spriteWidth, spriteHeight);
+      ctx.clip();
+      ctx.fillStyle = PREVIEW_CHECKER_DARK;
+      ctx.fillRect(origin.x, origin.y, spriteWidth, spriteHeight);
+      const cell = PREVIEW_CHECKER_STEP * zoom;
+      if (cell > 0) {
+        ctx.fillStyle = PREVIEW_CHECKER_LIGHT;
+        const startX = Math.max(0, Math.floor((0 - origin.x) / cell));
+        const endX = Math.min(Math.ceil(spriteWidth / cell), Math.ceil((width - origin.x) / cell));
+        const startY = Math.max(0, Math.floor((0 - origin.y) / cell));
+        const endY = Math.min(
+          Math.ceil(spriteHeight / cell),
+          Math.ceil((height - origin.y) / cell),
+        );
+        for (let cy = startY; cy < endY; cy++) {
+          for (let cx = startX; cx < endX; cx++) {
+            if ((cx + cy) & 1) ctx.fillRect(origin.x + cx * cell, origin.y + cy * cell, cell, cell);
+          }
+        }
+      }
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(spriteCanvas, origin.x, origin.y, spriteWidth, spriteHeight);
+      ctx.restore();
+    },
+    [faceColor, document, spriteCanvas, width, height, zoom, pan],
+  );
   if (!document || !timeline) return null;
   const bounds = { x: 0, y: 0, width: scene.width, height: scene.height };
-  const zoom = snapshot.view.zoom;
   return createUiPortal(
     <div
       className={styles.root}
@@ -77,23 +148,8 @@ export function FullscreenPreview({ snapshot, onClose, onStepFrame }: Fullscreen
       <CanvasSurface
         bounds={bounds}
         style={{ position: "absolute", ...surfaceLayout(bounds) }}
-        dependencies={[assets, timeline, snapshot.pixelRevision, zoom, pan.x, pan.y]}
         aria-label={tUi("ui.animation.fullscreen.canvas")}
-        paint={(ctx) => {
-          if (!assets) return;
-          const width = Math.max(1, Math.round(bounds.width)),
-            height = Math.max(1, Math.round(bounds.height));
-          const image = renderTimelinePreview(
-            timeline,
-            timeline.activeFrame,
-            document,
-            { width, height },
-            zoom,
-            pan,
-            parseEditorColor(assets.style.colors.editor_face),
-          );
-          ctx.putImageData(new ImageData(new Uint8ClampedArray(image.data), width, height), 0, 0);
-        }}
+        paint={paint}
       />
     </div>,
     globalThis.document.body,

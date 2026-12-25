@@ -79,6 +79,7 @@ export function createBrowserNormalMapLightRenderer(
     premultipliedAlpha: false,
     depth: false,
     stencil: false,
+    powerPreference: "low-power",
   });
   if (!gl) return null;
   const shader = (type: number, code: string) => {

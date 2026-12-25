@@ -19,11 +19,7 @@ export class ReferenceViewportCache implements CanvasReferenceCachePort {
     backingScale: number,
   ): boolean {
     const doc = state.document;
-    if (
-      !doc ||
-      !(hasVisibleReferenceLayers(doc.timeline) || (state.view.onionSkin?.active && !state.playing))
-    )
-      return false;
+    if (!doc || !hasVisibleReferenceLayers(doc.timeline)) return false;
     const zoom = state.view.zoom;
     const left = Math.max(0, Math.floor(origin.x)),
       top = Math.max(0, Math.floor(origin.y));

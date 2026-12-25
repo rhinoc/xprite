@@ -151,6 +151,12 @@ export class TimelineController {
     this.port.publish(true);
   }
 
+  nextPlaybackDelay(): number | null {
+    const timeline = this.port.getTimeline();
+    if (!this.playing || !timeline) return null;
+    return this.player.nextFrameDelay(timeline, normalizePlayback(this.port.getPlaybackOptions()));
+  }
+
   advancePlayback(milliseconds: number) {
     const timeline = this.port.getTimeline();
     if (!this.playing || !timeline) return;

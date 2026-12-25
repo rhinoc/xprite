@@ -241,6 +241,9 @@
     linear-gradient(0deg, var(--landing-ink) 50%, var(--landing-face) 0) 100% 0 / 2px 12px repeat-y;
   animation: ants 600ms steps(6) infinite;
 }
+.hero[data-landing-offscreen] .selection::before {
+  animation-play-state: paused;
+}
 @keyframes ants {
   to {
     background-position:

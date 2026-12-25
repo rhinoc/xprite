@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 import { useEditorManagerContext } from "$/managers/editor/editor-state-manager";
-import { useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
+import { EditorSnapshotScope, useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
 import {
   useWheelInput,
   EditorWheelSurface,
@@ -139,7 +139,11 @@ export function useTimelineManager(includePan = false) {
       ),
     );
   }, []);
-  const snapshot = useEditorSnapshot(core, includePan);
+  const snapshot = useEditorSnapshot(
+    core,
+    includePan,
+    includePan ? EditorSnapshotScope.Full : EditorSnapshotScope.Timeline,
+  );
   const commands = useMemo(() => createTimelineCommands(core), [core]);
   const getSnapshot = useCallback(() => core?.getSnapshot() ?? null, [core]);
   const dismissCopiedRange = useCallback(() => clipboard?.dismissTimelineCopyRange(), [clipboard]);

@@ -11,6 +11,9 @@ import {
 } from "$/managers/viewer/viewer-manager";
 import { VIEWER_EXPORT_HELP, ViewerHelpSection } from "@xprite/growth-content/tools";
 
+const PLAYBACK_RAF_THRESHOLD_MS = 24;
+const PLAYBACK_WAKE_LEAD_MS = 10;
+
 const loadViewerPreview = () =>
   import("$/components/viewer/viewer-preview").then((module) => ({
     default: module.ViewerPreview,
@@ -30,14 +33,61 @@ export function ViewerPage({ manager }: { manager: ViewerManager }) {
   useEffect(() => {
     if (!snapshot.playing) return;
     let handle = 0;
+    let timer: ReturnType<typeof window.setTimeout> | null = null;
     let previous: number | null = null;
-    const tick = (now: number) => {
-      if (previous !== null) manager.advance(now - previous);
-      previous = now;
-      handle = requestAnimationFrame(tick);
+    const clearScheduled = () => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+      if (handle) {
+        cancelAnimationFrame(handle);
+        handle = 0;
+      }
     };
-    handle = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(handle);
+    const scheduleNext = () => {
+      if (document.hidden || handle || timer !== null) return;
+      const delay = manager.nextFrameDelay();
+      if (delay === null) return;
+      if (delay > PLAYBACK_RAF_THRESHOLD_MS) {
+        timer = window.setTimeout(
+          () => {
+            timer = null;
+            if (!document.hidden && !handle) handle = requestAnimationFrame(tick);
+          },
+          Math.max(1, Math.floor(delay - PLAYBACK_WAKE_LEAD_MS)),
+        );
+      } else {
+        handle = requestAnimationFrame(tick);
+      }
+    };
+    const tick = (now: number) => {
+      handle = 0;
+      if (document.hidden) {
+        previous = null;
+        return;
+      }
+      if (previous !== null) manager.advance(Math.max(0, now - previous));
+      previous = now;
+      scheduleNext();
+    };
+    const start = () => {
+      if (handle || timer !== null || document.hidden) return;
+      previous = performance.now();
+      scheduleNext();
+    };
+    const visibility = () => {
+      if (document.hidden) {
+        clearScheduled();
+        previous = null;
+      } else start();
+    };
+    document.addEventListener("visibilitychange", visibility);
+    start();
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      clearScheduled();
+    };
   }, [snapshot.playing, manager]);
   return (
     <FileToolShell

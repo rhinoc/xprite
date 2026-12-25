@@ -97,12 +97,30 @@ export function connectLandingHero(hero: HTMLElement): () => void {
     if (markX && markY) markX.style.visibility = markY.style.visibility = "hidden";
   };
 
+  let visible = true;
+  const syncAnimationPause = () => {
+    hero.toggleAttribute("data-landing-offscreen", !visible || document.hidden);
+  };
+  const intersection =
+    typeof IntersectionObserver === "function"
+      ? new IntersectionObserver((entries) => {
+          visible = entries.some((entry) => entry.isIntersecting);
+          syncAnimationPause();
+        })
+      : null;
+  intersection?.observe(hero);
+  document.addEventListener("visibilitychange", syncAnimationPause);
+  syncAnimationPause();
+
   resize();
   const stopResize = observeResize([hero], resize);
   hero.addEventListener("pointermove", move);
   hero.addEventListener("pointerleave", leave);
   return () => {
     stopResize();
+    intersection?.disconnect();
+    document.removeEventListener("visibilitychange", syncAnimationPause);
+    hero.removeAttribute("data-landing-offscreen");
     hero.removeEventListener("pointermove", move);
     hero.removeEventListener("pointerleave", leave);
     cancelAnimationFrame(frame);

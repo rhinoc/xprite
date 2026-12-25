@@ -42,13 +42,16 @@ export function useTimelineTagBands(
   }, [identity, count]);
   const focusedBand = focus?.identity === identity && focus.band < count ? focus.band : -1;
   const visibleCount = focusedBand < 0 ? count : 1;
-  return {
-    bands,
-    count,
-    focusedBand,
-    height: visibleCount * TIMELINE_TAG_BAND_HEIGHT,
-    row: (index: number) =>
-      focusedBand < 0 ? (bands[index] ?? 0) : bands[index] === focusedBand ? 0 : -1,
-    toggleFocus: (band: number) => setFocus({ identity, band: focusedBand < 0 ? band : -1 }),
-  };
+  return useMemo(
+    () => ({
+      bands,
+      count,
+      focusedBand,
+      height: visibleCount * TIMELINE_TAG_BAND_HEIGHT,
+      row: (index: number) =>
+        focusedBand < 0 ? (bands[index] ?? 0) : bands[index] === focusedBand ? 0 : -1,
+      toggleFocus: (band: number) => setFocus({ identity, band: focusedBand < 0 ? band : -1 }),
+    }),
+    [bands, count, focusedBand, visibleCount, identity],
+  );
 }

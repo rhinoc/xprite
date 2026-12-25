@@ -2,13 +2,14 @@ import { UINT8_MAX } from "$/base/numeric-constants";
 import type { PixelBuffer } from "$/base/primitives";
 import { ensureTimeline, syncTimeline } from "$/document/document";
 import type { EditorDocument } from "$/document/types";
-import { renderTimelineFrame } from "$/timeline/timeline";
+import { renderTimelineFrame, type TimelineDirtyTarget } from "$/timeline/timeline";
 
 export function compositeTimeline(
   doc: EditorDocument,
   frameIndex = doc.timeline?.activeFrame ?? 0,
   overlay?: { pixels: PixelBuffer; x: number; y: number },
   showReferenceLayers = true,
+  dirty?: TimelineDirtyTarget,
 ): PixelBuffer {
   ensureTimeline(doc);
   syncTimeline(doc);
@@ -42,5 +43,13 @@ export function compositeTimeline(
       ),
     };
   }
-  return renderTimelineFrame(t, doc.width, doc.height, frameIndex, overlay, showReferenceLayers);
+  return renderTimelineFrame(
+    t,
+    doc.width,
+    doc.height,
+    frameIndex,
+    overlay,
+    showReferenceLayers,
+    dirty,
+  );
 }

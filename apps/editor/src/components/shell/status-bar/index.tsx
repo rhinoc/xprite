@@ -93,6 +93,7 @@ export function StatusBar({
       <div
         className="xse-status-indicators"
         data-recovery-error={recoveryProblem ? "true" : undefined}
+        data-scroll-ignore-mutations={!recoveryProblem && !about ? "true" : undefined}
       >
         {recoveryProblem ? (
           <div className={styles.recoveryProblem} role="status">

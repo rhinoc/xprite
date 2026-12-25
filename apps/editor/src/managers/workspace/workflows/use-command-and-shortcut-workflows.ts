@@ -19,6 +19,9 @@ import {
   type RasterEditor,
 } from "@xprite/editor-core";
 
+const PLAYBACK_RAF_THRESHOLD_MS = 24;
+const PLAYBACK_WAKE_LEAD_MS = 10;
+
 const DELETE_SHORTCUT_WIDGET_SELECTOR =
   '[role="listbox"], [role="option"], [role="grid"], [role="tree"], ' +
   '[role="slider"], [role="separator"], [role="scrollbar"]';
@@ -425,18 +428,66 @@ export function useCommandAndShortcutWorkflows(options: CommandAndShortcutWorkfl
     };
   });
 
+  const playbackSpeed = state.view.playback?.speed;
   useEffect(() => {
     if (!state.playing) return;
     let frame = 0;
-    let previous: number | null = performance.now();
-    const tick = (now: number) => {
-      if (previous !== null) core.timeline.advancePlayback(now - previous);
-      previous = now;
-      frame = requestAnimationFrame(tick);
+    let timer: ReturnType<typeof window.setTimeout> | null = null;
+    let previous: number | null = null;
+    const clearScheduled = () => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [core, state.playing]);
+    const scheduleNext = () => {
+      if (document.hidden || frame || timer !== null) return;
+      const delay = core.timeline.nextPlaybackDelay();
+      if (delay === null) return;
+      if (delay > PLAYBACK_RAF_THRESHOLD_MS) {
+        timer = window.setTimeout(
+          () => {
+            timer = null;
+            if (!document.hidden && !frame) frame = requestAnimationFrame(tick);
+          },
+          Math.max(1, Math.floor(delay - PLAYBACK_WAKE_LEAD_MS)),
+        );
+      } else {
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    const tick = (now: number) => {
+      frame = 0;
+      if (document.hidden) {
+        previous = null;
+        return;
+      }
+      if (previous !== null) core.timeline.advancePlayback(Math.max(0, now - previous));
+      previous = now;
+      scheduleNext();
+    };
+    const start = () => {
+      if (frame || timer !== null || document.hidden) return;
+      previous = performance.now();
+      scheduleNext();
+    };
+    const visibility = () => {
+      if (document.hidden) {
+        clearScheduled();
+        previous = null;
+      } else start();
+    };
+    document.addEventListener("visibilitychange", visibility);
+    start();
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      clearScheduled();
+    };
+  }, [core, state.playing, playbackSpeed]);
 
   return {
     heldSpace,

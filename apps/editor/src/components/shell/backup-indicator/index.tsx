@@ -20,11 +20,27 @@ export function BackupIndicator({ active }: BackupIndicatorProps) {
 
   useEffect(() => {
     if (!active) return;
-    const timer = window.setInterval(
-      () => setSmall((value) => !value),
-      BACKUP_ANIMATION_INTERVAL_MS,
-    );
-    return () => window.clearInterval(timer);
+    let timer: ReturnType<typeof window.setInterval> | null = null;
+    const stop = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+    const start = () => {
+      if (timer !== null || document.hidden) return;
+      timer = window.setInterval(() => setSmall((value) => !value), BACKUP_ANIMATION_INTERVAL_MS);
+    };
+    const visibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+    document.addEventListener("visibilitychange", visibility);
+    start();
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      stop();
+    };
   }, [active]);
 
   if (!active) return null;

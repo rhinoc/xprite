@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import "$/components/workspace/document-tabs/document-tabs.module.css";
 import type { MouseEvent, ReactNode } from "react";
@@ -12,6 +12,7 @@ import type { EditorTab } from "$/managers/editor/editor-ui-store";
 import { useBrowserFullscreen, toggleBrowserFullscreen } from "$/managers/shell/browser-fullscreen";
 import { HelpDocumentTab } from "$/managers/shell/help";
 import { ContextMenu, Tabs, useUi, type TabDragPoint, type TabItem, Icon } from "@xprite/ui";
+import { useElementSize } from "@xprite/ui/utils";
 
 type Editor = ReturnType<typeof useEditor>;
 const WORKSPACE_LAYOUT_BUTTON_WIDTH = 32;
@@ -80,6 +81,13 @@ export function DocumentTabs({
   onDragEnd?: (id: string, point: TabDragPoint, cancelled: boolean) => void;
 }) {
   const { sceneWidth } = useEditorLayout();
+  const stripHostRef = useRef<HTMLDivElement>(null);
+  const measuredStrip = useElementSize(stripHostRef);
+  const stripWidth = showGlobalTabs
+    ? sceneWidth
+    : measuredStrip.ready
+      ? Math.max(0, Math.round(measuredStrip.width))
+      : 0;
   const actions = useEditorActions();
   const { style } = useUi();
   const fullscreen = useBrowserFullscreen();
@@ -254,7 +262,7 @@ export function DocumentTabs({
     <span className="xse-document-tab-menu-controls">{leadingContent}</span>
   ) : null;
   const leadingContentWidth = leadingContent ? DOCUMENT_MENU_TOGGLE_WIDTH : 0;
-  return (
+  const tabsElement = (
     <ContextMenu
       label="Document tab menu"
       longPressTarget="[data-ui-tab-value]"
@@ -288,7 +296,7 @@ export function DocumentTabs({
           className="xse-document-tabs"
           tabs={items}
           value={activeTab}
-          width={sceneWidth}
+          width={stripWidth}
           leadingContent={leadingControl}
           leadingContentWidth={leadingContentWidth}
           trailingContentWidth={trailingContentWidth}
@@ -327,5 +335,11 @@ export function DocumentTabs({
         />
       )}
     </ContextMenu>
+  );
+  if (showGlobalTabs) return tabsElement;
+  return (
+    <div ref={stripHostRef} style={{ flex: "0 0 auto", width: "100%", minWidth: 0 }}>
+      {tabsElement}
+    </div>
   );
 }

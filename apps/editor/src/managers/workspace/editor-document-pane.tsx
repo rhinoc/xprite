@@ -15,7 +15,7 @@ export function EditorDocumentPane({
   const slot = workspace.getSlot(documentId);
   if (!slot) return null;
   return (
-    <EditorProvider core={slot.core} uiStore={uiStore}>
+    <EditorProvider core={slot.core} uiStore={uiStore} trackPreviousTool={false}>
       {children}
     </EditorProvider>
   );

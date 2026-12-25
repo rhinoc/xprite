@@ -69,6 +69,13 @@ export function PixelSurface({
     });
     return observeElementSize(host, update);
   }, []);
+  const styleLeft = props.style?.left;
+  const styleTop = props.style?.top;
+  const styleRight = props.style?.right;
+  const styleBottom = props.style?.bottom;
+  const styleInset = props.style?.inset;
+  const styleTransform = props.style?.transform;
+  const styleTranslate = props.style?.translate;
   useClientLayoutEffect(() => {
     const host = ref.current;
     const windowHost = host?.ownerDocument.defaultView;
@@ -96,7 +103,19 @@ export function PixelSurface({
     // Measure after ancestor surfaces finish positioning to avoid synchronous feedback loops.
     queueLayoutMeasurement(windowHost, measure);
     return () => cancelLayoutMeasurement(windowHost, measure);
-  }, [size.width, size.height, presentation, props.style, paint]);
+  }, [
+    size.width,
+    size.height,
+    presentation.scale,
+    presentation.pixelRatio,
+    styleLeft,
+    styleTop,
+    styleRight,
+    styleBottom,
+    styleInset,
+    styleTransform,
+    styleTranslate,
+  ]);
   const metrics: PixelSurfaceMetrics = {
     // Adjacent skins must snap their shared edge the same way, including fractional origins.
     width: Math.max(0, Math.round(size.width * grid.x + grid.offsetX) - Math.round(grid.offsetX)),

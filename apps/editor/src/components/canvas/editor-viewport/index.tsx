@@ -206,12 +206,19 @@ function FunctionalViewport({ showScrollbars }: { showScrollbars: boolean }) {
     showScrollbars,
   );
   // The drawing plane retains screen pixel size while its surrounding chrome scales.
-  const surfaceBounds = {
-    x: uiSurfaceBounds.x * uiElementScale,
-    y: uiSurfaceBounds.y * uiElementScale,
-    width: Math.round(uiSurfaceBounds.width * uiElementScale),
-    height: Math.round(uiSurfaceBounds.height * uiElementScale),
-  };
+  const surfaceX = uiSurfaceBounds.x * uiElementScale;
+  const surfaceY = uiSurfaceBounds.y * uiElementScale;
+  const surfaceWidth = Math.round(uiSurfaceBounds.width * uiElementScale);
+  const surfaceHeight = Math.round(uiSurfaceBounds.height * uiElementScale);
+  const surfaceBounds = useMemo(
+    () => ({
+      x: surfaceX,
+      y: surfaceY,
+      width: surfaceWidth,
+      height: surfaceHeight,
+    }),
+    [surfaceX, surfaceY, surfaceWidth, surfaceHeight],
+  );
   useLayoutEffect(() => {
     if (editor.tab !== "document") return;
     if (!viewportSize || viewportSize.width <= 0 || viewportSize.height <= 0) return;
