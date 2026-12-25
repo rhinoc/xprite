@@ -9,6 +9,7 @@ import { SHORTCUT_DEFINITIONS } from "$/managers/shortcuts/shortcut-manager";
 import type { DocumentWorkspace } from "$/managers/workspace/document-workspace";
 import { measuredEditorViewport } from "$/managers/workspace/editor-layout";
 import { normalizeKeyboardEvent } from "@xprite/bedrock/browser/keyboard";
+import { startPlaybackLoop } from "@xprite/bedrock/browser/playback-scheduler";
 import { keyboardKey } from "@xprite/bedrock/common/keyboard-key";
 import {
   EffectKind,
@@ -443,18 +444,16 @@ export function useCommandAndShortcutWorkflows(options: CommandAndShortcutWorkfl
     };
   });
 
+  const playbackSpeed = state.view.playback?.speed;
   useEffect(() => {
     if (!state.playing) return;
-    let frame = 0;
-    let previous: number | null = performance.now();
-    const tick = (now: number) => {
-      if (previous !== null) core.timeline.advancePlayback(now - previous);
-      previous = now;
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [core, state.playing]);
+    return startPlaybackLoop({
+      isPlaying: () => core.getSnapshot().playing,
+      nextFrameDelay: () => core.timeline.nextPlaybackDelay(),
+      advance: (elapsed) => core.timeline.advancePlayback(elapsed),
+      flushOnRestart: true,
+    });
+  }, [core, state.playing, playbackSpeed]);
 
   return {
     heldSpace,

@@ -30,7 +30,11 @@ const DEGREE = Math.PI / 180;
 export async function createIslandScene(host: HTMLElement): Promise<IslandScene> {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xc9e7ee);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    powerPreference: "low-power",
+  });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0xc9e7ee);
   renderer.domElement.setAttribute(

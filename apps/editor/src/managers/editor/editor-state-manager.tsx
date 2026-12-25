@@ -126,10 +126,11 @@ function usePreviewEditorState(
   activeInk?: PaintInk,
   activeCore?: RasterEditor | null,
   activeShade?: readonly Rgba[],
+  trackPreviousTool = true,
 ) {
   const [previewTool, setPreviewTool] = useState<EditorTool>("pencil");
   const setTool = (next: EditorTool) => {
-    uiStore.getState().rememberToolChange(tool, next);
+    if (trackPreviousTool) uiStore.getState().rememberToolChange(tool, next);
     uiStore.getState().setQuickTool(null);
     setPreviewTool(next);
   };
@@ -141,9 +142,9 @@ function usePreviewEditorState(
   const setWorkingColorTarget = useStore(uiStore, (state) => state.setWorkingColorTarget);
   const observedTool = useRef(tool);
   useEffect(() => {
-    uiStore.getState().rememberToolChange(observedTool.current, tool);
+    if (trackPreviousTool) uiStore.getState().rememberToolChange(observedTool.current, tool);
     observedTool.current = tool;
-  }, [tool, uiStore]);
+  }, [tool, uiStore, trackPreviousTool]);
   const [tolerance, setTolerance] = useState(0);
   const [sprayWidth, setSprayWidthState] = useState(16);
   const [spraySpeed, setSpraySpeedState] = useState(32);
@@ -480,6 +481,7 @@ function useEditorState(
   core: RasterEditor | null,
   uiStore: StoreApi<EditorUiState>,
   workspace: DocumentWorkspace | undefined,
+  trackPreviousTool = true,
 ) {
   const preferenceStorage = useEditorPlatformPorts()?.preferences;
   const state = useEditorSnapshot(core, false, EditorSnapshotScope.Chrome);
@@ -492,6 +494,7 @@ function useEditorState(
     state?.settings.ink,
     core,
     state?.settings.shade,
+    trackPreviousTool,
   );
   const [timelinePosition, setTimelinePositionState] = useState<TimelineDockPosition>(() =>
     readTimelineDockPosition(preferenceStorage),
@@ -525,17 +528,20 @@ function useEditorState(
       /* Keep the in-session dock position. */
     }
   };
-  const setTimelinePanelPreferences = (patch: TimelinePanelPreferencesPatch) => {
-    if (workspace) {
-      workspace.setTimelinePanelPreferences(patch);
-      return;
-    }
-    setTimelinePanelPreferencesState((current) => {
-      const next = normalizeTimelinePanelPreferences({ ...current, ...patch });
-      writeTimelinePanelPreferences(documentPreferenceId, next, preferenceStorage);
-      return next;
-    });
-  };
+  const setTimelinePanelPreferences = useCallback(
+    (patch: TimelinePanelPreferencesPatch) => {
+      if (workspace) {
+        workspace.setTimelinePanelPreferences(patch);
+        return;
+      }
+      setTimelinePanelPreferencesState((current) => {
+        const next = normalizeTimelinePanelPreferences({ ...current, ...patch });
+        writeTimelinePanelPreferences(documentPreferenceId, next, preferenceStorage);
+        return next;
+      });
+    },
+    [workspace, documentPreferenceId, preferenceStorage],
+  );
   const setTimelinePanelPreferencesAsDefaults = () => {
     if (workspace) {
       workspace.setTimelinePanelDefaults(timelinePanelPreferences);
@@ -615,8 +621,27 @@ function useEditorState(
   ]);
   const setSelectionPreferences = (preferences: SelectionPreferences) =>
     workspace?.setSelectionPreferences(preferences);
-  const setTimelineInteractionPreferences = (preferences: TimelineInteractionPreferences) =>
-    workspace?.setTimelineInteractionPreferences(preferences);
+  const setTimelineInteractionPreferences = useCallback(
+    (preferences: TimelineInteractionPreferences) =>
+      workspace?.setTimelineInteractionPreferences(preferences),
+    [workspace],
+  );
+  const setCoreFrame = useCallback(
+    ((value) => {
+      if (!core) return;
+      core.timeline.selectFrame(
+        valueOf(value, (core.getSnapshot().document?.timeline?.activeFrame ?? 0) + 1) - 1,
+      );
+    }) as typeof preview.setFrame,
+    [core],
+  );
+  const setCorePlaying = useCallback(
+    ((value) => {
+      if (!core) return;
+      core.timeline.setPlaying(valueOf(value, core.getSnapshot().playing));
+    }) as typeof preview.setPlaying,
+    [core],
+  );
   useEffect(() => {
     if (workspace) return;
     const next = readTimelinePanelPreferences(documentPreferenceId, preferenceStorage);
@@ -949,16 +974,10 @@ function useEditorState(
     }) as typeof preview.setTimelineVisible,
     frame: (state.document?.timeline?.activeFrame ?? 0) + 1,
     frameCount: state.document?.timeline?.frames.length ?? 1,
-    setFrame: ((value) =>
-      core.timeline.selectFrame(
-        valueOf(value, (core.getSnapshot().document?.timeline?.activeFrame ?? 0) + 1) - 1,
-      )) as typeof preview.setFrame,
+    setFrame: setCoreFrame,
     addFrame: () => core.timeline.addFrame(true),
     playing: state.playing,
-    setPlaying: ((value) =>
-      core.timeline.setPlaying(
-        valueOf(value, core.getSnapshot().playing),
-      )) as typeof preview.setPlaying,
+    setPlaying: setCorePlaying,
   };
 }
 type EditorState = ReturnType<typeof useEditorState>;
@@ -1011,15 +1030,17 @@ export function EditorProvider({
   core = null,
   initialTab = "document",
   uiStore: suppliedUiStore,
+  trackPreviousTool = true,
 }: {
   children: ReactNode;
   core?: RasterEditor | null;
   initialTab?: EditorTab;
   uiStore?: StoreApi<EditorUiState>;
+  trackPreviousTool?: boolean;
 }) {
   const [uiStore] = useState(() => suppliedUiStore ?? createEditorUiStore(initialTab));
   const runtime = useOptionalEditorRuntimeManagerContext();
-  const state = useEditorState(core, uiStore, runtime?.workspace);
+  const state = useEditorState(core, uiStore, runtime?.workspace, trackPreviousTool);
   const committedState = useRef(state);
   const handlers = useRef(new Map<keyof EditorState, (...args: unknown[]) => unknown>());
   const stableState = { ...state };

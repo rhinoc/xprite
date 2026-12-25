@@ -9,6 +9,7 @@ const emptySubscribe = () => () => {};
 export enum EditorSnapshotScope {
   Full = "full",
   Chrome = "chrome",
+  Timeline = "timeline",
 }
 
 function sameChromeTimeline(a: EditorSnapshot, b: EditorSnapshot) {
@@ -42,6 +43,18 @@ export function useEditorSnapshot(
     if (!core) return null;
     const next = core.getSnapshot();
     const old = cache.current?.core === core ? cache.current.value : null;
+    if (
+      scope === EditorSnapshotScope.Timeline &&
+      old &&
+      old.playing === next.playing &&
+      old.document?.id === next.document?.id &&
+      old.document?.timeline === next.document?.timeline &&
+      old.document?.width === next.document?.width &&
+      old.document?.height === next.document?.height &&
+      old.view.onionSkin === next.view.onionSkin &&
+      old.view.playback === next.view.playback
+    )
+      return old;
     if (
       old &&
       old.playing === next.playing &&

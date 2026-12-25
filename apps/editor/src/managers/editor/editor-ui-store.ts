@@ -99,8 +99,8 @@ export interface EditorUiState {
   setTimelineLayerColumnWidth(value: Updater<number>): void;
   setTimelineVisible(value: Updater<boolean>): void;
   setPreviewVisible(value: Updater<boolean>): void;
-  setQuickTool(value: CanvasQuickTool | null): void;
-  setAutoSelectLayerModifier(value: boolean): void;
+  setQuickTool(value: CanvasQuickTool | null, owner?: object): void;
+  setAutoSelectLayerModifier(value: boolean, owner?: object): void;
   setWorkingColorTarget(value: WorkingColorTarget): void;
   setTilesetEditable(value: boolean): void;
   rememberToolChange(previous: EditorTool, next: EditorTool): void;
@@ -150,6 +150,8 @@ export function createEditorUiStore(
 ) {
   let panelLayoutResizeDepth = 0;
   let previousGuideTab: EditorTab = "document";
+  let quickToolOwner: object | null = null;
+  let autoSelectLayerOwner: object | null = null;
   const store = createStore<EditorUiState>((set, get) => ({
     touchConstrain: false,
     touchDuplicate: false,
@@ -219,14 +221,26 @@ export function createEditorUiStore(
       set((state) => ({
         previewVisible: typeof value === "function" ? value(state.previewVisible) : value,
       })),
-    setQuickTool: (quickTool) =>
-      set((state) => (state.quickTool === quickTool ? state : { quickTool })),
-    setAutoSelectLayerModifier: (autoSelectLayerModifier) =>
+    setQuickTool: (quickTool, owner) => {
+      if (quickTool === null && owner && quickToolOwner && quickToolOwner !== owner) return;
+      quickToolOwner = quickTool === null ? null : (owner ?? null);
+      set((state) => (state.quickTool === quickTool ? state : { quickTool }));
+    },
+    setAutoSelectLayerModifier: (autoSelectLayerModifier, owner) => {
+      if (
+        !autoSelectLayerModifier &&
+        owner &&
+        autoSelectLayerOwner &&
+        autoSelectLayerOwner !== owner
+      )
+        return;
+      autoSelectLayerOwner = autoSelectLayerModifier ? (owner ?? null) : null;
       set((state) =>
         state.autoSelectLayerModifier === autoSelectLayerModifier
           ? state
           : { autoSelectLayerModifier },
-      ),
+      );
+    },
     setWorkingColorTarget: (workingColorTarget) => set({ workingColorTarget }),
     setTilesetEditable: (tilesetEditable) => set({ tilesetEditable }),
     rememberToolChange: (previous, next) => {

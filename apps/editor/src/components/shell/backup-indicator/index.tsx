@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useUi, Icon } from "@xprite/ui";
 import { centerUiPixel } from "@xprite/ui/assets";
+import { startVisibleInterval } from "@xprite/ui/utils";
 
 import styles from "$/components/shell/backup-indicator/backup-indicator.module.css";
 
@@ -20,11 +21,7 @@ export function BackupIndicator({ active }: BackupIndicatorProps) {
 
   useEffect(() => {
     if (!active) return;
-    const timer = window.setInterval(
-      () => setSmall((value) => !value),
-      BACKUP_ANIMATION_INTERVAL_MS,
-    );
-    return () => window.clearInterval(timer);
+    return startVisibleInterval(() => setSmall((value) => !value), BACKUP_ANIMATION_INTERVAL_MS);
   }, [active]);
 
   if (!active) return null;

@@ -132,6 +132,10 @@ export function usePhasePreviewSurface({
     let cpuElapsedMs = 0;
 
     const tick = (now: number) => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
       const deltaSeconds = Math.min(
         MAX_FRAME_DELTA_SECONDS,
         Math.max(0, (now - lastTimestamp) / 1000),
@@ -160,8 +164,23 @@ export function usePhasePreviewSurface({
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const start = () => {
+      if (rafId || document.hidden) return;
+      lastTimestamp = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+    const visibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else start();
+    };
+    document.addEventListener("visibilitychange", visibility);
+    start();
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      cancelAnimationFrame(rafId);
+    };
   }, [active, playing, gpuScene, renderWebGL]);
 
   const getCurrentTime = useCallback(() => timeRef.current, []);

@@ -26,3 +26,4 @@ export {
 
 export { dropdownArrowOffsetY } from "$/components/combobox/arrow-position";
 export { matchesFocusVisible, matchesSelector } from "$/base/utils/matches-selector";
+export { startVisibleInterval } from "$/base/utils/visibility-scheduler";

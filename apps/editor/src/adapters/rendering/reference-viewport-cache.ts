@@ -1,6 +1,9 @@
 import type { CanvasReferenceCachePort, CanvasViewportClip } from "$/managers/ports/platform";
-import { convertPixelsToSrgb } from "@xprite/editor-core";
-import { hasVisibleReferenceLayers } from "@xprite/editor-core";
+import {
+  convertPixelsToSrgb,
+  hasVisibleReferenceLayers,
+  MAX_VIEWPORT_RENDER_PIXELS,
+} from "@xprite/editor-core";
 import type { EditorSnapshot, Point } from "@xprite/editor-core";
 import type { PixelBuffer } from "@xprite/editor-core/base";
 import { workingColorProfile } from "@xprite/editor-core/color";
@@ -19,11 +22,13 @@ export class ReferenceViewportCache implements CanvasReferenceCachePort {
     backingScale: number,
   ): boolean {
     const doc = state.document;
-    if (
-      !doc ||
-      !(hasVisibleReferenceLayers(doc.timeline) || (state.view.onionSkin?.active && !state.playing))
-    )
-      return false;
+    const oversizedOnionSkin =
+      !!doc &&
+      !!state.view.onionSkin?.active &&
+      !state.playing &&
+      (doc.timeline?.frames.length ?? 0) >= 2 &&
+      doc.width * doc.height > MAX_VIEWPORT_RENDER_PIXELS;
+    if (!doc || (!hasVisibleReferenceLayers(doc.timeline) && !oversizedOnionSkin)) return false;
     const zoom = state.view.zoom;
     const left = Math.max(0, Math.floor(origin.x)),
       top = Math.max(0, Math.floor(origin.y));

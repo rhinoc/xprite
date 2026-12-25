@@ -187,6 +187,14 @@ export class AnimationPreviewPlayer {
   sync(frame: number) {
     if (!this.playing) this.frame = frame;
   }
+  nextFrameDelay(t: SpriteTimeline, settings: PlaybackSettings): number | null {
+    if (!this.playing || !this.clock) return null;
+    const duration = t.frames[this.frame]?.duration;
+    if (!duration || duration <= 0) return null;
+    const speed = normalizePlayback(settings).speed;
+    if (!Number.isFinite(speed) || speed <= 0) return null;
+    return Math.max(0, (duration - this.elapsed) / speed);
+  }
   advance(t: SpriteTimeline, delta: number, settings: PlaybackSettings) {
     if (!this.playing || !this.clock || !Number.isFinite(delta) || delta < 0) return false;
     const before = this.frame;

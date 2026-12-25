@@ -57,6 +57,10 @@ export class CanvasController {
     this.renderer.clearCache();
   }
 
+  invalidateCache(dirtyBounds?: Rect | null): void {
+    this.renderer.invalidateCache(dirtyBounds);
+  }
+
   composite(): PixelBuffer {
     return this.renderer.composite();
   }
@@ -67,6 +71,10 @@ export class CanvasController {
 
   previewRaster(allowOffsetRaster = true) {
     return this.renderer.previewRaster(allowOffsetRaster);
+  }
+
+  previewDisplayRaster(allowOffsetRaster = true) {
+    return this.renderer.previewDisplayRaster(allowOffsetRaster);
   }
 
   previewViewport(viewport: Parameters<EditorCanvasRenderer["previewViewport"]>[0]): PixelBuffer {

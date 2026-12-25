@@ -8,6 +8,7 @@ import {
   ToolOutputFormat,
 } from "$/managers/telemetry/tool-telemetry";
 import { ViewerFrameCache } from "$/managers/viewer/frame-cache";
+import { startPlaybackLoop } from "@xprite/bedrock/browser/playback-scheduler";
 import { MAX_IMAGE_PIXELS, type PixelBuffer } from "@xprite/editor-core/base";
 import { activateTimelineCel, type EditorDocument } from "@xprite/editor-core/document";
 import {
@@ -76,6 +77,7 @@ export interface ViewerSnapshot {
   animated: boolean;
   layers: readonly ViewerLayer[];
   playing: boolean;
+  playbackGeneration: number;
   pixels: ViewerPixels | null;
   error: string | null;
   exporting: boolean;
@@ -106,6 +108,7 @@ const emptySnapshot = (): ViewerSnapshot => ({
   animated: false,
   layers: [],
   playing: false,
+  playbackGeneration: 0,
   pixels: null,
   error: null,
   exporting: false,
@@ -335,8 +338,25 @@ export class ViewerManager {
     const settings = this.playbackSettings();
     if (this.player.playing) this.player.stop(settings);
     else this.player.play(timeline, settings, this.snapshot.frame);
-    this.update({ playing: this.player.playing });
+    this.update({
+      playing: this.player.playing,
+      playbackGeneration: this.player.playing
+        ? this.snapshot.playbackGeneration + 1
+        : this.snapshot.playbackGeneration,
+    });
     this.render(this.player.frame);
+  }
+  connectPlaybackLoop(): () => void {
+    return startPlaybackLoop({
+      isPlaying: () => this.player.playing,
+      nextFrameDelay: () => this.nextFrameDelay(),
+      advance: (elapsed) => this.advance(elapsed),
+    });
+  }
+  nextFrameDelay(): number | null {
+    const timeline = this.timeline();
+    if (!timeline || !this.player.playing) return null;
+    return this.player.nextFrameDelay(timeline, this.playbackSettings());
   }
   advance(elapsed: number) {
     const timeline = this.timeline();

@@ -333,6 +333,7 @@ export class DocumentWorkspace {
   private readonly preferenceStorage: PreferenceStoragePort;
   private readonly documentPreferences: DocumentPreferencesManager;
   private readonly restoringDocumentPreferences = new WeakSet<RasterEditor>();
+  private syncingVisiblePanePreferences = false;
   private readonly pendingViewportFits = new WeakSet<RasterEditor>();
   private readonly documentPreferenceKeys = new Map<string, string>();
   private persistentToolPreferences: unknown = null;
@@ -716,10 +717,51 @@ export class DocumentWorkspace {
     core.canvas.setDocumentViewOptions({ grid: visible });
   }
   getCanvasDisplayPreferences = (): CanvasDisplayPreferences =>
-    this.active.core.getSnapshot().document
-      ? (this.documentPreferences.get(this.getDocumentPreferenceId()).display ??
-        this.canvasDisplayPreferences)
-      : this.canvasDisplayPreferences;
+    this.getCanvasDisplayPreferencesForCore(this.active.core);
+  getCanvasDisplayPreferencesForCore = (core: RasterEditor | null): CanvasDisplayPreferences => {
+    const slot = core
+      ? this.slots.find((candidate) => candidate.core === core && !this.closed.has(candidate.id))
+      : this.active;
+    if (!slot?.core.getSnapshot().document) return this.canvasDisplayPreferences;
+    return (
+      this.documentPreferences.get(this.getDocumentPreferenceId(slot.id)).display ??
+      this.canvasDisplayPreferences
+    );
+  };
+  setAppearance(appearance: "light" | "dark") {
+    const active = this.active;
+    if (active.core.getSnapshot().view.appearance !== appearance)
+      active.core.canvas.setView({ appearance });
+    if (this.paneTabs.size > 1) {
+      for (const activeSlotId of this.paneActiveIds.values()) {
+        if (!activeSlotId || activeSlotId === active.id) continue;
+        const slot = this.getSlot(activeSlotId);
+        if (slot && slot.core.getSnapshot().view.appearance !== appearance)
+          slot.core.canvas.setView({ appearance });
+      }
+    }
+  }
+  private syncVisiblePanePreferences() {
+    if (this.syncingVisiblePanePreferences || this.paneTabs.size <= 1) return;
+    const active = this.active;
+    const preferences = active.core.drawing.settings.capturePreferences();
+    const appearance = active.core.getSnapshot().view.appearance;
+    this.syncingVisiblePanePreferences = true;
+    try {
+      for (const activeSlotId of this.paneActiveIds.values()) {
+        if (!activeSlotId || activeSlotId === active.id) continue;
+        const slot = this.getSlot(activeSlotId);
+        if (!slot) continue;
+        slot.core.drawing.settings.applyPreferences(preferences, {
+          preserveDocumentState: true,
+        });
+        if (slot.core.getSnapshot().view.appearance !== appearance)
+          slot.core.canvas.setView({ appearance });
+      }
+    } finally {
+      this.syncingVisiblePanePreferences = false;
+    }
+  }
   getTimelinePanelPreferences = (): TimelinePanelPreferences =>
     this.active.core.getSnapshot().document
       ? this.documentPreferences.get(this.getDocumentPreferenceId()).timeline
@@ -1271,6 +1313,7 @@ export class DocumentWorkspace {
           } else {
             this.persistedToolSettings = settings;
           }
+          if (this.paneTabs.size > 1) this.syncVisiblePanePreferences();
         }
         const composeGroups = core.getSnapshot().settings.composeGroups === true;
         if (composeGroups !== this.composeGroups) {
@@ -1751,6 +1794,7 @@ export class DocumentWorkspace {
       );
     }
     if (previousLayout) this.recordTabDockChange(id, previousLayout);
+    this.syncVisiblePanePreferences();
     this.notify();
     this.rememberLayout();
     return true;
@@ -1800,6 +1844,7 @@ export class DocumentWorkspace {
     }
     this.activePaneId = paneId;
     this.recordTabDockChange(id, previousLayout);
+    this.syncVisiblePanePreferences();
     this.notify();
     this.rememberLayout();
     return true;
@@ -1854,6 +1899,7 @@ export class DocumentWorkspace {
     this.paneTabs = new Map(layout.panes.map((pane) => [pane.id, [...pane.tabs]]));
     this.paneActiveIds = new Map(layout.panes.map((pane) => [pane.id, pane.activeId]));
     this.activePaneId = this.paneForTab(this.activeId)!;
+    this.syncVisiblePanePreferences();
     this.notify();
     this.rememberLayout();
     return true;
@@ -1953,6 +1999,7 @@ export class DocumentWorkspace {
       next?.core.canvas.setView({ appearance });
       if (next) next.session.selectView(next.core);
     }
+    this.syncVisiblePanePreferences();
     this.notify();
     this.rememberLayout();
     void this.recovery

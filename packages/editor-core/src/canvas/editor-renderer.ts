@@ -1,15 +1,16 @@
 import { UINT8_MAX } from "$/base/numeric-constants";
-import type { PixelBuffer } from "$/base/primitives";
+import type { PixelBuffer, Rect } from "$/base/primitives";
 import { mulUn8 } from "$/canvas/blend-modes";
 import type { ViewSettings } from "$/canvas/types";
 import { ensureTimeline, syncTimeline } from "$/document/document";
 import type { EditorDocument } from "$/document/types";
 import { selectedLayerTree } from "$/timeline";
-import { renderOnionSkinViewport } from "$/timeline/onion-skin";
+import { OnionSkinLayerCache } from "$/timeline/onion-skin";
 import { compositeTimeline } from "$/timeline/operations/composite-timeline";
 import { LAYER_REFERENCE } from "$/timeline/timeline";
 import type { SpriteTimeline } from "$/timeline/types";
 import {
+  MAX_VIEWPORT_RENDER_PIXELS,
   renderTimelineViewport,
   type TimelineViewport,
   type TimelineViewportOverlay,
@@ -22,10 +23,23 @@ export interface EditorRenderInput {
 
 const NORMAL_BLEND_MODE = 0;
 
+function mergeDirtyBounds(a: Rect, b: Rect): Rect {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  const right = Math.max(a.x + a.width, b.x + b.width);
+  const bottom = Math.max(a.y + a.height, b.y + b.height);
+  return { x, y, width: right - x, height: bottom - y };
+}
+
 /** Canvas compositing and viewport rendering. Preview input assembly stays with the editor host. */
 export class EditorCanvasRenderer {
   private cachedDocument: EditorDocument | null = null;
   private cachedComposite: PixelBuffer | null = null;
+  private cachedFrame = -1;
+  private cachedWidth = 0;
+  private cachedHeight = 0;
+  private cachedDirtyBounds: Rect | null = null;
+  private readonly onionSkinCache = new OnionSkinLayerCache();
 
   constructor(
     private readonly getDocument: () => EditorDocument | null,
@@ -34,9 +48,42 @@ export class EditorCanvasRenderer {
     private readonly isPlaying: () => boolean,
   ) {}
 
-  clearCache(): void {
+  private clearCompositeCache(): void {
     this.cachedDocument = null;
     this.cachedComposite = null;
+    this.cachedFrame = -1;
+    this.cachedWidth = 0;
+    this.cachedHeight = 0;
+    this.cachedDirtyBounds = null;
+  }
+
+  clearCache(): void {
+    this.clearCompositeCache();
+    this.onionSkinCache.clear();
+  }
+
+  invalidateCache(dirtyBounds?: Rect | null): void {
+    if (!dirtyBounds) {
+      this.clearCache();
+      return;
+    }
+    const document = this.getDocument();
+    if (
+      document &&
+      this.cachedDocument === document &&
+      this.cachedComposite &&
+      this.cachedWidth === document.width &&
+      this.cachedHeight === document.height &&
+      this.cachedFrame === (document.timeline?.activeFrame ?? 0)
+    ) {
+      this.cachedDirtyBounds = this.cachedDirtyBounds
+        ? mergeDirtyBounds(this.cachedDirtyBounds, dirtyBounds)
+        : { ...dirtyBounds };
+      return;
+    }
+    // Active-cel pixel strokes keep onionSkinCache intact; OnionSkinLayerCache
+    // detects linked cels and structural changes directly in its own key.
+    this.clearCompositeCache();
   }
 
   private editorPreviewInput(): EditorRenderInput | null {
@@ -62,8 +109,29 @@ export class EditorCanvasRenderer {
   composite(): PixelBuffer {
     const document = this.getDocument();
     if (!document) return { width: 0, height: 0, data: new Uint8ClampedArray() };
-    if (this.cachedDocument === document && this.cachedComposite) return this.cachedComposite;
+    const frame = document.timeline?.activeFrame ?? 0;
+    if (
+      this.cachedDocument === document &&
+      this.cachedComposite &&
+      this.cachedWidth === document.width &&
+      this.cachedHeight === document.height &&
+      this.cachedFrame === frame
+    ) {
+      if (this.cachedDirtyBounds) {
+        const bounds = this.cachedDirtyBounds;
+        this.cachedDirtyBounds = null;
+        compositeTimeline(document, undefined, undefined, true, {
+          target: this.cachedComposite,
+          bounds,
+        });
+      }
+      return this.cachedComposite;
+    }
     this.cachedDocument = document;
+    this.cachedWidth = document.width;
+    this.cachedHeight = document.height;
+    this.cachedFrame = frame;
+    this.cachedDirtyBounds = null;
     this.cachedComposite = compositeTimeline(document);
     return this.cachedComposite;
   }
@@ -124,15 +192,7 @@ export class EditorCanvasRenderer {
     };
   }
 
-  previewViewport(viewport: TimelineViewport): PixelBuffer {
-    const input = this.editorPreviewInput();
-    const settings = this.getViewSettings();
-    if (!input)
-      return {
-        width: viewport.width,
-        height: viewport.height,
-        data: new Uint8ClampedArray(viewport.width * viewport.height * 4),
-      };
+  private resolvedTimelineForInput(input: EditorRenderInput): SpriteTimeline {
     ensureTimeline(input.document);
     syncTimeline(input.document);
     let timeline: SpriteTimeline = input.document.timeline!;
@@ -163,8 +223,41 @@ export class EditorCanvasRenderer {
             : frame,
         ),
       };
+    return timeline;
+  }
+
+  /** View-only raster that includes cached document-resolution onion skin when active. */
+  previewDisplayRaster(allowOffsetRaster = true): { pixels: PixelBuffer; x: number; y: number } {
+    const settings = this.getViewSettings();
+    if (!settings.onionSkin?.active || this.isPlaying())
+      return this.previewRaster(allowOffsetRaster);
+    const input = this.editorPreviewInput();
+    if (!input || input.document.width * input.document.height > MAX_VIEWPORT_RENDER_PIXELS)
+      return this.previewRaster(allowOffsetRaster);
+    const timeline = this.resolvedTimelineForInput(input);
+    if (timeline.frames.length < 2) return this.previewRaster(allowOffsetRaster);
+    const pixels = this.onionSkinCache.render(
+      timeline,
+      { x: 0, y: 0, width: input.document.width, height: input.document.height, zoom: 1 },
+      settings.onionSkin,
+      undefined,
+      input.overlay,
+    );
+    return { pixels, x: 0, y: 0 };
+  }
+
+  previewViewport(viewport: TimelineViewport): PixelBuffer {
+    const input = this.editorPreviewInput();
+    const settings = this.getViewSettings();
+    if (!input)
+      return {
+        width: viewport.width,
+        height: viewport.height,
+        data: new Uint8ClampedArray(viewport.width * viewport.height * 4),
+      };
+    const timeline = this.resolvedTimelineForInput(input);
     return settings.onionSkin?.active && !this.isPlaying()
-      ? renderOnionSkinViewport(timeline, viewport, settings.onionSkin, undefined, input.overlay)
+      ? this.onionSkinCache.render(timeline, viewport, settings.onionSkin, undefined, input.overlay)
       : renderTimelineViewport(timeline, viewport, undefined, input.overlay);
   }
 

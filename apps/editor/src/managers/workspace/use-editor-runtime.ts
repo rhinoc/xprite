@@ -106,7 +106,7 @@ export function useEditorRuntime(
     let live = true;
     void preloadUiAssets(appearance, appearanceTheme).then(
       () => {
-        if (live) active.core.canvas.setView({ appearance });
+        if (live) workspace.setAppearance(appearance);
       },
       (reason) => {
         if (live) active.session.reportError(reason);
@@ -115,7 +115,7 @@ export function useEditorRuntime(
     return () => {
       live = false;
     };
-  }, [active.core, active.session, preloadUiAssets, appearance, appearanceTheme]);
+  }, [workspace, active.core, active.session, preloadUiAssets, appearance, appearanceTheme]);
 
   const lifetime = useRef(0);
   useEffect(() => {
@@ -155,7 +155,7 @@ export function useEditorRuntime(
         }
         if (live) {
           telemetry.startup(TelemetryStartupStage.UiAssets, TelemetryStartupStatus.Completed);
-          workspace.active.core.canvas.setView({ appearance: readyAppearance });
+          workspace.setAppearance(readyAppearance);
           setStartup("ready");
           workspace.startBackgroundInitialization();
         }

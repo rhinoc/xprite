@@ -10,6 +10,7 @@ import {
 } from "$/managers/input/use-wheel-input";
 import {
   renderTimelinePreview,
+  startAnimationPreviewLoop,
   useAnimationPreviewManager,
 } from "$/managers/timeline/animation-preview-manager";
 import type { TimelineSnapshot } from "$/managers/timeline/timeline-manager";
@@ -47,6 +48,7 @@ interface PreviewView {
   pan: { x: number; y: number };
   follow: boolean;
 }
+
 const preferences = new Map<number, Map<number | string, PreviewView>>();
 export function asepritePreviewWindowBounds(width: number, height: number): SurfaceBounds {
   const w = Math.floor(width / 8) * 2,
@@ -140,24 +142,27 @@ export function AnimationPreview({
       render((v) => v + 1);
     }
   }, [playRequest, t, options, player]);
+  const playing = open && player.playing;
   useEffect(() => {
-    if (!open) return;
-    let handle = 0,
-      previous = performance.now();
-    const tick = (now: number) => {
-      const current = latest.current;
-      const t = current.snapshot.document?.timeline;
-      if (t && player.playing) {
+    if (!playing) return;
+    return startAnimationPreviewLoop({
+      isPlaying: () => player.playing,
+      nextFrameDelay: () => {
+        const current = latest.current;
+        const timeline = current.snapshot.document?.timeline;
+        return timeline ? player.nextFrameDelay(timeline, current.options) : null;
+      },
+      advance: (elapsed) => {
+        const current = latest.current;
+        const timeline = current.snapshot.document?.timeline;
+        if (!timeline || !player.playing) return;
         const before = player.playing;
-        if (player.advance(t, now - previous, current.options) || before !== player.playing)
+        if (player.advance(timeline, elapsed, current.options) || before !== player.playing)
           render((v) => v + 1);
-      }
-      previous = now;
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(handle);
-  }, [open]);
+      },
+      flushOnRestart: true,
+    });
+  }, [playing, player, options.speed, options.playAll, options.playOnce, options.playSubtags]);
   useEffect(() => {
     if (!open) return;
     const canvas = previewHost.current?.querySelector("canvas");

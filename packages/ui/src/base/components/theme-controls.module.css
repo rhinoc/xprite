@@ -66,3 +66,16 @@
 .uiEntry > input {
   cursor: var(--ui-cursor-default, default);
 }
+
+.uiEntryCaret {
+  animation: uiEntryCaretBlink 1000ms steps(1, end) infinite;
+}
+
+@keyframes uiEntryCaretBlink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

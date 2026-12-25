@@ -190,6 +190,290 @@ const INLINE_TEXT_KEYBOARD_MARGIN_PX = 16;
 const NON_CANVAS_KEY_TARGET_SELECTOR =
   'input,textarea,select,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"],[role="dialog"],[role="menu"],dialog';
 
+type RgbTuple = readonly [number, number, number];
+type RgbaTuple = readonly [number, number, number, number];
+const CSS_RGBA_CACHE = new Map<string, RgbaTuple | null>();
+const MAX_CPU_SELECTION_ANTS_SEGMENTS = 128;
+
+function parseCssRgba(color: string): RgbaTuple | null {
+  const cached = CSS_RGBA_CACHE.get(color);
+  if (cached !== undefined) return cached;
+  let parsed: RgbaTuple | null = null;
+  const trimmed = color.trim();
+  if (trimmed.startsWith("#")) {
+    const hex = trimmed.slice(1);
+    if (hex.length === 3 || hex.length === 4) {
+      const r = Number.parseInt(hex[0] + hex[0], 16);
+      const g = Number.parseInt(hex[1] + hex[1], 16);
+      const b = Number.parseInt(hex[2] + hex[2], 16);
+      const a = hex.length === 4 ? Number.parseInt(hex[3] + hex[3], 16) : UINT8_MAX;
+      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b) && !Number.isNaN(a))
+        parsed = [r, g, b, a];
+    } else if (hex.length === 6 || hex.length === 8) {
+      const r = Number.parseInt(hex.slice(0, 2), 16);
+      const g = Number.parseInt(hex.slice(2, 4), 16);
+      const b = Number.parseInt(hex.slice(4, 6), 16);
+      const a = hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) : UINT8_MAX;
+      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b) && !Number.isNaN(a))
+        parsed = [r, g, b, a];
+    }
+  } else {
+    const match = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([0-9.]+))?\s*\)$/i.exec(
+      trimmed,
+    );
+    if (match) {
+      const alpha =
+        match[4] === undefined
+          ? UINT8_MAX
+          : Math.max(0, Math.min(UINT8_MAX, Math.round(Number(match[4]) * UINT8_MAX)));
+      if (!Number.isNaN(alpha))
+        parsed = [Number(match[1]), Number(match[2]), Number(match[3]), alpha];
+    }
+  }
+  CSS_RGBA_CACHE.set(color, parsed);
+  return parsed;
+}
+
+function parseOpaqueCssRgb(color: string): RgbTuple | null {
+  const rgba = parseCssRgba(color);
+  return rgba && rgba[3] === UINT8_MAX ? [rgba[0], rgba[1], rgba[2]] : null;
+}
+
+interface CpuCanvasImage {
+  data: Uint8ClampedArray;
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+}
+
+interface CpuCanvasHoverPreview {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+  mask: PixelMask;
+  at: Point;
+  selection: PixelMask | null;
+}
+
+interface CpuGridOverlay {
+  horizontalYs: ReadonlySet<number>;
+  verticalXs: ReadonlySet<number>;
+  color: RgbTuple;
+  alpha: number;
+}
+
+interface CpuLayerEdgesOverlay {
+  edges: readonly SurfaceBounds[];
+  color: RgbaTuple;
+}
+
+interface CpuSelectionAntsOverlay {
+  segments: readonly SelectionBoundarySegment[];
+  shaderOffset: Point;
+  antsOffset: number;
+}
+
+/** Returns null when the grid has no visible lines, or undefined when CPU sampling cannot
+ * reproduce fractional coordinates or unparseable CSS colors exactly. */
+function buildCpuGridOverlay(
+  lines: readonly SurfaceBounds[],
+  bounds: SurfaceBounds,
+  colorStr: string,
+  alpha: number,
+): CpuGridOverlay | null | undefined {
+  if (!lines.length || alpha <= 0) return null;
+  const rgba = parseCssRgba(colorStr);
+  if (!rgba) return undefined;
+  const effectiveAlpha = Math.round((alpha * rgba[3]) / UINT8_MAX);
+  if (effectiveAlpha <= 0) return null;
+  const terminalX = bounds.x + bounds.width - 1;
+  const terminalY = bounds.y + bounds.height - 1;
+  if (!Number.isInteger(terminalX) || !Number.isInteger(terminalY)) return undefined;
+  const horizontalYs = new Set<number>([terminalY]);
+  const verticalXs = new Set<number>([terminalX]);
+  for (const line of lines) {
+    if (line.height === 1) {
+      if (!Number.isInteger(line.y)) return undefined;
+      horizontalYs.add(line.y);
+    }
+    if (line.width === 1) {
+      if (!Number.isInteger(line.x)) return undefined;
+      verticalXs.add(line.x);
+    }
+  }
+  return { horizontalYs, verticalXs, color: [rgba[0], rgba[1], rgba[2]], alpha: effectiveAlpha };
+}
+
+interface CpuCanvasSampleState {
+  originX: number;
+  originY: number;
+  zoom: number;
+  tiledMode: number;
+  docWidth: number;
+  docHeight: number;
+  rasterX: number;
+  rasterY: number;
+  rasterRight: number;
+  rasterBottom: number;
+  checkerZoom: boolean;
+  checkerCellWidth: number;
+  checkerCellHeight: number;
+  checkerColor1: RgbTuple;
+  checkerColor2: RgbTuple;
+  editorFace: RgbTuple;
+  borderColor: RgbTuple;
+  bottomBorderColor: RgbTuple;
+  image: CpuCanvasImage;
+  pixelGrid: CpuGridOverlay | null;
+  grid: CpuGridOverlay | null;
+  layerEdges: CpuLayerEdgesOverlay | null;
+  selectionAnts: CpuSelectionAntsOverlay | null;
+  hoverPreview: CpuCanvasHoverPreview | null;
+}
+
+function blendRgbaOverRgb(
+  sr: number,
+  sg: number,
+  sb: number,
+  sa: number,
+  base: RgbTuple,
+): RgbTuple {
+  if (sa >= UINT8_MAX) return [sr, sg, sb];
+  if (sa <= 0) return base;
+  const inv = UINT8_MAX - sa;
+  return [
+    Math.trunc((sr * sa + base[0] * inv + 127) / UINT8_MAX),
+    Math.trunc((sg * sa + base[1] * inv + 127) / UINT8_MAX),
+    Math.trunc((sb * sa + base[2] * inv + 127) / UINT8_MAX),
+  ];
+}
+
+function applyCpuGridOverlay(
+  rgb: RgbTuple,
+  grid: CpuGridOverlay,
+  gx: number,
+  gy: number,
+): RgbTuple {
+  let out = rgb;
+  if (grid.horizontalYs.has(gy))
+    out = blendRgbaOverRgb(grid.color[0], grid.color[1], grid.color[2], grid.alpha, out);
+  if (grid.verticalXs.has(gx))
+    out = blendRgbaOverRgb(grid.color[0], grid.color[1], grid.color[2], grid.alpha, out);
+  return out;
+}
+
+function sampleCpuCanvasRgb(state: CpuCanvasSampleState, sx: number, sy: number): RgbTuple {
+  const lx = (sx + 0.5) / CANVAS_BACKING_SCALE;
+  const ly = (sy + 0.5) / CANVAS_BACKING_SCALE;
+  const gx = Math.floor(lx);
+  const gy = Math.floor(ly);
+  let rgb: RgbTuple;
+  const inRaster =
+    lx >= state.rasterX && lx < state.rasterRight && ly >= state.rasterY && ly < state.rasterBottom;
+  if (inRaster) {
+    const cx = state.checkerZoom
+      ? Math.floor((lx - state.originX) / state.zoom / state.checkerCellWidth)
+      : Math.floor((lx - state.originX) / state.checkerCellWidth);
+    const cy = state.checkerZoom
+      ? Math.floor((ly - state.originY) / state.zoom / state.checkerCellHeight)
+      : Math.floor((ly - state.originY) / state.checkerCellHeight);
+    const checker = (cx + cy) & 1 ? state.checkerColor2 : state.checkerColor1;
+    const dx = Math.floor((lx - state.originX) / state.zoom);
+    const dy = Math.floor((ly - state.originY) / state.zoom);
+    const hover = state.hoverPreview;
+    if (hover) {
+      const mx = dx - (hover.at.x + hover.mask.x);
+      const my = dy - (hover.at.y + hover.mask.y);
+      if (
+        mx >= 0 &&
+        my >= 0 &&
+        mx < hover.mask.width &&
+        my < hover.mask.height &&
+        hover.mask.data[my * hover.mask.width + mx] &&
+        (!hover.selection || maskContains(hover.selection, { x: dx, y: dy }))
+      ) {
+        const hx = dx - hover.x;
+        const hy = dy - hover.y;
+        if (hx >= 0 && hy >= 0 && hx < hover.width && hy < hover.height) {
+          const offset = (hy * hover.width + hx) * RGBA_CHANNEL_COUNT;
+          return blendRgbaOverRgb(
+            hover.data[offset],
+            hover.data[offset + 1],
+            hover.data[offset + 2],
+            hover.data[offset + 3],
+            checker,
+          );
+        }
+        return checker;
+      }
+    }
+    const image = state.image;
+    const px = state.tiledMode
+      ? ((dx % state.docWidth) + state.docWidth) % state.docWidth
+      : dx - image.x;
+    const py = state.tiledMode
+      ? ((dy % state.docHeight) + state.docHeight) % state.docHeight
+      : dy - image.y;
+    if (px >= 0 && py >= 0 && px < image.width && py < image.height) {
+      const offset = (py * image.width + px) * RGBA_CHANNEL_COUNT;
+      rgb = blendRgbaOverRgb(
+        image.data[offset],
+        image.data[offset + 1],
+        image.data[offset + 2],
+        image.data[offset + 3],
+        checker,
+      );
+    } else {
+      rgb = checker;
+    }
+    if (state.pixelGrid) rgb = applyCpuGridOverlay(rgb, state.pixelGrid, gx, gy);
+    if (state.grid) rgb = applyCpuGridOverlay(rgb, state.grid, gx, gy);
+  } else if (
+    lx >= state.rasterX - 1 &&
+    lx < state.rasterRight + 1 &&
+    ly >= state.rasterBottom + 1 &&
+    ly < state.rasterBottom + 2
+  ) {
+    rgb = state.bottomBorderColor;
+  } else if (
+    lx >= state.rasterX - 1 &&
+    lx < state.rasterRight + 1 &&
+    ly >= state.rasterY - 1 &&
+    ly < state.rasterBottom + 1
+  ) {
+    rgb = state.borderColor;
+  } else {
+    rgb = state.editorFace;
+  }
+  if (state.layerEdges) {
+    for (const edge of state.layerEdges.edges) {
+      if (lx >= edge.x && lx < edge.x + edge.width && ly >= edge.y && ly < edge.y + edge.height) {
+        const [lr, lg, lb, la] = state.layerEdges.color;
+        rgb = blendRgbaOverRgb(lr, lg, lb, la, rgb);
+        break;
+      }
+    }
+  }
+  if (state.selectionAnts) {
+    const { segments, shaderOffset, antsOffset } = state.selectionAnts;
+    for (const segment of segments) {
+      const hit =
+        segment.axis === "horizontal"
+          ? gy === segment.y && gx >= segment.x && gx < segment.x + segment.length
+          : gx === segment.x && gy >= segment.y && gy < segment.y + segment.length;
+      if (hit) {
+        return selectionBoundaryWhite(gx + shaderOffset.x, gy + shaderOffset.y, antsOffset)
+          ? [UINT8_MAX, UINT8_MAX, UINT8_MAX]
+          : [0, 0, 0];
+      }
+    }
+  }
+  return rgb;
+}
+
 enum RasterUploadDiagnosticMode {
   None = "none",
   Unchanged = "unchanged",
@@ -308,6 +592,69 @@ const defaultSurfaceBounds: SurfaceBounds = {
   height: 672,
 };
 
+/** Resolves contrast polarity for backing-pixel probes using pure-memory sampling when
+ * available, or a single coalesced bounding-box getImageData readback as fallback. */
+function createCanvasContrastSampler(
+  context: CanvasRenderingContext2D,
+  cpuSample: CpuCanvasSampleState | null | undefined,
+  points: readonly (readonly [number, number])[],
+): (px: number, py: number) => boolean {
+  let regionData: Uint8ClampedArray | null = null;
+  let regionMinX = 0;
+  let regionMinY = 0;
+  let regionWidth = 0;
+  let regionHeight = 0;
+  const canvasWidth = context.canvas.width;
+  const canvasHeight = context.canvas.height;
+  if (!cpuSample && points.length) {
+    let minX = canvasWidth;
+    let minY = canvasHeight;
+    let maxX = -1;
+    let maxY = -1;
+    for (const [px, py] of points) {
+      if (px >= 0 && py >= 0 && px < canvasWidth && py < canvasHeight) {
+        if (px < minX) minX = px;
+        if (py < minY) minY = py;
+        if (px > maxX) maxX = px;
+        if (py > maxY) maxY = py;
+      }
+    }
+    if (maxX >= minX && maxY >= minY) {
+      regionMinX = minX;
+      regionMinY = minY;
+      regionWidth = maxX - minX + 1;
+      regionHeight = maxY - minY + 1;
+      regionData = context.getImageData(regionMinX, regionMinY, regionWidth, regionHeight).data;
+    }
+  }
+  const cache = new Map<number, boolean>();
+  return (px: number, py: number) => {
+    const key = py * canvasWidth + px;
+    const cached = cache.get(key);
+    if (cached !== undefined) return cached;
+    let white: boolean;
+    if (px < 0 || py < 0 || px >= canvasWidth || py >= canvasHeight) {
+      white = cursorNeedsWhite(0, 0, 0);
+    } else if (cpuSample) {
+      const rgb = sampleCpuCanvasRgb(cpuSample, px, py);
+      white = cursorNeedsWhite(rgb[0], rgb[1], rgb[2]);
+    } else if (
+      regionData &&
+      px >= regionMinX &&
+      py >= regionMinY &&
+      px < regionMinX + regionWidth &&
+      py < regionMinY + regionHeight
+    ) {
+      const offset = ((py - regionMinY) * regionWidth + (px - regionMinX)) * RGBA_CHANNEL_COUNT;
+      white = cursorNeedsWhite(regionData[offset], regionData[offset + 1], regionData[offset + 2]);
+    } else {
+      white = cursorNeedsWhite(0, 0, 0);
+    }
+    cache.set(key, white);
+    return white;
+  };
+}
+
 /** Pixel-corner cross, with size independent of sprite zoom. */
 function paintSelectionCross(
   context: CanvasRenderingContext2D,
@@ -316,29 +663,36 @@ function paintSelectionCross(
   zoom: number,
   scale: number,
   color?: string,
+  cpuSample?: CpuCanvasSampleState | null,
 ) {
   const bx = Math.floor(x * CANVAS_BACKING_SCALE),
     by = Math.floor(y * CANVAS_BACKING_SCALE);
   const size = Math.max(scale, Math.round(zoom * CANVAS_BACKING_SCALE));
-  context.save();
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  const mark = (px: number, py: number) => {
-    const sampled = context.getImageData(px, py, 1, 1).data;
-    context.fillStyle =
-      color ?? (cursorNeedsWhite(sampled[0], sampled[1], sampled[2]) ? "#fff" : "#000");
-    context.fillRect(px, py, scale, scale);
-  };
+  const points: [number, number][] = [];
   for (let i = 0; i < 3; i++) {
-    mark(bx - 3 * scale + i * scale, by - scale);
-    mark(bx + size + i * scale, by - scale);
-    mark(bx - 3 * scale + i * scale, by + size);
-    mark(bx + size + i * scale, by + size);
+    points.push([bx - 3 * scale + i * scale, by - scale]);
+    points.push([bx + size + i * scale, by - scale]);
+    points.push([bx - 3 * scale + i * scale, by + size]);
+    points.push([bx + size + i * scale, by + size]);
   }
   for (let i = 0; i < 2; i++) {
-    mark(bx - scale, by - 3 * scale + i * scale);
-    mark(bx + size, by - 3 * scale + i * scale);
-    mark(bx - scale, by + size + scale + i * scale);
-    mark(bx + size, by + size + scale + i * scale);
+    points.push([bx - scale, by - 3 * scale + i * scale]);
+    points.push([bx + size, by - 3 * scale + i * scale]);
+    points.push([bx - scale, by + size + scale + i * scale]);
+    points.push([bx + size, by + size + scale + i * scale]);
+  }
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  if (color) {
+    context.fillStyle = color;
+    for (const [px, py] of points) context.fillRect(px, py, scale, scale);
+    context.restore();
+    return;
+  }
+  const needsWhite = createCanvasContrastSampler(context, cpuSample, points);
+  for (const [px, py] of points) {
+    context.fillStyle = needsWhite(px, py) ? "#fff" : "#000";
+    context.fillRect(px, py, scale, scale);
   }
   context.restore();
 }
@@ -640,6 +994,16 @@ export function EditorCanvas({
     let imageTiledMode: number | null = null;
     let imageBorrowMode: boolean | null = null;
     let imageProfile: unknown = null;
+    let imageOnionSkin: unknown = null;
+    let imagePlaying: boolean | null = null;
+    let imageNonActiveLayersOpacity: number | undefined;
+    let imageActiveLayer: number | undefined;
+    let imageTimelineRange: unknown = null;
+    let cpuImage: CpuCanvasImage | null = null;
+    let cpuPixelGrid: CpuGridOverlay | null | undefined = null;
+    let cpuGrid: CpuGridOverlay | null | undefined = null;
+    let referenceViewportUsed = false;
+    let cpuSampleState: CpuCanvasSampleState | null = null;
     const resetImageUpload = () => {
       if (imageCanvas.width !== 0) imageCanvas.width = 0;
       if (imageCanvas.height !== 0) imageCanvas.height = 0;
@@ -647,6 +1011,13 @@ export function EditorCanvas({
       imageRevision = -1;
       imageData = null;
       uploadImageData = null;
+      imageOnionSkin = null;
+      imagePlaying = null;
+      imageNonActiveLayersOpacity = undefined;
+      imageActiveLayer = undefined;
+      imageTimelineRange = null;
+      cpuImage = null;
+      cpuSampleState = null;
       imageSourceBuffer = null;
       imageSourceByteOffset = -1;
       imageSourceWidth = 0;
@@ -1252,9 +1623,12 @@ export function EditorCanvas({
         const sourceWidth = Math.min(Math.trunc(surfaceBounds.width), lastSample.x + 1) - sourceX;
         const sourceHeight = Math.min(Math.trunc(surfaceBounds.height), lastSample.y + 1) - sourceY;
         if (sourceWidth <= 0 || sourceHeight <= 0) return;
+        const cpuSample = cpuSampleState;
         // Sample the CPU painting surface with the presentation's exact map.
         // Reading the displayed canvas forces a GPU readback even for a tiny cursor.
-        const sampled = context.getImageData(sourceX, sourceY, sourceWidth, sourceHeight).data;
+        const sampled = cpuSample
+          ? null
+          : context.getImageData(sourceX, sourceY, sourceWidth, sourceHeight).data;
         const sample = (x: number, y: number, bit: number) => {
           const px = cx + (x - PAINTING_CURSOR_CENTER) * sizeX;
           const py = cy + (y - PAINTING_CURSOR_CENTER) * sizeY;
@@ -1273,9 +1647,14 @@ export function EditorCanvas({
             source.y >= sourceY + sourceHeight
           )
             return;
+          if (cpuSample) {
+            const rgb = sampleCpuCanvasRgb(cpuSample, source.x, source.y);
+            if (cursorNeedsWhite(rgb[0], rgb[1], rgb[2])) whiteBits |= 1 << bit;
+            return;
+          }
           const offset =
             ((source.y - sourceY) * sourceWidth + source.x - sourceX) * RGBA_CHANNEL_COUNT;
-          if (cursorNeedsWhite(sampled[offset], sampled[offset + 1], sampled[offset + 2]))
+          if (cursorNeedsWhite(sampled![offset], sampled![offset + 1], sampled![offset + 2]))
             whiteBits |= 1 << bit;
         };
         if (paintingCursorActive)
@@ -1317,6 +1696,7 @@ export function EditorCanvas({
     };
     const antsTick = () => {
       antsTimer = undefined;
+      if (document.hidden) return;
       antsState = requestSelectionAntsTick(antsState);
       schedule();
       // Keep the Aseprite repeating-timer cadence independent of RAF delivery;
@@ -1631,6 +2011,8 @@ export function EditorCanvas({
         doc.height,
         state.pixelRevision,
         workingColorProfile(doc.timeline),
+        doc.timeline?.activeLayer,
+        doc.timeline?.range,
         state.view,
         state.playing,
         state.settings,
@@ -1675,12 +2057,23 @@ export function EditorCanvas({
         context.translate(origin.x, origin.y);
         context.scale(zoom, zoom);
         paintCheckerboard(context, displayPreferences, tileBounds, origin, zoom, v, rasterBounds);
-        if (tiledMode || !drawReferenceViewport(context, origin, v, CANVAS_BACKING_SCALE)) {
+        referenceViewportUsed =
+          !tiledMode && drawReferenceViewport(context, origin, v, CANVAS_BACKING_SCALE);
+        if (!referenceViewportUsed) {
           if (imageDocumentId !== undefined && imageDocumentId !== doc.id) {
             resetImageUpload();
           }
           const rasterScale = zoom * CANVAS_BACKING_SCALE;
           const profile = workingColorProfile(doc.timeline);
+          const onionSkinActive = !!state.view.onionSkin?.active && !state.playing;
+          const activeLayer = doc.timeline?.activeLayer;
+          const timelineRange = doc.timeline?.range;
+          const displayOptionsChanged =
+            imageOnionSkin !== state.view.onionSkin ||
+            imagePlaying !== state.playing ||
+            imageNonActiveLayersOpacity !== state.view.nonActiveLayersOpacity ||
+            imageActiveLayer !== activeLayer ||
+            imageTimelineRange !== timelineRange;
           const contentChanged =
             imageDocumentId !== doc.id ||
             imageRevision !== state.pixelRevision ||
@@ -1688,6 +2081,7 @@ export function EditorCanvas({
             imageBorrowMode !== borrowRaster ||
             imageRasterScale !== rasterScale ||
             imageProfile !== profile ||
+            displayOptionsChanged ||
             imageFloating !== state.floatingPaste ||
             imageInline !== state.inlineText ||
             imagePreview !== state.preview ||
@@ -1719,12 +2113,13 @@ export function EditorCanvas({
               imageViewportBackingHeight !== height);
           if (contentChanged || croppedViewChanged || viewportViewChanged) {
             const raster = tiledMode
-              ? { pixels: editor.previewComposite(), x: 0, y: 0 }
-              : editor.previewRaster(borrowRaster);
+              ? editor.previewDisplayRaster(false)
+              : editor.previewDisplayRaster(borrowRaster);
             const image = presentationColors.convert(
               raster.pixels,
               profile,
-              state.preview ||
+              onionSkinActive ||
+                state.preview ||
                 state.linePreview ||
                 state.inlineText ||
                 state.floatingPaste ||
@@ -1804,6 +2199,7 @@ export function EditorCanvas({
               const unchangedPixels =
                 sameSource &&
                 sameGeometry &&
+                !displayOptionsChanged &&
                 imageRevision === state.pixelRevision &&
                 imageProfile === profile;
               if (unchangedPixels) {
@@ -1870,6 +2266,7 @@ export function EditorCanvas({
                 const unchangedPixels =
                   sameSource &&
                   sameGeometry &&
+                  !displayOptionsChanged &&
                   imageRevision === state.pixelRevision &&
                   imageProfile === profile;
                 if (unchangedPixels) {
@@ -1954,6 +2351,7 @@ export function EditorCanvas({
                 const unchangedPixels =
                   sameSource &&
                   sameGeometry &&
+                  !displayOptionsChanged &&
                   imageRevision === state.pixelRevision &&
                   imageProfile === profile;
                 if (unchangedPixels) {
@@ -1997,6 +2395,13 @@ export function EditorCanvas({
               imageViewportRasterY = raster.y;
             }
             imageDocumentId = doc.id;
+            cpuImage = {
+              data: pixelsData,
+              width: image.width,
+              height: image.height,
+              x: tiledMode ? 0 : raster.x,
+              y: tiledMode ? 0 : raster.y,
+            };
             imageSourceBuffer = pixelsData.buffer;
             imageSourceByteOffset = pixelsData.byteOffset;
             imageSourceWidth = image.width;
@@ -2005,6 +2410,11 @@ export function EditorCanvas({
             imageTiledMode = tiledMode;
             imageBorrowMode = borrowRaster;
             imageProfile = profile;
+            imageOnionSkin = state.view.onionSkin;
+            imagePlaying = state.playing;
+            imageNonActiveLayersOpacity = state.view.nonActiveLayersOpacity;
+            imageActiveLayer = activeLayer;
+            imageTimelineRange = timelineRange;
             imageRevision = state.pixelRevision;
             imageFloating = state.floatingPaste;
             imageInline = state.inlineText;
@@ -2044,6 +2454,7 @@ export function EditorCanvas({
               );
           }
         }
+        cpuPixelGrid = null;
         if (state.view.pixelGrid) {
           const pixelGrid = libreSpritePixelGridGeometry(
             tileBounds,
@@ -2059,6 +2470,12 @@ export function EditorCanvas({
             displayPreferences.pixelGridAutoOpacity,
           );
           if (pixelGrid.lines.length) {
+            cpuPixelGrid = buildCpuGridOverlay(
+              pixelGrid.lines,
+              rasterBounds,
+              displayPreferences.pixelGridColor,
+              pixelGrid.alpha,
+            );
             context.save();
             context.setTransform(2, 0, 0, 2, 0, 0);
             context.beginPath();
@@ -2070,6 +2487,7 @@ export function EditorCanvas({
             context.restore();
           }
         }
+        cpuGrid = null;
         if (state.view.grid) {
           const gridOrigin = {
             x: origin.x + tileBounds.x * zoom,
@@ -2094,6 +2512,12 @@ export function EditorCanvas({
               width: state.view.gridWidth,
               height: state.view.gridHeight,
             });
+            cpuGrid = buildCpuGridOverlay(
+              grid.lines,
+              rasterBounds,
+              displayPreferences.gridColor,
+              grid.alpha,
+            );
             context.save();
             context.setTransform(2, 0, 0, 2, 0, 0);
             context.beginPath();
@@ -2109,10 +2533,14 @@ export function EditorCanvas({
         }
         context.restore();
         if (baseContext) {
-          resizeCanvasBuffer(baseCanvas, width, height, CANVAS_BUFFER_BLOCK_SIZE);
-          baseContext.setTransform(1, 0, 0, 1, 0, 0);
-          baseContext.drawImage(sourceCanvas, 0, 0, width, height, 0, 0, width, height);
-          baseKey = nextBaseKey;
+          if (activePointer !== null && !pan && !doc.selection) {
+            baseKey = [];
+          } else {
+            resizeCanvasBuffer(baseCanvas, width, height, CANVAS_BUFFER_BLOCK_SIZE);
+            baseContext.setTransform(1, 0, 0, 1, 0, 0);
+            baseContext.drawImage(sourceCanvas, 0, 0, width, height, 0, 0, width, height);
+            baseKey = nextBaseKey;
+          }
         }
       }
       const activeFlash = layerFlash.update(state, flashLayerEnabledRef.current, drawStartedAt);
@@ -2162,28 +2590,33 @@ export function EditorCanvas({
         context.stroke(path);
         context.setLineDash([]);
       };
-      const outlineBrushBoundary = (edges: readonly [number, number, number, number][]) => {
+      const outlineBrushBoundary = (
+        edges: readonly [number, number, number, number][],
+        cpuSample: CpuCanvasSampleState | null,
+      ) => {
         // BrushPreview's default mask cursor uses one contrast color per edge.
-        const sampled = new Map<number, boolean>();
         context.setLineDash([]);
-        for (const [x1, y1, x2, y2] of edges) {
-          const horizontal = y1 === y2;
-          const sampleX = Math.floor((origin.x + (x1 + x2) * 0.5 * zoom) * 2);
-          const sampleY = Math.floor((origin.y + (y1 + y2) * 0.5 * zoom) * 2);
-          const key = sampleY * width + sampleX;
-          let white: boolean;
-          const cached = sampled.get(key);
-          if (cached !== undefined) white = cached;
-          else {
-            const pixel =
-              sampleX >= 0 && sampleY >= 0 && sampleX < width && sampleY < height
-                ? context.getImageData(sampleX, sampleY, 1, 1).data
-                : [0, 0, 0, 0];
-            white = cursorNeedsWhite(pixel[0], pixel[1], pixel[2]);
-            sampled.set(key, white);
+        if (paintingColor) {
+          context.fillStyle = paintingColor;
+          for (const [x1, y1, x2, y2] of edges) {
+            if (y1 === y2) context.fillRect(x1, y1 - 0.5 / zoom, x2 - x1, 1 / zoom);
+            else context.fillRect(x1 - 0.5 / zoom, y1, 1 / zoom, y2 - y1);
           }
-          context.fillStyle = paintingColor ?? (white ? "#fff" : "#000");
-          if (horizontal) context.fillRect(x1, y1 - 0.5 / zoom, x2 - x1, 1 / zoom);
+          return;
+        }
+        const probes = edges.map(
+          ([x1, y1, x2, y2]) =>
+            [
+              Math.floor((origin.x + (x1 + x2) * 0.5 * zoom) * 2),
+              Math.floor((origin.y + (y1 + y2) * 0.5 * zoom) * 2),
+            ] as const,
+        );
+        const needsWhite = createCanvasContrastSampler(context, cpuSample, probes);
+        for (let i = 0; i < edges.length; i++) {
+          const [x1, y1, x2, y2] = edges[i];
+          const [sampleX, sampleY] = probes[i];
+          context.fillStyle = needsWhite(sampleX, sampleY) ? "#fff" : "#000";
+          if (y1 === y2) context.fillRect(x1, y1 - 0.5 / zoom, x2 - x1, 1 / zoom);
           else context.fillRect(x1 - 0.5 / zoom, y1, 1 / zoom, y2 - y1);
         }
       };
@@ -2196,6 +2629,7 @@ export function EditorCanvas({
         allowLayerEdges,
         screenScale: zoom,
       });
+      let cpuLayerEdges: CpuLayerEdgesOverlay | null | undefined = null;
       if (allowLayerEdges && (state.view.layerEdges || autoGuides.showBounds)) {
         const edges = documentLayerEdgeGeometry(
           {
@@ -2207,10 +2641,16 @@ export function EditorCanvas({
           origin,
           zoom,
         );
+        const layerEdgesColor =
+          state.settings.layerEdgesColor ?? DEFAULT_GUIDE_SLICE_PREFERENCES.layerEdgesColor;
+        const parsedLayerEdgesColor = parseCssRgba(layerEdgesColor);
+        if (edges.length)
+          cpuLayerEdges = parsedLayerEdgesColor
+            ? { edges, color: parsedLayerEdgesColor }
+            : undefined;
         context.save();
         context.setTransform(2, 0, 0, 2, 0, 0);
-        context.fillStyle =
-          state.settings.layerEdgesColor ?? DEFAULT_GUIDE_SLICE_PREFERENCES.layerEdgesColor;
+        context.fillStyle = layerEdgesColor;
         for (const edge of edges) context.fillRect(edge.x, edge.y, edge.width, edge.height);
         context.restore();
         const timeline = doc.timeline;
@@ -2386,10 +2826,12 @@ export function EditorCanvas({
         );
       }
       const showSelectionEdges = state.view.selectionEdges || !!selectionGesture;
+      const selectionAntsShaderOffset = selectionShaderOffset(v, doc, zoom, origin);
       syncAntsPhase(showSelectionEdges && selectionScreenSegments.length > 0);
+      const drawnSelectionAntsOffset = antsState.offset;
       drawSelectionBoundary(
         showSelectionEdges ? selectionScreenSegments : [],
-        selectionShaderOffset(v, doc, zoom, origin),
+        selectionAntsShaderOffset,
       );
       if (showSelectionEdges && selectionScreenSegments.length)
         antsState = paintSelectionAnts(antsState).state;
@@ -2595,6 +3037,85 @@ export function EditorCanvas({
         context.stroke(box);
         context.restore();
       }
+      let hoverPreviewSample: CpuCanvasHoverPreview | null = null;
+      const showTileNumbers =
+        allowLayerEdges &&
+        (state.view.layerEdges || autoGuides.showBounds) &&
+        activeTimelineLayer?.kind === "tilemap";
+      const canUseCpuSample =
+        cpuImage !== null &&
+        cpuPixelGrid !== undefined &&
+        cpuGrid !== undefined &&
+        cpuLayerEdges !== undefined &&
+        !(showSelectionEdges && selectionScreenSegments.length > MAX_CPU_SELECTION_ANTS_SEGMENTS) &&
+        !referenceViewportUsed &&
+        !showTileNumbers &&
+        !autoGuides.comparisonBounds &&
+        !autoGuides.measurements.length &&
+        !activeFlash &&
+        !state.inlineText &&
+        !(doc.timeline?.slices?.length && state.view.slices !== false) &&
+        !floating &&
+        !state.selectionTransform &&
+        !(assets && state.settings.symmetryEnabled && state.view.symmetryMode) &&
+        gesture?.tool !== "text" &&
+        !touchColorPreview;
+      const cpuSelectionAnts: CpuSelectionAntsOverlay | null =
+        showSelectionEdges && selectionScreenSegments.length
+          ? {
+              segments: selectionScreenSegments,
+              shaderOffset: selectionAntsShaderOffset,
+              antsOffset: drawnSelectionAntsOffset,
+            }
+          : null;
+      const buildCpuSample = (
+        hoverPreview: CpuCanvasHoverPreview | null,
+      ): CpuCanvasSampleState | null => {
+        if (
+          !canUseCpuSample ||
+          !cpuImage ||
+          cpuPixelGrid === undefined ||
+          cpuGrid === undefined ||
+          cpuLayerEdges === undefined
+        )
+          return null;
+        const checkerColor1 = parseOpaqueCssRgb(displayPreferences.checkerboardColor1);
+        const checkerColor2 = parseOpaqueCssRgb(displayPreferences.checkerboardColor2);
+        const editorFace = parseOpaqueCssRgb(assets.style.colors.editor_face);
+        const borderColor = parseOpaqueCssRgb(assets.style.colors.editor_sprite_border);
+        const bottomBorderColor = parseOpaqueCssRgb(
+          assets.style.colors.editor_sprite_bottom_border,
+        );
+        if (!checkerColor1 || !checkerColor2 || !editorFace || !borderColor || !bottomBorderColor)
+          return null;
+        const cell = checkerboardCellSize(displayPreferences);
+        return {
+          originX: origin.x,
+          originY: origin.y,
+          zoom,
+          tiledMode,
+          docWidth: doc.width,
+          docHeight: doc.height,
+          rasterX: rasterBounds.x,
+          rasterY: rasterBounds.y,
+          rasterRight: right,
+          rasterBottom: bottom,
+          checkerZoom: displayPreferences.checkerboardZoom,
+          checkerCellWidth: cell.width,
+          checkerCellHeight: cell.height,
+          checkerColor1,
+          checkerColor2,
+          editorFace,
+          borderColor,
+          bottomBorderColor,
+          image: cpuImage,
+          pixelGrid: cpuPixelGrid,
+          grid: cpuGrid,
+          layerEdges: cpuLayerEdges,
+          selectionAnts: cpuSelectionAnts,
+          hoverPreview,
+        };
+      };
       if (
         inside &&
         !pan &&
@@ -2630,6 +3151,16 @@ export function EditorCanvas({
           if (showBrushFillPreview && hoverContext) {
             const raster = cursorPreviewRaster(state, previewGeometry);
             if (raster) {
+              hoverPreviewSample = {
+                x: raster.x,
+                y: raster.y,
+                width: raster.width,
+                height: raster.height,
+                data: raster.pixels.data,
+                mask: m,
+                at,
+                selection: doc.selection,
+              };
               hoverCanvas.width = raster.width;
               hoverCanvas.height = raster.height;
               hoverContext.putImageData(
@@ -2656,9 +3187,11 @@ export function EditorCanvas({
               context.restore();
             }
           }
-          if (showBrushBoundary) outlineBrushBoundary(boundaryEdges);
+          if (showBrushBoundary)
+            outlineBrushBoundary(boundaryEdges, buildCpuSample(hoverPreviewSample));
         }
       }
+      cpuSampleState = buildCpuSample(hoverPreviewSample);
       context.restore();
       if (
         selectionActive &&
@@ -2676,6 +3209,7 @@ export function EditorCanvas({
           state.view.zoom,
           paintingScale,
           paintingColor,
+          cpuSampleState,
         );
       }
       if (touchColorPreview) {
@@ -2736,13 +3270,14 @@ export function EditorCanvas({
         lastPresentedRevision = state.pixelRevision;
       }
       updatePaintingCursor();
-      if (activeFlash) schedule();
+      if (activeFlash && !document.hidden) schedule();
       if (timer) {
         clearTimeout(timer);
         timer = undefined;
       }
-      if (gesture || floating || state.inlineText) timer = setTimeout(schedule, 100);
-      if (selectionScreenSegments.length) {
+      if (!document.hidden && (gesture || floating || state.inlineText))
+        timer = setTimeout(schedule, 100);
+      if (!document.hidden && selectionScreenSegments.length) {
         if (!antsTimer) antsTimer = setTimeout(antsTick, 100);
       } else if (antsTimer) {
         clearTimeout(antsTimer);
@@ -3590,20 +4125,28 @@ export function EditorCanvas({
         space = false;
       if (shortcutDrag && !editor.isShortcutDragPressed(shortcutDrag, modifierKeys, space))
         shortcutDrag = null;
+      const previousQuickTool = quickTool;
       syncQuickTool();
       hoveredTransform =
         inside && pointerScreen
           ? hitTransform({ x: Math.floor(pointerScreen.x), y: Math.floor(pointerScreen.y) })
           : null;
-      if (inside) schedule();
-      if (event.code === "Space") {
+      if (inside || (event.code === "Space" && (pan || previousQuickTool !== quickTool)))
         schedule();
-      }
       updateGestureModifiers(event);
     };
     const blur = () => {
       cancelPendingPenLeave();
       traceInput("canvas-blur");
+      const hadInteractiveState =
+        inside ||
+        activePointer !== null ||
+        touchSession !== null ||
+        quickTool !== null ||
+        pan !== null ||
+        symmetryDrag !== null ||
+        shortcutDrag !== null ||
+        !!getSnapshot().linePreview;
       sliceTouchStart = null;
       clicks.reset();
       mousePress = null;
@@ -3624,13 +4167,24 @@ export function EditorCanvas({
         touchSession = null;
         historyGesture.cancel();
       } else if (getSnapshot().linePreview) editor.cancelGesture();
-      schedule();
+      if (hadInteractiveState) schedule();
     };
     const visibilityChanged = () => {
       traceInput("canvas-visibility", undefined, { hidden: document.hidden });
-      if (!document.hidden) return;
-      blur();
-      leave();
+      if (document.hidden) {
+        if (timer) {
+          clearTimeout(timer);
+          timer = undefined;
+        }
+        if (antsTimer) {
+          clearTimeout(antsTimer);
+          antsTimer = undefined;
+        }
+        blur();
+        leave();
+        return;
+      }
+      schedule();
     };
     const moveShortcutDragOutsideCanvas = (event: PointerEvent) => {
       if (!shortcutDrag || event.target === canvas || activePointer !== null) return;
@@ -3894,6 +4448,7 @@ export function EditorCanvas({
           data-ui-y={surfaceBounds.y}
           data-ui-width={surfaceBounds.width}
           data-ui-height={surfaceBounds.height}
+          data-scroll-ignore-mutations="true"
           className={[styles.canvas, className].filter(Boolean).join(" ")}
           tabIndex={0}
           role="application"

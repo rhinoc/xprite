@@ -131,6 +131,8 @@ export function hasVisibleReferenceLayers(t: SpriteTimeline | undefined): boolea
     !!t && t.layers.some((l, i) => !!(l.flags & LAYER_REFERENCE) && effectiveLayerVisible(t, i))
   );
 }
+export const MAX_VIEWPORT_RENDER_PIXELS = 16_777_216;
+
 /** Bounded tile compositor retains reference photos at source viewport detail.
  * Only output is viewport-sized; nested groups use one32×32 scratch per depth. */
 export function renderTimelineViewport(
@@ -145,7 +147,7 @@ export function renderTimelineViewport(
     !Number.isInteger(view.height) ||
     view.width < 1 ||
     view.height < 1 ||
-    view.width * view.height > 16_777_216 ||
+    view.width * view.height > MAX_VIEWPORT_RENDER_PIXELS ||
     !Number.isFinite(view.zoom) ||
     view.zoom <= 0 ||
     ![view.x, view.y].every(Number.isFinite)

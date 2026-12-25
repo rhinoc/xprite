@@ -1,5 +1,5 @@
 import { UINT8_MAX, UINT16_MAX } from "$/base/numeric-constants";
-import type { PixelBuffer } from "$/base/primitives";
+import type { PixelBuffer, Rect } from "$/base/primitives";
 import { blendImageAt, blendNormalAt, mulUn8 } from "$/canvas/blend-modes";
 import { AsepriteTagDirection, type AsepriteTag } from "$/import-export/aseprite/model";
 import { timelineTags, withTimelineTags } from "$/timeline/tags";
@@ -82,6 +82,11 @@ export function layerMovable(t: SpriteTimeline, index: number): boolean {
 export function effectiveLayerVisible(t: SpriteTimeline, index: number): boolean {
   return !!t.layers[index]?.visible && layerAncestors(t, index).every((p) => p.visible);
 }
+export interface TimelineDirtyTarget {
+  target: PixelBuffer;
+  bounds: Rect;
+}
+
 /** Render sibling plans independently, isolating group opacity/blend as Aseprite Render does. */
 export function renderTimelineFrame(
   t: SpriteTimeline,
@@ -90,23 +95,42 @@ export function renderTimelineFrame(
   frameIndex: number,
   overlay?: { pixels: PixelBuffer; x: number; y: number },
   showReferenceLayers = true,
+  dirty?: TimelineDirtyTarget,
 ): PixelBuffer {
   const frame = t.frames[frameIndex];
   if (!frame) throw new RangeError("Invalid frame");
+  const clipLeft = dirty ? Math.max(0, Math.floor(dirty.bounds.x)) : 0;
+  const clipTop = dirty ? Math.max(0, Math.floor(dirty.bounds.y)) : 0;
+  const clipRight = dirty ? Math.min(width, Math.ceil(dirty.bounds.x + dirty.bounds.width)) : width;
+  const clipBottom = dirty
+    ? Math.min(height, Math.ceil(dirty.bounds.y + dirty.bounds.height))
+    : height;
+  if (dirty) {
+    if (clipRight <= clipLeft || clipBottom <= clipTop) return dirty.target;
+    for (let y = clipTop; y < clipBottom; y++) {
+      const start = (y * width + clipLeft) * 4;
+      dirty.target.data.fill(0, start, start + (clipRight - clipLeft) * 4);
+    }
+  }
+  const regionWidth = clipRight - clipLeft;
+  const regionHeight = clipBottom - clipTop;
   // A freshly allocated target is transparent everywhere, including RGB. The
   // first unscaled, full-opacity cel can therefore be copied exactly by rows.
   const pristine = new WeakSet<PixelBuffer>();
-  const empty = (): PixelBuffer => {
-    const out = { width, height, data: new Uint8ClampedArray(width * height * 4) };
+  const empty = (w = width, h = height): PixelBuffer => {
+    const out = { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) };
     pristine.add(out);
     return out;
   };
+  if (dirty) pristine.add(dirty.target);
   function draw(
     out: PixelBuffer,
     cel: TimelineCel,
     opacity: number,
     mode: number,
     reference = false,
+    outX = 0,
+    outY = 0,
   ) {
     const image = cel.pixels,
       b =
@@ -114,10 +138,10 @@ export function renderTimelineFrame(
           ? cel.preciseBounds
           : { x: cel.x, y: cel.y, width: image.width, height: image.height };
     if (b.width <= 0 || b.height <= 0) return;
-    const left = Math.max(0, Math.floor(b.x)),
-      top = Math.max(0, Math.floor(b.y)),
-      right = Math.min(width, Math.ceil(b.x + b.width)),
-      bottom = Math.min(height, Math.ceil(b.y + b.height));
+    const left = Math.max(clipLeft, Math.floor(b.x)),
+      top = Math.max(clipTop, Math.floor(b.y)),
+      right = Math.min(clipRight, Math.ceil(b.x + b.width)),
+      bottom = Math.min(clipBottom, Math.ceil(b.y + b.height));
     if (right <= left || bottom <= top) return;
     const source = image.data;
     const unscaled =
@@ -129,7 +153,7 @@ export function renderTimelineFrame(
     pristine.delete(out);
     if (unscaled) {
       for (let y = top; y < bottom; y++) {
-        let at = (y * width + left) * 4,
+        let at = ((y - outY) * out.width + (left - outX)) * 4,
           from = ((y - b.y) * image.width + left - b.x) * 4;
         const end = at + (right - left) * 4;
         if (copy) {
@@ -162,7 +186,7 @@ export function renderTimelineFrame(
         Math.max(0, Math.min(image.height - 1, Math.floor(((y - b.y) * image.height) / b.height))) *
         image.width *
         4;
-      let at = (y * width + left) * 4;
+      let at = ((y - outY) * out.width + (left - outX)) * 4;
       for (let x = 0; x < columns.length; x++, at += 4)
         blendImageAt(out.data, at, source, row + columns[x], opacity, mode);
     }
@@ -170,7 +194,9 @@ export function renderTimelineFrame(
   function render(
     parent: string | null,
     seen: Set<string>,
-    out: PixelBuffer = empty(),
+    out: PixelBuffer,
+    outX: number,
+    outY: number,
   ): PixelBuffer {
     const order = t.layers
       .map((layer, index) => ({ layer, index, cel: frame.cels[index] }))
@@ -192,27 +218,44 @@ export function renderTimelineFrame(
         continue;
       if (layer.kind === "group") {
         if (t.composeGroups !== true) {
-          render(layer.id, new Set([...seen, layer.id]), out);
+          render(layer.id, new Set([...seen, layer.id]), out, outX, outY);
           continue;
         }
-        const child = render(layer.id, new Set([...seen, layer.id]));
+        const child = render(
+          layer.id,
+          new Set([...seen, layer.id]),
+          empty(regionWidth, regionHeight),
+          clipLeft,
+          clipTop,
+        );
         draw(
           out,
-          { pixels: child, x: 0, y: 0, opacity: UINT8_MAX, zIndex: 0 },
+          { pixels: child, x: clipLeft, y: clipTop, opacity: UINT8_MAX, zIndex: 0 },
           layer.opacity,
           layer.blendMode ?? 0,
+          false,
+          outX,
+          outY,
         );
         continue;
       }
       let image = cel;
       if (overlay && index === t.activeLayer) {
-        const merged = empty();
-        if (cel) draw(merged, cel, UINT8_MAX, 0);
-        draw(merged, { ...overlay, opacity: UINT8_MAX, zIndex: 0 }, UINT8_MAX, 0);
+        const merged = empty(regionWidth, regionHeight);
+        if (cel) draw(merged, cel, UINT8_MAX, 0, false, clipLeft, clipTop);
+        draw(
+          merged,
+          { ...overlay, opacity: UINT8_MAX, zIndex: 0 },
+          UINT8_MAX,
+          0,
+          false,
+          clipLeft,
+          clipTop,
+        );
         image = {
           pixels: merged,
-          x: 0,
-          y: 0,
+          x: clipLeft,
+          y: clipTop,
           opacity: cel?.opacity ?? UINT8_MAX,
           zIndex: cel?.zIndex ?? 0,
         };
@@ -224,11 +267,13 @@ export function renderTimelineFrame(
           mulUn8(layer.opacity, image.opacity),
           layer.blendMode ?? 0,
           !!(layer.flags & LAYER_REFERENCE),
+          outX,
+          outY,
         );
     }
     return out;
   }
-  return render(null, new Set());
+  return render(null, new Set(), dirty ? dirty.target : empty(), 0, 0);
 }
 /** Immutable container copy; cel pixels remain shared until raster history records edits. */
 export function cloneTimeline(timeline: SpriteTimeline): SpriteTimeline {

@@ -185,9 +185,11 @@ function EditorTimelineContent({
   const frameSize = 24 * timelineZoom;
   const rowSize = 24 * timelineZoom;
   const frameHeaderHeight = TIMELINE_HEADER_CONTROL_SIZE;
-  const tagItems = coreSnapshot?.document?.timeline
-    ? timelineTags(coreSnapshot.document.timeline)
-    : [];
+  const snapshotTimeline = coreSnapshot?.document?.timeline;
+  const tagItems = useMemo(
+    () => (snapshotTimeline ? timelineTags(snapshotTimeline) : []),
+    [snapshotTimeline],
+  );
   const tagBands = useTimelineTagBands(
     tagItems,
     timelineManager.identity,

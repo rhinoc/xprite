@@ -618,9 +618,19 @@ export class DrawingSettingsController {
     this.port.publish();
   }
 
-  applyPreferences(preferences: EditorToolPreferences): void {
-    this.pointerTool = null;
+  applyPreferences(
+    preferences: EditorToolPreferences,
+    options?: { preserveDocumentState?: boolean },
+  ): void {
+    const preserve = options?.preserveDocumentState === true;
+    const previousSelectedTile = this.settings.selectedTile;
+    const previousBackgroundTile = this.settings.backgroundTile;
+    if (!preserve) this.pointerTool = null;
     this.settings = cloneToolSettings(preferences.settings);
+    if (preserve) {
+      this.settings.selectedTile = previousSelectedTile;
+      this.settings.backgroundTile = previousBackgroundTile;
+    }
     this.brushPreferences = new Map(
       preferences.brushes.map(([tool, brush]) => [tool, { ...brush }]),
     );
@@ -635,7 +645,7 @@ export class DrawingSettingsController {
         cloneToolParameterPreferences(value),
       ]),
     );
-    this.port.color.resetChoices();
+    if (!preserve) this.port.color.resetChoices();
     this.port.publish();
   }
 

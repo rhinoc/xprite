@@ -265,6 +265,14 @@ export const ElementScrollArea = forwardRef<HTMLDivElement, ScrollAreaElementPro
 
       const mutation = new MutationObserver((records) => {
         const geometryChanged = records.some((record) => {
+          if (
+            record.type === "attributes" &&
+            record.attributeName === "data-scroll-ignore-mutations"
+          )
+            return true;
+          const element =
+            record.target instanceof Element ? record.target : record.target.parentElement;
+          if (element?.closest('[data-scroll-ignore-mutations="true"]')) return false;
           if (record.type !== "attributes" || !(record.target instanceof SVGElement)) return true;
           const surface = record.target.closest(
             '[data-slot="theme-part"],[data-slot="theme-skin"],[data-slot="color-frame"]',
@@ -277,6 +285,28 @@ export const ElementScrollArea = forwardRef<HTMLDivElement, ScrollAreaElementPro
         subtree: true,
         childList: true,
         attributes: true,
+        attributeFilter: [
+          "style",
+          "class",
+          "hidden",
+          "open",
+          "width",
+          "height",
+          "viewBox",
+          "data-state",
+          "data-open",
+          "data-active",
+          "data-collapsed",
+          "data-expanded",
+          "data-scroll-ignore-mutations",
+          "data-ui-compact",
+          "data-ui-x",
+          "data-ui-y",
+          "data-ui-width",
+          "data-ui-height",
+          "aria-expanded",
+          "aria-hidden",
+        ],
         characterData: true,
       });
       plane.addEventListener("load", schedule, true);

@@ -473,8 +473,31 @@ export class RasterEditor {
       }
     }
     if (pixels) {
-      this.canvas.clearCache();
       const pending = this.pendingRasterChange;
+      const activeTimeline = this.doc?.timeline;
+      const activeFrameCels = activeTimeline?.frames[activeTimeline.activeFrame]?.cels;
+      const sharedAcrossLayers =
+        !!pending &&
+        !!activeFrameCels &&
+        activeFrameCels.some(
+          (cel, index) => index !== activeTimeline?.activeLayer && cel?.pixels === pending.pixels,
+        );
+      if (
+        this.doc &&
+        pending &&
+        pending.pixels === this.doc.layer.pixels &&
+        !sharedAcrossLayers &&
+        this.doc.timeline?.layers[this.doc.timeline.activeLayer]?.kind !== "tilemap"
+      ) {
+        this.canvas.invalidateCache({
+          x: pending.bounds.x + this.doc.layer.x,
+          y: pending.bounds.y + this.doc.layer.y,
+          width: pending.bounds.width,
+          height: pending.bounds.height,
+        });
+      } else {
+        this.canvas.clearCache();
+      }
       const revision = this.kernel.getRevisions().pixelRevision;
       const previous = this.rasterChange;
       const continues =

@@ -29,16 +29,8 @@ export function ViewerPage({ manager }: { manager: ViewerManager }) {
   const ready = snapshot.pixels !== null;
   useEffect(() => {
     if (!snapshot.playing) return;
-    let handle = 0;
-    let previous: number | null = null;
-    const tick = (now: number) => {
-      if (previous !== null) manager.advance(now - previous);
-      previous = now;
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(handle);
-  }, [snapshot.playing, manager]);
+    return manager.connectPlaybackLoop();
+  }, [snapshot.playing, snapshot.playbackGeneration, manager]);
   return (
     <FileToolShell
       tool={VIEWER_TOOL}

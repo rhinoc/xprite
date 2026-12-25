@@ -647,16 +647,8 @@ export function Input({
     end: 0,
     caret: 0,
   });
-  const [caretVisible, setCaretVisible] = React.useState(true);
   const textLayer = React.useRef<HTMLSpanElement>(null);
-  React.useEffect(() => {
-    setCaretVisible(true);
-    if (!focused || props.disabled) return;
-    // ui::Input starts a 500ms blinking timer on focus/input. A bitmap-font
-    // caret remains visible at the active end of a selected range as well.
-    const timer = setInterval(() => setCaretVisible((visible) => !visible), 500);
-    return () => clearInterval(timer);
-  }, [focused, props.disabled, draft, selection.start, selection.end, selection.caret]);
+  const caretAnimationKey = `${draft}:${selection.start}:${selection.end}:${selection.caret}`;
   const updateSelection = (node: HTMLInputElement) =>
     setSelection((previous) => {
       const next = {
@@ -798,8 +790,10 @@ export function Input({
               />
             </>
           )}
-          {focused && !props.disabled && caretVisible && (
+          {focused && !props.disabled && (
             <span
+              key={caretAnimationKey}
+              className={styles.uiEntryCaret}
               style={{
                 position: "absolute",
                 left: caretX,

@@ -136,7 +136,11 @@ export function useTimelineInteractions(
   };
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest("input,textarea,[role=dialog],[role=menu]")) return;
+      if (
+        e.target instanceof Element &&
+        e.target.closest("input,textarea,[role=dialog],[role=menu]")
+      )
+        return;
       if (e.code === "Space") space.current = true;
       if (lastPointer.current) {
         const point = {
