@@ -199,7 +199,7 @@ export interface CanvasPointerSample {
 }
 
 export interface CanvasInputPort {
-  /** Suppress native stylus defaults only while the canvas owns pen input. */
+  /** Suppress native WebKit touch defaults (finger and stylus) while the canvas owns input. */
   connectStylusTouchDefaults?(target: HTMLElement, shouldPreventDefault: () => boolean): () => void;
   pointerSamples(event: PointerEvent): readonly CanvasPointerSample[];
   cursors: CanvasCursorPort;
