@@ -41,11 +41,25 @@ export class CanvasPinchZoomController {
   }
 
   update(center: Point, distance: number, viewport: Viewport): PinchViewPatch {
+    const safeDistance = Math.max(MIN_PINCH_DISTANCE, distance);
+    const delta = safeDistance - this.startDistance;
     this.lastCenter = { ...center };
-    if (Math.abs(distance - this.startDistance) > PINCH_ZOOM_DISTANCE_SLOP) this.pinched = true;
+    if (Math.abs(delta) > PINCH_ZOOM_DISTANCE_SLOP) this.pinched = true;
+    // Subtract the fixed deadzone symmetrically so zoom is continuous at breakout,
+    // independent of frame sampling, and returns to the starting zoom at startDistance.
+    const effectiveDistance =
+      Math.abs(delta) > PINCH_ZOOM_DISTANCE_SLOP
+        ? Math.max(
+            MIN_PINCH_DISTANCE,
+            this.startDistance + delta - Math.sign(delta) * PINCH_ZOOM_DISTANCE_SLOP,
+          )
+        : this.startDistance;
     // Finger-distance jitter during a pan must not turn it into a zoom or cause release snapping.
     const continuousZoom = this.pinched
-      ? clampZoom((this.start.view.zoom * distance) / this.startDistance, this.start.view.zoom)
+      ? clampZoom(
+          (this.start.view.zoom * effectiveDistance) / this.startDistance,
+          this.start.view.zoom,
+        )
       : this.start.view.zoom;
     const zoom =
       this.pinched && this.start.mode === PinchZoomMode.Stepped

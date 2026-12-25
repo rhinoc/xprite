@@ -95,6 +95,7 @@ export class ShortcutManager {
     Set<{ execute(): void; canExecute(): boolean }>
   >();
   private readonly pressedKeys = new Set<string>();
+  private readonly metaPressedKeys = new Set<string>();
 
   constructor(
     private readonly storage: PreferenceStoragePort,
@@ -375,17 +376,59 @@ export class ShortcutManager {
       return null;
     return fallback;
   }
-  setPressedKey(key: string | null | undefined, pressed: boolean, editingText = false) {
+  setPressedKey(
+    key: string | null | undefined,
+    pressed: boolean,
+    editingText = false,
+    metaHeld = false,
+  ) {
     // Safari (and some synthetic key events) can deliver keydown/keyup with an
     // undefined key; calling toLowerCase then throws TypeError (PostHog 01a1208d…).
     if (!key) return;
     const normalized = key.toLowerCase();
     if (pressed && editingText && !MODIFIER_KEYS.has(normalized)) return;
-    if (pressed) this.pressedKeys.add(normalized);
-    else this.pressedKeys.delete(normalized);
+    if (pressed) {
+      this.pressedKeys.add(normalized);
+      if (!MODIFIER_KEYS.has(normalized)) {
+        if (metaHeld || this.pressedKeys.has(ModifierKey.Meta))
+          this.metaPressedKeys.add(normalized);
+        else this.metaPressedKeys.delete(normalized);
+      }
+      return;
+    }
+    this.pressedKeys.delete(normalized);
+    this.metaPressedKeys.delete(normalized);
+  }
+  /** Reconcile held modifiers against authoritative browser event flags so a missed keyup cannot stick.
+   * Returns true if Space was cleared because its keyup was swallowed while Meta was held.
+   */
+  syncModifiers(modifiers: {
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+    shift?: boolean;
+  }): boolean {
+    if (modifiers.ctrl === false) this.pressedKeys.delete(ModifierKey.Control);
+    if (modifiers.alt === false) this.pressedKeys.delete(ModifierKey.Alt);
+    if (modifiers.shift === false) this.pressedKeys.delete(ModifierKey.Shift);
+    let clearedSpace = false;
+    if (modifiers.meta === false) {
+      this.pressedKeys.delete(ModifierKey.Meta);
+      // macOS/iPadOS swallows non-modifier keyup events pressed while Meta is held.
+      for (const key of this.metaPressedKeys) {
+        if (key === " ") clearedSpace = true;
+        this.pressedKeys.delete(key);
+      }
+      this.metaPressedKeys.clear();
+    }
+    return clearedSpace;
   }
   clearPressedKeys() {
     this.pressedKeys.clear();
+    this.metaPressedKeys.clear();
+  }
+  isKeyPressed(key: string) {
+    return this.pressedKeys.has(key.toLowerCase());
   }
   isControlPressed() {
     return this.pressedKeys.has(ModifierKey.Control);

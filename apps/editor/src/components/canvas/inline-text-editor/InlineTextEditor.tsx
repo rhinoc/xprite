@@ -117,6 +117,7 @@ export function InlineTextEditor({
       autoComplete="off"
       autoCapitalize="off"
       spellCheck={false}
+      enterKeyHint="done"
       style={inputStyle}
       onChange={publishChange}
       onSelect={() => {
