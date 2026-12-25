@@ -49,4 +49,12 @@ export const RUSSIAN_ARTICLES = {
       "Неофициальная палитра Wplace map в Pixelate: подгоните изображение на устройстве, экспортируйте PNG для эталонного оверлея и красьте вручную на wplace.live.",
     topic: "Конвертеры и палитры карты",
   },
+  "psd-to-aseprite": {
+    title: "PSD в Aseprite: открыть и конвертировать онлайн | Xprite",
+    description:
+      "Aseprite не открывает PSD? Конвертируйте PSD/PSB в .aseprite бесплатно в браузере в Xprite — слои, маски, стили и кадры сохраняются без плагинов и загрузки.",
+    summary:
+      "Xprite локально конвертирует PSD/PSB в .aseprite в браузере со слоями, масками, стилями и анимацией; сравнение с aseprite-psd и Lua-скриптами.",
+    topic: "Форматы и конвертация",
+  },
 } as const;

@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-25
 ---
 
 # 在线编辑 Aseprite：4 个浏览器工具对比
@@ -56,7 +56,7 @@ Pixelorama 从 [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases
 
 这三个工具更偏向在浏览器里从头画，各有 Xprite 没有的功能：
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard)：不用安装也不用注册。除了 `.aseprite`，还能打开 PSD、ORA、GAL、PIXIL 和动态 GIF；导出 MP4 和 JSON 图集，图层支持色相、曲线、对比度等非破坏性调整。
+- [Novaboard](https://marcel0ll.itch.io/novaboard)：不用安装也不用注册。除了 `.aseprite` 和 PSD，还能打开 ORA、GAL、PIXIL 和动态 GIF；支持导出 PSD、MP4 和 JSON 图集，图层支持色相、曲线、对比度等非破坏性调整。
 - [Manabit](https://manabit.app/docs/features/import-export/)：同一个工程里可以放角色、瓦片集、地图和界面，地图编辑器（Map Builder）直接用瓦片集铺关卡。导出时可以把动画存成每行一个动画的 PNG 动画条，缩放倍数 1× 到 8×。免费版登录后有 1 个本地工程，以及 1 个云端工程和 25 MB 云存储；买断 License 后本地工程不限数量，并且可以用 Windows 桌面版。
 - [Pixelorama](https://pixelorama.org/user_manual/installation)：开源免费，有 Windows、macOS、Linux 桌面版和网页版，Android 版还在实验阶段。时间轴支持音频图层，瓦片地图有矩形、等距和六边形三种。
 
@@ -80,4 +80,4 @@ Xprite 查看器在本地处理文件，不上传云端。编辑器存到「浏�
 
 ---
 
-想直接动手，可以[在查看器中打开文件](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)，或者[用 Xprite 编辑](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)。只需要导出动图的话，可以看 [Aseprite 转 GIF](/tools/viewer/#export-gif)；在 iPad 上编辑的方案见 [iPad 上的 Aseprite](/zh-CN/compare/aseprite-on-ipad/)。
+想直接动手，可以[在查看器中打开文件](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)，或者[用 Xprite 编辑](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)。只需要导出动图的话，可以看 [Aseprite 转 GIF](/tools/viewer/#export-gif)；要把 Photoshop 文件导进 Aseprite，见 [PSD 转 Aseprite](/zh-CN/compare/psd-to-aseprite/)；在 iPad 上编辑的方案见 [iPad 上的 Aseprite](/zh-CN/compare/aseprite-on-ipad/)。

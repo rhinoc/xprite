@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-25
 ---
 
 # Aseprite をオンラインで編集：ブラウザツール 4 種を比較
@@ -56,7 +56,7 @@ Pixelorama も [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases
 
 この 3 つはブラウザで一から描くことに重きを置いていて、それぞれ Xprite にない機能があります。
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard)：インストールも登録も不要。`.aseprite` のほかに PSD、ORA、GAL、PIXIL、アニメーション GIF も開けます。MP4 や JSON アトラスのエクスポートに対応し、レイヤーには色相、トーンカーブ、コントラストなどの非破壊調整を適用できます。
+- [Novaboard](https://marcel0ll.itch.io/novaboard)：インストールも登録も不要。`.aseprite` や PSD のほかに ORA、GAL、PIXIL、アニメーション GIF も開け、PSD・MP4・JSON アトラスのエクスポートに対応します。レイヤーには色相、トーンカーブ、コントラストなどの非破壊調整を適用できます。
 - [Manabit](https://manabit.app/docs/features/import-export/)：1 つのプロジェクトにキャラクター、タイルセット、マップ、UI をまとめられ、Map Builder ではタイルセットから直接ステージを描けます。アニメーションを 1 行に 1 つずつ並べた PNG ストリップとして、1〜8 倍の倍率でエクスポートできます。ログイン後の無料プランでは、ローカルプロジェクト 1 つとクラウドプロジェクト 1 つ（クラウドストレージ 25 MB）が使えます。買い切りのライセンスでローカルプロジェクトの制限がなくなり、Windows のデスクトップアプリも使えるようになります。
 - [Pixelorama](https://pixelorama.org/user_manual/installation)：無料のオープンソースで、Windows・macOS・Linux 向けのデスクトップアプリとブラウザ版があります。Android 版は試験的です。タイムラインはオーディオレイヤーに対応し、タイルマップは矩形、アイソメトリック、六角形を選べます。
 
@@ -80,4 +80,4 @@ Xprite ビューアーはファイルを端末内で処理し、アップロー�
 
 ---
 
-さっそく[ビューアーでファイルを開く](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)か、[Xprite で編集](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)してみましょう。アニメーション画像だけが必要なら [Aseprite を GIF に](/tools/viewer/#export-gif)、iPad での編集については [iPad で Aseprite](/ja/compare/aseprite-on-ipad/) をご覧ください。
+さっそく[ビューアーでファイルを開く](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)か、[Xprite で編集](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)してみましょう。アニメーション画像だけが必要なら [Aseprite を GIF に](/tools/viewer/#export-gif)、PSD を変換したい場合は [PSD を Aseprite で開く](/ja/compare/psd-to-aseprite/)、iPad での編集については [iPad で Aseprite](/ja/compare/aseprite-on-ipad/) をご覧ください。

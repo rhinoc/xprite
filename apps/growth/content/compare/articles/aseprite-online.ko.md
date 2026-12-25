@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-18
+updated: 2026-12-25
 ---
 
 # 에이스프라이트 온라인: 브라우저에서 .aseprite 무료 편집
@@ -56,7 +56,7 @@ Pixelorama도 [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases/
 
 이 세 도구는 브라우저에서 처음부터 그리는 쪽에 가깝고, 각각 Xprite에 없는 기능이 있습니다.
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard): 설치도 가입도 필요 없습니다. `.aseprite` 외에 PSD, ORA, GAL, PIXIL, 애니메이션 GIF도 엽니다. MP4와 JSON 아틀라스를 내보낼 수 있고, 레이어에 색조, 커브, 대비 같은 비파괴 조정을 적용할 수 있습니다.
+- [Novaboard](https://marcel0ll.itch.io/novaboard): 설치도 가입도 필요 없습니다. `.aseprite`와 PSD 외에 ORA, GAL, PIXIL, 애니메이션 GIF도 열며 PSD·MP4·JSON 아틀라스 내보내기를 지원합니다. 레이어에 색조, 커브, 대비 같은 비파괴 조정도 적용할 수 있습니다.
 - [Manabit](https://manabit.app/docs/features/import-export/): 한 프로젝트에 캐릭터, 타일셋, 맵, UI를 담을 수 있고, Map Builder로 타일셋에서 바로 레벨을 칠할 수 있습니다. 애니메이션을 한 줄에 하나씩 배치한 PNG 스트립으로, 1배에서 8배까지 확대해 내보낼 수 있습니다. 로그인 후 무료 플랜에서는 로컬 프로젝트 1개와 클라우드 프로젝트 1개(클라우드 저장 공간 25MB)를 쓸 수 있습니다. 일회성 라이선스를 사면 로컬 프로젝트 제한이 없어지고 Windows 데스크톱 앱이 추가됩니다.
 - [Pixelorama](https://pixelorama.org/user_manual/installation): 무료 오픈 소스로, Windows, macOS, Linux용 데스크톱 앱과 웹 버전이 있으며 Android 버전은 실험 단계입니다. 타임라인에서 오디오 레이어를 지원하고, 타일맵은 사각형, 아이소메트릭, 육각형을 쓸 수 있습니다.
 
@@ -80,4 +80,4 @@ Xprite 뷰어는 파일을 기기에서 처리하며 업로드하지 않습니�
 
 ---
 
-시작하려면 [Xprite에서 .aseprite 편집](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)을 열거나 [Aseprite 파일 뷰어](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)로 내용을 확인해 보세요. 애니메이션 이미지만 필요하다면 [Aseprite를 GIF로](/tools/viewer/#export-gif)를, 기능 안내는 [Aseprite 프로젝트 편집](/features/aseprite-projects/)을, 아이패드 편집은 [아이패드 Aseprite](/ko/compare/aseprite-on-ipad/)를 참고하세요.
+시작하려면 [Xprite에서 .aseprite 편집](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)을 열거나 [Aseprite 파일 뷰어](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)로 내용을 확인해 보세요. 애니메이션 이미지만 필요하다면 [Aseprite를 GIF로](/tools/viewer/#export-gif)를, PSD 변환은 [PSD를 Aseprite로](/ko/compare/psd-to-aseprite/)를, 기능 안내는 [Aseprite 프로젝트 편집](/features/aseprite-projects/)을, 아이패드 편집은 [아이패드 Aseprite](/ko/compare/aseprite-on-ipad/)를 참고하세요.

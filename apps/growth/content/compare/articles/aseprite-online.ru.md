@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-18
+updated: 2026-12-25
 ---
 
 # Aseprite онлайн: редактируйте .aseprite бесплатно в браузере
@@ -56,7 +56,7 @@ Pixelorama тоже умеет экспортировать `.aseprite` начи
 
 Эти три редактора больше ориентированы на рисование с нуля в браузере, и у каждого есть то, чего нет в Xprite:
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard): без установки и регистрации. Кроме `.aseprite`, открывает PSD, ORA, GAL, PIXIL и анимированные GIF. Экспортирует MP4 и атласы JSON, а слои поддерживают неразрушающие корректировки — тон, кривые, контраст.
+- [Novaboard](https://marcel0ll.itch.io/novaboard): без установки и регистрации. Кроме `.aseprite` и PSD, открывает ORA, GAL, PIXIL и анимированные GIF, экспортирует PSD, MP4 и атласы JSON, а слои поддерживают неразрушающие корректировки — тон, кривые, контраст.
 - [Manabit](https://manabit.app/docs/features/import-export/): в одном проекте могут быть персонажи, тайлсеты, карты и интерфейс, а Map Builder рисует уровни прямо из тайлсета. Анимации можно экспортировать лентой PNG — по одной анимации в строке, с масштабом от 1× до 8×. Бесплатный тариф после входа включает 1 локальный и 1 облачный проект с 25 МБ облачного хранилища. Разовая лицензия снимает ограничение на локальные проекты и добавляет приложение для Windows.
 - [Pixelorama](https://pixelorama.org/user_manual/installation): бесплатный и с открытым кодом, с приложениями для Windows, macOS и Linux и веб-версией; версия для Android экспериментальная. Таймлайн поддерживает аудиослои, а тайловые карты бывают прямоугольными, изометрическими и шестиугольными.
 
@@ -80,4 +80,4 @@ Pixelorama тоже умеет экспортировать `.aseprite` начи
 
 ---
 
-Для начала [отредактируйте .aseprite в Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) или откройте файл в [просмотрщике Aseprite онлайн](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online). Если нужна только анимированная картинка, см. [Aseprite в GIF](/tools/viewer/#export-gif). Подробнее о возможностях — на странице [редактирования проектов Aseprite](/features/aseprite-projects/), а о работе на iPad — в статье [Aseprite на iPad](/ru/compare/aseprite-on-ipad/).
+Для начала [отредактируйте .aseprite в Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) или откройте файл в [просмотрщике Aseprite онлайн](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online). Если нужна только анимированная картинка, см. [Aseprite в GIF](/tools/viewer/#export-gif). Для импорта файлов Photoshop см. [PSD в Aseprite](/ru/compare/psd-to-aseprite/), подробнее о возможностях — на странице [редактирования проектов Aseprite](/features/aseprite-projects/), а о работе на iPad — в статье [Aseprite на iPad](/ru/compare/aseprite-on-ipad/).

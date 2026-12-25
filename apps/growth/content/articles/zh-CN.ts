@@ -49,4 +49,12 @@ export const CHINESE_ARTICLES = {
       "Pixelate 中的非官方 Wplace map 调色板：本机匹配图片，导出 PNG 作参考叠加层，再在 wplace.live 上手动绘制。",
     topic: "转换与地图调色板",
   },
+  "psd-to-aseprite": {
+    title: "Aseprite 打不开 PSD？免费在线转 .aseprite | Xprite",
+    description:
+      "Aseprite 原生不支持打开 PSD/PSB。用 Xprite 免费在线导入 PSD，保留图层、蒙版、样式与动画并另存 .aseprite，免插件不上传。",
+    summary:
+      "Xprite 在浏览器本地把 PSD/PSB 转成 .aseprite，保留图层、蒙版、样式与动画；对比 aseprite-psd 扩展、Lua 脚本与手动导 PNG。",
+    topic: "格式与转换",
+  },
 } as const;
