@@ -10,25 +10,25 @@ export const SPANISH_COLLECTIONS = {
 
 export const SPANISH_ARTICLES = {
   "aseprite-online": {
-    title: "Aseprite online gratis: edita .aseprite sin app | Xprite",
+    title: "Aseprite online gratis: abre y edita .aseprite | Xprite",
     description:
-      "No hay Aseprite web oficial: edita y guarda .aseprite gratis en tu navegador con Xprite (sin instalar ni cuenta) o compara Novaboard, Manabit y Pixelorama.",
+      "Abre, edita y guarda archivos .aseprite gratis en tu navegador con Xprite, sin instalar ni crear cuenta. Compara también Novaboard, Manabit y Pixelorama.",
     summary:
       "Xprite edita y guarda .aseprite gratis en el navegador sin instalar ni crear cuenta; compara también Pixelorama, Novaboard y Manabit.",
     topic: "Edición en el navegador",
   },
   "aseprite-on-ipad": {
-    title: "Aseprite en iPad e iOS: gratis en Safari y 3 apps | Xprite",
+    title: "Aseprite en iPad e iOS gratis en Safari y 3 apps | Xprite",
     description:
-      "No hay Aseprite oficial para iPad ni iOS. Edita y guarda .aseprite gratis en Safari sin instalar (Apple Pencil y tacto), o compara Pixquare, Resprite y Pixaki.",
+      "Abre, edita y guarda archivos .aseprite gratis en iPad e iOS desde Safari con Apple Pencil y tacto, sin instalar. Compara además Pixquare, Resprite y Pixaki.",
     summary:
       "Xprite abre y guarda .aseprite gratis en Safari con Apple Pencil y tacto sin descargar; para doble toque, apretar e iCloud, compara Pixquare, Resprite y Pixaki Pro.",
     topic: "iPad y tacto",
   },
   "piskel-alternatives": {
-    title: "Alternativas a Piskel gratis: 3 editores pixel art | Xprite",
+    title: "Alternativas gratis a Piskel: Xprite y Pixelorama | Xprite",
     description:
-      "Alternativas gratis a Piskel para pixel art y sprites: Pixelorama abre .piskel, Xprite edita .aseprite online sin anuncios y Pixilart suma comunidad.",
+      "Compara alternativas gratis y sin anuncios a Piskel en el navegador: Xprite edita .aseprite en PC, iPad y móvil; Pixelorama abre .piskel y Pixilart comparte.",
     summary:
       "Pixelorama abre .piskel directamente; Xprite edita .aseprite gratis en el navegador sin anuncios con lápiz y tacto; Pixilart suma comunidad para publicar tu obra.",
     topic: "Editores alternativos",
