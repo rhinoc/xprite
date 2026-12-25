@@ -4,7 +4,7 @@ import { tUi } from "$/i18n";
 import type { ColorHoverValue } from "$/managers/colors/color-hover-store";
 import { WorkingColorTarget } from "$/managers/colors/working-color-target";
 import { useEditorManagerContext } from "$/managers/editor/editor-state-manager";
-import { useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
+import { useEditorSelector } from "$/managers/editor/use-editor-snapshot";
 import { useColorSelectorPreferences } from "$/managers/preferences/use-color-selector-preferences";
 import {
   ColorSelectorMode,
@@ -79,8 +79,10 @@ const KEYBOARD_INTERACTION: EditorSelectorInteraction = {
 export function useColorSelectorModel(options: ColorSelectorModelOptions) {
   const preferences = useColorSelectorPreferences();
   const { core } = useEditorManagerContext();
-  const snapshot = useEditorSnapshot(core);
-  const owner = snapshot?.document?.id ?? snapshot?.document?.name ?? null;
+  const owner = useEditorSelector(
+    core,
+    (snapshot) => snapshot?.document?.id ?? snapshot?.document?.name ?? null,
+  );
   const gestureOwner = useMemo(() => ({}), [core, owner, preferences.mode]);
   const [drafts, setDrafts] = useState<Partial<Record<WorkingColorTarget, Draft>>>({});
   const latest = useRef(options);

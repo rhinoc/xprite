@@ -1,6 +1,6 @@
 import { useEditorManagerContext, useEditorFields } from "$/managers/editor/editor-state-manager";
 import { editorSceneForTab } from "$/managers/editor/editor-ui-store";
-import { useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
+import { EditorSnapshotScope, useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
 import {
   canConvertBackground,
   canExecuteEditorAction,
@@ -95,7 +95,7 @@ export function useEditorMenuModel() {
     "tab",
     "timelineInteractionPreferences",
   ]);
-  const source = useEditorSnapshot(core);
+  const source = useEditorSnapshot(core, false, EditorSnapshotScope.Menu);
   const sourceDocument = source?.document;
   const sourceTimeline = sourceDocument?.timeline;
   const view: EditorMenuSnapshot["view"] = {

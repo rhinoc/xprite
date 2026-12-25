@@ -21,7 +21,10 @@ import { SessionOperation, type EditorSession } from "@xprite/editor-core/sessio
 export interface RecoveryWorkflowOptions {
   workspace: DocumentWorkspace;
   session: EditorSession<string>;
-  editor: ReturnType<typeof useEditor>;
+  editor: Pick<
+    ReturnType<typeof useEditor>,
+    "openTab" | "openTabs" | "recoveryOpen" | "setRecoveryOpen" | "setTab"
+  >;
   workspaceSnapshot: DocumentWorkspaceSnapshot;
   canStartInteraction(): boolean;
 }

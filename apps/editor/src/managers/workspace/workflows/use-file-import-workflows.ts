@@ -122,7 +122,7 @@ export interface FileImportWorkflowOptions {
   core: RasterEditor;
   session: EditorSession<string>;
   workspace: DocumentWorkspace;
-  editor: ReturnType<typeof useEditor>;
+  editor: Pick<ReturnType<typeof useEditor>, "openTab" | "setNotice">;
   telemetry: TelemetryManager;
   workflowBusy: boolean;
   documentId: number | undefined;

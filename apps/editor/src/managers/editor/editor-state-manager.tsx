@@ -476,6 +476,12 @@ function usePreviewEditorState(
     addFrame,
   };
 }
+function useStableFields<T extends object>(value: T): T {
+  const ref = useRef(value);
+  if (!sameEditorFields(ref.current, value)) ref.current = value;
+  return ref.current;
+}
+
 const supportedTools = new Set<string>(editorTools);
 function useEditorState(
   core: RasterEditor | null,
@@ -561,29 +567,33 @@ function useEditorState(
       return next;
     });
   };
-  const selectionPreferences: SelectionPreferences = workspace?.getSelectionPreferences() ?? {
-    ...defaultSelectionPreferences,
-    autoOpaque: state?.settings.selectionAutoOpaque ?? defaultSelectionPreferences.autoOpaque,
-    moveEdges: state?.settings.selectionMoveEdges ?? defaultSelectionPreferences.moveEdges,
-    multicelWhenLayersOrFrames:
-      state?.settings.selectionMulticelWhenLayersOrFrames ??
-      defaultSelectionPreferences.multicelWhenLayersOrFrames,
-    modifiersDisableHandles:
-      state?.settings.selectionModifiersDisableHandles ??
-      defaultSelectionPreferences.modifiersDisableHandles,
-    moveOnAddMode:
-      state?.settings.selectionMoveOnAddMode ?? defaultSelectionPreferences.moveOnAddMode,
-    keepSelectionAfterClear:
-      state?.settings.selectionKeepAfterClear ??
-      defaultSelectionPreferences.keepSelectionAfterClear,
-    autoShowSelectionEdges:
-      state?.settings.selectionAutoShowEdges ?? defaultSelectionPreferences.autoShowSelectionEdges,
-    doubleClickSelectTile:
-      state?.settings.selectionDoubleClickSelectTile ??
-      defaultSelectionPreferences.doubleClickSelectTile,
-  };
-  const timelineInteractionPreferences: TimelineInteractionPreferences =
-    workspace?.getTimelineInteractionPreferences() ?? defaultTimelineInteractionPreferences;
+  const selectionPreferences = useStableFields<SelectionPreferences>(
+    workspace?.getSelectionPreferences() ?? {
+      ...defaultSelectionPreferences,
+      autoOpaque: state?.settings.selectionAutoOpaque ?? defaultSelectionPreferences.autoOpaque,
+      moveEdges: state?.settings.selectionMoveEdges ?? defaultSelectionPreferences.moveEdges,
+      multicelWhenLayersOrFrames:
+        state?.settings.selectionMulticelWhenLayersOrFrames ??
+        defaultSelectionPreferences.multicelWhenLayersOrFrames,
+      modifiersDisableHandles:
+        state?.settings.selectionModifiersDisableHandles ??
+        defaultSelectionPreferences.modifiersDisableHandles,
+      moveOnAddMode:
+        state?.settings.selectionMoveOnAddMode ?? defaultSelectionPreferences.moveOnAddMode,
+      keepSelectionAfterClear:
+        state?.settings.selectionKeepAfterClear ??
+        defaultSelectionPreferences.keepSelectionAfterClear,
+      autoShowSelectionEdges:
+        state?.settings.selectionAutoShowEdges ??
+        defaultSelectionPreferences.autoShowSelectionEdges,
+      doubleClickSelectTile:
+        state?.settings.selectionDoubleClickSelectTile ??
+        defaultSelectionPreferences.doubleClickSelectTile,
+    },
+  );
+  const timelineInteractionPreferences = useStableFields<TimelineInteractionPreferences>(
+    workspace?.getTimelineInteractionPreferences() ?? defaultTimelineInteractionPreferences,
+  );
   const previousTimelineCounts = useRef<{
     core: RasterEditor;
     documentId: number | undefined;

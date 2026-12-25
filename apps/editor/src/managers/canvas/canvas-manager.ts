@@ -20,7 +20,7 @@ import { executeEditorCommand, stepZoomPercent } from "$/managers/canvas/canvas-
 import type { SampledColor } from "$/managers/colors/color-sources";
 import { useEditorManagerContext } from "$/managers/editor/editor-state-manager";
 import type { EditorUiState } from "$/managers/editor/editor-ui-store";
-import { useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
+import { useEditorSelector, useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
 import { useCanvasInputController } from "$/managers/input/canvas-input-context";
 import { CanvasBrushSizeDrag } from "$/managers/input/controllers/brush-size-drag";
 import {
@@ -400,12 +400,12 @@ export {
 export type { CanvasPointerSample, TouchContact };
 
 /** Canvas-facing editor selectors and commands; the core instance stays inside managers. */
-export function useCanvasManager(includePan = true) {
+export function useCanvasManager(includePan = true, subscribeSnapshot = true) {
   const { core, uiStore } = useEditorManagerContext();
   const { workspace } = useEditorRuntimeManagerContext();
   const platform = useEditorPlatformPorts();
   const input = platform?.canvasInput ?? null;
-  const snapshot = useEditorSnapshot(core, includePan);
+  const snapshot = useEditorSnapshot(subscribeSnapshot ? core : null, includePan);
   const getDisplayPreferences = useCallback(
     () => workspace.getCanvasDisplayPreferencesForCore(core),
     [workspace, core],
@@ -522,21 +522,35 @@ export function useCanvasManager(includePan = true) {
   };
 }
 
+/** Narrow selector for the active document appearance without subscribing to full canvas snapshots. */
+export function useCanvasAppearance(): "light" | "dark" {
+  const { core } = useEditorManagerContext();
+  return useEditorSelector(core, (snapshot) =>
+    snapshot?.view.appearance === "dark" ? "dark" : "light",
+  );
+}
+
 /** Small React selectors for the text editor and selected slice controls. */
 export function useCanvasOverlayState() {
   const { core } = useEditorManagerContext();
-  const subscribe = core?.subscribe.bind(core) ?? noSubscribe;
+  const subscribe = useCallback(
+    (listener: () => void) => core?.subscribe(listener) ?? noSubscribe(),
+    [core],
+  );
   const getInlineText = () => core?.getSnapshot().inlineText ?? null;
   const getSelectedSliceIds = () => core?.getSnapshot().selectedSliceIds ?? [];
+  const getSliceToolActive = () => core?.getSnapshot().settings.tool === "slice";
   const inlineText = useSyncExternalStore(subscribe, getInlineText, getInlineText);
   const selectedSliceIds = useSyncExternalStore(
     subscribe,
     getSelectedSliceIds,
     getSelectedSliceIds,
   );
+  const sliceToolActive = useSyncExternalStore(subscribe, getSliceToolActive, getSliceToolActive);
   return {
     inlineText,
     selectedSliceIds,
+    sliceToolActive,
     snapshot: core?.getSnapshot() ?? null,
   };
 }

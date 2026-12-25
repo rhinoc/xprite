@@ -174,7 +174,6 @@ function FunctionalViewport({ showScrollbars }: { showScrollbars: boolean }) {
     "stepPaletteColor",
     "tab",
     "timelineVisible",
-    "tool",
     "visible",
     "zoom",
   ]);

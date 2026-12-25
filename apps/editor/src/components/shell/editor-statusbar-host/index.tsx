@@ -1,7 +1,7 @@
 import { useEditorActions } from "$/components/shell/editor-actions";
 import { StatusBar } from "$/components/shell/status-bar";
 import { getEditorHomeAbout } from "$/components/workspace/home-view/about";
-import { useEditor } from "$/managers/editor/editor-state-manager";
+import { useEditorFields } from "$/managers/editor/editor-state-manager";
 
 export function EditorStatusbar({
   filename,
@@ -15,9 +15,22 @@ export function EditorStatusbar({
   showHomeAbout?: boolean;
 }) {
   const actions = useEditorActions();
+  const editor = useEditorFields([
+    "addFrame",
+    "colorHover",
+    "frame",
+    "frameCount",
+    "functional",
+    "notice",
+    "quickTool",
+    "setFrame",
+    "setZoom",
+    "timelinePanelPreferences",
+    "zoom",
+  ]);
   return (
     <StatusBar
-      editor={useEditor()}
+      editor={editor}
       filename={filename}
       dimensions={dimensions}
       directory={directory}

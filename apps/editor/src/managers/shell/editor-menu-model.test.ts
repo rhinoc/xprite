@@ -12,9 +12,15 @@ vi.mock("$/managers/editor/editor-state-manager", () => ({
   useEditorManagerContext: () => context,
   useEditorFields: () => ({ tab: "editor", timelineInteractionPreferences: {} }),
 }));
-vi.mock("$/managers/editor/use-editor-snapshot", () => ({
-  useEditorSnapshot: (core: RasterEditor | null) => core?.getSnapshot(),
-}));
+vi.mock("$/managers/editor/use-editor-snapshot", async () => {
+  const actual = await vi.importActual<typeof import("$/managers/editor/use-editor-snapshot")>(
+    "$/managers/editor/use-editor-snapshot",
+  );
+  return {
+    ...actual,
+    useEditorSnapshot: (core: RasterEditor | null) => core?.getSnapshot(),
+  };
+});
 
 afterEach(() => {
   context.core = null;

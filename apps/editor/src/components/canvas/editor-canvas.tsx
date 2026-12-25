@@ -707,7 +707,7 @@ export function EditorCanvas({
   surfaceBounds = defaultSurfaceBounds,
   uiElementScale,
 }: EditorCanvasProps) {
-  const canvasManager = useCanvasManager();
+  const canvasManager = useCanvasManager(false, false);
   const overlayState = useCanvasOverlayState();
   const {
     commands: editor,
@@ -749,6 +749,9 @@ export function EditorCanvas({
   const flashLayerEnabledRef = useRef(editorPreferences.flashLayer);
   flashLayerEnabledRef.current = editorPreferences.flashLayer;
   const { scale: presentationScale, pixelRatio } = usePresentationMetrics();
+  const cursorRef = useRef(cursor);
+  cursorRef.current = cursor;
+  const scheduleDraw = useRef<(() => void) | null>(null);
   const surfaceBoundsRef = useRef(surfaceBounds);
   const resizeCanvas = useRef<(() => void) | null>(null);
   useInsertionEffect(() => {
@@ -763,7 +766,7 @@ export function EditorCanvas({
     if (!rect.width || !rect.height) return null;
     const layout = surfaceLayout(surfaceBounds);
     const local = presentationToCanvasLogical(
-      clientToSurface(canvas, point, layout),
+      clientToSurface(canvas, point, layout, rect),
       surfaceBounds,
     );
     const at = screenToDocument(
@@ -914,11 +917,16 @@ export function EditorCanvas({
     canvas.width = renderer.layout.width;
     canvas.height = renderer.layout.height;
     let presentedPixelRatio = displayPixelRatio(window) || 1;
+    let cachedCanvasRect: DOMRect | null = null;
+    const readCanvasRect = () => (cachedCanvasRect ??= clientRect(canvas));
+    const invalidateCanvasRect = () => {
+      cachedCanvasRect = null;
+    };
     const present = () => {
       const sourceWidth = Math.trunc(surfaceBounds.width);
       const sourceHeight = Math.trunc(surfaceBounds.height);
       if (sourceWidth <= 0 || sourceHeight <= 0) return;
-      presentedPixelRatio = configureCanvasPresentation(canvas, renderer);
+      presentedPixelRatio = configureCanvasPresentation(canvas, renderer, readCanvasRect());
       presentCanvasPixels(canvas, renderer, {
         source: sourceCanvas,
         croppedSource: true,
@@ -1352,7 +1360,7 @@ export function EditorCanvas({
     };
     const screenPoint = (event: { clientX: number; clientY: number }) => {
       return presentationToCanvasLogical(
-        clientToSurface(canvas, clientPoint(event), renderer.layout),
+        clientToSurface(canvas, clientPoint(event), renderer.layout, readCanvasRect()),
         surfaceBounds,
       );
     };
@@ -1634,7 +1642,7 @@ export function EditorCanvas({
       }
       let whiteBits = 0;
       if (!paintingColor) {
-        const rect = clientRect(canvas);
+        const rect = readCanvasRect();
         const view = viewport();
         if (!view.width || !view.height || !rect.width || !rect.height) return;
         const cx = Math.floor((pointerScreen.x * canvas.width) / view.width);
@@ -1931,7 +1939,7 @@ export function EditorCanvas({
                           state.view.zoom < PAINTING_CURSOR_DOT_ZOOM_PER_SCALE * paintingScale
                           ? "none"
                           : readyPaintingCursor
-                        : (cursor ?? cursors[state.settings.tool] ?? "crosshair");
+                        : (cursorRef.current ?? cursors[state.settings.tool] ?? "crosshair");
       if (canvas.style.cursor !== nextCursor) canvas.style.cursor = nextCursor;
       if (
         inside &&
@@ -1953,7 +1961,7 @@ export function EditorCanvas({
               })
             : null;
         const sliceCursor = !sliceTarget
-          ? (cursor ?? canvasInputPort.cursors.cursorStyle("crosshair", "crosshair"))
+          ? (cursorRef.current ?? canvasInputPort.cursors.cursorStyle("crosshair", "crosshair"))
           : sliceTarget.mode === "move"
             ? canvasInputPort.cursors.cursorStyle("move", "move")
             : sliceTarget.handle
@@ -1962,7 +1970,7 @@ export function EditorCanvas({
                   `${sliceTarget.handle}-resize`,
                 )
               : canvasInputPort.cursors.cursorStyle("move", "move");
-        canvas.style.cursor = sliceCursor;
+        if (canvas.style.cursor !== sliceCursor) canvas.style.cursor = sliceCursor;
       }
       const axisHover =
         inside && !pan && quickTool !== CanvasToolId.Hand && state.pointer
@@ -3422,6 +3430,7 @@ export function EditorCanvas({
       if (event.pointerType !== "mouse") event.preventDefault();
       // Update modifiers before hit testing; selection modifiers may hide handles.
       updateActionIndicators(event);
+      invalidateCanvasRect();
       inside = true;
       syncQuickTool(true);
       startShortcutDrag(guiPoint(event), true);
@@ -3747,6 +3756,7 @@ export function EditorCanvas({
       const previousQuickTool = quickTool;
       updateActionIndicators(event);
       const entered = !inside;
+      if (entered) invalidateCanvasRect();
       inside = true;
       syncQuickTool();
       const previousHandle = hoveredTransform;
@@ -4339,9 +4349,13 @@ export function EditorCanvas({
     window.addEventListener("keydown", sliceKeys, true);
     window.addEventListener("keyup", keyup);
     window.addEventListener("blur", blur);
+    window.addEventListener("resize", invalidateCanvasRect, { passive: true });
+    window.addEventListener("scroll", invalidateCanvasRect, { capture: true, passive: true });
     document.addEventListener("visibilitychange", visibilityChanged);
+    scheduleDraw.current = schedule;
     let resizePending = false;
     resizeCanvas.current = () => {
+      invalidateCanvasRect();
       const next = surfaceBoundsRef.current;
       if (
         next.x !== surfaceBounds.x ||
@@ -4367,6 +4381,7 @@ export function EditorCanvas({
     const unsubscribe = subscribe(schedule),
       resize = observeResize([canvas], () => {
         const rect = clientRect(canvas);
+        cachedCanvasRect = rect;
         const dpr = displayPixelRatio(window) || 1;
         if (
           Math.round(rect.width * dpr) !== renderer.pixelWidth ||
@@ -4387,6 +4402,7 @@ export function EditorCanvas({
       editor.setQuickTool(null);
       interruptPointer(true);
       disposed = true;
+      scheduleDraw.current = null;
       resizeCanvas.current = null;
       unsubscribe();
       resize();
@@ -4414,6 +4430,8 @@ export function EditorCanvas({
       window.removeEventListener("keydown", sliceKeys, true);
       window.removeEventListener("keyup", keyup);
       window.removeEventListener("blur", blur);
+      window.removeEventListener("resize", invalidateCanvasRect);
+      window.removeEventListener("scroll", invalidateCanvasRect, true);
       document.removeEventListener("visibilitychange", visibilityChanged);
       clearReferenceViewport();
       presentationColors.clear();
@@ -4438,7 +4456,6 @@ export function EditorCanvas({
     subscribe,
     drawReferenceViewport,
     clearReferenceViewport,
-    cursor,
     resolveWheel,
     connectWheel,
     projectWheelDelta,
@@ -4451,6 +4468,9 @@ export function EditorCanvas({
     shortcuts,
     uiElementScale,
   ]);
+  useEffect(() => {
+    scheduleDraw.current?.();
+  }, [cursor]);
   useLayoutEffect(() => {
     resizeCanvas.current?.();
   }, [surfaceBounds.x, surfaceBounds.y, surfaceBounds.width, surfaceBounds.height, pixelRatio]);
@@ -4471,9 +4491,7 @@ export function EditorCanvas({
         label={tUi("ui.slice.menu")}
         gestureScope={canvasManager.identity}
         canOpenTouchMenu={(input) => sliceTouchMenuAllowed.current?.(input) ?? false}
-        longPressTarget={
-          canvasManager.snapshot?.settings.tool === "slice" ? "[data-editor-canvas]" : false
-        }
+        longPressTarget={overlayState.sliceToolActive ? "[data-editor-canvas]" : false}
         onContextMenu={(event) => {
           const ids = sliceContextTarget.current?.(event.nativeEvent);
           if (!ids) event.preventDefault();

@@ -14,7 +14,10 @@ import { HelpDocumentTab } from "$/managers/shell/help";
 import { ContextMenu, Tabs, useUi, type TabDragPoint, type TabItem, Icon } from "@xprite/ui";
 import { useElementSize } from "@xprite/ui/utils";
 
-type Editor = ReturnType<typeof useEditor>;
+type Editor = Pick<
+  ReturnType<typeof useEditor>,
+  "closeTab" | "openTab" | "openTabs" | "setTab" | "tab"
+>;
 const WORKSPACE_LAYOUT_BUTTON_WIDTH = 32;
 const FULLSCREEN_BUTTON_WIDTH = 32;
 const DOCUMENT_FLAG_WIDTH = 32;

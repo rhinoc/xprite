@@ -53,8 +53,25 @@ export function PixelSurface({
 }) {
   const presentation = usePresentationMetrics();
   const ref = useRef<HTMLSpanElement>(null);
-  const [size, setSize] = useState<ElementSize>({ width: 0, height: 0 });
-  const [grid, setGrid] = useState(DEFAULT_PIXEL_GRID);
+  const authoredWidth =
+    typeof props.style?.width === "number" && Number.isFinite(props.style.width)
+      ? props.style.width
+      : 0;
+  const authoredHeight =
+    typeof props.style?.height === "number" && Number.isFinite(props.style.height)
+      ? props.style.height
+      : 0;
+  const hasAuthoredSize = authoredWidth > 0 && authoredHeight > 0;
+  const [size, setSize] = useState<ElementSize>(() =>
+    hasAuthoredSize ? { width: authoredWidth, height: authoredHeight } : { width: 0, height: 0 },
+  );
+  const [grid, setGrid] = useState(() => {
+    const initialScale =
+      presentation.scale > 0 && presentation.pixelRatio > 0
+        ? presentation.scale * presentation.pixelRatio
+        : DEFAULT_PIXEL_GRID.x;
+    return { x: initialScale, y: initialScale, offsetX: 0, offsetY: 0 };
+  });
   useClientLayoutEffect(() => {
     const host = ref.current;
     if (!host) return;
@@ -62,13 +79,15 @@ export function PixelSurface({
       setSize((current) =>
         current.width === next.width && current.height === next.height ? current : next,
       );
-    const style = computedStyle(host);
-    update({
-      width: style ? Number.parseFloat(style.width) || 0 : layoutSize(host).width,
-      height: style ? Number.parseFloat(style.height) || 0 : layoutSize(host).height,
-    });
+    if (!hasAuthoredSize) {
+      const style = computedStyle(host);
+      update({
+        width: style ? Number.parseFloat(style.width) || 0 : layoutSize(host).width,
+        height: style ? Number.parseFloat(style.height) || 0 : layoutSize(host).height,
+      });
+    }
     return observeElementSize(host, update);
-  }, []);
+  }, [hasAuthoredSize]);
   const styleLeft = props.style?.left;
   const styleTop = props.style?.top;
   const styleRight = props.style?.right;

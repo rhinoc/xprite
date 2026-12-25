@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 
 import { useEditor, useEditorFields } from "$/managers/editor/editor-state-manager";
 import { useEditorManagerContext } from "$/managers/editor/editor-state-manager";
-import { useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
+import { EditorSnapshotScope, useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
 import { formatPaletteEntry } from "$/managers/palette/palette-operations";
 import type { PaletteToolbarModel } from "$/managers/palette/palette-toolbar-model";
 import {
@@ -73,7 +73,7 @@ export function useEditorPaletteModel(): EditorPaletteModel {
   ]);
   const { core } = useEditorManagerContext();
   const runtime = useOptionalEditorRuntimeManagerContext();
-  const snapshot = useEditorSnapshot(core);
+  const snapshot = useEditorSnapshot(core, false, EditorSnapshotScope.Palette);
   const documentKey = snapshot?.document?.id ?? snapshot?.document?.name ?? null;
   const gestureOwner = useMemo(() => ({}), [core, documentKey]);
   const menuSelection = useRef<{ owner: object; indices: number[] } | null>(null);

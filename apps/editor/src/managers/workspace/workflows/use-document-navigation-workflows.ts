@@ -24,7 +24,19 @@ import type { EditorSession, EditorSessionSnapshot } from "@xprite/editor-core/s
 export interface DocumentNavigationWorkflowOptions {
   workspace: DocumentWorkspace;
   session: EditorSession<string>;
-  editor: ReturnType<typeof useEditor>;
+  editor: Pick<
+    ReturnType<typeof useEditor>,
+    | "closeTab"
+    | "notice"
+    | "openTab"
+    | "openTabs"
+    | "setBackgroundIndex"
+    | "setNotice"
+    | "setPaletteIndex"
+    | "setPaletteSelection"
+    | "setTab"
+    | "tab"
+  >;
   telemetry: TelemetryManager;
   workspaceSnapshot: DocumentWorkspaceSnapshot;
   workflow: EditorSessionSnapshot;
