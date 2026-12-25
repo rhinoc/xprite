@@ -395,14 +395,34 @@ export function useCommandAndShortcutWorkflows(options: CommandAndShortcutWorkfl
     const keyup = (event: KeyboardEvent) => {
       if (event.code === "Space") heldSpace.current = false;
       workspace.shortcuts.setPressedKey(event.key, false);
+      workspace.shortcuts.syncModifiers({
+        ctrl: event.ctrlKey,
+        meta: event.metaKey,
+        alt: event.altKey,
+        shift: event.shiftKey,
+      });
     };
     const captureKey = (event: KeyboardEvent) => {
       const target = event.target;
       const editingText =
         target instanceof HTMLElement &&
         (target.matches("input,textarea,select") || target.isContentEditable);
+      workspace.shortcuts.syncModifiers({
+        ctrl: event.ctrlKey,
+        meta: event.metaKey,
+        alt: event.altKey,
+        shift: event.shiftKey,
+      });
       if (event.code === "Space" && !editingText) heldSpace.current = true;
       workspace.shortcuts.setPressedKey(event.key, true, editingText);
+    };
+    const capturePointer = (event: PointerEvent) => {
+      workspace.shortcuts.syncModifiers({
+        ctrl: event.ctrlKey,
+        meta: event.metaKey,
+        alt: event.altKey,
+        shift: event.shiftKey,
+      });
     };
     const blur = () => {
       heldSpace.current = false;
@@ -414,12 +434,14 @@ export function useCommandAndShortcutWorkflows(options: CommandAndShortcutWorkfl
     window.addEventListener("keydown", captureKey, true);
     window.addEventListener("keydown", key);
     window.addEventListener("keyup", keyup, true);
+    window.addEventListener("pointerdown", capturePointer, true);
     window.addEventListener("blur", blur);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       window.removeEventListener("keydown", captureKey, true);
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", keyup, true);
+      window.removeEventListener("pointerdown", capturePointer, true);
       window.removeEventListener("blur", blur);
       document.removeEventListener("visibilitychange", visibility);
     };

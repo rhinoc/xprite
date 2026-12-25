@@ -381,8 +381,26 @@ export class ShortcutManager {
     if (!key) return;
     const normalized = key.toLowerCase();
     if (pressed && editingText && !MODIFIER_KEYS.has(normalized)) return;
-    if (pressed) this.pressedKeys.add(normalized);
-    else this.pressedKeys.delete(normalized);
+    if (pressed) {
+      this.pressedKeys.add(normalized);
+      return;
+    }
+    this.pressedKeys.delete(normalized);
+    // macOS/iPadOS swallows non-modifier keyup events while Meta is held.
+    if (normalized === ModifierKey.Meta) this.clearNonModifierPressedKeys();
+  }
+  /** Reconcile held modifiers against authoritative browser event flags so a missed keyup cannot stick. */
+  syncModifiers(modifiers: { ctrl?: boolean; meta?: boolean; alt?: boolean; shift?: boolean }) {
+    if (modifiers.ctrl === false) this.pressedKeys.delete(ModifierKey.Control);
+    if (modifiers.alt === false) this.pressedKeys.delete(ModifierKey.Alt);
+    if (modifiers.shift === false) this.pressedKeys.delete(ModifierKey.Shift);
+    if (modifiers.meta === false && this.pressedKeys.delete(ModifierKey.Meta))
+      this.clearNonModifierPressedKeys();
+  }
+  private clearNonModifierPressedKeys() {
+    for (const key of this.pressedKeys) {
+      if (!MODIFIER_KEYS.has(key)) this.pressedKeys.delete(key);
+    }
   }
   clearPressedKeys() {
     this.pressedKeys.clear();

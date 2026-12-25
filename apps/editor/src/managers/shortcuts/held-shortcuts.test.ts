@@ -166,4 +166,25 @@ describe("held tool and drag shortcuts", () => {
     manager.setPressedKey("C", false);
     assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), false);
   });
+
+  it("self-heals stuck modifiers via syncModifiers and clears non-modifier keys on Meta release", () => {
+    const manager = new ShortcutManager(emptyStorage, undefined, EditorPrimaryModifier.Command);
+    manager.setPressedKey("Control", true);
+    assert.equal(manager.isControlPressed(), true);
+    manager.syncModifiers({ ctrl: false, meta: false, alt: false, shift: false });
+    assert.equal(manager.isControlPressed(), false);
+
+    // Simulate macOS/iPadOS swallowing keyup for a character key pressed while Meta was held.
+    manager.setPressedKey("Meta", true);
+    manager.setPressedKey("c", true);
+    assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), true);
+    manager.setPressedKey("Meta", false);
+    assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), false);
+
+    // Also clear swallowed keys if Meta release itself was missed and synced later.
+    manager.setPressedKey("Meta", true);
+    manager.setPressedKey("c", true);
+    manager.syncModifiers({ meta: false });
+    assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), false);
+  });
 });
