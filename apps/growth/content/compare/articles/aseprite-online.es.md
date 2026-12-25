@@ -56,7 +56,7 @@ Pixelorama también puede exportar `.aseprite` desde la [v1.2.2](https://github.
 
 Estos tres se inclinan más por dibujar desde cero en el navegador, y cada uno tiene funciones que Xprite no tiene:
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard): sin instalación ni registro. Además de `.aseprite`, abre archivos PSD, ORA, GAL, PIXIL y GIF animados. Exporta MP4 y atlas JSON, y las capas admiten ajustes no destructivos como tono, curvas y contraste.
+- [Novaboard](https://marcel0ll.itch.io/novaboard): sin instalación ni registro. Además de `.aseprite` y PSD, abre archivos ORA, GAL, PIXIL y GIF animados, exporta PSD, MP4 y atlas JSON, y las capas admiten ajustes no destructivos como tono, curvas y contraste.
 - [Manabit](https://manabit.app/docs/features/import-export/): un proyecto puede reunir personajes, tilesets, mapas e interfaz, y el Map Builder pinta niveles directamente desde un tileset. Puede exportar animaciones como una tira PNG con una animación por fila, escalada de 1× a 8×. El plan gratuito, una vez que inicias sesión, incluye 1 proyecto local y 1 proyecto en la nube con 25 MB de almacenamiento. Una licencia de pago único quita el límite de proyectos locales y añade la app de escritorio para Windows.
 - [Pixelorama](https://pixelorama.org/user_manual/installation): gratuito y de código abierto, con apps de escritorio para Windows, macOS y Linux y una versión web; la versión para Android es experimental. La línea de tiempo admite capas de audio, y los mapas de tiles pueden ser rectangulares, isométricos o hexagonales.
 
@@ -80,4 +80,4 @@ El visor de Xprite procesa los archivos en tu dispositivo y no los sube. Los pro
 
 ---
 
-Para empezar, [abre un archivo en el visor](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) o [edítalo en Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online). Si solo necesitas una imagen animada, consulta [Aseprite a GIF](/tools/viewer/#export-gif). Para editar en iPad, consulta [Aseprite en iPad](/es/compare/aseprite-on-ipad/).
+Para empezar, [abre un archivo en el visor](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) o [edítalo en Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online). Si solo necesitas una imagen animada, consulta [Aseprite a GIF](/tools/viewer/#export-gif). Si necesitas importar un archivo de Photoshop, consulta [PSD a Aseprite](/es/compare/psd-to-aseprite/); para editar en iPad, consulta [Aseprite en iPad](/es/compare/aseprite-on-ipad/).

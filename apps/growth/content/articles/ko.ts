@@ -49,4 +49,12 @@ export const KOREAN_ARTICLES = {
       "Pixelate의 비공식 Wplace map 팔레트: 기기에서 이미지를 맞추고 참고 오버레이용 PNG를 내보낸 뒤 wplace.live에서 수동으로 칠합니다.",
     topic: "변환과 맵 팔레트",
   },
+  "psd-to-aseprite": {
+    title: "에이스프라이트 PSD 안 열림? 무료 온라인 변환 | Xprite",
+    description:
+      "Aseprite는 PSD/PSB를 기본으로 열지 못합니다. Xprite로 플러그인 없이 PSD를 온라인 변환해 레이어·마스크·애니메이션 그대로 .aseprite로 무료 저장하세요.",
+    summary:
+      "Xprite는 브라우저 로컬에서 PSD/PSB를 .aseprite로 변환하며 레이어·마스크·애니메이션을 지원합니다. aseprite-psd 확장과 Lua 스크립트도 비교합니다.",
+    topic: "파일 형식과 변환",
+  },
 } as const;

@@ -49,4 +49,12 @@ export const SPANISH_ARTICLES = {
       "Paleta no oficial Wplace map en Pixelate: ajusta la imagen en el dispositivo, exporta PNG para overlay de referencia y pinta a mano en wplace.live.",
     topic: "Convertidores y paletas de mapa",
   },
+  "psd-to-aseprite": {
+    title: "PSD a Aseprite: abrir e importar PSD gratis | Xprite",
+    description:
+      "¿Aseprite no abre PSD? Convierte PSD/PSB a .aseprite gratis en tu navegador con Xprite — capas, máscaras, estilos y cuadros conservados, sin plugins.",
+    summary:
+      "Xprite convierte PSD/PSB a .aseprite en local desde el navegador con capas, máscaras, estilos y cuadros; compara aseprite-psd, scripts Lua y PNG.",
+    topic: "Formatos y conversión",
+  },
 } as const;

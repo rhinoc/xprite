@@ -4,6 +4,7 @@ enum CompareCampaign {
   PiskelAlternatives = "piskel-alternatives",
   FixAiPixelArt = "fix-ai-pixel-art",
   WplacePalette = "wplace-palette",
+  PsdToAseprite = "psd-to-aseprite",
 }
 
 const COMPARE_SOURCE = "compare";

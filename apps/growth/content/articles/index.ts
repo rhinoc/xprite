@@ -53,7 +53,7 @@ export const ARTICLES: readonly PublicArticle[] = [
     summary:
       "Xprite edits and saves .aseprite free in the browser with no install or account; compare Pixelorama, Novaboard and Manabit.",
     topic: "Browser editing",
-    dateModified: "2026-12-08",
+    dateModified: "2026-12-25",
   },
   {
     collection: "compare",
@@ -138,6 +138,27 @@ export const ARTICLES: readonly PublicArticle[] = [
       "Unofficial Wplace map palette in Pixelate: match an image on-device, export PNG for a reference overlay, then paint manually on wplace.live.",
     topic: "Converters and map palettes",
     dateModified: "2026-10-29",
+  },
+  {
+    collection: "compare",
+    slug: "psd-to-aseprite",
+    path: "/compare/psd-to-aseprite/",
+    title: "PSD to Aseprite: Open PSD Online Free & Import | Xprite",
+    shortTitle: {
+      en: "PSD to Aseprite",
+      "zh-CN": "PSD 转 Aseprite",
+      ja: "PSD を Aseprite で開く",
+      ko: "PSD를 Aseprite로",
+      ru: "PSD в Aseprite",
+      "pt-BR": "PSD para Aseprite",
+      es: "PSD a Aseprite",
+    },
+    description:
+      "Can't open PSD in Aseprite? Convert PSD/PSB to .aseprite free in your browser with Xprite—layers, masks, styles & frames kept, no plugins or upload.",
+    summary:
+      "Xprite converts PSD/PSB to .aseprite locally in your browser with layers, masks, styles and frames; compare aseprite-psd, Lua scripts and PNG export.",
+    topic: "File formats and conversion",
+    dateModified: "2026-12-25",
   },
 ];
 

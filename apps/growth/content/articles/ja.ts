@@ -49,4 +49,12 @@ export const JAPANESE_ARTICLES = {
       "Pixelate の非公式 Wplace map パレット：端末で画像を合わせ、参照オーバーレイ用 PNG を書き出し、wplace.live で手塗り。",
     topic: "変換とマップパレット",
   },
+  "psd-to-aseprite": {
+    title: "Aseprite で PSD が開けない？無料オンライン変換 | Xprite",
+    description:
+      "Aseprite は PSD/PSB を直接開けません。Xprite ならプラグイン不要で PSD をオンライン変換し、レイヤーやアニメごと .aseprite に無料保存。",
+    summary:
+      "Xprite はブラウザ内で PSD/PSB を .aseprite に変換。レイヤー、マスク、スタイル、アニメに対応し、aseprite-psd 拡張や Lua スクリプトと比較。",
+    topic: "ファイル形式と変換",
+  },
 } as const;
