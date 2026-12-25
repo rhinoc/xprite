@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CanvasPinchZoomController } from "$/managers/input/controllers/pinch-zoom";
 import { PinchZoomMode } from "$/managers/preferences/touch-input-preferences";
@@ -87,5 +87,46 @@ describe("CanvasPinchZoomController", () => {
     const patch = controller.update({ x: 200, y: 150 }, 0, VIEWPORT);
     expect(Number.isFinite(patch.zoom)).toBe(true);
     expect(patch.zoom).toBe(4);
+  });
+
+  it("notifies only when Stepped mode crosses into a new zoom ladder rung", () => {
+    const steppedCallback = vi.fn();
+    const stepped = new CanvasPinchZoomController({
+      center: { x: 200, y: 150 },
+      screenCenter: { x: 200, y: 150 },
+      distance: 100,
+      viewport: VIEWPORT,
+      document: DOCUMENT,
+      view: { zoom: 4, pan: { x: 0, y: 0 }, tiledMode: 0 },
+      mode: PinchZoomMode.Stepped,
+      onStepChange: steppedCallback,
+    });
+
+    stepped.update({ x: 200, y: 150 }, 110, VIEWPORT);
+    stepped.update({ x: 200, y: 150 }, 115, VIEWPORT);
+    expect(steppedCallback).not.toHaveBeenCalled();
+
+    stepped.update({ x: 200, y: 150 }, 150, VIEWPORT);
+    stepped.update({ x: 200, y: 150 }, 152, VIEWPORT);
+    expect(steppedCallback).toHaveBeenCalledTimes(1);
+    expect(steppedCallback).toHaveBeenLastCalledWith(6);
+
+    stepped.update({ x: 200, y: 150 }, 200, VIEWPORT);
+    expect(steppedCallback).toHaveBeenCalledTimes(2);
+    expect(steppedCallback).toHaveBeenLastCalledWith(8);
+
+    const smoothCallback = vi.fn();
+    const smooth = new CanvasPinchZoomController({
+      center: { x: 200, y: 150 },
+      screenCenter: { x: 200, y: 150 },
+      distance: 100,
+      viewport: VIEWPORT,
+      document: DOCUMENT,
+      view: { zoom: 4, pan: { x: 0, y: 0 }, tiledMode: 0 },
+      mode: PinchZoomMode.Smooth,
+      onStepChange: smoothCallback,
+    });
+    smooth.update({ x: 200, y: 150 }, 175, VIEWPORT);
+    expect(smoothCallback).not.toHaveBeenCalled();
   });
 });

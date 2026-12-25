@@ -127,4 +127,36 @@ describe("CanvasHistoryGestureController", () => {
     controller.finish(100);
     expect(traverse).toHaveBeenCalledTimes(1);
   });
+
+  it("emits feedback once on a successful tap or the first repeat tick, and skips failed traversals", () => {
+    let allow = true;
+    const feedback = vi.fn();
+    const controller = new CanvasHistoryGestureController(
+      () => DEFAULT_PREFS,
+      () => allow,
+      feedback,
+    );
+
+    controller.begin(2, 0, false);
+    controller.release();
+    controller.finish(120);
+    expect(feedback).toHaveBeenCalledTimes(1);
+
+    controller.begin(2, 200, false);
+    vi.advanceTimersByTime(550);
+    vi.advanceTimersByTime(270);
+    controller.release();
+    controller.finish(1100);
+    expect(feedback).toHaveBeenCalledTimes(2);
+
+    allow = false;
+    controller.begin(3, 1200, false);
+    controller.release();
+    controller.finish(1300);
+    controller.begin(2, 1400, false);
+    vi.advanceTimersByTime(600);
+    controller.release();
+    controller.finish(2100);
+    expect(feedback).toHaveBeenCalledTimes(2);
+  });
 });

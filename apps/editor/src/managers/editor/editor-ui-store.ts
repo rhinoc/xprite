@@ -1,5 +1,6 @@
 import { createStore } from "zustand/vanilla";
 
+import type { UiMessageKey } from "$/i18n";
 import { WorkingColorTarget } from "$/managers/colors/working-color-target";
 import {
   EditorView,
@@ -25,6 +26,12 @@ import { HelpDocumentTab } from "$/managers/shell/help";
 import type { EditorTool } from "@xprite/editor-core";
 
 export type EditorTab = "home" | "document" | HelpDocumentTab;
+
+interface TouchGestureNotice {
+  id: number;
+  key: UiMessageKey;
+  values?: Record<string, string | number>;
+}
 
 export function editorSceneForTab(tab: EditorTab): "home" | "document" {
   return tab === "document" ? "document" : "home";
@@ -68,9 +75,14 @@ export interface EditorUiState {
   touchConstrain: boolean;
   touchDuplicate: boolean;
   touchFromCenter: boolean;
+  touchDrawing: boolean;
+  touchGestureNotice: TouchGestureNotice | null;
   setTouchConstrain(value: boolean): void;
   setTouchDuplicate(value: boolean): void;
   setTouchFromCenter(value: boolean): void;
+  setTouchDrawing(value: boolean): void;
+  showTouchGestureNotice(key: UiMessageKey, values?: Record<string, string | number>): void;
+  clearTouchGestureNotice(id?: number): void;
   resetTouchModifiers(): void;
   timelineVisible: boolean;
   previewVisible: boolean;
@@ -104,6 +116,7 @@ export interface EditorUiState {
   setWorkingColorTarget(value: WorkingColorTarget): void;
   setTilesetEditable(value: boolean): void;
   rememberToolChange(previous: EditorTool, next: EditorTool): void;
+  setPreviousTool(tool: EditorTool | null): void;
   setTab(value: EditorTab, transition?: EditorViewTransition): void;
   openTab(value: EditorTab, transition?: EditorViewTransition): void;
   closeTab(value: EditorTab, transition?: EditorViewTransition): void;
@@ -152,13 +165,26 @@ export function createEditorUiStore(
   let previousGuideTab: EditorTab = "document";
   let quickToolOwner: object | null = null;
   let autoSelectLayerOwner: object | null = null;
+  let nextTouchGestureNoticeId = 1;
   const store = createStore<EditorUiState>((set, get) => ({
     touchConstrain: false,
     touchDuplicate: false,
     touchFromCenter: false,
+    touchDrawing: false,
+    touchGestureNotice: null,
     setTouchConstrain: (touchConstrain) => set({ touchConstrain }),
     setTouchDuplicate: (touchDuplicate) => set({ touchDuplicate }),
     setTouchFromCenter: (touchFromCenter) => set({ touchFromCenter }),
+    setTouchDrawing: (touchDrawing) =>
+      set((state) => (state.touchDrawing === touchDrawing ? state : { touchDrawing })),
+    showTouchGestureNotice: (key, values) =>
+      set({ touchGestureNotice: { id: nextTouchGestureNoticeId++, key, values } }),
+    clearTouchGestureNotice: (id) =>
+      set((state) =>
+        !state.touchGestureNotice || (id !== undefined && state.touchGestureNotice.id !== id)
+          ? state
+          : { touchGestureNotice: null },
+      ),
     resetTouchModifiers: () =>
       set({ touchConstrain: false, touchDuplicate: false, touchFromCenter: false }),
     timelineVisible: true,
@@ -247,6 +273,7 @@ export function createEditorUiStore(
       if (previous === next) return;
       set({ previousTool: previous });
     },
+    setPreviousTool: (previousTool) => set({ previousTool }),
     setTab: (tab, transition = TAB_SELECTED_TRANSITION) =>
       set((state) =>
         state.tab === tab

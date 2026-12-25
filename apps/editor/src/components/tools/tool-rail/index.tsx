@@ -3,7 +3,7 @@ import { useCallback, useRef } from "react";
 import { ToolGroupRail, type ToolGroup } from "$/components/tools/tool-group-rail";
 
 import "$/components/tools/tool-rail/tool-rail.module.css";
-import { tUi } from "$/i18n";
+import { tUi, tUiSource } from "$/i18n";
 import {
   EditorWheelAction,
   EditorWheelSurface,
@@ -214,7 +214,15 @@ export function ToolRail({
         <ToolGroupRail
           groups={groups}
           value={editor.tool}
+          swatchColor={editor.foreground}
           onValueChange={(tool) => editor.setTool(tool as ToolRailModel["tool"])}
+          onSpringToolStart={(option) =>
+            editor.beginTemporaryTool(
+              option.value as ToolRailModel["tool"],
+              tUiSource(option.label),
+            )
+          }
+          onSpringToolEnd={(restore) => editor.endTemporaryTool(restore as ToolRailModel["tool"])}
           onActiveToolPress={onActiveToolPress}
           openToolOptions={openToolOptions}
           layout={layout}

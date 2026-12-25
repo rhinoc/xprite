@@ -2,6 +2,7 @@ import { sharedAgentPreviewDirectory } from "$/adapters/agent/preview-directory"
 import { browserColorSampling } from "$/adapters/colors/browser-color-sampling";
 import { createBrowserExportOutputPort } from "$/adapters/files/browser-export-output";
 import { decodeImage } from "$/adapters/files/images";
+import { createBrowserHapticsPort } from "$/adapters/input/browser-haptics";
 import { browserPointerSamples } from "$/adapters/input/browser-pointer-samples";
 import { connectBrowserStylusTouchDefaults } from "$/adapters/input/browser-stylus-touch";
 import { BrowserWheelInput } from "$/adapters/input/browser-wheel";
@@ -163,6 +164,7 @@ export function createBrowserEditorPlatformPorts(): EditorPlatformPorts {
     input: {
       keyboardLikelyAvailable: browserKeyboardLikelyAvailable(),
       primaryModifier,
+      haptics: createBrowserHapticsPort(),
       releaseEditorFocus,
       cursorStyle: (name, fallback) => cursorStyle(browserCursorName(name), fallback),
     },

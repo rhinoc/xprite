@@ -259,7 +259,7 @@ const narrowContentEnds: Record<string, readonly [number, number]> = {
   Theme: [395, 0],
   Experimental: [389, 12],
   AI: [123, 16],
-  Tablet: [394, 18],
+  Tablet: [444, 18],
   Selection: [269, 16],
   Timeline: [305, 14],
   Background: [255, 17],

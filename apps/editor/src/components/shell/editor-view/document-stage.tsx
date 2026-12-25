@@ -34,6 +34,7 @@ import { tUi } from "$/i18n";
 import { useEditorFields } from "$/managers/editor/editor-state-manager";
 import { useTilesetInspectorView } from "$/managers/inspector/tileset-view";
 import { readDefaultPalette } from "$/managers/palette/presets";
+import { useTouchDrawingChromeDimmed } from "$/managers/preferences/use-touch-input-preferences";
 import { useEditorChromePreferences } from "$/managers/shell/editor-chrome-preferences-context";
 import { useEditorDocumentView } from "$/managers/shell/editor-document-view";
 import type {
@@ -94,6 +95,7 @@ export function EditorDocumentStage({
     workspaceLayoutConfiguration,
   } = useEditorLayout();
   const shortcutPanelVisible = chromePreferences.showShortcutToolbar;
+  const touchDrawingChromeDimmed = useTouchDrawingChromeDimmed();
   const actions = useEditorActions()!;
 
   const workspacePanelDefaults = {
@@ -167,6 +169,7 @@ export function EditorDocumentStage({
               onLayoutEditingChange={onWorkspaceLayoutOpenChange}
               layoutDefaults={workspacePanelDefaults}
               shortcutPanelVisible={shortcutPanelVisible}
+              touchDrawing={touchDrawingChromeDimmed}
               onSplitRatioChange={(target, ratio, extent) => {
                 if (target === "colorbar-width")
                   setColorbarWidth(

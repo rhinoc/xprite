@@ -28,6 +28,7 @@ import {
   resolveCanvasPointerTarget,
   CanvasHistoryGestureController,
   CanvasPinchZoomController,
+  HapticFeedbackKind,
   resolvePointerActionModifiers,
   canvasAutoScroll,
   cursorNeedsWhite,
@@ -711,6 +712,9 @@ export function EditorCanvas({
   const {
     commands: editor,
     input: canvasInputPort,
+    triggerHaptic,
+    showTouchNotice,
+    setTouchDrawing,
     displayPreferences,
     cursorPreferences,
     editorPreferences,
@@ -736,6 +740,12 @@ export function EditorCanvas({
   const touchInputPreferences = useTouchInputPreferences();
   const touchInputPreferencesRef = useRef(touchInputPreferences);
   touchInputPreferencesRef.current = touchInputPreferences;
+  const triggerHapticRef = useRef(triggerHaptic);
+  triggerHapticRef.current = triggerHaptic;
+  const showTouchNoticeRef = useRef(showTouchNotice);
+  showTouchNoticeRef.current = showTouchNotice;
+  const setTouchDrawingRef = useRef(setTouchDrawing);
+  setTouchDrawingRef.current = setTouchDrawing;
   const flashLayerEnabledRef = useRef(editorPreferences.flashLayer);
   flashLayerEnabledRef.current = editorPreferences.flashLayer;
   const { scale: presentationScale, pixelRatio } = usePresentationMetrics();
@@ -1238,6 +1248,7 @@ export function EditorCanvas({
     const historyGesture = new CanvasHistoryGestureController(
       () => touchInputPreferencesRef.current,
       editor.traverseTouchHistory,
+      () => triggerHapticRef.current(HapticFeedbackKind.Selection),
     );
     const touchTapSlop = 12;
     let selectionPreviewSource: unknown = null,
@@ -1426,13 +1437,14 @@ export function EditorCanvas({
       }
       return result;
     };
-    const sampleTouchColor = (event: PointerEvent) => {
+    const sampleTouchColor = (event: PointerEvent): boolean => {
       const state = getSnapshot();
-      if (!state.document) return;
+      if (!state.document) return false;
       const at = screenToDocument(screenPoint(event), viewport(), state.document, state.view);
       const picked = editor.pickTouchColor(at);
       if (picked) touchColorPreview = { ...picked, screen: screenPoint(event) };
       schedule();
+      return Boolean(picked);
     };
     const stageTouchPick = (event: PointerEvent, panOnMove: boolean, pickOnHold = true) => {
       const pending = {
@@ -1449,7 +1461,7 @@ export function EditorCanvas({
           if (touchPick !== pending) return;
           pending.timer = null;
           pending.active = true;
-          sampleTouchColor(pending.event);
+          if (sampleTouchColor(pending.event)) triggerHapticRef.current(HapticFeedbackKind.Impact);
         }, touchInputPreferencesRef.current.longPressPickDelayMs);
       touchPick = pending;
     };
@@ -1463,6 +1475,17 @@ export function EditorCanvas({
     });
     const touchDistance = (pair: NonNullable<ReturnType<typeof touchPair>>) =>
       Math.hypot(pair[1].x - pair[0].x, pair[1].y - pair[0].y);
+    const formatZoomPercent = (zoom: number) => {
+      const percent = zoom * 100;
+      const rounded = Math.round(percent * 10) / 10;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+    };
+    let touchDrawingActive = false;
+    const syncTouchDrawing = (active: boolean) => {
+      if (touchDrawingActive === active) return;
+      touchDrawingActive = active;
+      setTouchDrawingRef.current(active);
+    };
     const beginTouchSession = () => {
       const pair = touchPair(),
         state = getSnapshot();
@@ -1486,6 +1509,12 @@ export function EditorCanvas({
                 },
                 view: state.view,
                 mode: touchInputPreferencesRef.current.pinchZoomMode,
+                onStepChange: (zoom) => {
+                  triggerHapticRef.current(HapticFeedbackKind.Selection);
+                  showTouchNoticeRef.current("ui.touch.zoom.level", {
+                    percent: formatZoomPercent(zoom),
+                  });
+                },
               })
             : null,
       };
@@ -1534,7 +1563,13 @@ export function EditorCanvas({
       flushView();
       const state = getSnapshot();
       const snapped = state.document ? transform.finish(viewport(), state.view) : null;
-      if (snapped) editor.setView(snapped);
+      if (snapped) {
+        editor.setView(snapped);
+        triggerHapticRef.current(HapticFeedbackKind.Selection);
+        showTouchNoticeRef.current("ui.touch.zoom.level", {
+          percent: formatZoomPercent(snapped.zoom),
+        });
+      }
     };
     const finishTouchSession = () => {
       touchSession = null;
@@ -3364,6 +3399,7 @@ export function EditorCanvas({
       activePointer = null;
       previousDragPoint = null;
       constrainDragInput = false;
+      syncTouchDrawing(false);
       traceInput("after-interrupt-pointer");
     };
     const down = (event: PointerEvent) => {
@@ -3602,6 +3638,12 @@ export function EditorCanvas({
           if (event.button === 0) editor.pointerDown(input(event));
           return;
         }
+        const touchDrawTool =
+          (event.pointerType === "touch" || event.pointerType === "pen") &&
+          state.settings.tool !== "hand" &&
+          state.settings.tool !== "text" &&
+          quickTool !== CanvasToolId.Hand;
+        if (touchDrawTool) syncTouchDrawing(true);
         const hit = hitTransform(guiPoint(event));
         const handle = event.button === 2 ? null : hit;
         if (
@@ -3903,6 +3945,7 @@ export function EditorCanvas({
       activePointer = null;
       previousDragPoint = null;
       constrainDragInput = false;
+      syncTouchDrawing(false);
       if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
       syncQuickTool();
       if (event.pointerType === "touch" && touchPoints.size === 0) leave();
