@@ -41,7 +41,7 @@ export interface ClipboardWorkflowOptions {
   core: RasterEditor;
   workspace: DocumentWorkspace;
   activeId: string;
-  editor: ReturnType<typeof useEditor>;
+  editor: Pick<ReturnType<typeof useEditor>, "setNotice" | "tab" | "timelineVisible">;
   paletteModel: ReturnType<typeof useEditorPaletteModel>;
   telemetry: TelemetryManager;
   recoveryOpen: boolean;

@@ -100,7 +100,10 @@ export interface PreferencesAndTextWorkflowOptions {
   workspace: DocumentWorkspace;
   platform: EditorPlatformPorts;
   telemetry: TelemetryManager;
-  editor: ReturnType<typeof useEditor>;
+  editor: Pick<
+    ReturnType<typeof useEditor>,
+    "resetToolPreferences" | "setDefaultTimelineFirstFrame" | "tab" | "timelineVisible"
+  >;
   chromePreferences: ReturnType<typeof useEditorChromePreferences>;
   setWheelDevice(device: WheelDevice): void;
   onAppearanceModeChange(mode: AppearanceMode): void;

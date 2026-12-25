@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { useEditorActions } from "$/components/shell/editor-actions";
 import { DocumentTabs, type DocumentTab } from "$/components/workspace/document-tabs";
-import { useEditor } from "$/managers/editor/editor-state-manager";
+import { useEditorFields } from "$/managers/editor/editor-state-manager";
 import type { EditorTab } from "$/managers/editor/editor-ui-store";
 import { HelpDocumentTab } from "$/managers/shell/help";
 import type { TabDragPoint } from "@xprite/ui";
@@ -50,7 +50,7 @@ export function EditorDocumentTabs({
   onTabDragMove?: (id: string, point: TabDragPoint) => void;
   onTabDragEnd?: (id: string, point: TabDragPoint, cancelled: boolean) => void;
 }) {
-  const editor = useEditor();
+  const editor = useEditorFields(["closeTab", "openTab", "openTabs", "setTab", "tab"]);
   const actions = useEditorActions();
   const guardedEditor = actions
     ? {

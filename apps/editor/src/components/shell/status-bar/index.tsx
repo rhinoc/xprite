@@ -14,7 +14,20 @@ import { Button, Input, ScrollArea, Text, TextVariant, useUi, Icon } from "@xpri
 
 import styles from "$/components/shell/status-bar/status-bar.module.css";
 
-type Editor = ReturnType<typeof useEditor>;
+type Editor = Pick<
+  ReturnType<typeof useEditor>,
+  | "addFrame"
+  | "colorHover"
+  | "frame"
+  | "frameCount"
+  | "functional"
+  | "notice"
+  | "quickTool"
+  | "setFrame"
+  | "setZoom"
+  | "timelinePanelPreferences"
+  | "zoom"
+>;
 
 export function StatusBar({
   editor,

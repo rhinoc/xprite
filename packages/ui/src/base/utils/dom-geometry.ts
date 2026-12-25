@@ -196,8 +196,8 @@ export function clientToSurface(
   element: Element,
   point: GeometryPoint,
   bounds: GeometrySize & Partial<GeometryPoint>,
+  rect = clientRect(element),
 ): GeometryPoint {
-  const rect = clientRect(element);
   return {
     x: (bounds.x ?? 0) + (rect.width > 0 ? ((point.x - rect.left) * bounds.width) / rect.width : 0),
     y:

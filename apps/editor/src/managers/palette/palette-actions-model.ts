@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 
 import { useEditorFields, useEditorManagerContext } from "$/managers/editor/editor-state-manager";
-import { useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
+import { EditorSnapshotScope, useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
 import {
   normalizeEditorPalette,
   resizeEditorPalette,
@@ -112,7 +112,7 @@ export function usePaletteActionsModel() {
     "setPaletteSelection",
   ]);
   const { core, uiStore } = useEditorManagerContext();
-  const snapshot = useEditorSnapshot(core);
+  const snapshot = useEditorSnapshot(core, false, EditorSnapshotScope.Palette);
   const platform = useEditorPlatformPorts();
   const sizePreference = usePaletteBoxSizePreference();
   const selectorPreference = useColorSelectorPreferences();

@@ -3,13 +3,13 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { tUi } from "$/i18n";
 import { ClipboardRegion } from "$/managers/clipboard";
 import { useDiagnosticsPort } from "$/managers/diagnostics/diagnostics-context";
-import { useEditor, useEditorManagerContext } from "$/managers/editor/editor-state-manager";
+import { useEditorFields, useEditorManagerContext } from "$/managers/editor/editor-state-manager";
 import { editorSceneForTab } from "$/managers/editor/editor-ui-store";
 import {
   automaticViewTransition,
   EditorViewChangeReason,
 } from "$/managers/editor/editor-view-transition";
-import { useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
+import { EditorSnapshotScope, useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
 import { useFeedback } from "$/managers/feedback/use-feedback";
 import { VideoImportStage } from "$/managers/files/video-import-state";
 import { useWheelDevice } from "$/managers/input/wheel-device-context";
@@ -98,7 +98,35 @@ export function useEditorWorkflows(managerOptions: EditorWorkflowOptions) {
   } = useWheelDevice();
   const { timelineActions, animationActions, effectActions, sceneBounds } = managerOptions;
 
-  const editor = useEditor();
+  const editor = useEditorFields([
+    "closeTab",
+    "notice",
+    "openTab",
+    "openTabs",
+    "recoveryOpen",
+    "resetToolPreferences",
+    "selectionPreferences",
+    "setBackground",
+    "setBackgroundIndex",
+    "setDefaultTimelineFirstFrame",
+    "setForeground",
+    "setNotice",
+    "setPaletteEditable",
+    "setPaletteIndex",
+    "setPaletteSelection",
+    "setPreviewVisible",
+    "setRecoveryOpen",
+    "setSampledColor",
+    "setSelectionPreferences",
+    "setTab",
+    "setTimelineInteractionPreferences",
+    "setTimelinePanelPreferences",
+    "setTimelineVisible",
+    "tab",
+    "timelineInteractionPreferences",
+    "timelinePanelDefaults",
+    "timelineVisible",
+  ]);
   const paletteModel = useEditorPaletteModel();
   const chromePreferences = useEditorChromePreferences();
   const timelineActionsRef = useRef(timelineActions);
@@ -113,7 +141,7 @@ export function useEditorWorkflows(managerOptions: EditorWorkflowOptions) {
     session.getSnapshot,
     session.getSnapshot,
   );
-  const state = useEditorSnapshot(core)!;
+  const state = useEditorSnapshot(core, false, EditorSnapshotScope.Workflows)!;
   const { busy, replacement, pendingImport: pending, newSize, pixelationOptions } = workflow;
   const error = workflow.error?.message ?? "";
 

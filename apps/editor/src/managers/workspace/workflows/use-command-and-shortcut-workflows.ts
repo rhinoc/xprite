@@ -209,7 +209,10 @@ export function shouldSkipRepeatedCommand(repeat: boolean, commandType: string):
 export interface CommandAndShortcutWorkflowOptions {
   core: RasterEditor;
   workspace: DocumentWorkspace;
-  editor: ReturnType<typeof useEditor>;
+  editor: Pick<
+    ReturnType<typeof useEditor>,
+    "setPaletteEditable" | "setPaletteIndex" | "tab" | "timelineVisible"
+  >;
   state: EditorSnapshot;
   documentScene: boolean;
   dialog: "text" | "color" | null;
@@ -301,7 +304,13 @@ export function useCommandAndShortcutWorkflows(options: CommandAndShortcutWorkfl
     };
   }, [workspace]);
 
-  const command = (cmd: EditorCommand, presentationContext = getCommandContext?.()) => {
+  const needsPresentationContext = (type: EditorCommand["type"]) =>
+    type === "fit-screen" || type === "zoom-in" || type === "zoom-out" || type === "zoom-to";
+
+  const command = (
+    cmd: EditorCommand,
+    presentationContext = needsPresentationContext(cmd.type) ? getCommandContext?.() : undefined,
+  ) => {
     if (!canDispatchEditorInput()) return;
     if (cmd.type === "undo" || cmd.type === "redo") {
       if (!documentScene) return;

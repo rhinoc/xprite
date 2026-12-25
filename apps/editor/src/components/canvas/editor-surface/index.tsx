@@ -6,6 +6,8 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
+  type MutableRefObject,
   type ReactNode,
 } from "react";
 
@@ -15,7 +17,11 @@ import {
   useEditorWorkflowBoundaryHost,
 } from "$/components/shared/editor-workflow-boundary";
 import { InputModeNotice } from "$/components/shell/input-mode-notice";
-import { useCanvasManager, stepZoomPercent } from "$/managers/canvas/canvas-manager";
+import {
+  useCanvasAppearance,
+  useCanvasManager,
+  stepZoomPercent,
+} from "$/managers/canvas/canvas-manager";
 import {
   chooseShortcutTool,
   resolveShortcut,
@@ -66,17 +72,15 @@ function initialInteractionMode(): InputInteractionMode {
   return navigator.maxTouchPoints > 0 || coarsePointer ? "touch" : "pointer";
 }
 
-export function EditorSurface({
-  children,
-  label = "Pixel editor",
+/** Preview-only shortcut handler; kept separate so the live editor surface never subscribes to tool/frame state. */
+function PreviewSurfaceShortcuts({
+  handlerRef,
 }: {
-  children: ReactNode;
-  label?: string;
+  handlerRef: MutableRefObject<((event: KeyboardEvent<HTMLElement>) => void) | null>;
 }) {
   const editor = useEditorFields([
     "addFrame",
     "frameCount",
-    "functional",
     "setBrushSize",
     "setFrame",
     "setPlaying",
@@ -84,16 +88,105 @@ export function EditorSurface({
     "setTool",
     "setZoom",
     "stepPaletteColor",
-    "tab",
-    "timelineVisible",
     "tool",
   ]);
   const shortcuts = useShortcutManager();
-  const workflowHost = useEditorWorkflowBoundaryHost();
-  const canvasManager = useCanvasManager(false);
   const visibleShapeTool = useRef<CoreTool>("rectangle");
   if (["rectangle", "filled_rectangle", "ellipse", "filled_ellipse"].includes(editor.tool))
     visibleShapeTool.current = editor.tool as CoreTool;
+  handlerRef.current = (event) => {
+    if (
+      event.target instanceof HTMLElement &&
+      (event.target.matches("input, textarea, select") || event.target.isContentEditable)
+    )
+      return;
+    if (
+      event.defaultPrevented ||
+      (event.target instanceof HTMLElement &&
+        event.target.closest('[role="menu"], [role="dialog"], dialog'))
+    )
+      return;
+    if (
+      (event.key === " " || event.key === "Enter") &&
+      event.target instanceof HTMLElement &&
+      event.target.closest(
+        'button, [role="button"], [role="checkbox"], [role="tab"], [role="option"]',
+      )
+    )
+      return;
+    const input = {
+      key: event.key,
+      ctrl: event.ctrlKey,
+      meta: event.metaKey,
+      alt: event.altKey,
+      shift: event.shiftKey,
+    };
+    const command = shortcuts?.resolve(input, resolveShortcut(input));
+    if (!command) return;
+    if (
+      command.type === "toggle-timeline" &&
+      event.key === "Tab" &&
+      event.target !== event.currentTarget &&
+      !(event.target instanceof HTMLElement && event.target.classList.contains("xse-viewport"))
+    )
+      return;
+    if (command?.type === "tool") {
+      event.preventDefault();
+      editor.setTool(
+        chooseShortcutTool(
+          command.tools ?? [command.tool],
+          editor.tool as CoreTool,
+          visibleShapeTool.current,
+        ),
+      );
+    } else if (command.type === "commit") {
+      event.preventDefault();
+      editor.setPlaying((playing) => !playing);
+    } else if (command.type === "brush-grow" || command.type === "brush-shrink") {
+      event.preventDefault();
+      editor.setBrushSize((brush) => brush + (command.type === "brush-grow" ? 1 : -1));
+    } else if (command.type === "palette-next" || command.type === "palette-previous") {
+      event.preventDefault();
+      editor.stepPaletteColor("foreground", command.type === "palette-next" ? 1 : -1);
+    } else if (command.type === "zoom-in" || command.type === "zoom-out") {
+      event.preventDefault();
+      editor.setZoom((zoom) => stepZoomPercent(zoom, command.type === "zoom-in" ? 1 : -1));
+    } else if (command.type === "zoom-to") {
+      event.preventDefault();
+      editor.setZoom(command.zoom * ZOOM_PERCENT_SCALE);
+    } else if (command.type === "toggle-timeline") {
+      event.preventDefault();
+      editor.setTimelineVisible((visible) => !visible);
+    } else if (command.type === "new-frame") {
+      event.preventDefault();
+      editor.addFrame();
+    } else if (command.type === "move-selection" && command.dx && !command.dy) {
+      event.preventDefault();
+      editor.setFrame((frame) =>
+        Math.max(1, Math.min(editor.frameCount, frame + Math.sign(command.dx))),
+      );
+    }
+  };
+  useEffect(() => {
+    return () => {
+      handlerRef.current = null;
+    };
+  }, [handlerRef]);
+  return null;
+}
+
+export function EditorSurface({
+  children,
+  label = "Pixel editor",
+}: {
+  children: ReactNode;
+  label?: string;
+}) {
+  const editor = useEditorFields(["functional", "tab", "timelineVisible"]);
+  const workflowHost = useEditorWorkflowBoundaryHost();
+  const canvasManager = useCanvasManager(false, false);
+  const appearance = useCanvasAppearance();
+  const previewKeyDownRef = useRef<((event: KeyboardEvent<HTMLElement>) => void) | null>(null);
   const { style } = useUi();
   const metrics = uiMetrics(style);
   const preferences = useEditorLayoutPreferences();
@@ -266,7 +359,7 @@ export function EditorSurface({
               } as CSSProperties
             }
             data-client-layout="intrinsic"
-            data-ui-appearance={canvasManager.snapshot?.view.appearance ?? "light"}
+            data-ui-appearance={appearance}
             data-timeline-visible={editor.timelineVisible}
             data-ui-compact={compact ? "true" : "false"}
             data-ui-input-mode={inputInteractionMode}
@@ -283,85 +376,10 @@ export function EditorSurface({
             aria-label={label}
             tabIndex={0}
             onKeyDown={(event) => {
-              if (editor.functional) return;
-              if (
-                event.target instanceof HTMLElement &&
-                (event.target.matches("input, textarea, select") || event.target.isContentEditable)
-              )
-                return;
-              if (
-                event.defaultPrevented ||
-                (event.target instanceof HTMLElement &&
-                  event.target.closest('[role="menu"], [role="dialog"], dialog'))
-              )
-                return;
-              if (
-                (event.key === " " || event.key === "Enter") &&
-                event.target instanceof HTMLElement &&
-                event.target.closest(
-                  'button, [role="button"], [role="checkbox"], [role="tab"], [role="option"]',
-                )
-              )
-                return;
-              const input = {
-                key: event.key,
-                ctrl: event.ctrlKey,
-                meta: event.metaKey,
-                alt: event.altKey,
-                shift: event.shiftKey,
-              };
-              const command = shortcuts?.resolve(input, resolveShortcut(input));
-              if (!command) return;
-              if (
-                command.type === "toggle-timeline" &&
-                event.key === "Tab" &&
-                event.target !== event.currentTarget &&
-                !(
-                  event.target instanceof HTMLElement &&
-                  event.target.classList.contains("xse-viewport")
-                )
-              )
-                return;
-              if (command?.type === "tool") {
-                event.preventDefault();
-                editor.setTool(
-                  chooseShortcutTool(
-                    command.tools ?? [command.tool],
-                    editor.tool as CoreTool,
-                    visibleShapeTool.current,
-                  ),
-                );
-              } else if (command.type === "commit") {
-                event.preventDefault();
-                editor.setPlaying((playing) => !playing);
-              } else if (command.type === "brush-grow" || command.type === "brush-shrink") {
-                event.preventDefault();
-                editor.setBrushSize((brush) => brush + (command.type === "brush-grow" ? 1 : -1));
-              } else if (command.type === "palette-next" || command.type === "palette-previous") {
-                event.preventDefault();
-                editor.stepPaletteColor("foreground", command.type === "palette-next" ? 1 : -1);
-              } else if (command.type === "zoom-in" || command.type === "zoom-out") {
-                event.preventDefault();
-                editor.setZoom((zoom) =>
-                  stepZoomPercent(zoom, command.type === "zoom-in" ? 1 : -1),
-                );
-              } else if (command.type === "zoom-to") {
-                event.preventDefault();
-                editor.setZoom(command.zoom * ZOOM_PERCENT_SCALE);
-              } else if (command.type === "toggle-timeline") {
-                event.preventDefault();
-                editor.setTimelineVisible((visible) => !visible);
-              } else if (command.type === "new-frame") {
-                event.preventDefault();
-                editor.addFrame();
-              } else if (command.type === "move-selection" && command.dx && !command.dy) {
-                event.preventDefault();
-                editor.setFrame((frame) =>
-                  Math.max(1, Math.min(editor.frameCount, frame + Math.sign(command.dx))),
-                );
-              }
+              if (!editor.functional) previewKeyDownRef.current?.(event);
             }}
           >
+            {!editor.functional && <PreviewSurfaceShortcuts handlerRef={previewKeyDownRef} />}
             <EditorLayoutProvider
               width={layoutWidth}
               height={layoutHeight}

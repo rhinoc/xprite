@@ -1,7 +1,7 @@
 import { WorkingColorTarget } from "$/managers/colors/working-color-target";
 import { useEditor, useEditorFields } from "$/managers/editor/editor-state-manager";
 import { useEditorManagerContext } from "$/managers/editor/editor-state-manager";
-import { useEditorSnapshot } from "$/managers/editor/use-editor-snapshot";
+import { useEditorSelector } from "$/managers/editor/use-editor-snapshot";
 import { TilemapDisplayMode } from "@xprite/editor-core";
 
 type EditorState = ReturnType<typeof useEditor>;
@@ -45,9 +45,21 @@ export function usePaletteColorbarModel(): PaletteColorbarModel {
     "setSampledColor",
   ]);
   const { core } = useEditorManagerContext();
-  const snapshot = useEditorSnapshot(core);
-  const timeline = snapshot?.document?.timeline;
-  const tilemapActive = timeline?.layers[timeline.activeLayer]?.kind === "tilemap";
+  const { hasActiveDocument, tilemapActive, tilemapMode } = useEditorSelector(
+    core,
+    (snapshot) => {
+      const timeline = snapshot?.document?.timeline;
+      return {
+        hasActiveDocument: Boolean(snapshot?.document),
+        tilemapActive: timeline?.layers[timeline.activeLayer]?.kind === "tilemap",
+        tilemapMode: snapshot?.settings.tilemapMode,
+      };
+    },
+    (previous, next) =>
+      previous.hasActiveDocument === next.hasActiveDocument &&
+      previous.tilemapActive === next.tilemapActive &&
+      previous.tilemapMode === next.tilemapMode,
+  );
   return {
     foreground: editor.foreground,
     setForeground: editor.setForeground,
@@ -71,8 +83,8 @@ export function usePaletteColorbarModel(): PaletteColorbarModel {
     addPaletteColor: editor.addPaletteColor,
     setNotice: editor.setNotice,
     colorHover: editor.colorHover,
-    hasDocument: editor.tab === "document" && Boolean(snapshot?.document),
+    hasDocument: editor.tab === "document" && hasActiveDocument,
     tilemapActive,
-    showTileFields: tilemapActive && snapshot?.settings.tilemapMode === TilemapDisplayMode.Tiles,
+    showTileFields: tilemapActive && tilemapMode === TilemapDisplayMode.Tiles,
   };
 }
