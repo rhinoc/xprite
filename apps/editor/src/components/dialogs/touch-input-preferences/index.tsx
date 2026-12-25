@@ -49,6 +49,8 @@ export function TouchInputPreferencesSection({
     { key: "redoGestureEnabled", label: "Three-finger tap to redo" },
     { key: "rapidHistoryEnabled", label: "Hold to repeat undo and redo" },
     { key: "longPressPickEnabled", label: "Touch and hold to pick a color" },
+    { key: "hapticsEnabled", label: "Haptic feedback for touch gestures" },
+    { key: "dimPanelsWhileDrawing", label: "Dim surrounding panels while drawing" },
   ] as const;
   const delays = [
     { key: "rapidHistoryDelayMs", label: "Repeat delay (ms)", enabled: value.rapidHistoryEnabled },

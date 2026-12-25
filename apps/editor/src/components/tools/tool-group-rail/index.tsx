@@ -14,6 +14,8 @@ import {
   rememberToolChoice,
   type ToolGroupPopupPlacement,
 } from "$/components/tools/tool-group-rail/tool-group-state";
+import { ToolIconSwatch } from "$/components/tools/tool-group-rail/tool-icon-swatch";
+import { SpringToolController } from "$/managers/tools/tool-rail-model";
 import {
   TooltipPlacement,
   createUiPortal,
@@ -57,7 +59,10 @@ export interface ToolGroup {
 export interface ToolGroupRailProps {
   groups: readonly ToolGroup[];
   value: string;
+  swatchColor?: string;
   onValueChange: (value: string) => void;
+  onSpringToolStart?: (tool: ToolOption) => void;
+  onSpringToolEnd?: (restoreTool: string) => void;
   onActiveToolPress?: (trigger: HTMLButtonElement) => void;
   openToolOptions?: string;
   bounds: SurfaceBounds;
@@ -103,10 +108,12 @@ function useToolGroupSelection(
  * Sampling each face separately blends the shared borders twice. */
 function ToolStripArtwork({
   faces,
+  swatchColor,
   relativeTo = { x: 0, y: 0 },
   style,
 }: {
   faces: readonly ToolFace[];
+  swatchColor?: string;
   relativeTo?: { x: number; y: number };
   style?: CSSProperties;
 }) {
@@ -144,6 +151,8 @@ function ToolStripArtwork({
               ? "toolbutton_last"
               : "toolbutton_normal";
         const icon = uiStyle.parts[tool.icon];
+        const iconX = centerUiPixel(box.x, box.width, icon.width * 2) - box.x;
+        const iconY = centerUiPixel(box.y, box.height, icon.height * 2) - box.y;
         return (
           <UiPart
             key={index}
@@ -163,10 +172,20 @@ function ToolStripArtwork({
             <Icon
               kind={tool.icon}
               scale={2}
-              x={centerUiPixel(box.x, box.width, icon.width * 2) - box.x}
-              y={centerUiPixel(box.y, box.height, icon.height * 2) - box.y}
+              x={iconX}
+              y={iconY}
               color={tool.disabled ? uiStyle.colors.disabled : undefined}
             />
+            {!tool.disabled && face.selected && swatchColor && (
+              <ToolIconSwatch
+                icon={tool.icon}
+                color={swatchColor}
+                x={iconX}
+                y={iconY}
+                width={icon.width * 2}
+                height={icon.height * 2}
+              />
+            )}
           </UiPart>
         );
       })}
@@ -179,7 +198,10 @@ function ToolStripArtwork({
 export function ToolGroupRail({
   groups,
   value,
+  swatchColor,
   onValueChange,
+  onSpringToolStart,
+  onSpringToolEnd,
   onActiveToolPress,
   openToolOptions,
   bounds,
@@ -199,6 +221,7 @@ export function ToolGroupRail({
   const [open, setOpen] = useState<number | null>(null);
   const [hot, setHot] = useState<number | null>(null);
   const [hotItem, setHotItem] = useState<number | null>(null);
+  const [springActiveTool, setSpringActiveTool] = useState<string | null>(null);
   const [popupPlacement, setPopupPlacement] = useState<ToolGroupPopupPlacement | null>(null);
   const { remembered, select, current } = useToolGroupSelection(groups, value, onValueChange);
   const gesture = useRef<{
@@ -208,6 +231,28 @@ export function ToolGroupRail({
   } | null>(null);
   const currentValue = useRef(value);
   currentValue.current = value;
+  const springCallbacks = useRef({ onSpringToolStart, onSpringToolEnd, groups });
+  springCallbacks.current = { onSpringToolStart, onSpringToolEnd, groups };
+  const suppressedSpringPointerId = useRef<number | null>(null);
+  const springTool = useRef<SpringToolController<string> | null>(null);
+  if (!springTool.current) {
+    springTool.current = new SpringToolController<string>({
+      onActivate: (toolValue) => {
+        const option = springCallbacks.current.groups
+          .flatMap((group) => group.tools)
+          .find((item) => item.value === toolValue);
+        if (!option) return;
+        setOpen(null);
+        setSpringActiveTool(toolValue);
+        springCallbacks.current.onSpringToolStart?.(option);
+      },
+      onRelease: (restoreTool) => {
+        setSpringActiveTool(null);
+        springCallbacks.current.onSpringToolEnd?.(restoreTool);
+      },
+    });
+  }
+  useEffect(() => () => springTool.current?.cancel(), []);
   const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -291,6 +336,8 @@ export function ToolGroupRail({
       return target?.dataset.uiToolOwner === owner ? target : null;
     };
     const move = (event: PointerEvent) => {
+      if (event.pointerType === "touch")
+        springTool.current?.move(event.pointerId, clientPoint(event));
       if (!gesture.current && open === null) return;
       if (
         gesture.current?.pointerId === event.pointerId &&
@@ -332,12 +379,26 @@ export function ToolGroupRail({
       }
     };
     const up = (event: PointerEvent) => {
+      if (event.pointerType === "touch" && springTool.current?.end(event.pointerId))
+        suppressedSpringPointerId.current = event.pointerId;
       const active = gesture.current;
       if (active?.pointerId !== event.pointerId) return;
       if (active.strip || !targetAt(event)) setOpen(null);
       endGesture();
     };
-    const cancel = () => {
+    const cancelPointer = (event: PointerEvent) => {
+      if (event.pointerType === "touch") {
+        if (springTool.current?.end(event.pointerId))
+          suppressedSpringPointerId.current = event.pointerId;
+      }
+      if (gesture.current?.pointerId === event.pointerId) {
+        endGesture();
+        setOpen(null);
+      }
+    };
+    const cancelAll = () => {
+      springTool.current?.cancel();
+      suppressedSpringPointerId.current = null;
       endGesture();
       setOpen(null);
     };
@@ -350,15 +411,15 @@ export function ToolGroupRail({
     };
     document.addEventListener("pointermove", move);
     document.addEventListener("pointerup", up, true);
-    document.addEventListener("pointercancel", cancel, true);
+    document.addEventListener("pointercancel", cancelPointer, true);
     document.addEventListener("pointerdown", down, true);
-    window.addEventListener("blur", cancel);
+    window.addEventListener("blur", cancelAll);
     return () => {
       document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerup", up, true);
-      document.removeEventListener("pointercancel", cancel, true);
+      document.removeEventListener("pointercancel", cancelPointer, true);
       document.removeEventListener("pointerdown", down, true);
-      window.removeEventListener("blur", cancel);
+      window.removeEventListener("blur", cancelAll);
     };
   });
 
@@ -415,7 +476,12 @@ export function ToolGroupRail({
         }}
       >
         {groups.length > 0 && (
-          <ToolStripArtwork relativeTo={relativeTo} style={buttonStyle} faces={faces} />
+          <ToolStripArtwork
+            relativeTo={relativeTo}
+            style={buttonStyle}
+            faces={faces}
+            swatchColor={swatchColor}
+          />
         )}
         {groups.map((group, index) => {
           const tool = current(group);
@@ -454,11 +520,21 @@ export function ToolGroupRail({
                 data-ui-tool-owner={owner}
                 data-ui-tool={tool.value}
                 data-ui-group-index={index}
+                data-spring-active={springActiveTool === tool.value ? "true" : undefined}
                 style={buttonStyle}
                 onPointerDown={(event) => {
                   if (event.button !== PRIMARY_TOOL_POINTER_BUTTON || tool.disabled) return;
-                  // Let a finger scroll the rail; activate only after an uncancelled tap.
-                  if (event.pointerType === "touch") return;
+                  // Let a finger scroll the rail; hold stationary to borrow a tool temporarily.
+                  if (event.pointerType === "touch") {
+                    if (onSpringToolStart)
+                      springTool.current?.begin(
+                        event.pointerId,
+                        clientPoint(event),
+                        tool.value,
+                        currentValue.current,
+                      );
+                    return;
+                  }
                   event.preventDefault();
                   event.currentTarget.focus();
                   if (activateToolOptions(tool, index)) return;
@@ -479,6 +555,10 @@ export function ToolGroupRail({
                 }}
                 onPointerUp={(event) => {
                   if (event.pointerType !== "touch" || tool.disabled) return;
+                  if (suppressedSpringPointerId.current === event.pointerId) {
+                    suppressedSpringPointerId.current = null;
+                    return;
+                  }
                   event.currentTarget.focus();
                   if (activateToolOptions(tool, index)) return;
                   select(tool, group);
@@ -545,6 +625,7 @@ export function ToolGroupRail({
               <ToolStripArtwork
                 relativeTo={{ x: 0, y: 0 }}
                 style={{ left: 0, top: 0, zIndex: "var(--ui-tool-popup-layer)" }}
+                swatchColor={swatchColor}
                 faces={groups[open].tools.map((tool, index) => ({
                   bounds: {
                     ...bounds,

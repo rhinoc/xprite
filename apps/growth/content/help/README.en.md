@@ -114,6 +114,7 @@ Default gestures:
 - **Tap with three fingers** to redo.
 - **Hold two or three fingers still** to repeat undo or redo.
 - **Touch and hold with one finger** to pick a color.
+- **Hold another tool on the tool rail** to use it temporarily while drawing, then release to return to the previous tool.
 
 Fingers can draw until you use a pen. After that, fingers pan and the pen draws.
 

@@ -23,6 +23,7 @@ interface PinchZoomStart {
   document: Viewport;
   view: PinchView;
   mode: PinchZoomMode;
+  onStepChange?: (zoom: number) => void;
 }
 
 /** Anchored touch navigation using the same discrete ladder as desktop wheel zoom. */
@@ -31,6 +32,7 @@ export class CanvasPinchZoomController {
   readonly startDistance: number;
   private readonly anchor: Point;
   private lastCenter: Point;
+  private lastSteppedZoom: number;
   private pinched = false;
 
   constructor(private readonly start: PinchZoomStart) {
@@ -38,6 +40,7 @@ export class CanvasPinchZoomController {
     this.startDistance = Math.max(MIN_PINCH_DISTANCE, start.distance);
     this.anchor = screenToDocument(start.screenCenter, start.viewport, start.document, start.view);
     this.lastCenter = { ...start.screenCenter };
+    this.lastSteppedZoom = start.view.zoom;
   }
 
   update(center: Point, distance: number, viewport: Viewport): PinchViewPatch {
@@ -61,10 +64,14 @@ export class CanvasPinchZoomController {
           this.start.view.zoom,
         )
       : this.start.view.zoom;
-    const zoom =
-      this.pinched && this.start.mode === PinchZoomMode.Stepped
-        ? this.snapZoom(continuousZoom)
-        : continuousZoom;
+    let zoom = continuousZoom;
+    if (this.pinched && this.start.mode === PinchZoomMode.Stepped) {
+      zoom = this.snapZoom(continuousZoom);
+      if (zoom !== this.lastSteppedZoom) {
+        this.lastSteppedZoom = zoom;
+        this.start.onStepChange?.(zoom);
+      }
+    }
     return this.anchoredView(zoom, center, this.anchor, viewport);
   }
 

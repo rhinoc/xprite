@@ -142,6 +142,8 @@ export const PREFERENCES_SEARCH_LABELS: Readonly<Record<string, readonly string[
     "Three-finger tap to redo",
     "Hold to repeat undo and redo",
     "Touch and hold to pick a color",
+    "Haptic feedback for touch gestures",
+    "Dim surrounding panels while drawing",
     "Repeat delay (ms)",
     "Color-pick delay (ms)",
   ],

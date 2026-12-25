@@ -15,6 +15,7 @@ export {
 } from "$/managers/canvas/raster-upload-layout";
 import type { StoreApi } from "zustand/vanilla";
 
+import type { UiMessageKey } from "$/i18n";
 import { executeEditorCommand, stepZoomPercent } from "$/managers/canvas/canvas-presentation";
 import type { SampledColor } from "$/managers/colors/color-sources";
 import { useEditorManagerContext } from "$/managers/editor/editor-state-manager";
@@ -50,6 +51,7 @@ import { canvasAutoScroll } from "$/managers/input/policies/auto-scroll";
 import { cursorNeedsWhite, usesBrushBoundaryCursor } from "$/managers/input/policies/cursor-policy";
 export { resolvePointerActionModifiers } from "$/managers/input/policies/action-modifiers";
 import { useEditorPlatformPorts } from "$/managers/platform/editor-platform-context";
+import { HapticFeedbackKind } from "$/managers/ports/haptics";
 import type { CanvasPointerSample, EditorFontPort } from "$/managers/ports/platform";
 import { EditorPrimaryModifier } from "$/managers/ports/platform";
 import type {
@@ -306,11 +308,19 @@ function createCanvasCommands(
       if (state.floatingPaste || state.inlineText || state.selectionTransform || state.preview)
         return false;
       if (action === TouchHistoryAction.Undo) {
-        if (!state.canUndo) return false;
+        if (!state.canUndo) {
+          uiStore.getState().showTouchGestureNotice("ui.touch.nothing.to.undo");
+          return false;
+        }
         core.history.undo();
+        uiStore.getState().showTouchGestureNotice("ui.undo");
       } else {
-        if (!state.canRedo) return false;
+        if (!state.canRedo) {
+          uiStore.getState().showTouchGestureNotice("ui.touch.nothing.to.redo");
+          return false;
+        }
         core.history.redo();
+        uiStore.getState().showTouchGestureNotice("ui.redo");
       }
       return true;
     },
@@ -378,6 +388,7 @@ export {
   cursorNeedsWhite,
   usesBrushBoundaryCursor,
   stepZoomPercent,
+  HapticFeedbackKind,
   CanvasPointerController,
   CanvasHistoryGestureController,
   StagedTouchIntent,
@@ -470,6 +481,26 @@ export function useCanvasManager(includePan = true) {
     },
     [core, uiStore, workspace],
   );
+  const triggerHaptic = useCallback(
+    (kind: HapticFeedbackKind) => {
+      if (!workspace.getTouchInputPreferences().hapticsEnabled) return;
+      platform?.input.haptics?.trigger(kind);
+    },
+    [workspace, platform?.input.haptics],
+  );
+  const showTouchNotice = useCallback(
+    (key: UiMessageKey, values?: Record<string, string | number>) => {
+      uiStore.getState().showTouchGestureNotice(key, values);
+    },
+    [uiStore],
+  );
+  const setTouchDrawing = useCallback(
+    (active: boolean) => {
+      const next = active && workspace.getTouchInputPreferences().dimPanelsWhileDrawing;
+      uiStore.getState().setTouchDrawing(next);
+    },
+    [uiStore, workspace],
+  );
   return {
     active: core !== null,
     identity: identityOf(core),
@@ -481,6 +512,9 @@ export function useCanvasManager(includePan = true) {
     subscribe,
     commands,
     input,
+    triggerHaptic,
+    showTouchNotice,
+    setTouchDrawing,
     drawReferenceViewport,
     clearReferenceViewport,
     measureViewport,

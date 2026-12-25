@@ -131,6 +131,31 @@
 :global(.xse-floating-workspace-pane[data-single-tab="true"]) {
   -webkit-touch-callout: none;
 }
+:global(.xse-workspace-panel-dock .xse-workspace-panel-pane),
+:global(.xse-workspace-panel-dock .xse-floating-workspace-pane) {
+  transition: opacity 150ms ease;
+}
+:global(.xse-workspace-panel-dock[data-touch-drawing="true"] .xse-workspace-panel-pane),
+:global(.xse-workspace-panel-dock[data-touch-drawing="true"] .xse-floating-workspace-pane) {
+  opacity: 0.22;
+}
+:global(
+  .xse-workspace-panel-dock[data-touch-drawing="true"]
+    .xse-workspace-panel-pane:has([data-spring-active="true"])
+),
+:global(
+  .xse-workspace-panel-dock[data-touch-drawing="true"]
+    .xse-floating-workspace-pane:has([data-spring-active="true"])
+) {
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(.xse-workspace-panel-dock .xse-workspace-panel-pane),
+  :global(.xse-workspace-panel-dock .xse-floating-workspace-pane) {
+    transition: none;
+  }
+}
+
 :global(.xse-workspace-panel-dock[data-layout-editing="true"] .xse-workspace-panel-pane::after),
 :global(.xse-workspace-panel-dock[data-layout-editing="true"] .xse-floating-workspace-pane::after) {
   position: absolute;

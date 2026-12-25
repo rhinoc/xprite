@@ -1,6 +1,7 @@
 import type { AnimalCrossingExportPort } from "$/managers/ports/animal-crossing-export";
 import type { ColorSamplingPort } from "$/managers/ports/color-sampling";
 import type { ExportOutputPort } from "$/managers/ports/export-output";
+import type { HapticsPort } from "$/managers/ports/haptics";
 import type { LocalFontsPort } from "$/managers/ports/local-fonts";
 import type { RasterExportPort } from "$/managers/ports/raster-export";
 import type { ProjectSharingPort } from "$/managers/ports/sharing";
@@ -34,6 +35,7 @@ export enum EditorPrimaryModifier {
 interface EditorInputPort {
   readonly keyboardLikelyAvailable: boolean;
   readonly primaryModifier: EditorPrimaryModifier;
+  readonly haptics?: HapticsPort;
   releaseEditorFocus(element: HTMLElement): void;
   cursorStyle(name: EditorCursorName, fallback?: string): string;
 }

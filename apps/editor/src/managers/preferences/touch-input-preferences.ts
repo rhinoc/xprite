@@ -17,6 +17,8 @@ export interface TouchInputPreferences {
   rapidHistoryDelayMs: number;
   longPressPickEnabled: boolean;
   longPressPickDelayMs: number;
+  hapticsEnabled: boolean;
+  dimPanelsWhileDrawing: boolean;
 }
 
 export const TOUCH_INPUT_PREFERENCE_KEY = "xse.workspace.touch-input.v1";
@@ -31,6 +33,8 @@ export const DEFAULT_TOUCH_INPUT_PREFERENCES: TouchInputPreferences = {
   rapidHistoryDelayMs: 550,
   longPressPickEnabled: true,
   longPressPickDelayMs: 450,
+  hapticsEnabled: true,
+  dimPanelsWhileDrawing: true,
 };
 
 export function normalizeTouchInputPreferences(value: unknown): TouchInputPreferences {
@@ -58,5 +62,7 @@ export function normalizeTouchInputPreferences(value: unknown): TouchInputPrefer
     rapidHistoryDelayMs: delay("rapidHistoryDelayMs"),
     longPressPickEnabled: boolean("longPressPickEnabled"),
     longPressPickDelayMs: delay("longPressPickDelayMs"),
+    hapticsEnabled: boolean("hapticsEnabled"),
+    dimPanelsWhileDrawing: boolean("dimPanelsWhileDrawing"),
   };
 }

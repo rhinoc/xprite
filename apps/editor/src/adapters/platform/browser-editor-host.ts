@@ -10,8 +10,7 @@ import { RecoveryCodecClient } from "$/adapters/workers/recovery-codec-client";
 import { DiagnosticSource } from "$/managers/ports/diagnostics";
 import type { EditorHostFactory, EditorInitialProject } from "$/managers/ports/editor-host";
 import type { ShareLimits } from "$/managers/ports/sharing";
-
-const SHARE_FRAGMENT_PREFIX = "#s=";
+import { SHARE_FRAGMENT_PREFIX } from "@xprite/editor-core/import-export/sharing";
 
 function takeSharedProjectIfPresent(
   limits: ShareLimits,

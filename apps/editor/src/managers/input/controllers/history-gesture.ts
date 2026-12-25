@@ -28,6 +28,7 @@ export class CanvasHistoryGestureController {
   constructor(
     private readonly preferences: () => TouchHistoryPreferences,
     private readonly traverse: (action: TouchHistoryAction) => boolean,
+    private readonly onFeedback?: () => void,
   ) {}
 
   begin(count: number, startedAt: number, moved: boolean) {
@@ -65,8 +66,9 @@ export class CanvasHistoryGestureController {
       action &&
       !this.repeated &&
       isTouchTap(this.startedAt, endedAt, this.moved, HISTORY_TAP_MAX_DURATION_MS)
-    )
-      this.traverse(action);
+    ) {
+      if (this.traverse(action)) this.onFeedback?.();
+    }
     this.cancel();
   }
 
@@ -91,9 +93,12 @@ export class CanvasHistoryGestureController {
     if (!action || this.moved || this.released || !this.preferences().rapidHistoryEnabled) return;
     // Consume the hold even at the end of history, so releasing cannot fire
     // another action or changing fingers cannot reverse a consumed hold.
+    const firstRepeat = !this.repeated;
     this.repeated = true;
-    if (this.traverse(action))
+    if (this.traverse(action)) {
+      if (firstRepeat) this.onFeedback?.();
       this.timer = setTimeout(() => this.repeat(), HISTORY_REPEAT_INTERVAL_MS);
+    }
   }
 
   private clearTimer() {

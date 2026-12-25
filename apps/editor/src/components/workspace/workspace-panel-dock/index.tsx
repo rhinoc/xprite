@@ -221,6 +221,7 @@ export function WorkspacePanelDock({
   layoutEditing,
   layoutDefaults,
   shortcutPanelVisible = true,
+  touchDrawing = false,
 }: {
   renderCanvas: () => ReactNode;
   renderPanel: (id: WorkspacePanelId) => ReactNode;
@@ -233,6 +234,7 @@ export function WorkspacePanelDock({
   onLayoutEditingChange: (open: boolean) => void;
   layoutDefaults?: WorkspacePanelLayoutDefaults;
   shortcutPanelVisible?: boolean;
+  touchDrawing?: boolean;
 }) {
   useUiLanguage();
   const { style } = useUi();
@@ -2062,6 +2064,7 @@ export function WorkspacePanelDock({
       data-layout-editing={layoutEditing ? "true" : undefined}
       data-workspace-panel-layout=""
       data-pane-dragging={dragHandle ? "true" : undefined}
+      data-touch-drawing={touchDrawing ? "true" : undefined}
     >
       <div className="xse-workspace-panel-tree">{renderNode(visibleDock)}</div>
       {layout.floats.map((pane, index) => {

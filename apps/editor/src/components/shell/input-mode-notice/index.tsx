@@ -6,5 +6,5 @@ export function InputModeNotice() {
   const notice = useInputModeNotice();
   useUiLanguage();
 
-  return <Toast text={notice ? tUi(notice) : null} />;
+  return <Toast text={notice ? tUi(notice.key, notice.values) : null} />;
 }
