@@ -28,14 +28,19 @@ describe("CanvasPinchZoomController", () => {
     expect(controller.finish(VIEWPORT, { ...patch, tiledMode: 0 })).toBeNull();
   });
 
-  it("scales smoothly from breakout without jumping when crossing the deadzone", () => {
-    const controller = createController(PinchZoomMode.Smooth, 4, 40);
-    const breakout = controller.update({ x: 200, y: 150 }, 53, VIEWPORT);
-    // Crossing 40 -> 53px (13px > 12px slop) must start smoothly at 1.0x rather than jumping +32.5%.
-    expect(breakout.zoom).toBe(4);
+  it("produces sample-independent zoom across the deadzone and returns to start zoom", () => {
+    const singleStep = createController(PinchZoomMode.Smooth, 4, 100);
+    const jumped = singleStep.update({ x: 200, y: 150 }, 150, VIEWPORT);
+    expect(jumped.zoom).toBeCloseTo(4 * (138 / 100), 5);
 
-    const zoomed = controller.update({ x: 200, y: 150 }, 106, VIEWPORT);
-    expect(zoomed.zoom).toBeCloseTo(8, 5);
+    const multiStep = createController(PinchZoomMode.Smooth, 4, 100);
+    const breakout = multiStep.update({ x: 200, y: 150 }, 113, VIEWPORT);
+    expect(breakout.zoom).toBeCloseTo(4 * (101 / 100), 5);
+    const stepped = multiStep.update({ x: 200, y: 150 }, 150, VIEWPORT);
+    expect(stepped.zoom).toBeCloseTo(jumped.zoom, 5);
+
+    const returned = multiStep.update({ x: 200, y: 150 }, 100, VIEWPORT);
+    expect(returned.zoom).toBe(4);
   });
 
   it("keeps the initial document anchor beneath the moving pinch midpoint", () => {
@@ -52,9 +57,9 @@ describe("CanvasPinchZoomController", () => {
       mode: PinchZoomMode.Smooth,
     });
 
-    controller.update({ x: 210, y: 160 }, 113, VIEWPORT);
     const movedCenter = { x: 240, y: 180 };
-    const patch = controller.update(movedCenter, 226, VIEWPORT);
+    const patch = controller.update(movedCenter, 212, VIEWPORT);
+    expect(patch.zoom).toBeCloseTo(8, 5);
     const anchorAfter = screenToDocument(movedCenter, VIEWPORT, DOCUMENT, {
       ...patch,
       tiledMode: 0,
@@ -63,21 +68,17 @@ describe("CanvasPinchZoomController", () => {
     expect(anchorAfter.y).toBeCloseTo(anchorBefore.y, 3);
   });
 
-  it("snaps zoom on release in SnapOnRelease mode and on every update in Stepped mode", () => {
-    const snapOnRelease = createController(PinchZoomMode.SnapOnRelease, 4, 100);
-    snapOnRelease.update({ x: 200, y: 150 }, 113, VIEWPORT);
+  it("snaps to exact ladder rungs in SnapOnRelease and Stepped modes including fractional starts", () => {
+    const snapOnRelease = createController(PinchZoomMode.SnapOnRelease, 3.4, 100);
     const continuous = snapOnRelease.update({ x: 200, y: 150 }, 150, VIEWPORT);
-    expect(continuous.zoom).toBeGreaterThan(4);
-    expect(continuous.zoom).not.toBe(Math.round(continuous.zoom));
+    expect(continuous.zoom).toBeCloseTo(3.4 * 1.38, 5);
 
     const snapped = snapOnRelease.finish(VIEWPORT, { ...continuous, tiledMode: 0 });
-    expect(snapped).not.toBeNull();
-    expect(snapped!.zoom).toBe(Math.round(snapped!.zoom));
+    expect(snapped?.zoom).toBe(5);
 
-    const stepped = createController(PinchZoomMode.Stepped, 4, 100);
-    stepped.update({ x: 200, y: 150 }, 113, VIEWPORT);
+    const stepped = createController(PinchZoomMode.Stepped, 3.4, 100);
     const steppedPatch = stepped.update({ x: 200, y: 150 }, 150, VIEWPORT);
-    expect(steppedPatch.zoom).toBe(Math.round(steppedPatch.zoom));
+    expect(steppedPatch.zoom).toBe(5);
     expect(stepped.finish(VIEWPORT, { ...steppedPatch, tiledMode: 0 })).toBeNull();
   });
 

@@ -167,24 +167,35 @@ describe("held tool and drag shortcuts", () => {
     assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), false);
   });
 
-  it("self-heals stuck modifiers via syncModifiers and clears non-modifier keys on Meta release", () => {
+  it("self-heals stuck modifiers and clears only keys pressed while Meta was held", () => {
     const manager = new ShortcutManager(emptyStorage, undefined, EditorPrimaryModifier.Command);
     manager.setPressedKey("Control", true);
     assert.equal(manager.isControlPressed(), true);
     manager.syncModifiers({ ctrl: false, meta: false, alt: false, shift: false });
     assert.equal(manager.isControlPressed(), false);
 
-    // Simulate macOS/iPadOS swallowing keyup for a character key pressed while Meta was held.
-    manager.setPressedKey("Meta", true);
+    // Holding C before pressing Meta must survive Meta release.
     manager.setPressedKey("c", true);
-    assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), true);
+    manager.setPressedKey("Meta", true);
     manager.setPressedKey("Meta", false);
-    assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), false);
+    assert.equal(manager.syncModifiers({ meta: false }), false);
+    assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), true);
+    manager.setPressedKey("c", false);
 
-    // Also clear swallowed keys if Meta release itself was missed and synced later.
+    // Releasing one of two Meta keys while metaKey stays true must not clear Meta-held keys.
     manager.setPressedKey("Meta", true);
-    manager.setPressedKey("c", true);
-    manager.syncModifiers({ meta: false });
+    manager.setPressedKey("c", true, false, true);
+    manager.setPressedKey(" ", true, false, true);
+    manager.setPressedKey("Shift", true);
+    manager.setPressedKey("Meta", false);
+    assert.equal(manager.syncModifiers({ meta: true, shift: true }), false);
+    assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), true);
+    assert.equal(manager.isKeyPressed(" "), true);
+
+    // Once all Meta keys are up, clear swallowed keys pressed during Meta and keep Shift.
+    assert.equal(manager.syncModifiers({ meta: false, shift: true }), true);
     assert.equal(manager.resolveAction("CornerRadius", { key: "" }, "Shape"), false);
+    assert.equal(manager.isKeyPressed(" "), false);
+    assert.equal(manager.isKeyPressed("Shift"), true);
   });
 });

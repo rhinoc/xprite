@@ -187,8 +187,8 @@ const CANVAS_BUFFER_BLOCK_SIZE = 128;
 const PEN_HOVER_LEAVE_DELAY_MS = 180;
 const INLINE_TEXT_KEYBOARD_MIN_INSET_PX = 80;
 const INLINE_TEXT_KEYBOARD_MARGIN_PX = 16;
-const TEXT_EDITING_ELEMENT_SELECTOR =
-  'input,textarea,select,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"],[role="dialog"],dialog';
+const NON_CANVAS_KEY_TARGET_SELECTOR =
+  'input,textarea,select,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"],[role="dialog"],[role="menu"],dialog';
 
 enum RasterUploadDiagnosticMode {
   None = "none",
@@ -411,7 +411,6 @@ export function EditorCanvas({
     return editor.sampleCompositeColor(at);
   });
   const inlineTextInput = useRef<HTMLInputElement | null>(null);
-  const [, setInlineTextFocusNonce] = useState(0);
   const [slicePropertiesIds, setSlicePropertiesIds] = useState<readonly string[] | null>(null);
   const [sliceContextIds, setSliceContextIds] = useState<readonly string[]>([]);
   const sliceContextTarget = useRef<((event: MouseEvent) => readonly string[] | null) | null>(null);
@@ -433,38 +432,30 @@ export function EditorCanvas({
   const inlineCssScale =
     (layoutSize(hostRef.current)?.width ?? surfaceBounds.width) / inlineViewport.width;
 
-  // Keep active canvas text visible above a tablet/phone on-screen keyboard.
+  // Keep active canvas text visible above a tablet/phone on-screen keyboard,
+  // restoring the temporary pan shift once the keyboard closes or editing ends.
+  const hasInlineText = !!inlineText;
   useEffect(() => {
-    if (!inlineText) return;
+    if (!hasInlineText) return;
     const visual = getVisualViewport(window);
     if (!visual) return;
-    const ensureVisible = () => {
-      const canvas = canvasRef.current;
+    let appliedShiftY = 0;
+    let lastShiftedPanY: number | null = null;
+    const restoreShift = () => {
+      if (!appliedShiftY) return;
       const state = getSnapshot();
-      if (!canvas || !state.document || !state.inlineText) return;
-      const vRect = visualViewportRect(visual);
-      if (vRect.height >= viewportSize(window).height - INLINE_TEXT_KEYBOARD_MIN_INSET_PX) return;
-      const canvasRect = clientRect(canvas);
+      const shift = appliedShiftY;
+      const expectedPanY = lastShiftedPanY;
+      appliedShiftY = 0;
+      lastShiftedPanY = null;
+      if (!state.document || (expectedPanY !== null && state.view.pan.y !== expectedPanY)) return;
       const view = {
         width: surfaceBoundsRef.current.width / 2,
         height: surfaceBoundsRef.current.height / 2,
       };
-      const cssScale = view.height > 0 ? canvasRect.height / view.height : 0;
-      if (cssScale <= 0) return;
-      const origin = documentToScreen(state.inlineText.bounds, view, state.document, state.view);
-      const inlineTop = canvasRect.top + origin.y * cssScale;
-      const inlineBottom =
-        canvasRect.top + (origin.y + state.inlineText.bounds.height * state.view.zoom) * cssScale;
-      const visibleTop = vRect.y + INLINE_TEXT_KEYBOARD_MARGIN_PX;
-      const visibleBottom = vRect.y + vRect.height - INLINE_TEXT_KEYBOARD_MARGIN_PX;
-      if (inlineBottom <= visibleBottom) return;
-      let deltaClientY = visibleBottom - inlineBottom;
-      if (inlineTop + deltaClientY < visibleTop) deltaClientY = Math.min(0, visibleTop - inlineTop);
-      const deltaPanY = deltaClientY / cssScale;
-      if (Math.abs(deltaPanY) < 1) return;
       editor.setView({
         pan: clampCanvasPan(
-          { x: state.view.pan.x, y: state.view.pan.y + deltaPanY },
+          { x: state.view.pan.x, y: state.view.pan.y - shift },
           view,
           state.document,
           state.view.zoom,
@@ -472,14 +463,65 @@ export function EditorCanvas({
         ),
       });
     };
+    const ensureVisible = () => {
+      const canvas = canvasRef.current;
+      const inputNode = inlineTextInput.current;
+      const state = getSnapshot();
+      if (!canvas || !inputNode || !state.document || !state.inlineText) return;
+      const vRect = visualViewportRect(visual);
+      const keyboardOpen =
+        vRect.scale <= 1.01 &&
+        vRect.height < viewportSize(window).height - INLINE_TEXT_KEYBOARD_MIN_INSET_PX;
+      if (!keyboardOpen) {
+        restoreShift();
+        return;
+      }
+      if (document.activeElement !== inputNode) return;
+      const inputRect = clientRect(inputNode);
+      const canvasRect = clientRect(canvas);
+      const visibleTop = Math.max(canvasRect.top, vRect.y) + INLINE_TEXT_KEYBOARD_MARGIN_PX;
+      const visibleBottom =
+        Math.min(canvasRect.bottom, vRect.y + vRect.height) - INLINE_TEXT_KEYBOARD_MARGIN_PX;
+      if (visibleBottom <= visibleTop) return;
+      let deltaClientY = 0;
+      if (inputRect.bottom > visibleBottom) deltaClientY = visibleBottom - inputRect.bottom;
+      if (inputRect.top + deltaClientY < visibleTop)
+        deltaClientY = Math.min(0, visibleTop - inputRect.top);
+      if (Math.abs(deltaClientY) < 1) return;
+      const deltaPanY = presentationDeltaToCanvasLogical(
+        clientDeltaToSurface(
+          canvas,
+          { x: 0, y: deltaClientY },
+          surfaceLayout(surfaceBoundsRef.current),
+        ),
+      ).y;
+      if (Math.abs(deltaPanY) < 1) return;
+      const view = {
+        width: surfaceBoundsRef.current.width / 2,
+        height: surfaceBoundsRef.current.height / 2,
+      };
+      const nextPan = clampCanvasPan(
+        { x: state.view.pan.x, y: state.view.pan.y + deltaPanY },
+        view,
+        state.document,
+        state.view.zoom,
+        state.view.tiledMode,
+      );
+      const actualDelta = nextPan.y - state.view.pan.y;
+      if (!actualDelta) return;
+      appliedShiftY += actualDelta;
+      lastShiftedPanY = nextPan.y;
+      editor.setView({ pan: nextPan });
+    };
     visual.addEventListener("resize", ensureVisible);
     visual.addEventListener("scroll", ensureVisible);
     ensureVisible();
     return () => {
       visual.removeEventListener("resize", ensureVisible);
       visual.removeEventListener("scroll", ensureVisible);
+      restoreShift();
     };
-  }, [inlineText, editor, getSnapshot]);
+  }, [hasInlineText, editor, getSnapshot]);
 
   const assets = useUiAssets();
   useLayoutEffect(() => {
@@ -737,9 +779,7 @@ export function EditorCanvas({
     const syncQuickTool = (focusCanvas = false) => {
       const editingText =
         document.activeElement instanceof Element &&
-        document.activeElement.closest(
-          'input,textarea,select,[contenteditable=true],[role="dialog"],[role="menu"],dialog',
-        );
+        document.activeElement.closest(NON_CANVAS_KEY_TARGET_SELECTOR);
       quickTool = editor.updateQuickTool(modifierKeys, actionModifiers(modifierKeys), {
         inside: inside && (focusCanvas || !editingText),
         space,
@@ -752,9 +792,7 @@ export function EditorCanvas({
       if (
         !focusCanvas &&
         document.activeElement instanceof Element &&
-        document.activeElement.closest(
-          'input,textarea,select,[contenteditable=true],[role="dialog"],[role="menu"],dialog',
-        )
+        document.activeElement.closest(NON_CANVAS_KEY_TARGET_SELECTOR)
       )
         return false;
       shortcutDrag = editor.beginShortcutDrag(modifierKeys, space, point);
@@ -844,7 +882,6 @@ export function EditorCanvas({
       antsState: SelectionAntsState = createSelectionAntsState();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let antsTimer: ReturnType<typeof setTimeout> | undefined;
-    let pointerGeneration = 0;
     let penLeaveTimer: ReturnType<typeof setTimeout> | undefined;
     const cancelPendingPenLeave = () => {
       if (penLeaveTimer !== undefined) {
@@ -853,19 +890,12 @@ export function EditorCanvas({
       }
     };
     // Styluses without hover support may not emit pointerleave after lift on WebKit.
-    // Clear stale brush previews if no hover move arrives shortly after release.
+    // Clear stale brush previews if no accepted pointer event arrives shortly after release.
     const schedulePenLeave = () => {
       cancelPendingPenLeave();
-      const generation = pointerGeneration;
       penLeaveTimer = setTimeout(() => {
         penLeaveTimer = undefined;
-        if (
-          !disposed &&
-          generation === pointerGeneration &&
-          activePointer === null &&
-          !touchPoints.size
-        )
-          leave();
+        if (!disposed && activePointer === null && !touchPoints.size) leave();
       }, PEN_HOVER_LEAVE_DELAY_MS);
     };
     // Touchpads and touchscreens can deliver several view-only events before
@@ -978,12 +1008,6 @@ export function EditorCanvas({
       );
     };
     const updateActionIndicators = (event: Parameters<typeof actionModifiers>[0]) => {
-      shortcuts?.syncModifiers({
-        ctrl: event.ctrlKey,
-        meta: event.metaKey,
-        alt: event.altKey,
-        shift: event.shiftKey,
-      });
       const actions = actionModifiers(event);
       modifierKeys = {
         altKey: event.altKey,
@@ -2808,8 +2832,6 @@ export function EditorCanvas({
       traceInput("after-interrupt-pointer");
     };
     const down = (event: PointerEvent) => {
-      pointerGeneration++;
-      cancelPendingPenLeave();
       traceInput("pointerdown", event);
       if (event.button > 2) {
         traceInput("pointerdown-ignored", event, { reason: "unsupported-button" });
@@ -2848,6 +2870,7 @@ export function EditorCanvas({
         canvas.setPointerCapture(event.pointerId);
         return;
       }
+      cancelPendingPenLeave();
       sliceTouchStart = null;
       mousePress = null;
       handledDoubleClick = false;
@@ -3066,8 +3089,6 @@ export function EditorCanvas({
       }
     };
     const move = (event: PointerEvent) => {
-      pointerGeneration++;
-      cancelPendingPenLeave();
       clicks.move(event);
       const accepted = pointers.acceptsMove(event);
       canvasInputPort.debugInput("pointermove", event, {
@@ -3080,6 +3101,7 @@ export function EditorCanvas({
         },
       });
       if (!accepted) return;
+      cancelPendingPenLeave();
       optionModifier = event.altKey;
       pointerScreen = screenPoint(event);
       updateActionIndicators(event);
@@ -3315,8 +3337,16 @@ export function EditorCanvas({
             : null,
         });
         let completed = false;
+        const syncInlineFocus =
+          !hadInlineText &&
+          stateBefore.settings.tool === "text" &&
+          (event.pointerType === "touch" || event.pointerType === "pen");
         try {
-          editor.pointerUp(releasedInput ?? input(event));
+          const finishPointerUp = () => editor.pointerUp(releasedInput ?? input(event));
+          // Tablet browsers only open the software keyboard for a synchronous focus
+          // inside a trusted user gesture; flush the mounted inline input here.
+          if (syncInlineFocus) flushSync(finishPointerUp);
+          else finishPointerUp();
           completed = true;
         } finally {
           traceInput("stroke-end-completed", event, {
@@ -3332,12 +3362,8 @@ export function EditorCanvas({
         !hadInlineText &&
         getSnapshot().inlineText &&
         (event.pointerType === "touch" || event.pointerType === "pen")
-      ) {
-        // Tablet browsers only open the software keyboard for a synchronous focus
-        // inside a trusted user gesture; flush the mounted input before focusing.
-        flushSync(() => setInlineTextFocusNonce((count) => count + 1));
+      )
         inlineTextInput.current?.focus({ preventScroll: true });
-      }
       traceInput("after-pointerup", event);
       activePointer = null;
       previousDragPoint = null;
@@ -3349,13 +3375,13 @@ export function EditorCanvas({
       schedule();
     };
     const cancel = (event?: PointerEvent, kind = "pointercancel") => {
-      cancelPendingPenLeave();
       traceInput(kind, event);
       if (event) {
         const accepted = pointers.cancel(event);
         traceInput("pointercancel-route", event, { kind, accepted });
         if (!accepted) return;
       }
+      cancelPendingPenLeave();
       sliceTouchStart = null;
       mousePress = null;
       clicks.reset();
@@ -3396,6 +3422,7 @@ export function EditorCanvas({
       cancel(event, "lostpointercapture");
     };
     const leave = () => {
+      cancelPendingPenLeave();
       inside = false;
       pointerScreen = null;
       updatePaintingCursor();
@@ -3497,9 +3524,9 @@ export function EditorCanvas({
       }
     };
     const keydown = (event: KeyboardEvent) => {
-      const targetEditingText =
-        event.target instanceof Element && !!event.target.closest(TEXT_EDITING_ELEMENT_SELECTOR);
-      if (event.code === "Space" && !targetEditingText) space = true;
+      const targetOutsideCanvas =
+        event.target instanceof Element && !!event.target.closest(NON_CANVAS_KEY_TARGET_SELECTOR);
+      if (event.code === "Space" && !targetOutsideCanvas) space = true;
       optionModifier = event.altKey;
       updateActionIndicators(event);
       if (shortcutDrag && !editor.isShortcutDragPressed(shortcutDrag, modifierKeys, space))
@@ -3552,7 +3579,15 @@ export function EditorCanvas({
     const keyup = (event: KeyboardEvent) => {
       optionModifier = event.altKey;
       updateActionIndicators(event);
-      if (event.code === "Space") space = false;
+      if (
+        event.code === "Space" ||
+        (event.key === "Meta" &&
+          !event.metaKey &&
+          space &&
+          shortcuts &&
+          !shortcuts.isKeyPressed(" "))
+      )
+        space = false;
       if (shortcutDrag && !editor.isShortcutDragPressed(shortcutDrag, modifierKeys, space))
         shortcutDrag = null;
       syncQuickTool();

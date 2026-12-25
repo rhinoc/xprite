@@ -392,37 +392,33 @@ export function useCommandAndShortcutWorkflows(options: CommandAndShortcutWorkfl
         if (!shouldSkipRepeatedCommand(event.repeat, cmd.type)) command(cmd);
       }
     };
+    const syncEventModifiers = (event: KeyboardEvent | PointerEvent) => {
+      if (
+        workspace.shortcuts.syncModifiers({
+          ctrl: event.ctrlKey,
+          meta: event.metaKey,
+          alt: event.altKey,
+          shift: event.shiftKey,
+        })
+      )
+        heldSpace.current = false;
+    };
     const keyup = (event: KeyboardEvent) => {
       if (event.code === "Space") heldSpace.current = false;
       workspace.shortcuts.setPressedKey(event.key, false);
-      workspace.shortcuts.syncModifiers({
-        ctrl: event.ctrlKey,
-        meta: event.metaKey,
-        alt: event.altKey,
-        shift: event.shiftKey,
-      });
+      syncEventModifiers(event);
     };
     const captureKey = (event: KeyboardEvent) => {
       const target = event.target;
       const editingText =
         target instanceof HTMLElement &&
         (target.matches("input,textarea,select") || target.isContentEditable);
-      workspace.shortcuts.syncModifiers({
-        ctrl: event.ctrlKey,
-        meta: event.metaKey,
-        alt: event.altKey,
-        shift: event.shiftKey,
-      });
+      syncEventModifiers(event);
       if (event.code === "Space" && !editingText) heldSpace.current = true;
-      workspace.shortcuts.setPressedKey(event.key, true, editingText);
+      workspace.shortcuts.setPressedKey(event.key, true, editingText, event.metaKey);
     };
     const capturePointer = (event: PointerEvent) => {
-      workspace.shortcuts.syncModifiers({
-        ctrl: event.ctrlKey,
-        meta: event.metaKey,
-        alt: event.altKey,
-        shift: event.shiftKey,
-      });
+      syncEventModifiers(event);
     };
     const blur = () => {
       heldSpace.current = false;

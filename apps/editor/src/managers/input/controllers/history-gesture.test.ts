@@ -22,7 +22,7 @@ describe("CanvasHistoryGestureController", () => {
     vi.useRealTimers();
   });
 
-  it("triggers undo on a quick two-finger tap and redo on a quick three-finger tap", () => {
+  it("triggers undo on a two-finger tap and redo when a third finger joins mid-tap", () => {
     const actions: TouchHistoryAction[] = [];
     const controller = new CanvasHistoryGestureController(
       () => DEFAULT_PREFS,
@@ -37,22 +37,30 @@ describe("CanvasHistoryGestureController", () => {
     controller.finish(250);
     expect(actions).toEqual([TouchHistoryAction.Undo]);
 
-    controller.begin(3, 500, false);
+    // Real 3-finger taps typically land sequentially: 2 contacts -> 3 contacts.
+    controller.begin(2, 500, false);
+    controller.update(3, false);
     controller.release();
     controller.finish(680);
     expect(actions).toEqual([TouchHistoryAction.Undo, TouchHistoryAction.Redo]);
   });
 
-  it("suppresses taps when moved, timed out, cancelled, or disabled by preferences", () => {
-    let prefs: TouchHistoryPreferences = { ...DEFAULT_PREFS };
+  it("suppresses redo if two fingers already moved before a third finger joins", () => {
     const traverse = vi.fn(() => true);
-    const controller = new CanvasHistoryGestureController(() => prefs, traverse);
+    const controller = new CanvasHistoryGestureController(() => DEFAULT_PREFS, traverse);
 
     controller.begin(2, 0, false);
     controller.update(2, true);
+    controller.update(3, false);
     controller.release();
-    controller.finish(100);
+    controller.finish(120);
     expect(traverse).not.toHaveBeenCalled();
+  });
+
+  it("suppresses taps when timed out, cancelled, or disabled by preferences", () => {
+    let prefs: TouchHistoryPreferences = { ...DEFAULT_PREFS };
+    const traverse = vi.fn(() => true);
+    const controller = new CanvasHistoryGestureController(() => prefs, traverse);
 
     controller.begin(2, 0, false);
     controller.release();
