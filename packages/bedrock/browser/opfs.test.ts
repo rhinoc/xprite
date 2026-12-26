@@ -89,9 +89,9 @@ class TestWorker {
   respond(id: number, bytes = new Uint8Array([7]).buffer) {
     this.onmessage?.({ data: { id, ok: true, bytes } } as MessageEvent);
   }
-  reject(id: number, name: string) {
+  reject(id: number, name: string, message = "The I/O read operation failed.") {
     this.onmessage?.({
-      data: { id, ok: false, name, message: "The I/O read operation failed." },
+      data: { id, ok: false, name, message },
     } as MessageEvent);
   }
 }
@@ -114,63 +114,82 @@ function transportError(worker: TestWorker) {
 }
 
 describe("OPFS worker recovery", () => {
-  it("reissues a NotReadableError read once without interrupting an in-flight write", async () => {
-    vi.useFakeTimers();
-    const worker = new TestWorker();
-    const factory = vi.fn(() => worker as unknown as Worker);
-    let readCount = 0;
-    let writeId = 0;
-    worker.postMessage.mockImplementation(({ id, operation }) => {
-      if (operation === "write") {
-        writeId = id;
-        return;
-      }
-      queueMicrotask(() => {
-        if (++readCount === 1) worker.reject(id, "NotReadableError");
-        else worker.respond(id, new Uint8Array([1, 2, 3]).buffer);
+  it("reissues transient snapshot read errors once without interrupting an in-flight write", async () => {
+    for (const [errorName, errorMessage] of [
+      ["NotReadableError", "The I/O read operation failed."],
+      [
+        "InvalidStateError",
+        "An operation that depends on state cached in an interface object was made but the state had changed since it was read from disk.",
+      ],
+    ] as const) {
+      vi.useFakeTimers();
+      const worker = new TestWorker();
+      const factory = vi.fn(() => worker as unknown as Worker);
+      let readCount = 0;
+      let writeId = 0;
+      worker.postMessage.mockImplementation(({ id, operation }) => {
+        if (operation === "write") {
+          writeId = id;
+          return;
+        }
+        queueMicrotask(() => {
+          if (++readCount === 1) worker.reject(id, errorName, errorMessage);
+          else worker.respond(id, new Uint8Array([1, 2, 3]).buffer);
+        });
       });
-    });
-    const store = new OpfsByteStore("test", factory);
-    const reading = store.read("immutable");
-    const writing = store.write("new-generation", new Uint8Array([9]));
-    await vi.runAllTimersAsync();
-    expect([...(await reading)]).toEqual([1, 2, 3]);
-    worker.respond(writeId);
-    await writing;
-    expect(factory).toHaveBeenCalledOnce();
-    expect(worker.terminate).not.toHaveBeenCalled();
-    expect(worker.postMessage.mock.calls.map(([request]) => request.operation)).toEqual([
-      "read",
-      "write",
-      "read",
-    ]);
-    store.close();
+      const store = new OpfsByteStore("test", factory);
+      const reading = store.read("immutable");
+      const writing = store.write("new-generation", new Uint8Array([9]));
+      await vi.runAllTimersAsync();
+      expect([...(await reading)]).toEqual([1, 2, 3]);
+      worker.respond(writeId);
+      await writing;
+      expect(factory).toHaveBeenCalledOnce();
+      expect(worker.terminate).not.toHaveBeenCalled();
+      expect(worker.postMessage.mock.calls.map(([request]) => request.operation)).toEqual([
+        "read",
+        "write",
+        "read",
+      ]);
+      store.close();
+      vi.useRealTimers();
+    }
   });
 
-  it("bounds persistent NotReadableError reads and retains response diagnostics", async () => {
-    vi.useFakeTimers();
-    const worker = new TestWorker();
-    worker.postMessage.mockImplementation(({ id }) =>
-      queueMicrotask(() => worker.reject(id, "NotReadableError")),
-    );
-    const store = new OpfsByteStore("test", () => worker as unknown as Worker);
-    const rejected = expect(store.read("immutable")).rejects.toMatchObject({
-      name: "NotReadableError",
-      diagnosticDetails: {
-        opfs: { stage: "read-response", operation: "read", workerAnswered: true },
-      },
-    });
-    await vi.runAllTimersAsync();
-    await rejected;
-    expect(worker.postMessage).toHaveBeenCalledTimes(2);
-    store.close();
+  it("bounds persistent transient snapshot read errors and retains response diagnostics", async () => {
+    for (const [errorName, errorMessage] of [
+      ["NotReadableError", "The I/O read operation failed."],
+      [
+        "InvalidStateError",
+        "An operation that depends on state cached in an interface object was made but the state had changed since it was read from disk.",
+      ],
+    ] as const) {
+      vi.useFakeTimers();
+      const worker = new TestWorker();
+      worker.postMessage.mockImplementation(({ id }) =>
+        queueMicrotask(() => worker.reject(id, errorName, errorMessage)),
+      );
+      const store = new OpfsByteStore("test", () => worker as unknown as Worker);
+      const rejected = expect(store.read("immutable")).rejects.toMatchObject({
+        name: errorName,
+        message: errorMessage,
+        diagnosticDetails: {
+          opfs: { stage: "read-response", operation: "read", workerAnswered: true },
+        },
+      });
+      await vi.runAllTimersAsync();
+      await rejected;
+      expect(worker.postMessage).toHaveBeenCalledTimes(2);
+      store.close();
+      vi.useRealTimers();
+    }
   });
 
-  it("does not retry other read errors or NotReadableError writes and deletes", async () => {
+  it("does not retry other read errors or retryable-read-error writes and deletes", async () => {
     for (const operation of ["read", "write", "remove"] as const) {
       for (const name of operation === "read"
         ? ["NotFoundError", "NotAllowedError", "QuotaExceededError"]
-        : ["NotReadableError"]) {
+        : ["NotReadableError", "InvalidStateError"]) {
         const worker = new TestWorker();
         worker.postMessage.mockImplementation(({ id }) =>
           queueMicrotask(() => worker.reject(id, name)),

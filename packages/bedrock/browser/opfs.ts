@@ -75,14 +75,19 @@ function toOpfsError(name: string, message: string): Error {
 const OPFS_OPERATION_ATTEMPTS = DEFAULT_WORKER_STARTUP_ATTEMPTS;
 const OPFS_RETRY_DELAY_MS = DEFAULT_WORKER_STARTUP_RETRY_DELAY_MS;
 const OPFS_NOT_READABLE_ERROR = "NotReadableError";
+const OPFS_INVALID_STATE_ERROR = "InvalidStateError";
 const OPFS_READ_RESPONSE_STAGE = "read-response";
+
+function isRetryableOpfsReadError(name: string): boolean {
+  return name === OPFS_NOT_READABLE_ERROR || name === OPFS_INVALID_STATE_ERROR;
+}
 
 /** The worker answered, but its newly obtained file snapshot could not be read. */
 class OpfsReadFailure extends Error {
   readonly diagnosticDetails: Readonly<Record<string, unknown>>;
-  constructor(message: string, requestId: number) {
+  constructor(name: string, message: string, requestId: number) {
     super(message);
-    this.name = OPFS_NOT_READABLE_ERROR;
+    this.name = name;
     this.diagnosticDetails = {
       opfs: {
         stage: OPFS_READ_RESPONSE_STAGE,
@@ -174,8 +179,8 @@ export class OpfsByteStore implements ByteStore {
       formatError: (info, requestId) => new OpfsWorkerFailure(info, operation, requestId),
       readResponse: (response) => {
         if (response.ok) return response.bytes;
-        throw operation === "read" && response.name === OPFS_NOT_READABLE_ERROR
-          ? new OpfsReadFailure(response.message, response.id)
+        throw operation === "read" && isRetryableOpfsReadError(response.name)
+          ? new OpfsReadFailure(response.name, response.message, response.id)
           : toOpfsError(response.name, response.message);
       },
     });
