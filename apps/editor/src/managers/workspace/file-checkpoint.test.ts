@@ -7,6 +7,8 @@ import type { WorkspaceRecovery } from "$/managers/workspace/workspace-recovery"
 import { createJsonStorage } from "@xprite/bedrock/browser/json-storage";
 import { analyzePixelArt } from "@xprite/pixelate";
 
+const DOCUMENT_RECOVERY_NOT_READY_MESSAGE = "Document recovery is not ready";
+
 async function fixture() {
   const pixels = { width: 2, height: 2, data: new Uint8ClampedArray(16).fill(255) };
   let failure: unknown = null;
@@ -20,6 +22,7 @@ async function fixture() {
     },
     getSnapshot: () => ({ error: failure, documents: { [documentId]: { error: failure } } }),
     restore: async () => null,
+    listClosedProjects: async () => [],
     findProjectByName: async () => null,
     seedProject: async () => null,
     start() {},
@@ -256,6 +259,61 @@ describe("post-file checkpoint boundary", () => {
       error,
     );
     expect(h.workspace.active.session.hasUnsavedChanges()).toBe(true);
+    await h.workspace.dispose();
+  });
+
+  it("does not report a false save failure when the tab closes while checkpointSlot is flushing", async () => {
+    const h = await fixture();
+    const slotId = h.workspace.active.id;
+    h.recovery.checkpointSlot.mockImplementation(async () => {
+      h.workspace.close(slotId);
+      throw new Error(DOCUMENT_RECOVERY_NOT_READY_MESSAGE);
+    });
+    await expect(h.workspace.checkpointSavedFile(slotId)).resolves.toBe("pending");
+    expect(h.reported).not.toHaveBeenCalled();
+    await h.workspace.dispose();
+  });
+
+  it("finishes quietly when the tab closes right after checkpointSlot or during attachment flush", async () => {
+    const h = await fixture();
+    const firstId = h.workspace.active.id;
+    h.recovery.checkpointSlot.mockImplementationOnce(async () => {
+      h.workspace.close(firstId);
+      return true;
+    });
+    await expect(h.workspace.checkpointSavedFile(firstId)).resolves.toBe("pending");
+    expect(h.reported).not.toHaveBeenCalled();
+
+    const pixels = { width: 2, height: 2, data: new Uint8ClampedArray(16).fill(255) };
+    h.workspace.createDocumentFromImage(pixels, undefined, "Second.png");
+    const secondId = h.workspace.active.id;
+    const remove = h.workspace.registerProjectAttachment({
+      flush: async () => {
+        h.workspace.close(secondId);
+      },
+      hasPendingChanges: () => false,
+      remove: async () => {},
+    });
+    await expect(h.workspace.checkpointSavedFile(secondId)).resolves.toBe("pending");
+    expect(h.reported).not.toHaveBeenCalled();
+    remove();
+    await h.workspace.dispose();
+  });
+
+  it("still rejects same-slot replacement and unrelated errors during checkpointSlot", async () => {
+    const h = await fixture();
+    const slotId = h.workspace.active.id;
+    h.recovery.checkpointSlot.mockRejectedValueOnce(new Error(DOCUMENT_RECOVERY_NOT_READY_MESSAGE));
+    await expect(h.workspace.checkpointSavedFile(slotId)).rejects.toThrow(
+      DOCUMENT_RECOVERY_NOT_READY_MESSAGE,
+    );
+
+    const unexpected = new Error("unexpected failure");
+    h.recovery.checkpointSlot.mockImplementationOnce(async () => {
+      h.workspace.close(slotId);
+      throw unexpected;
+    });
+    await expect(h.workspace.checkpointSavedFile(slotId)).rejects.toBe(unexpected);
     await h.workspace.dispose();
   });
 

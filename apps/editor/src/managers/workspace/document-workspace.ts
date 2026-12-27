@@ -150,6 +150,7 @@ const PROJECT_PREFERENCE_PREFIX = "project:";
 const LOCAL_PROJECT_RECENT_PREFIX = "local-project:";
 
 const TOOL_PREFERENCES_KEY = "xse.workspace.tool-preferences.v1";
+const DOCUMENT_RECOVERY_NOT_READY_MESSAGE = "Document recovery is not ready";
 
 function isPlaygroundName(name: string | undefined | null) {
   return name === exampleProjectName || name === exampleProjectFileName;
@@ -3075,7 +3076,19 @@ export class DocumentWorkspace {
     } catch (reason) {
       const state = this.recovery.getSnapshot();
       // Only this document's recorded storage failure is a partial output success.
-      if (reason == null || reason !== state.documents[slot.documentId]?.error) throw reason;
+      if (reason == null || reason !== state.documents[slot.documentId]?.error) {
+        // The file output already succeeded, and the user closed the tab while recovery
+        // was flushing. The retired binding finishes persisting in the background, so
+        // do not report a false save failure.
+        if (
+          !this.disposed &&
+          this.closed.has(slotId) &&
+          reason instanceof Error &&
+          reason.message === DOCUMENT_RECOVERY_NOT_READY_MESSAGE
+        )
+          return "pending";
+        throw reason;
+      }
       if (this.disposed || this.closed.has(slotId)) throw reason;
       try {
         this.onSessionError?.(reason, SessionOperation.Save);
@@ -3084,13 +3097,12 @@ export class DocumentWorkspace {
       }
       return "failed";
     }
-    if (this.disposed || this.closed.has(slotId)) throw new Error("Document is no longer open");
+    if (this.disposed) throw new Error("Document is no longer open");
+    if (this.closed.has(slotId)) return "pending";
     await this.flushProjectAttachments();
-    if (
-      this.disposed ||
-      this.closed.has(slotId) ||
-      slot.core.getSnapshot().document?.id !== runtimeId
-    )
+    if (this.disposed) throw new Error("Document is no longer open");
+    if (this.closed.has(slotId)) return "pending";
+    if (slot.core.getSnapshot().document?.id !== runtimeId)
       throw new Error("Document is no longer open");
     return this.hasPendingDraft(slot.core) ||
       !checkpointed ||
