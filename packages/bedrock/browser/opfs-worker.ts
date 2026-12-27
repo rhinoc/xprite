@@ -10,7 +10,12 @@ export type OpfsResponse =
   | { id: number; ok: true; bytes?: ArrayBuffer }
   | { id: number; ok: false; name: string; message: string };
 
+const OPFS_NOT_READABLE_ERROR = "NotReadableError";
+const OPFS_INVALID_STATE_ERROR = "InvalidStateError";
+
 interface SyncAccessHandle {
+  getSize?(): number;
+  read?(buffer: ArrayBufferView, options?: { at: number }): number;
   write(buffer: ArrayBufferView, options?: { at: number }): number;
   truncate(size: number): void;
   flush(): void;
@@ -20,6 +25,57 @@ interface SyncAccessHandle {
 type WritableFileHandle = FileSystemFileHandle & {
   createSyncAccessHandle?: () => Promise<SyncAccessHandle>;
 };
+
+function isTransientSnapshotReadError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("name" in error)) return false;
+  const name = (error as { name?: unknown }).name;
+  return name === OPFS_NOT_READABLE_ERROR || name === OPFS_INVALID_STATE_ERROR;
+}
+
+async function readSnapshotViaSyncAccessHandle(file: WritableFileHandle): Promise<ArrayBuffer> {
+  const access = await file.createSyncAccessHandle!();
+  try {
+    if (typeof access.getSize !== "function" || typeof access.read !== "function") {
+      throw new DOMException("OPFS sync access reads are unavailable", "NotSupportedError");
+    }
+    const size = access.getSize();
+    if (!Number.isSafeInteger(size) || size < 0) {
+      throw new Error("OPFS read returned an invalid file size");
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    while (offset < size) {
+      const read = access.read(bytes.subarray(offset), { at: offset });
+      if (!Number.isInteger(read) || read <= 0 || read > size - offset) {
+        throw new Error("OPFS read made invalid progress");
+      }
+      offset += read;
+    }
+    return bytes.buffer;
+  } finally {
+    access.close();
+  }
+}
+
+/**
+ * Prefer zero-lock Blob reads on the happy path, and fall back to a dedicated-worker
+ * sync access handle when WebKit fails `getFile().arrayBuffer()` with a transient
+ * NotReadableError/InvalidStateError (for example during Safari file-download handoffs).
+ */
+export async function readSnapshot(file: WritableFileHandle): Promise<ArrayBuffer> {
+  try {
+    return await (await file.getFile()).arrayBuffer();
+  } catch (error) {
+    if (!isTransientSnapshotReadError(error) || typeof file.createSyncAccessHandle !== "function") {
+      throw error;
+    }
+    try {
+      return await readSnapshotViaSyncAccessHandle(file);
+    } catch {
+      throw error;
+    }
+  }
+}
 
 export async function writeSnapshot(file: WritableFileHandle, bytes: ArrayBuffer): Promise<void> {
   if (typeof file.createSyncAccessHandle === "function") {
@@ -70,7 +126,7 @@ async function perform(request: OpfsRequest): Promise<ArrayBuffer | undefined> {
   }
   if (request.operation === "read") {
     const file = await directory.getFileHandle(request.key);
-    return (await file.getFile()).arrayBuffer();
+    return readSnapshot(file);
   }
 
   let aborted = false;
