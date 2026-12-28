@@ -158,6 +158,8 @@ describe("bundled-recents", () => {
     assert.notEqual(workspace.active.id, "untitled");
     assert.equal(workspace.active.core.getSnapshot().document?.name, "example.aseprite");
     assert.equal(workspace.getSnapshot().tabs.length, count + 1);
+    assert.equal(await workspace.openRecent("local-project:bundled:hello-project"), true);
+    assert.equal(workspace.getSnapshot().tabs.length, count + 1);
     workspace.dispose();
     console.log("Fresh workspaces list the bundled Hello sample without opening a blank tab.");
   }, 60_000);
