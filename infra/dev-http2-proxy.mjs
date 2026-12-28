@@ -9,6 +9,12 @@ const TAILSCALE_TIMEOUT_MS = 10_000;
 const CERT_REFRESH_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const UPSTREAM_MAX_SOCKETS = 256;
 const UPSTREAM_MAX_FREE_SOCKETS = 64;
+const HTTP2_MAX_CONCURRENT_STREAMS = 1024;
+const HTTP2_MAX_SESSION_MEMORY_MB = 128;
+// Chromium sends RST_STREAM(CANCEL) after every 304 Not Modified on HTTP/2; unbundled Vite dev
+// reloads emit ~1,000+ 304s per reload, which trips Node's default Rapid Reset / invalid-frame
+// limits (1,000 frames) and closes the session mid-reload with ERR_HTTP2_PROTOCOL_ERROR.
+const HTTP2_DEV_RESET_BURST_LIMIT = 100_000;
 const DEFAULT_HTTPS_PORT_OFFSET = 270;
 const HTTP2_FORBIDDEN_RESPONSE_HEADERS = new Set([
   "connection",
@@ -18,6 +24,8 @@ const HTTP2_FORBIDDEN_RESPONSE_HEADERS = new Set([
   "upgrade",
   "http2-settings",
 ]);
+const BODYLESS_STATUS_CODES = new Set([204, 304]);
+const RETRYABLE_UPSTREAM_CODES = new Set(["ECONNRESET", "EPIPE", "ECONNABORTED"]);
 const SELF_SIGNED_DAYS = "30";
 
 function sanitizeHostForFilename(host) {
@@ -145,27 +153,29 @@ export function resolveDevHttpsPort(configuredPort, editorPort, portBase) {
   return configuredPort;
 }
 
-function buildUpstreamHeaders(req, targetPort) {
+function buildUpstreamHeaders(incomingHeaders, targetPort) {
   const headers = {};
-  for (const [name, value] of Object.entries(req.headers)) {
+  for (const [name, value] of Object.entries(incomingHeaders)) {
     if (name.startsWith(":") || value === undefined) continue;
     const lower = name.toLowerCase();
     if (lower === "connection" || lower === "keep-alive" || lower === "upgrade") continue;
     headers[lower] = value;
   }
-  const originalHost = req.headers[":authority"] || req.headers.host;
+  const originalHost = incomingHeaders[":authority"] || incomingHeaders.host;
   headers.host = `127.0.0.1:${targetPort}`;
   if (originalHost) headers["x-forwarded-host"] = String(originalHost);
   headers["x-forwarded-proto"] = "https";
   return headers;
 }
 
-function filterResponseHeaders(upstreamHeaders, isHttp2) {
+function filterResponseHeaders(upstreamHeaders, statusCode, isHttp2) {
+  const bodyless = BODYLESS_STATUS_CODES.has(statusCode);
   const headers = {};
   for (const [name, value] of Object.entries(upstreamHeaders)) {
     if (value === undefined) continue;
     const lower = name.toLowerCase();
     if (isHttp2 && HTTP2_FORBIDDEN_RESPONSE_HEADERS.has(lower)) continue;
+    if (bodyless && (lower === "content-length" || lower === "content-encoding")) continue;
     headers[lower] = value;
   }
   return headers;
@@ -178,15 +188,107 @@ export async function startDevHttp2Proxy({ port, targetPort, cert, key, host }) 
     maxFreeSockets: UPSTREAM_MAX_FREE_SOCKETS,
   });
 
-  const server = http2.createSecureServer({ key, cert, allowHTTP1: true }, (req, res) => {
-    const isHttp2 = req.httpVersionMajor >= 2;
+  const server = http2.createSecureServer({
+    key,
+    cert,
+    allowHTTP1: true,
+    maxSessionMemory: HTTP2_MAX_SESSION_MEMORY_MB,
+    maxSessionInvalidFrames: HTTP2_DEV_RESET_BURST_LIMIT,
+    maxSessionRejectedStreams: HTTP2_DEV_RESET_BURST_LIMIT,
+    streamResetBurst: HTTP2_DEV_RESET_BURST_LIMIT,
+    streamResetRate: HTTP2_DEV_RESET_BURST_LIMIT,
+    settings: { maxConcurrentStreams: HTTP2_MAX_CONCURRENT_STREAMS },
+  });
+  server.on("sessionError", () => {});
+
+  // Native HTTP/2 stream forwarding avoids compatibility-layer 304/burst protocol errors.
+  server.on("stream", (stream, incomingHeaders) => {
+    const method = String(incomingHeaders[":method"] || "GET");
+    const path = String(incomingHeaders[":path"] || "/");
+    const isIdempotent = method === "GET" || method === "HEAD";
+    const upstreamHeaders = buildUpstreamHeaders(incomingHeaders, targetPort);
+
+    const forward = (attempt) => {
+      let upstreamDone = false;
+      const upstreamReq = http.request(
+        {
+          hostname: "127.0.0.1",
+          port: targetPort,
+          method,
+          path,
+          headers: upstreamHeaders,
+          agent: attempt === 0 ? agent : false,
+        },
+        (upstreamRes) => {
+          upstreamRes.once("end", () => {
+            upstreamDone = true;
+          });
+          if (stream.closed || stream.destroyed) {
+            upstreamRes.resume();
+            return;
+          }
+          const statusCode = upstreamRes.statusCode ?? 502;
+          const bodyless = BODYLESS_STATUS_CODES.has(statusCode) || method === "HEAD";
+          stream.respond(
+            {
+              ":status": statusCode,
+              ...filterResponseHeaders(upstreamRes.headers, statusCode, true),
+            },
+            { endStream: bodyless },
+          );
+          if (bodyless) {
+            upstreamRes.resume();
+            return;
+          }
+          upstreamRes.pipe(stream);
+        },
+      );
+
+      upstreamReq.on("error", (error) => {
+        if (stream.closed || stream.destroyed) return;
+        const code = error && typeof error === "object" ? error.code : undefined;
+        if (
+          attempt === 0 &&
+          isIdempotent &&
+          !stream.headersSent &&
+          RETRYABLE_UPSTREAM_CODES.has(code)
+        ) {
+          forward(1);
+          return;
+        }
+        if (!stream.headersSent) {
+          stream.respond({ ":status": 502, "content-type": "text/plain" });
+          stream.end("Upstream development server is unavailable.");
+        } else {
+          stream.close(http2.constants.NGHTTP2_INTERNAL_ERROR);
+        }
+      });
+
+      stream.on("error", () => {
+        if (!upstreamDone && !upstreamReq.destroyed) upstreamReq.destroy();
+      });
+      stream.once("close", () => {
+        if (!upstreamDone && !upstreamReq.destroyed) upstreamReq.destroy();
+      });
+
+      if (isIdempotent) upstreamReq.end();
+      else stream.pipe(upstreamReq);
+    };
+
+    forward(0);
+  });
+
+  // HTTP/1.1 fallback for tools/clients that do not negotiate ALPN h2.
+  server.on("request", (req, res) => {
+    if (req.httpVersionMajor >= 2) return;
+    const isIdempotent = req.method === "GET" || req.method === "HEAD";
     const upstreamReq = http.request(
       {
         hostname: "127.0.0.1",
         port: targetPort,
         method: req.method,
         path: req.url,
-        headers: buildUpstreamHeaders(req, targetPort),
+        headers: buildUpstreamHeaders(req.headers, targetPort),
         agent,
       },
       (upstreamRes) => {
@@ -194,14 +296,16 @@ export async function startDevHttp2Proxy({ port, targetPort, cert, key, host }) 
           upstreamRes.resume();
           return;
         }
-        res.writeHead(
-          upstreamRes.statusCode ?? 502,
-          filterResponseHeaders(upstreamRes.headers, isHttp2),
-        );
+        const statusCode = upstreamRes.statusCode ?? 502;
+        res.writeHead(statusCode, filterResponseHeaders(upstreamRes.headers, statusCode, false));
+        if (BODYLESS_STATUS_CODES.has(statusCode) || req.method === "HEAD") {
+          upstreamRes.resume();
+          res.end();
+          return;
+        }
         upstreamRes.pipe(res);
       },
     );
-
     upstreamReq.on("error", () => {
       if (!res.headersSent && !res.destroyed) {
         res.writeHead(502, { "content-type": "text/plain" });
@@ -210,17 +314,12 @@ export async function startDevHttp2Proxy({ port, targetPort, cert, key, host }) 
         res.destroy();
       }
     });
-
-    req.on("aborted", () => upstreamReq.destroy());
-    res.on("close", () => {
+    req.once("aborted", () => upstreamReq.destroy());
+    res.once("close", () => {
       if (!res.writableEnded) upstreamReq.destroy();
     });
-
-    if (req.method === "GET" || req.method === "HEAD") {
-      upstreamReq.end();
-    } else {
-      req.pipe(upstreamReq);
-    }
+    if (isIdempotent) upstreamReq.end();
+    else req.pipe(upstreamReq);
   });
 
   // Forward WebSocket upgrades (Vite HMR) over HTTP/1.1 to the upstream Vite server.

@@ -1185,6 +1185,11 @@ export class WorkspaceRecovery {
     await this.flush();
     this.publish({ error: null });
   }
+  /** Eagerly warm the recovery codec worker after first paint so opening closed projects is immediate. */
+  prepareCodec() {
+    if (!this.stopped) this.codec.prepare?.();
+  }
+
   /** No final-save guarantee on process termination; active checkpoints matter. */
   dispose() {
     if (this.stopped) return;

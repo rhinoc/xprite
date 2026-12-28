@@ -3153,7 +3153,10 @@ export class DocumentWorkspace {
     if (this.backgroundPlaygroundTimer === null) {
       this.backgroundPlaygroundTimer = window.setTimeout(() => {
         this.backgroundPlaygroundTimer = null;
-        if (!this.disposed) void this.ensureDefaultPlayground();
+        if (!this.disposed) {
+          this.recovery.prepareCodec?.();
+          void this.ensureDefaultPlayground();
+        }
       }, 0);
     }
     if (this.deferredSlots.size > 0 && this.backgroundDeferredTimer === null) {
