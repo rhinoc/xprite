@@ -28,10 +28,15 @@ enum ShareCompression {
 
 let zstdModule: Promise<typeof import("@bokuweb/zstd-wasm")> | undefined;
 function zstd() {
-  zstdModule ??= import("@bokuweb/zstd-wasm").then(async (module) => {
-    await module.init();
-    return module;
-  });
+  zstdModule ??= import("@bokuweb/zstd-wasm")
+    .then(async (module) => {
+      await module.init();
+      return module;
+    })
+    .catch((error: unknown) => {
+      zstdModule = undefined;
+      throw error;
+    });
   return zstdModule;
 }
 

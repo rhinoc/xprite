@@ -78,13 +78,19 @@ function loadPixelateRuntime(): Promise<PixelateRuntimeModule> {
   return (loadingPixelateRuntime ??= Promise.all([
     import("@xprite/pixelate"),
     import("$/import-export/image/import-pixelation-settings"),
-  ]).then(([pixelate, importSettings]) => {
-    cachedPixelateRuntime = {
-      pixelate,
-      defaultImportPixelationSettings: importSettings.defaultImportPixelationSettings,
-    };
-    return cachedPixelateRuntime;
-  }));
+  ]).then(
+    ([pixelate, importSettings]) => {
+      cachedPixelateRuntime = {
+        pixelate,
+        defaultImportPixelationSettings: importSettings.defaultImportPixelationSettings,
+      };
+      return cachedPixelateRuntime;
+    },
+    (error: unknown) => {
+      loadingPixelateRuntime = null;
+      throw error;
+    },
+  ));
 }
 
 function initialIdlePixelationSettings(): PixelationSettings {
@@ -423,6 +429,9 @@ export class EditorSession<Source> {
   }
   getActiveRecentId() {
     return this.activeRecentId;
+  }
+  isRecentHydrated(): boolean {
+    return this.recentHydrated;
   }
   /** Reattach a recovered workspace document to its persisted recent-file identity. */
   restoreRecentIdentity(id: string) {
