@@ -1,7 +1,7 @@
+import { DESKTOP_PATTERN_IMAGE_KEY, DESKTOP_PREFERENCES_KEY } from "../desktop-storage-keys";
 import { SITE_LANGUAGE_PREFERENCE_KEY } from "../language-preference";
 import { DesktopAppearance, DesktopManager, type DesktopPreferences } from "../managers/desktop";
 import { SITE_LANGUAGES, type SiteLanguageCode } from "../site-language";
-import { DESKTOP_PATTERN_IMAGE_KEY, DESKTOP_PREFERENCES_KEY } from "../startup";
 
 export { renderArtifactSignature } from "../export/signature";
 export { createArtifactRasterText } from "../export/raster-text";

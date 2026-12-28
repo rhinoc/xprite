@@ -24,7 +24,30 @@ import {
   type SpriteTimeline,
   type TimelineLayer,
 } from "$/timeline";
-import { LayerRole, PhaseMaskHint, type SceneLayerInput } from "@xprite/phase";
+import type {
+  LayerRole as LayerRoleType,
+  PhaseMaskHint as PhaseMaskHintType,
+  SceneLayerInput,
+} from "@xprite/phase";
+
+// Keep enum value maps local so core document helpers do not statically pull @xprite/phase.
+const LayerRole = {
+  Backdrop: "backdrop" as LayerRoleType.Backdrop,
+  Ground: "ground" as LayerRoleType.Ground,
+  Water: "water" as LayerRoleType.Water,
+  Path: "path" as LayerRoleType.Path,
+  WaterProp: "water-prop" as LayerRoleType.WaterProp,
+  Prop: "prop" as LayerRoleType.Prop,
+  Canopy: "canopy" as LayerRoleType.Canopy,
+  Auto: "auto" as LayerRoleType.Auto,
+} as const;
+type LayerRole = LayerRoleType;
+
+const PhaseMaskHint = {
+  Exclude: 0 as PhaseMaskHintType.Exclude,
+  Auto: 1 as PhaseMaskHintType.Auto,
+  Catch: 2 as PhaseMaskHintType.Catch,
+} as const;
 
 const PHASE_LAYER_ID_PREFIX = "phase-layer-";
 const PHASE_GROUP_ID_PREFIX = "phase-group-";

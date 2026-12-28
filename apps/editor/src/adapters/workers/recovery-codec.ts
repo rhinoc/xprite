@@ -1,8 +1,4 @@
-import {
-  annotateAsepriteDecodeFailure,
-  inflateAsepriteDeflate,
-  type AsepriteFileOptions,
-} from "$/adapters/files/aseprite-files";
+import type { AsepriteFileOptions } from "$/adapters/files/aseprite-files";
 import { compressRecoveryBytes } from "$/adapters/workers/recovery-compression";
 import type { EditorPersistenceSnapshot } from "@xprite/editor-core/document";
 import type { AsepriteEncodeOptions } from "@xprite/editor-core/import-export/aseprite";
@@ -33,17 +29,19 @@ export async function decodeRecoverySnapshot(
   const { metadata, project } = decodeRecoveryEnvelope(bytes);
   try {
     options.onSourceBytes?.(project.slice());
+    let inflate = options.inflate;
+    if (!inflate && (options.decompressionStream || options.maxInflatedBytes !== undefined)) {
+      const { inflateAsepriteDeflate } = await import("$/adapters/files/aseprite-files");
+      inflate = (compressed, expected) => inflateAsepriteDeflate(compressed, expected, options);
+    }
     return await decodeSnapshot(bytes, {
       maxProjectBytes: options.maxProjectBytes,
-      inflate:
-        options.inflate ??
-        (options.decompressionStream || options.maxInflatedBytes !== undefined
-          ? (compressed, expected) => inflateAsepriteDeflate(compressed, expected, options)
-          : undefined),
+      inflate,
       takeInflatedOwnership: !options.inflate,
       deferPixels: !options.inflate,
     });
   } catch (reason) {
+    const { annotateAsepriteDecodeFailure } = await import("$/adapters/files/aseprite-files");
     throw await annotateAsepriteDecodeFailure(reason, project, metadata.name);
   }
 }

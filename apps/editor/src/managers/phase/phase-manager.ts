@@ -35,6 +35,7 @@ import {
   type PhaseOutputSettings,
   type PhaseSettings,
 } from "$/managers/phase/phase-draft";
+import { PhasePreferences } from "$/managers/phase/phase-preferences";
 import { usePhaseProcessor, usePhaseProcessorFactory } from "$/managers/phase/processing-context";
 import { TelemetryFeature, TelemetryFeatureAction } from "$/managers/ports/telemetry";
 import { useTelemetry } from "$/managers/telemetry/telemetry-context";
@@ -173,11 +174,17 @@ function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
 }
 
+const PHASE_PREFERENCES_KEY = "phase";
+
 /** Coordinates 2.5D scene extraction, worker baking, WebGL2 preview, and output workflows. */
 export function usePhaseManager(enabled: boolean) {
   const language = useUiLanguage();
   const source = useDialogEditorSource();
   const { workspace } = useEditorRuntimeManagerContext();
+  const phasePreferences = workspace.getScopedPreferences(
+    PHASE_PREFERENCES_KEY,
+    (storage) => new PhasePreferences(storage),
+  );
   const telemetry = useTelemetry();
   const createProcessor = usePhaseProcessorFactory();
 
@@ -187,12 +194,8 @@ export function usePhaseManager(enabled: boolean) {
   const [playing, setPlaying] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
-  const [settings, setSettingsState] = useState<PhaseSettings>(
-    () => workspace.phasePreferences.settings,
-  );
-  const [output, setOutputState] = useState<PhaseOutputSettings>(
-    () => workspace.phasePreferences.output,
-  );
+  const [settings, setSettingsState] = useState<PhaseSettings>(() => phasePreferences.settings);
+  const [output, setOutputState] = useState<PhaseOutputSettings>(() => phasePreferences.output);
   const [sourceChoice, setSourceChoice] = useState<string>(SOURCE_LAYERED);
   const [selectionMode, setSelectionMode] = useState<PhaseSelectionMaskMode>(
     PhaseSelectionMaskMode.Inside,
@@ -200,9 +203,7 @@ export function usePhaseManager(enabled: boolean) {
   const [roleOverrides, setRoleOverrides] = useState<
     Record<string, Partial<PhaseLayerRoleAssignment>>
   >({});
-  const [frameScope, setFrameScopeState] = useState<string>(
-    () => workspace.phasePreferences.frameScope,
-  );
+  const [frameScope, setFrameScopeState] = useState<string>(() => phasePreferences.frameScope);
   const [selectedFramesSnapshot, setSelectedFramesSnapshot] = useState<number[]>([]);
   const [previewFrameState, setPreviewFrameState] = useState(0);
 
@@ -308,14 +309,14 @@ export function usePhaseManager(enabled: boolean) {
   const effectiveFrameScope = useMemo(() => {
     if (frameCount <= 1) return NormalMapFrameScope.Current;
     if (frameScope === NormalMapFrameScope.Selected && validSelectedFrames.length === 0)
-      return workspace.phasePreferences.frameScope;
+      return phasePreferences.frameScope;
     if (
       frameScope.startsWith(NORMAL_FRAME_TAG_PREFIX) &&
       !tags.some((tag) => `${NORMAL_FRAME_TAG_PREFIX}${tag.name}` === frameScope)
     )
       return NormalMapFrameScope.Current;
     return frameScope;
-  }, [frameCount, frameScope, validSelectedFrames.length, tags, workspace.phasePreferences]);
+  }, [frameCount, frameScope, validSelectedFrames.length, tags, phasePreferences]);
 
   const targetFrames = useMemo(
     () =>
@@ -573,7 +574,7 @@ export function usePhaseManager(enabled: boolean) {
     const currentDoc = source.core.getSnapshot().document;
     const currentView = source.core.getSnapshot().view;
     if (!currentDoc?.timeline) return;
-    const initialPrefs = workspace.phasePreferences;
+    const initialPrefs = phasePreferences;
     const savedSettings = initialPrefs.settings;
     const savedOutput = initialPrefs.output;
     const nextSelected = resolveSelectedTimelineFrames(currentDoc.timeline);
@@ -610,7 +611,7 @@ export function usePhaseManager(enabled: boolean) {
     setAppliedSignature(null);
     setTarget(source.target);
     telemetry.featureUsed(TelemetryFeature.EnvironmentPhase, TelemetryFeatureAction.Open);
-  }, [enabled, source.core, source.target, workspace.phasePreferences, association, telemetry]);
+  }, [enabled, source.core, source.target, phasePreferences, association, telemetry]);
 
   const closeDialog = useCallback(() => {
     batchController.current?.abort();
@@ -746,7 +747,7 @@ export function usePhaseManager(enabled: boolean) {
           if (outputMapKey) association.outputLayers.set(outputMapKey, createdId);
         }
         const rememberedScope = frameCount > 1 ? capturedScope : undefined;
-        workspace.phasePreferences.accepted(capturedSettings, capturedOutput, rememberedScope);
+        phasePreferences.accepted(capturedSettings, capturedOutput, rememberedScope);
         setApplyError("");
         setAppliedSignature(capturedApplySig);
         telemetry.featureUsed(TelemetryFeature.EnvironmentPhase, TelemetryFeatureAction.Apply, {

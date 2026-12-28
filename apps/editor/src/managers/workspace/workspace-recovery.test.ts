@@ -1366,5 +1366,117 @@ describe("workspace-recovery", () => {
       assert.equal(saved.dirty, true);
       recovery.dispose();
     }
+    {
+      const repository = repo("deferred-inactive-tab-recovery");
+      const first = newRecovery({ repository, codec: codec() });
+      await first.restore();
+      const activeDoc = new RasterEditor(blank(), "active.png");
+      const bgOne = new RasterEditor(blank(8), "background-1.png");
+      const bgTwo = new RasterEditor(blank(12), "background-2.png");
+      first.start(
+        [
+          { id: "one", core: activeDoc },
+          { id: "two", core: bgOne },
+          { id: "three", core: bgTwo },
+        ],
+        {
+          activeId: "one",
+          slotIds: ["one", "two", "three"],
+          views: ["one", "two", "three"].map((id) => ({ id, documentId: id })),
+        },
+      );
+      stroke(activeDoc, 1);
+      stroke(bgOne, 2);
+      stroke(bgTwo, 3);
+      await first.flush();
+      const firstProjectIds = {
+        one: first.getSlotProjectId("one"),
+        two: first.getSlotProjectId("two"),
+        three: first.getSlotProjectId("three"),
+      };
+      first.dispose();
+
+      const trackedRepo = tracked(repo("deferred-inactive-tab-recovery"));
+      let decodeCalls = 0;
+      const countingCodec = {
+        encode: async (snapshot) => new Uint8Array(serialize(snapshot)),
+        decode: async (bytes) => {
+          decodeCalls++;
+          return deserialize(bytes);
+        },
+        close() {},
+      };
+      const restored = newRecovery({ repository: trackedRepo, codec: countingCodec });
+      const saved = await restored.restore(undefined, undefined, { deferInactive: true });
+      assert.equal(decodeCalls, 1, "deferred restore decodes only the active document");
+      assert.equal(saved.documents.size, 1);
+      assert.ok(saved.documents.has("one"));
+      assert.equal(saved.deferred?.size, 2);
+      assert.equal(saved.deferred?.get("two")?.name, "background-1.png");
+      assert.equal(saved.deferred?.get("three")?.name, "background-2.png");
+      assert.equal(restored.getSlotProjectId("two"), firstProjectIds.two);
+      assert.equal(restored.getSlotProjectId("three"), firstProjectIds.three);
+
+      const reopenedActive = new RasterEditor();
+      reopenedActive.restorePersistenceSnapshot(saved.documents.get("one"));
+      const deferredTwoCore = new RasterEditor();
+      const deferredThreeCore = new RasterEditor();
+      restored.start(
+        [
+          { id: "one", core: reopenedActive },
+          { id: "two", core: deferredTwoCore },
+          { id: "three", core: deferredThreeCore },
+        ],
+        saved.layout,
+      );
+      assert.equal(restored.isSlotUnpersisted("two"), false);
+      assert.equal(restored.hasUnpersistedWorkspaceChanges(), false);
+      assert.deepEqual(
+        (await restored.listClosedProjects()).map((item) => item.id),
+        [],
+        "deferred open tabs are not listed as closed projects",
+      );
+
+      // Editing & flushing the active tab must preserve deferred projectIds in the manifest.
+      stroke(reopenedActive, 2);
+      await restored.flush();
+      const manifestAfterActiveEdit = await readManifest(trackedRepo);
+      assert.deepEqual(
+        manifestAfterActiveEdit.entries.map((entry) => [entry.slotId, entry.projectId]),
+        [
+          ["one", firstProjectIds.one],
+          ["two", firstProjectIds.two],
+          ["three", firstProjectIds.three],
+        ],
+      );
+
+      // Hydrating a deferred tab on demand restores its pixels with zero redundant save.
+      const savesBeforeHydrate = trackedRepo.saves.length;
+      const twoSnapshot = await restored.hydrateDeferredSlot("two");
+      assert.equal(decodeCalls, 2);
+      assert.deepEqual(pixel(twoSnapshot, 2, 1), [255, 7, 11, 255]);
+      deferredTwoCore.restorePersistenceSnapshot(twoSnapshot);
+      await restored.flush();
+      assert.equal(
+        trackedRepo.saves.length,
+        savesBeforeHydrate,
+        "hydrating a deferred slot does not rewrite unchanged bytes",
+      );
+      assert.equal(restored.getSlotProjectId("two"), firstProjectIds.two);
+
+      // Closing an unhydrated tab discards its deferred binding and exposes it as a closed project.
+      restored.discardDeferredSlot("three");
+      restored.updateLayout({
+        activeId: "one",
+        slotIds: ["one", "two"],
+        views: ["one", "two"].map((id) => ({ id, documentId: id })),
+      });
+      await restored.flush();
+      assert.deepEqual(
+        (await restored.listClosedProjects()).map((item) => item.id),
+        [firstProjectIds.three],
+      );
+      restored.dispose();
+    }
   }, 60_000);
 });

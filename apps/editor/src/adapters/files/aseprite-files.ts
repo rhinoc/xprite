@@ -26,12 +26,11 @@ import {
   encodeAseprite,
   encodeAsepriteSync,
   asepriteFromProject,
-  asepriteFileName,
-  pngFileName,
-  projectPngImage,
   type AsepriteEncodeOptions,
   type AsepriteDecodeOptions,
-} from "@xprite/editor-core/import-export";
+} from "@xprite/editor-core/import-export/aseprite";
+import { asepriteFileName, pngFileName } from "@xprite/editor-core/import-export/file-names";
+import { projectPngImage } from "@xprite/editor-core/import-export/image";
 import {
   SessionSaveIntent,
   type SessionProject,

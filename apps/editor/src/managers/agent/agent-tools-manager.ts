@@ -61,7 +61,7 @@ import {
   assertExportEncodingDimensions,
   ImageExportLimitError,
   type ExportFileOptions,
-} from "@xprite/editor-core/import-export";
+} from "@xprite/editor-core/import-export/image";
 import {
   clipOverlayToCanvas,
   compositeOverlayRegion,

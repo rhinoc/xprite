@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import {
   DocumentFeatureActionsProvider,
@@ -246,11 +246,6 @@ function DocumentScene() {
   const documentMode = editor.tab === "document" && hasDocuments && !actions.recoveryOpen;
   const guideSelected = editor.tab === HelpDocumentTab.Guide;
   const isHomePage = !guideSelected && !documentMode;
-  const [documentStageReady, setDocumentStageReady] = useState(() => documentStageLazy.isLoaded());
-  const hadNonDocumentView = useRef(!documentMode);
-  if (!documentMode) hadNonDocumentView.current = true;
-  else if (documentStageReady) hadNonDocumentView.current = false;
-  const showDocumentStage = documentMode && (documentStageReady || !hadNonDocumentView.current);
   const documentMenuToggle = !chromePreferences.showEditorMenuBar ? (
     <EditorMenubar presentation="rail" />
   ) : undefined;
@@ -262,27 +257,15 @@ function DocumentScene() {
   // Warm the canvas/tools/timeline workspace immediately after first paint so opening or
   // creating a sprite transitions straight to canvas editing without waiting on a fetch.
   useEffect(() => {
-    if (documentStageReady) return;
-    let active = true;
-    const markReady = () => {
-      if (active) setDocumentStageReady(true);
-    };
-    if (documentMode) {
-      void preloadDocumentStage().then(markReady, markReady);
-      return () => {
-        active = false;
-      };
-    }
     if (!isHomePage) return;
     let raf = requestAnimationFrame(() => {
       raf = 0;
-      void preloadDocumentStage().then(markReady, () => {});
+      void preloadDocumentStage().catch(() => {});
     });
     return () => {
-      active = false;
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [documentStageReady, documentMode, isHomePage]);
+  }, [isHomePage]);
 
   const edgeAt = (x: number, y: number): { paneId: string; edge: DockEdge } | null => {
     for (const node of document.querySelectorAll<HTMLElement>("[data-workspace-pane-id]")) {
@@ -477,18 +460,29 @@ function DocumentScene() {
       )}
     </div>
   );
+  const documentStageFallback = (
+    <div
+      className={
+        compactWorkspaceLayout
+          ? "xse-touch-composition xse-touch-main xse-compact-editor-layout"
+          : "xse-touch-composition xse-touch-main"
+      }
+    >
+      <div className="xse-workspace-pane" />
+    </div>
+  );
   return (
     <ColorProfileProvider profile={activeDocument?.colorProfile}>
       {chromePreferences.showEditorMenuBar && <EditorMenubar presentation="bar" />}
       <div className="xse-fixed-document-header">{documentTabs}</div>
-      {showDocumentStage ? (
+      {documentMode ? (
         <>
           {editor.openTabs.includes(HelpDocumentTab.Guide) && (
             <Suspense fallback={null}>
               <UserGuideView hidden />
             </Suspense>
           )}
-          <Suspense fallback={null}>
+          <Suspense fallback={documentStageFallback}>
             <EditorDocumentStage
               compactWorkspaceLayout={compactWorkspaceLayout}
               rootPaneId={rootPane?.id ?? rootPaneId}

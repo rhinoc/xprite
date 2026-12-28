@@ -15,7 +15,7 @@ import {
   type ManagedWorkerTransport,
 } from "@xprite/bedrock/browser/managed-worker";
 import { markImmutableEditorProject } from "@xprite/editor-core/document";
-import { AsepriteCodecError } from "@xprite/editor-core/import-export";
+import { AsepriteCodecError } from "@xprite/editor-core/import-export/aseprite";
 import type { SessionProject } from "@xprite/editor-core/session";
 
 const IMPORT_TIMEOUT_MS = 120_000;

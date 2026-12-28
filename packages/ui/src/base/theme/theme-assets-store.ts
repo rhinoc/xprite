@@ -106,6 +106,7 @@ async function loadThemeDeferredCjkFonts(
   return ready.every(Boolean);
 }
 
+const BACKGROUND_CJK_FONT_DELAY_MS = 3_000;
 const IDLE_CJK_FONT_TIMEOUT_MS = 4_000;
 const IDLE_CJK_FONT_FALLBACK_MS = 2_000;
 
@@ -115,14 +116,16 @@ function scheduleBackgroundFontLoad(task: () => void) {
     return;
   }
   const runWhenIdle = () => {
-    const idleWindow = window as Window & {
-      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
-    };
-    if (typeof idleWindow.requestIdleCallback === "function") {
-      idleWindow.requestIdleCallback(task, { timeout: IDLE_CJK_FONT_TIMEOUT_MS });
-    } else {
-      window.setTimeout(task, IDLE_CJK_FONT_FALLBACK_MS);
-    }
+    window.setTimeout(() => {
+      const idleWindow = window as Window & {
+        requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      };
+      if (typeof idleWindow.requestIdleCallback === "function") {
+        idleWindow.requestIdleCallback(task, { timeout: IDLE_CJK_FONT_TIMEOUT_MS });
+      } else {
+        window.setTimeout(task, IDLE_CJK_FONT_FALLBACK_MS);
+      }
+    }, BACKGROUND_CJK_FONT_DELAY_MS);
   };
   if (typeof document !== "undefined" && document.readyState !== "complete") {
     window.addEventListener("load", runWhenIdle, { once: true });
@@ -199,7 +202,7 @@ export function reportThemeAssetError(error: unknown) {
 function decodeImage(url: string) {
   return new Promise<HTMLCanvasElement>((resolve, reject) => {
     const image = new Image();
-    image.onload = () => {
+    const rasterize = () => {
       const canvas = document.createElement("canvas");
       canvas.width = image.naturalWidth;
       canvas.height = image.naturalHeight;
@@ -211,6 +214,14 @@ function decodeImage(url: string) {
       context.imageSmoothingEnabled = false;
       context.drawImage(image, 0, 0);
       resolve(canvas);
+    };
+    image.onload = () => {
+      // Decode off the main thread before blitting so startup avoids a ~140ms long task.
+      if (typeof image.decode === "function") {
+        void image.decode().then(rasterize, rasterize);
+      } else {
+        rasterize();
+      }
     };
     image.onerror = () => reject(new Error(`Cannot load theme asset: ${url}`));
     image.src = url;
@@ -284,21 +295,46 @@ export function preloadThemeAssets(colorScheme: UiColorScheme, language: string,
       return ensureThemeCjkFonts(current);
     });
   }
+  const needsCjkFont = CJK_LANGUAGE_PATTERN.test(language);
+  const initialTypography = uiTheme.typography;
+  // Kick off the primary CJK font and bitmap glyph atlases in parallel with the theme module
+  // instead of waiting an extra round-trip for the theme JSON chunk to arrive first.
+  const primaryCjkPromise = needsCjkFont
+    ? loadThemePrimaryCjkFont(initialTypography, uiTheme)
+    : Promise.resolve(false);
+  const initialFontAtlasesPromise = Promise.all(
+    FONT_ROLES.map(async (role) => {
+      const font = initialTypography[role];
+      return [
+        role,
+        font.renderer === UiFontRenderer.Bitmap ? await loadImage(font.atlas.url) : undefined,
+      ] as const;
+    }),
+  );
+  // Keep parallel preloads handled if loadThemeModule fails before Promise.all awaits them.
+  void primaryCjkPromise.catch(() => {});
+  void initialFontAtlasesPromise.catch(() => {});
   const promise = loadThemeModule(colorScheme, uiTheme).then(async (module) => {
     const typography = module.definition.typography;
-    const needsCjkFont = CJK_LANGUAGE_PATTERN.test(language);
+    const sameTypography = typography === initialTypography;
     const [sheet, fonts, cjkFontReady] = await Promise.all([
       loadImage(module.sheetUrl),
-      Promise.all(
-        FONT_ROLES.map(async (role) => {
-          const font = typography[role];
-          return [
-            role,
-            font.renderer === UiFontRenderer.Bitmap ? await loadImage(font.atlas.url) : undefined,
-          ] as const;
-        }),
-      ),
-      needsCjkFont ? loadThemePrimaryCjkFont(typography, uiTheme) : Promise.resolve(false),
+      sameTypography
+        ? initialFontAtlasesPromise
+        : Promise.all(
+            FONT_ROLES.map(async (role) => {
+              const font = typography[role];
+              return [
+                role,
+                font.renderer === UiFontRenderer.Bitmap
+                  ? await loadImage(font.atlas.url)
+                  : undefined,
+              ] as const;
+            }),
+          ),
+      sameTypography || !needsCjkFont
+        ? primaryCjkPromise
+        : loadThemePrimaryCjkFont(typography, uiTheme),
       loadThemeFonts(typography),
     ]);
     const fontAtlases = Object.fromEntries(fonts.filter(([, atlas]) => atlas !== undefined));

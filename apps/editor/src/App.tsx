@@ -27,7 +27,7 @@ import {
 import { ExporterRegistry } from "$/managers/files/exporter-registry";
 import { ExporterRegistryProvider } from "$/managers/files/exporter-registry-context";
 import { PROJECT_SHARE_LIMITS } from "$/managers/files/sharing-policy";
-import { AiPixelationProvider } from "$/managers/import/ai-pixelation-context";
+import { AiPixelationProvider } from "$/managers/import/ai-pixelation-provider";
 import { CanvasInputProvider } from "$/managers/input/canvas-input-context";
 import { useWheelDevicePreferences } from "$/managers/input/use-wheel-device-preferences";
 import { WheelDeviceProvider } from "$/managers/input/wheel-device-context";
@@ -160,15 +160,16 @@ function createEditorWorkspace(
 ) {
   const createId = randomId;
   const platform = host.platform;
+  const codec = host.createCodec();
   const recovery = new WorkspaceRecovery({
     repository: new ProjectRepository(host.createProjectStorage()),
-    codec: host.createCodec(),
+    codec,
     settingsStore: new RecoverySettingsStore(PROJECT_DATABASE_NAME, platform.preferences),
     createId,
     inputDiagnostics: platform.canvasInput,
   });
   const workspace = new DocumentWorkspace({
-    ports: reportingSessionPorts(host.createSessions(), telemetry),
+    ports: reportingSessionPorts(host.createSessions(codec), telemetry),
     recovery,
     createId,
     preferenceStorage: platform.preferences,

@@ -1,6 +1,6 @@
-import { loadStylesheet } from "$/base/theme/load-stylesheet";
 import type { UiTheme } from "$/base/theme/theme-definition";
 import { UiColorScheme } from "$/base/theme/theme-types";
+import { ensureAsepriteCjkFonts } from "$/base/theme/themes/aseprite/cjk-fonts";
 import { asepriteCursors } from "$/base/theme/themes/aseprite/cursors";
 import { asepriteControlParts, asepriteSkinTokens } from "$/base/theme/themes/aseprite/skin";
 import { asepriteTypography } from "$/base/theme/themes/aseprite/typography";
@@ -10,15 +10,14 @@ export const asepriteTheme: UiTheme = {
   label: "Aseprite",
   cursors: asepriteCursors,
   typography: asepriteTypography,
-  async loadCjkFonts() {
-    const href = (await import("$assets/fonts/aseprite/cjk-fonts.css?url")).default;
-    await loadStylesheet(href);
-  },
+  loadCjkFonts: ensureAsepriteCjkFonts,
   async load(colorScheme) {
-    await import("$assets/fonts/aseprite/fonts.css");
-    const { themeDefinition, ...artwork } = await (colorScheme === UiColorScheme.Dark
-      ? import("$/base/theme/generated/themes/aseprite-dark")
-      : import("$/base/theme/generated/themes/aseprite-light"));
+    const [, { themeDefinition, ...artwork }] = await Promise.all([
+      import("$assets/fonts/aseprite/fonts.css"),
+      colorScheme === UiColorScheme.Dark
+        ? import("$/base/theme/generated/themes/aseprite-dark")
+        : import("$/base/theme/generated/themes/aseprite-light"),
+    ]);
     return {
       ...artwork,
       definition: {

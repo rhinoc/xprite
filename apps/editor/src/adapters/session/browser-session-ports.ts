@@ -284,7 +284,15 @@ export class BrowserSessionPorts implements EditorSessionPorts<string> {
         : null;
     const asepriteData = header !== null && isAsepriteData(header);
     const psdData = !asepriteData && header !== null && isPsdData(header);
-    let projectKind: "aseprite" | "psd" | null = asepriteData ? "aseprite" : psdData ? "psd" : null;
+    let projectKind: "aseprite" | "psd" | null = asepriteData
+      ? "aseprite"
+      : psdData
+        ? "psd"
+        : !(source instanceof File) && isAsepriteFileName(name)
+          ? "aseprite"
+          : !(source instanceof File) && isPsdFileName(name)
+            ? "psd"
+            : null;
     if (!projectKind) {
       const { decodeAnimatedImageSource } = await loadChunk(
         () => import("$/adapters/files/animated-images"),
@@ -313,6 +321,16 @@ export class BrowserSessionPorts implements EditorSessionPorts<string> {
       if (projectKind === "psd") {
         const { decodePsdSource } = await loadChunk(() => import("$/adapters/files/psd-files"));
         return await decodePsdSource(source, name, { onSourceBytes });
+      }
+      if (!(source instanceof File) && typeof globalThis.fetch === "function") {
+        const [{ decodeAsepriteSource }, prefetched] = await Promise.all([
+          import("$/adapters/files/aseprite-files"),
+          globalThis.fetch(source.url),
+        ]);
+        return await decodeAsepriteSource(source, name, {
+          onSourceBytes,
+          fetch: () => Promise.resolve(prefetched),
+        });
       }
       const { decodeAsepriteSource } = await import("$/adapters/files/aseprite-files");
       return await decodeAsepriteSource(source, name, { onSourceBytes });

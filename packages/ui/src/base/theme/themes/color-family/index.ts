@@ -1,6 +1,6 @@
-import { loadStylesheet } from "$/base/theme/load-stylesheet";
 import type { UiTheme } from "$/base/theme/theme-definition";
 import { UiColorScheme } from "$/base/theme/theme-types";
+import { ensureAsepriteCjkFonts } from "$/base/theme/themes/aseprite/cjk-fonts";
 import { asepriteCursors } from "$/base/theme/themes/aseprite/cursors";
 import { asepriteControlParts, asepriteSkinTokens } from "$/base/theme/themes/aseprite/skin";
 import { asepriteTypography } from "$/base/theme/themes/aseprite/typography";
@@ -51,13 +51,12 @@ function colorFamilyTheme(family: ColorFamily): UiTheme {
     label: family.id,
     cursors: asepriteCursors,
     typography: asepriteTypography,
-    async loadCjkFonts() {
-      const href = (await import("$assets/fonts/aseprite/cjk-fonts.css?url")).default;
-      await loadStylesheet(href);
-    },
+    loadCjkFonts: ensureAsepriteCjkFonts,
     async load(colorScheme) {
-      await import("$assets/fonts/aseprite/fonts.css");
-      const { themeDefinition, sheetUrl } = await loadAsepriteModule(colorScheme);
+      const [, { themeDefinition, sheetUrl }] = await Promise.all([
+        import("$assets/fonts/aseprite/fonts.css"),
+        loadAsepriteModule(colorScheme),
+      ]);
       const colors = colorFamilyColors(themeDefinition.colors, family, colorScheme);
       const atlasUrl = await recoloredAtlasUrl(sheetUrl, (pixels) =>
         recolorAtlas(

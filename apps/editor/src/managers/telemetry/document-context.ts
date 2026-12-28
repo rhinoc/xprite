@@ -1,12 +1,17 @@
 import { TelemetryImportMode, type TelemetryProperties } from "$/managers/ports/telemetry";
 import type { DocumentWorkspace } from "$/managers/workspace/document-workspace";
 import type { EditorDocument } from "@xprite/editor-core/document";
-import {
+import type {
   PixelationAlgorithm,
   PixelationMode,
-  type PixelGridAnalysis,
-  type PixelationSettings,
+  PixelGridAnalysis,
+  PixelationSettings,
 } from "@xprite/pixelate";
+
+// Keep enum values local so telemetry startup does not statically pull @xprite/pixelate.
+const PIXELATION_MODE_RECOVER_GRID = "recover-grid" as PixelationMode;
+const PIXELATION_ALGORITHM_CUSTOM_SIZE = "custom-size" as PixelationAlgorithm;
+const PIXELATION_ALGORITHM_RESIZE = "resize" as PixelationAlgorithm;
 
 export function documentTelemetryContext(document: EditorDocument | null): TelemetryProperties {
   if (!document) return {};
@@ -74,13 +79,13 @@ export function telemetryImportMode(
   grid?: PixelGridAnalysis | null,
   algorithm?: PixelationAlgorithm,
 ): TelemetryImportMode.Pixelate | TelemetryImportMode.RecoverGrid {
-  if (settings.mode !== PixelationMode.RecoverGrid) return TelemetryImportMode.Pixelate;
+  if (settings.mode !== PIXELATION_MODE_RECOVER_GRID) return TelemetryImportMode.Pixelate;
   if (!settings.autoGrid) return TelemetryImportMode.RecoverGrid;
   const activeAlgorithm = grid?.algorithm ?? algorithm;
   const isRealGrid = Boolean(
     grid?.reliable &&
-    activeAlgorithm !== PixelationAlgorithm.CustomSize &&
-    activeAlgorithm !== PixelationAlgorithm.Resize,
+    activeAlgorithm !== PIXELATION_ALGORITHM_CUSTOM_SIZE &&
+    activeAlgorithm !== PIXELATION_ALGORITHM_RESIZE,
   );
   return isRealGrid ? TelemetryImportMode.RecoverGrid : TelemetryImportMode.Pixelate;
 }

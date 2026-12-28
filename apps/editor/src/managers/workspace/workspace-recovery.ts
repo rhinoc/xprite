@@ -62,6 +62,16 @@ export interface ClosedProjectEntry {
   width: number;
   height: number;
 }
+export interface DeferredRecoveredSlot {
+  projectId: string;
+  head: string;
+  name: string;
+  width: number;
+  height: number;
+}
+export interface WorkspaceRestoreOptions {
+  deferInactive?: boolean;
+}
 export interface WorkspaceRecoveryState {
   readonly settings: RecoverySettings;
   readonly backingUp: boolean;
@@ -111,6 +121,8 @@ export class WorkspaceRecovery {
     string,
     { projectId: string; head: string; persistedRevision?: number }
   >();
+  private deferred = new Map<string, DeferredRecoveredSlot>();
+  private hydratingDeferred = new Map<string, Promise<EditorPersistenceSnapshot | null>>();
   private bindings = new Map<string, Binding>();
   private retiring = new Set<Binding>();
   private retiringErrors = new Map<Binding, unknown>();
@@ -155,14 +167,17 @@ export class WorkspaceRecovery {
     }
     this.state = { error, settings, backingUp: false, recoveredProjectIds: [], documents: {} };
   }
+  private slotProjectId(slotId: string): string | undefined {
+    return this.bindings.get(slotId)?.projectId ?? this.deferred.get(slotId)?.projectId;
+  }
   getSnapshot = () => this.state;
   canWrite = () => this.writable;
   getRecoverySettings = () => this.state.settings;
-  getSlotProjectId = (slotId: string): string | null =>
-    this.bindings.get(slotId)?.projectId ?? null;
+  getSlotProjectId = (slotId: string): string | null => this.slotProjectId(slotId) ?? null;
   /** A document checkpoint receipt, independent of workspace manifest membership. */
   isSlotCheckpointUnpersisted(slotId: string): boolean {
     if (!this.writable) return true;
+    if (this.deferred.has(slotId)) return false;
     const binding = this.bindings.get(slotId);
     if (!binding) return true;
     const state = binding.coordinator.getState();
@@ -173,6 +188,7 @@ export class WorkspaceRecovery {
   /** Await only this binding; a sibling conflict cannot acknowledge or fail this receipt. */
   async checkpointSlot(slotId: string): Promise<boolean> {
     if (!this.writable || this.stopped) return false;
+    if (this.deferred.has(slotId)) return true;
     const binding = this.bindings.get(slotId);
     if (!binding) return false;
     await binding.coordinator.flush();
@@ -183,11 +199,11 @@ export class WorkspaceRecovery {
   /** Whether this document's latest committed snapshot is resumable on workspace restore. */
   isSlotUnpersisted(slotId: string): boolean {
     if (this.isSlotCheckpointUnpersisted(slotId)) return true;
-    const binding = this.bindings.get(slotId)!;
-    if (!this.lastManifest) return true;
+    const projectId = this.slotProjectId(slotId);
+    if (!projectId || !this.lastManifest) return true;
     const manifest = JSON.parse(this.lastManifest) as Manifest;
     return !manifest.entries.some(
-      (entry) => entry.slotId === slotId && entry.projectId === binding.projectId,
+      (entry) => entry.slotId === slotId && entry.projectId === projectId,
     );
   }
   /** Synchronous unload check for the live workspace, excluding optional archives. */
@@ -206,7 +222,7 @@ export class WorkspaceRecovery {
       }
       return {
         slotId,
-        projectId: binding?.projectId ?? null,
+        projectId: this.slotProjectId(slotId) ?? null,
         ...(this.layout.recentIds?.[slotId] ? { recentId: this.layout.recentIds[slotId] } : {}),
       };
     });
@@ -296,9 +312,7 @@ export class WorkspaceRecovery {
     return entries.sort((a, b) => b.updatedAt - a.updatedAt);
   }
   async listClosedProjects(): Promise<ClosedProjectEntry[]> {
-    const active = new Set(
-      this.layout.slotIds.map((id) => this.bindings.get(id)?.projectId).filter(Boolean),
-    );
+    const active = new Set(this.layout.slotIds.map((id) => this.slotProjectId(id)).filter(Boolean));
     return (await this.repository.list())
       .filter(
         (record) => record.metadata.kind === "editor-project" && !active.has(record.projectId),
@@ -388,7 +402,7 @@ export class WorkspaceRecovery {
   async listProjectsForDiagnostics(): Promise<readonly BrowserProjectDiagnosticEntry[]> {
     const openSlotsByProject = new Map<string, string>();
     for (const slotId of this.layout.slotIds) {
-      const projectId = this.bindings.get(slotId)?.projectId;
+      const projectId = this.slotProjectId(slotId);
       if (projectId) openSlotsByProject.set(projectId, slotId);
     }
     return (await this.repository.list())
@@ -414,7 +428,7 @@ export class WorkspaceRecovery {
   async loadClosedProject(
     id: string,
   ): Promise<{ snapshot: EditorPersistenceSnapshot; head: string }> {
-    if (this.layout.slotIds.some((slotId) => this.bindings.get(slotId)?.projectId === id))
+    if (this.layout.slotIds.some((slotId) => this.slotProjectId(slotId) === id))
       throw new Error("Project is already open");
     const loaded = await this.repository.load(id);
     if (!loaded || loaded.record.metadata.kind !== "editor-project")
@@ -432,7 +446,7 @@ export class WorkspaceRecovery {
     }
   }
   async getClosedProjectHead(id: string): Promise<string | null> {
-    if (this.layout.slotIds.some((slotId) => this.bindings.get(slotId)?.projectId === id))
+    if (this.layout.slotIds.some((slotId) => this.slotProjectId(slotId) === id))
       throw new Error("Project is already open");
     const record = (await this.repository.list()).find((item) => item.projectId === id);
     if (!record) return null;
@@ -526,6 +540,7 @@ export class WorkspaceRecovery {
   }
   /** Discard a queued unsaved revision when the user closes without saving. */
   discardSlotChanges(slotId: string): boolean {
+    this.deferred.delete(slotId);
     const binding = this.bindings.get(slotId);
     if (!binding) return true;
     if (binding.coordinator.getState().status === "saving") return false;
@@ -558,9 +573,7 @@ export class WorkspaceRecovery {
       if (this.stopped || !this.writable)
         throw new Error(tUi("ui.browser.project.storage.not.ready"));
       if (
-        this.layout.slotIds.some((slotId) =>
-          projectIds.has(this.bindings.get(slotId)?.projectId ?? ""),
-        ) ||
+        this.layout.slotIds.some((slotId) => projectIds.has(this.slotProjectId(slotId) ?? "")) ||
         [...this.adopted.values(), ...this.retiring].some((binding) =>
           projectIds.has(binding.projectId),
         )
@@ -659,7 +672,7 @@ export class WorkspaceRecovery {
           if (this.stopped) return;
           const settings = this.state.settings;
           const active = new Set(
-            this.layout.slotIds.map((id) => this.bindings.get(id)?.projectId).filter(Boolean),
+            this.layout.slotIds.map((id) => this.slotProjectId(id)).filter(Boolean),
           );
           const source = String(record.metadata.sourceProjectId);
           const timestamp = Number(record.metadata.checkpointAt ?? record.updatedAt);
@@ -710,12 +723,23 @@ export class WorkspaceRecovery {
   async restore(
     knownSlotIds?: readonly string[],
     canInstall: () => boolean = () => true,
-  ): Promise<{ layout: RecoveryLayout; documents: Map<string, EditorPersistenceSnapshot> } | null> {
+    options?: WorkspaceRestoreOptions,
+  ): Promise<{
+    layout: RecoveryLayout;
+    documents: Map<string, EditorPersistenceSnapshot>;
+    deferred?: Map<string, DeferredRecoveredSlot>;
+  } | null> {
     try {
+      const deferInactive = options?.deferInactive === true;
       const [records, loaded] = await Promise.all([
-        this.state.settings.enabled ? this.repository.list() : Promise.resolve([]),
+        this.state.settings.enabled || deferInactive ? this.repository.list() : Promise.resolve([]),
         this.repository.load(WORKSPACE_ID),
       ]);
+      const projectRecords = new Map(
+        records
+          .filter((record) => record.metadata.kind === "editor-project")
+          .map((record) => [record.projectId, record]),
+      );
       for (const record of records) {
         if (record.metadata.kind !== "recovery-checkpoint") continue;
         const source = String(record.metadata.sourceProjectId);
@@ -763,11 +787,34 @@ export class WorkspaceRecovery {
           : manifest.activeId !== "")
       )
         throw new Error("Invalid workspace recovery manifest");
+      const activeView = manifest.views.find((view) => view.id === manifest.activeId);
+      const activeDocumentId = activeView?.documentId ?? manifest.activeId;
+      const viewCounts = new Map<string, number>();
+      for (const view of manifest.views)
+        viewCounts.set(view.documentId, (viewCounts.get(view.documentId) ?? 0) + 1);
       const documents = new Map<string, EditorPersistenceSnapshot>();
+      const deferred = new Map<string, DeferredRecoveredSlot>();
       const recoveredProjectIds: string[] = loaded.recovered ? [WORKSPACE_ID] : [];
       const projects = await Promise.all(
         manifest.entries.map(async (entry) => {
           if (!entry.projectId) return null;
+          if (
+            deferInactive &&
+            entry.slotId !== activeDocumentId &&
+            (viewCounts.get(entry.slotId) ?? 0) <= 1
+          ) {
+            const record = projectRecords.get(entry.projectId);
+            if (record) {
+              deferred.set(entry.slotId, {
+                projectId: entry.projectId,
+                head: record.head.id,
+                name: record.metadata.name,
+                width: Number(record.metadata.width) || 0,
+                height: Number(record.metadata.height) || 0,
+              });
+              return null;
+            }
+          }
           const project = await this.repository.load(entry.projectId);
           if (!project) throw new Error("A workspace recovery project is missing");
           let snapshot: EditorPersistenceSnapshot;
@@ -788,6 +835,8 @@ export class WorkspaceRecovery {
       );
       if (!canInstall()) throw new Error("Workspace changed before recovery completed");
       this.restored.clear();
+      this.deferred.clear();
+      for (const [slotId, info] of deferred) this.deferred.set(slotId, { ...info });
       for (const item of projects) {
         if (!item) continue;
         documents.set(item.entry.slotId, item.snapshot);
@@ -812,12 +861,58 @@ export class WorkspaceRecovery {
           ...(Object.keys(recentIds).length ? { recentIds } : {}),
         },
         documents,
+        ...(deferred.size ? { deferred } : {}),
       };
     } catch (error) {
       this.writable = false;
       this.publish({ error });
       throw error;
     }
+  }
+
+  /** Decode a deferred background tab on demand without losing its project identity. */
+  hydrateDeferredSlot(slotId: string): Promise<EditorPersistenceSnapshot | null> {
+    const info = this.deferred.get(slotId);
+    if (!info || this.stopped || !this.writable) return Promise.resolve(null);
+    const existing = this.hydratingDeferred.get(slotId);
+    if (existing) return existing;
+    const run = (async () => {
+      const project = await this.repository.load(info.projectId);
+      if (!project) throw new Error("A workspace recovery project is missing");
+      let snapshot: EditorPersistenceSnapshot;
+      try {
+        snapshot = await this.codec.decode(project.bytes);
+      } catch (error) {
+        throw addRecoveryDiagnosticDetails(error, {
+          slotId,
+          projectId: project.record.projectId,
+          headId: project.record.head.id,
+          metadata: project.record.metadata,
+          byteLength: project.bytes.byteLength,
+          recovered: project.recovered,
+        });
+      }
+      const current = this.deferred.get(slotId);
+      if (this.stopped || !current || current.projectId !== info.projectId) return null;
+      current.head = project.record.head.id;
+      if (project.recovered && !this.state.recoveredProjectIds.includes(info.projectId)) {
+        this.publish({
+          recoveredProjectIds: [...this.state.recoveredProjectIds, info.projectId],
+        });
+      }
+      return snapshot;
+    })();
+    this.hydratingDeferred.set(slotId, run);
+    const cleanup = () => {
+      if (this.hydratingDeferred.get(slotId) === run) this.hydratingDeferred.delete(slotId);
+    };
+    void run.then(cleanup, cleanup);
+    return run;
+  }
+
+  /** Detach an unhydrated tab when closed so its browser project remains closed and intact. */
+  discardDeferredSlot(slotId: string) {
+    this.deferred.delete(slotId);
   }
 
   start(slots: readonly RecoverySlot[], layout: RecoveryLayout) {
@@ -874,9 +969,11 @@ export class WorkspaceRecovery {
       binding.coordinator.notifyCommitted(binding.revision);
       return;
     }
+    const deferred = this.deferred.get(slot.id);
     const restored =
-      this.adopted.get(slot.id) ?? (initial ? this.restored.get(slot.id) : undefined);
+      this.adopted.get(slot.id) ?? deferred ?? (initial ? this.restored.get(slot.id) : undefined);
     this.adopted.delete(slot.id);
+    if (deferred) this.deferred.delete(slot.id);
     const projectId = restored?.projectId ?? this.createId();
     const next = {
       core: slot.core,
@@ -1016,9 +1113,11 @@ export class WorkspaceRecovery {
         while (!this.stopped && this.writable) {
           const layout = this.layout;
           const bindings = [...this.bindings.entries()];
+          const deferredSnapshot = new Map(this.deferred);
           const sameWorkspace = () =>
             this.layout === layout &&
             bindings.length === this.bindings.size &&
+            deferredSnapshot.size === this.deferred.size &&
             bindings.every(([slotId, binding]) => {
               const state = binding.coordinator.getState();
               return (
@@ -1046,7 +1145,7 @@ export class WorkspaceRecovery {
                 throw new Error("Project has not completed its first checkpoint");
               return {
                 slotId,
-                projectId: binding?.projectId ?? null,
+                projectId: binding?.projectId ?? deferredSnapshot.get(slotId)?.projectId ?? null,
                 ...(layout.recentIds?.[slotId] ? { recentId: layout.recentIds[slotId] } : {}),
               };
             }),
@@ -1094,6 +1193,8 @@ export class WorkspaceRecovery {
     for (const unsubscribe of this.unsubscribers) unsubscribe();
     for (const binding of [...this.bindings.values(), ...this.retiring])
       binding.coordinator.dispose();
+    this.deferred.clear();
+    this.hydratingDeferred.clear();
     this.codec.close();
     this.repository.close();
     this.listeners.clear();

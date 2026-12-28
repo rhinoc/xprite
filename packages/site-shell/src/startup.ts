@@ -1,8 +1,8 @@
 import patterns from "@xprite/ui/pattern-data" with { type: "json" };
 
-export const DESKTOP_PREFERENCES_KEY = "xprite.site.desktop-preferences";
-/** The colored pattern image the page runtime last applied, so first paint needs no templates. */
-export const DESKTOP_PATTERN_IMAGE_KEY = "xprite.site.desktop-pattern-image";
+import { DESKTOP_PATTERN_IMAGE_KEY, DESKTOP_PREFERENCES_KEY } from "./desktop-storage-keys";
+
+export { DESKTOP_PATTERN_IMAGE_KEY, DESKTOP_PREFERENCES_KEY };
 const PATTERN_IMAGE_PREFIX = 'url("data:image/svg+xml,';
 
 /** Select the same stored pattern and color pair before static HTML's first paint. */

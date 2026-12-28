@@ -5,6 +5,7 @@
     "growth": 5175,
     "tools": 5176
   },
+  "httpsPort": 5443,
   "growthBase": "/__growth/",
   "componentsBase": "/components/",
   "identityPath": "/__xprite/dev-server"

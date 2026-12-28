@@ -4,6 +4,11 @@ import { networkInterfaces } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
+import {
+  resolveDevHttpsPort,
+  resolveDevTlsConfig,
+  startDevHttp2Proxy,
+} from "../../infra/dev-http2-proxy.mjs";
 import configuration from "../../infra/dev-site.json" with { type: "json" };
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url)).replace(/\/$/, "");
@@ -21,12 +26,15 @@ if (portBase !== undefined) {
   ports = Object.fromEntries(apps.map((app, index) => [app, base + index]));
 }
 const children = new Set();
+let httpsProxy = null;
 let stopping = false;
 
 function stop(exitCode) {
   if (stopping) return;
   stopping = true;
   process.exitCode = exitCode;
+  httpsProxy?.close();
+  httpsProxy = null;
   for (const child of children) {
     if (IS_WINDOWS) child.kill("SIGTERM");
     else {
@@ -118,6 +126,21 @@ async function start(app) {
 try {
   await Promise.all(Object.keys(configuration.ports).map(start));
   if (!stopping) {
+    const tls = resolveDevTlsConfig(repositoryRoot);
+    if (tls) {
+      const httpsPort = resolveDevHttpsPort(configuration.httpsPort, ports.editor, portBase);
+      try {
+        httpsProxy = await startDevHttp2Proxy({
+          port: httpsPort,
+          targetPort: ports.editor,
+          cert: tls.cert,
+          key: tls.key,
+          host: tls.host,
+        });
+      } catch (error) {
+        console.warn(`HTTP/2 dev proxy skipped on port ${httpsPort}: ${error.message}`);
+      }
+    }
     const hosts = new Set([
       "127.0.0.1",
       ...Object.values(networkInterfaces())
@@ -126,6 +149,13 @@ try {
         .map((address) => address.address),
     ]);
     console.log("Unified development entry points:");
+    if (httpsProxy) {
+      const origin = `https://${httpsProxy.host}:${httpsProxy.port}`;
+      console.log(`  ${origin}/editor (HTTP/2)`);
+      console.log(`  ${origin}/about/ (HTTP/2)`);
+      console.log(`  ${origin}/tools/viewer/ (HTTP/2)`);
+      console.log(`  ${origin}/components/ (HTTP/2)`);
+    }
     for (const host of hosts) {
       const origin = `http://${host}:${ports.editor}`;
       console.log(`  ${origin}/editor`);

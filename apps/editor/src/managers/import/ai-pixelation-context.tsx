@@ -1,74 +1,14 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import { AiPixelationContext } from "$/managers/import/ai-pixelation-provider";
 import { postprocessAiPixels, type AiPostprocessSettings } from "$/managers/import/postprocess-ai";
-import type {
-  AiPixelationFactory,
-  AiPixelationOutlineMode,
-  AiPixelationPort,
-  AiPixelationProgress,
-} from "$/managers/ports/ai-pixelation";
+import type { AiPixelationOutlineMode, AiPixelationProgress } from "$/managers/ports/ai-pixelation";
 import type { PixelBuffer } from "@xprite/editor-core/base";
 import {
   AI_PIXELATE_DEFAULT_SEED,
   clampAiPixelateSize,
   nextAiPixelateSeed,
 } from "@xprite/local-ai-pixelate";
-
-interface AiPixelationContextValue {
-  available: boolean;
-  getPixelator: AiPixelationFactory;
-}
-
-const Context = createContext<AiPixelationContextValue | null>(null);
-
-export function AiPixelationProvider({
-  createPixelator,
-  children,
-}: {
-  createPixelator: AiPixelationFactory;
-  children: ReactNode;
-}) {
-  const shared = useRef<AiPixelationPort | null>(null);
-  const [supported, setSupported] = useState(false);
-
-  const getPixelator = useCallback<AiPixelationFactory>(() => {
-    if (!shared.current) shared.current = createPixelator();
-    return shared.current;
-  }, [createPixelator]);
-
-  useEffect(() => {
-    let alive = true;
-    void getPixelator()
-      .checkSupport()
-      .then((ok) => {
-        if (alive) setSupported(ok);
-      })
-      .catch(() => {
-        if (alive) setSupported(false);
-      });
-    return () => {
-      alive = false;
-      void shared.current?.dispose();
-      shared.current = null;
-    };
-  }, [getPixelator]);
-
-  const value = useMemo<AiPixelationContextValue>(
-    () => ({ available: supported, getPixelator }),
-    [supported, getPixelator],
-  );
-
-  return <Context.Provider value={value}>{children}</Context.Provider>;
-}
 
 interface RawAiCacheEntry {
   source: PixelBuffer;
@@ -108,7 +48,7 @@ export function useAiPixelationSession({
   targetHeight: number;
   postprocessSettings: AiPostprocessSettings;
 }): AiPixelationSession {
-  const ctx = useContext(Context);
+  const ctx = useContext(AiPixelationContext);
   const available = ctx?.available ?? false;
   const getPixelator = ctx?.getPixelator ?? null;
 

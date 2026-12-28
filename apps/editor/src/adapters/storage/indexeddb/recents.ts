@@ -15,6 +15,8 @@ import {
 export interface IndexedDbRecentImagesOptions {
   databaseName?: string;
   factory?: IDBFactory;
+  /** Optional shared worker codec owned by the workspace; borrowed codecs are not closed here. */
+  codec?: RecoveryCodecClient;
 }
 export interface RecentImageMetadata {
   id: string;
@@ -86,10 +88,13 @@ export class IndexedDbRecentImages {
   private versions = new Map<string, SavedVersion>();
   private catalogRevision = 0;
   private codec?: RecoveryCodecClient;
+  private readonly ownsCodec: boolean;
   private closed = false;
   constructor(options: IndexedDbRecentImagesOptions = {}) {
     this.databaseName = options.databaseName ?? DEFAULT_RECENT_DATABASE_NAME;
     this.factory = options.factory ?? (typeof indexedDB === "undefined" ? undefined : indexedDB);
+    this.codec = options.codec;
+    this.ownsCodec = !options.codec;
   }
   private getCodec(): RecoveryCodecClient {
     return (this.codec ??= new RecoveryCodecClient());
@@ -396,7 +401,7 @@ export class IndexedDbRecentImages {
     this.catalogRevision++;
     void this.writes.then(() => {
       this.versions.clear();
-      this.codec?.close();
+      if (this.ownsCodec) this.codec?.close();
     });
   }
 }
