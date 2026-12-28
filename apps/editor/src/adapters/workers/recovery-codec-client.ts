@@ -307,6 +307,10 @@ export class RecoveryCodecClient {
     if (this.client.isClosed) throw new Error("Recovery codec client is closed");
   }
 
+  prepare(): void {
+    this.client.prepare();
+  }
+
   close(): void {
     if (this.client.isClosed) return;
     this.fallbackCompression?.clear();

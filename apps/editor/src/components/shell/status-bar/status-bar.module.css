@@ -42,6 +42,7 @@
   flex: 1 1 auto;
   min-width: 0;
   height: var(--xse-status-bar-height, 30px);
+  contain: layout style;
 }
 :global(.xse-status-actions) {
   display: flex;

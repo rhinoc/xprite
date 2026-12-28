@@ -16,6 +16,7 @@ import {
   type SaveFilePickerOptions,
   type WritableFileHandle,
 } from "@xprite/bedrock/browser/file-system";
+import { projectPngImage } from "@xprite/editor-core";
 import { inflateZlibExact } from "@xprite/editor-core/base";
 import { markImmutableEditorProject } from "@xprite/editor-core/document";
 import {
@@ -26,12 +27,10 @@ import {
   encodeAseprite,
   encodeAsepriteSync,
   asepriteFromProject,
-  asepriteFileName,
-  pngFileName,
-  projectPngImage,
   type AsepriteEncodeOptions,
   type AsepriteDecodeOptions,
-} from "@xprite/editor-core/import-export";
+} from "@xprite/editor-core/import-export/aseprite";
+import { asepriteFileName, pngFileName } from "@xprite/editor-core/import-export/file-names";
 import {
   SessionSaveIntent,
   type SessionProject,

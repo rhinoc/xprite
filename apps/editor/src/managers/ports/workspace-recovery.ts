@@ -29,5 +29,6 @@ export interface WorkspaceRecoveryRepository {
 export interface WorkspaceRecoveryCodec {
   encode(snapshot: EditorPersistenceSnapshot): Promise<Uint8Array>;
   decode(bytes: Uint8Array): Promise<EditorPersistenceSnapshot>;
+  prepare?(): void;
   close(): void;
 }

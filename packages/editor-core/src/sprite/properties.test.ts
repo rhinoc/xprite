@@ -7,7 +7,11 @@ import { describe, it } from "vitest";
 describe("sprite-properties", () => {
   it("sprite-properties behavior", async () => {
     const bundle = await build({
-      entryPoints: ["packages/editor-core/src/index.ts"],
+      stdin: {
+        contents:
+          'export * from "./packages/editor-core/src/index.ts";export * from "./packages/editor-core/src/import-export/index.ts";',
+        resolveDir: process.cwd(),
+      },
       bundle: true,
       platform: "node",
       format: "esm",

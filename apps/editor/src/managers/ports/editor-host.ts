@@ -13,7 +13,7 @@ export interface EditorInitialProject {
 
 export interface EditorHostPorts {
   platform: EditorPlatformPorts;
-  createSessions(): WorkspaceSessionPorts;
+  createSessions(codec?: WorkspaceRecoveryCodec): WorkspaceSessionPorts;
   createProjectStorage(): ProjectRepositoryOptions;
   createCodec(): WorkspaceRecoveryCodec;
   takeInitialProject?(shareLimits: ShareLimits): Promise<EditorInitialProject | null> | null;

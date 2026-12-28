@@ -8,7 +8,11 @@ import { describe, it } from "vitest";
 describe("editor-session", () => {
   it("editor-session behavior", async () => {
     const { outputFiles } = await build({
-      entryPoints: ["packages/editor-core/src/index.ts"],
+      stdin: {
+        contents:
+          'export * from "./packages/editor-core/src/index.ts";export * from "./packages/editor-core/src/import-export/index.ts";export * from "./packages/editor-core/src/session/index.ts";',
+        resolveDir: process.cwd(),
+      },
       bundle: true,
       platform: "node",
       format: "esm",

@@ -11,6 +11,7 @@ import {
 } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createGzip, gzipSync } from "node:zlib";
 
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -44,6 +45,9 @@ const REACT_RUNTIME_CHUNK_NAME = "react-runtime";
 const REACT_RUNTIME_MODULE_PATTERN = /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/;
 const CORE_CHUNK_NAME = "editor-core";
 const CORE_MODULE_PATTERN = /[\\/]packages[\\/]editor-core[\\/]src[\\/]/;
+const CORE_IMAGE_IO_CHUNK_NAME = "editor-core-image-io";
+const CORE_IMAGE_IO_MODULE_PATTERN =
+  /[\\/]packages[\\/]editor-core[\\/]src[\\/]import-export[\\/]image[\\/](?!project-preview\.ts$)/;
 const UI_CHUNK_NAME = "ui";
 const UI_MODULE_PATTERN = /[\\/]packages[\\/]ui[\\/]/;
 const BEDROCK_CHUNK_NAME = "bedrock";
@@ -92,6 +96,97 @@ async function pruneDiagnosticArtifacts(directory: string): Promise<void> {
       unlink(resolve(directory, `${id}.json`)).catch(() => {}),
     ]);
   }
+}
+
+const DEV_GZIP_MIN_BYTES = 1024;
+const DEV_GZIP_LEVEL = 1;
+const DEV_GZIP_CONTENT_TYPE = /^(?:text\/|application\/(?:javascript|json)|image\/svg\+xml)/i;
+
+/** Compress unbundled dev modules over LAN/proxied connections without affecting production builds. */
+function devGzipCompression() {
+  return {
+    name: "xprite-dev-gzip-compression",
+    apply: "serve" as const,
+    configureServer(server: {
+      middlewares: {
+        use: (handler: (req: any, res: any, next: () => void) => void) => void;
+      };
+    }) {
+      server.middlewares.use((req, res, next) => {
+        const acceptEncoding = String(req.headers?.["accept-encoding"] ?? "");
+        if (!acceptEncoding.includes("gzip") || req.method === "HEAD") {
+          next();
+          return;
+        }
+        let gzipStream: ReturnType<typeof createGzip> | null = null;
+        let bypassed = false;
+        const originalWrite = res.write.bind(res);
+        const originalEnd = res.end.bind(res);
+        const shouldCompress = () =>
+          res.statusCode === 200 &&
+          !res.headersSent &&
+          !res.getHeader("content-encoding") &&
+          DEV_GZIP_CONTENT_TYPE.test(String(res.getHeader("content-type") ?? ""));
+        res.write = (chunk?: unknown, encoding?: unknown, callback?: unknown) => {
+          if (!gzipStream && !bypassed) {
+            if (shouldCompress()) {
+              res.setHeader("Content-Encoding", "gzip");
+              res.removeHeader("Content-Length");
+              res.setHeader("Vary", "Accept-Encoding");
+              gzipStream = createGzip({ level: DEV_GZIP_LEVEL });
+              gzipStream.on("data", (part: Buffer) => originalWrite(part));
+              gzipStream.on("end", () => originalEnd());
+            } else {
+              bypassed = true;
+            }
+          }
+          if (gzipStream) {
+            const cb = typeof encoding === "function" ? encoding : callback;
+            return typeof encoding === "string"
+              ? gzipStream.write(chunk as string, encoding as BufferEncoding, cb as () => void)
+              : gzipStream.write(chunk as Buffer, cb as () => void);
+          }
+          return originalWrite(chunk, encoding, callback);
+        };
+        res.end = (chunk?: unknown, encoding?: unknown, callback?: unknown) => {
+          if (gzipStream) {
+            const cb = typeof encoding === "function" ? encoding : callback;
+            if (typeof cb === "function") gzipStream.once("end", cb as () => void);
+            if (chunk !== undefined && typeof chunk !== "function") {
+              return typeof encoding === "string"
+                ? gzipStream.end(chunk as string, encoding as BufferEncoding)
+                : gzipStream.end(chunk as Buffer);
+            }
+            return gzipStream.end();
+          }
+          if (
+            !bypassed &&
+            chunk &&
+            (typeof chunk === "string" || Buffer.isBuffer(chunk) || chunk instanceof Uint8Array) &&
+            shouldCompress()
+          ) {
+            const raw =
+              typeof chunk === "string"
+                ? Buffer.from(
+                    chunk,
+                    typeof encoding === "string" ? (encoding as BufferEncoding) : "utf8",
+                  )
+                : Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+            if (raw.byteLength >= DEV_GZIP_MIN_BYTES) {
+              const compressed = gzipSync(raw, { level: DEV_GZIP_LEVEL });
+              res.setHeader("Content-Encoding", "gzip");
+              res.setHeader("Content-Length", String(compressed.byteLength));
+              res.setHeader("Vary", "Accept-Encoding");
+              const cb = typeof encoding === "function" ? encoding : callback;
+              return originalEnd(compressed, cb);
+            }
+          }
+          return originalEnd(chunk, encoding, callback);
+        };
+        next();
+      });
+    },
+  };
 }
 
 function debugInputMiddleware() {
@@ -347,6 +442,7 @@ export default defineConfig({
   publicDir: resolve(appRoot, "assets/public"),
   plugins: [
     localAiModelDevProxy(),
+    devGzipCompression(),
     developmentServerIdentity(DevelopmentApp.Editor, repositoryRoot),
     importMetaPackageUrl(),
     packageLocalAliases(),
@@ -410,6 +506,9 @@ export default defineConfig({
     strictPort: true,
     fs: { allow: [repositoryRoot] },
     proxy: developmentSiteProxy(DevelopmentApp.Editor),
+    warmup: {
+      clientFiles: ["./src/main.tsx"],
+    },
   },
   preview: { host: "0.0.0.0" },
   worker: {
@@ -450,6 +549,11 @@ export default defineConfig({
               test: CORE_MODULE_PATTERN,
               tags: ["$initial"],
               priority: 25,
+            },
+            {
+              name: CORE_IMAGE_IO_CHUNK_NAME,
+              test: CORE_IMAGE_IO_MODULE_PATTERN,
+              priority: 22,
             },
             {
               name: UI_CHUNK_NAME,

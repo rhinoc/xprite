@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   type CSSProperties,
   type Ref,
@@ -145,11 +146,19 @@ export function ColorSelector<Sample extends { color: ColorSelectorRgba }>({
     RASTER_SCALE * Math.floor((innerHeight - bottomHeight - alphaHeight) / RASTER_SCALE),
   );
   const contentWidth = Math.max(RASTER_SCALE, bounds.width - INSET * 2);
-  const parts = [
-    { part: ColorSelectorPart.Main, y: INSET, height: mainHeight },
-    { part: ColorSelectorPart.Bottom, y: INSET + mainHeight, height: bottomHeight },
-    { part: ColorSelectorPart.Alpha, y: INSET + mainHeight + bottomHeight, height: alphaHeight },
-  ].filter((area) => area.height > 0);
+  const parts = useMemo(
+    () =>
+      [
+        { part: ColorSelectorPart.Main, y: INSET, height: mainHeight },
+        { part: ColorSelectorPart.Bottom, y: INSET + mainHeight, height: bottomHeight },
+        {
+          part: ColorSelectorPart.Alpha,
+          y: INSET + mainHeight + bottomHeight,
+          height: alphaHeight,
+        },
+      ].filter((area) => area.height > 0),
+    [mainHeight, bottomHeight, alphaHeight],
+  );
   const dimensions = (height: number) => ({
     width: Math.max(1, Math.floor(contentWidth / RASTER_SCALE)),
     height: Math.max(1, Math.floor(height / RASTER_SCALE)),

@@ -51,7 +51,7 @@ import type { DocumentSlot, DocumentWorkspace } from "$/managers/workspace/docum
 import { exampleProjectId } from "$assets/examples/hello/hello-project";
 import type { EditorSnapshot } from "@xprite/editor-core";
 import type { EditorDocument } from "@xprite/editor-core/document";
-import { AsepriteIssueCode } from "@xprite/editor-core/import-export";
+import { AsepriteIssueCode } from "@xprite/editor-core/import-export/aseprite";
 import { SessionOperation } from "@xprite/editor-core/session";
 
 const EXCEPTION_WINDOW_MS = 60_000;

@@ -28,7 +28,6 @@ import {
   type BatchEditOperation,
   type BatchEditResult,
 } from "$/editor/batch-edit-types";
-import { cleanPixels, PixelCleanupPass } from "$/image-editing";
 import {
   ConvolutionPreset,
   DEFAULT_MEDIAN_SIZE,
@@ -44,6 +43,7 @@ import {
   OUTLINE_MATRICES,
 } from "$/image-editing/effects";
 import type { EffectSpec } from "$/image-editing/effects";
+import { cleanPixels, PixelCleanupPass } from "$/image-editing/pixel-cleanup";
 import {
   canvasBoundsForAnchor,
   resizeDocumentCanvas,

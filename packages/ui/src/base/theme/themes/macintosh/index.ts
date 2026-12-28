@@ -3,18 +3,19 @@ import type { UiTheme } from "$/base/theme/theme-definition";
 import { asepriteCursors } from "$/base/theme/themes/aseprite/cursors";
 import { macintoshTypography } from "$/base/theme/themes/macintosh/typography";
 
+import macintoshCjkFontsUrl from "$assets/fonts/macintosh/cjk-fonts.css?url";
+
 export const macintoshTheme: UiTheme = {
   id: "macintosh",
   label: "Macintosh",
   cursors: asepriteCursors,
   typography: macintoshTypography,
-  async loadCjkFonts() {
-    const href = (await import("$assets/fonts/macintosh/cjk-fonts.css?url")).default;
-    await loadStylesheet(href);
-  },
+  loadCjkFonts: () => loadStylesheet(macintoshCjkFontsUrl),
   async load(colorScheme) {
-    await import("$assets/fonts/macintosh/fonts.css");
-    const { macintoshArtwork } = await import("$/base/theme/themes/macintosh/artwork");
+    const [, { macintoshArtwork }] = await Promise.all([
+      import("$assets/fonts/macintosh/fonts.css"),
+      import("$/base/theme/themes/macintosh/artwork"),
+    ]);
     return macintoshArtwork(colorScheme);
   },
 };

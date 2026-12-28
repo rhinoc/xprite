@@ -6,7 +6,7 @@ import {
   AsepriteCodecError,
   AsepriteIssueCode,
   decodeAsepriteProjectSync,
-} from "@xprite/editor-core/import-export";
+} from "@xprite/editor-core/import-export/aseprite";
 
 const scope = globalThis as unknown as {
   onmessage(event: MessageEvent<AsepriteImportRequest>): void;

@@ -77,13 +77,18 @@ const DEFAULT_MENU_METRICS = {
 } as const;
 
 type MenuMetrics = { [Key in keyof typeof DEFAULT_MENU_METRICS]: number };
+const menuMetricsCache = new WeakMap<Record<string, number>, MenuMetrics>();
 function menuMetrics(dimensions: Record<string, number>): MenuMetrics {
-  return Object.fromEntries(
+  const cached = menuMetricsCache.get(dimensions);
+  if (cached) return cached;
+  const computed = Object.fromEntries(
     Object.entries(DEFAULT_MENU_METRICS).map(([key, value]) => [
       key,
       dimensions[`menu_${key.replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`)}`] ?? value,
     ]),
   ) as MenuMetrics;
+  menuMetricsCache.set(dimensions, computed);
+  return computed;
 }
 
 export enum MenuActivation {

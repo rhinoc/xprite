@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { PaletteWarning, PaletteWarningTarget } from "$/components/palette/palette-warning";
 import { useColorProfile } from "$/components/tools/color-profile";
@@ -161,10 +161,26 @@ export function ColorFields({
     event.stopPropagation();
     selector.rotateHue(amount);
   });
-  const displayColor = (color: ColorSelectorRgba) => {
-    const srgb = colorProfileToSrgb(color, colorProfile);
-    return `rgba(${srgb[0]},${srgb[1]},${srgb[2]},${srgb[3] / CHANNEL_MAX})`;
-  };
+  const displayColor = useCallback(
+    (color: ColorSelectorRgba) => {
+      const srgb = colorProfileToSrgb(color, colorProfile);
+      return `rgba(${srgb[0]},${srgb[1]},${srgb[2]},${srgb[3] / CHANNEL_MAX})`;
+    },
+    [colorProfile],
+  );
+  const sampleColor = useCallback(
+    (
+      part: ColorSelectorPart,
+      point: { x: number; y: number; width: number; height: number },
+      interaction: ColorSelectorInteraction,
+    ) => selector.sample(SELECTOR_PARTS[part], point, selectorInteraction(interaction)),
+    [selector.sample],
+  );
+  const selectorIndicators = useCallback(
+    (part: ColorSelectorPart, width: number, height: number) =>
+      selector.indicators(SELECTOR_PARTS[part], width, height),
+    [selector.indicators],
+  );
   const warnings = [foreground, background].map(
     (color) => palette !== undefined && paletteColorIndex(palette, hexToRgba(color)) < 0,
   );
@@ -247,13 +263,9 @@ export function ColorFields({
         bounds={{ ...bounds, height: selectorHeight }}
         elementRef={selectorElement}
         controlRef={control}
-        sample={(part, point, interaction) =>
-          selector.sample(SELECTOR_PARTS[part], point, selectorInteraction(interaction))
-        }
+        sample={sampleColor}
         displayColor={displayColor}
-        indicators={(part, width, height) =>
-          selector.indicators(SELECTOR_PARTS[part], width, height)
-        }
+        indicators={selectorIndicators}
         onChange={(sample, interaction) =>
           selector.onChange(sample, selectorInteraction(interaction))
         }

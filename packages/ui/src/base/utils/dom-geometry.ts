@@ -341,11 +341,57 @@ export function installResizeObserverFallback(): void {
   globalThis.ResizeObserver = PollingResizeObserver as unknown as typeof ResizeObserver;
 }
 
+interface ResizeCallbacks {
+  observer: ResizeObserver;
+  listeners: Map<Element, Set<() => void>>;
+}
+const resizeObservers = new WeakMap<Document, ResizeCallbacks>();
+
 /** Geometry invalidation without exposing native ResizeObserver entries. */
 export function observeResize(elements: readonly Element[], changed: () => void): () => void {
-  const observer = new ResizeObserver(changed);
-  for (const element of elements) observer.observe(element);
-  return () => observer.disconnect();
+  const registered: { document: Document; element: Element }[] = [];
+  for (const element of elements) {
+    const document = element.ownerDocument;
+    if (!document) continue;
+    let scope = resizeObservers.get(document);
+    if (!scope) {
+      const listeners = new Map<Element, Set<() => void>>();
+      const observer = new ResizeObserver((entries) => {
+        const pending = new Set<() => void>();
+        for (const entry of entries) {
+          for (const notify of listeners.get(entry.target) ?? []) pending.add(notify);
+        }
+        for (const notify of pending) notify();
+      });
+      scope = { observer, listeners };
+      resizeObservers.set(document, scope);
+    }
+    let callbacks = scope.listeners.get(element);
+    if (!callbacks) {
+      callbacks = new Set();
+      scope.listeners.set(element, callbacks);
+      scope.observer.observe(element);
+    }
+    callbacks.add(changed);
+    registered.push({ document, element });
+  }
+  return () => {
+    for (const { document, element } of registered) {
+      const scope = resizeObservers.get(document);
+      if (!scope) continue;
+      const callbacks = scope.listeners.get(element);
+      if (!callbacks) continue;
+      callbacks.delete(changed);
+      if (!callbacks.size) {
+        scope.listeners.delete(element);
+        scope.observer.unobserve(element);
+      }
+      if (!scope.listeners.size) {
+        scope.observer.disconnect();
+        resizeObservers.delete(document);
+      }
+    }
+  };
 }
 
 export interface ElementSize {

@@ -31,7 +31,7 @@ import { cloneGraph } from "@xprite/editor-core/base";
 import {
   canImportSpriteSheet,
   type ImportSpriteSheetOptions,
-} from "@xprite/editor-core/import-export";
+} from "@xprite/editor-core/import-export/image/import-sprite-sheet";
 import type { EditorSession } from "@xprite/editor-core/session";
 
 interface DocumentOutputWorkflowOptions {

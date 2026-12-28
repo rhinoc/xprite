@@ -460,6 +460,17 @@ function DocumentScene() {
       )}
     </div>
   );
+  const documentStageFallback = (
+    <div
+      className={
+        compactWorkspaceLayout
+          ? "xse-touch-composition xse-touch-main xse-compact-editor-layout"
+          : "xse-touch-composition xse-touch-main"
+      }
+    >
+      <div className="xse-workspace-pane" />
+    </div>
+  );
   return (
     <ColorProfileProvider profile={activeDocument?.colorProfile}>
       {chromePreferences.showEditorMenuBar && <EditorMenubar presentation="bar" />}
@@ -471,7 +482,7 @@ function DocumentScene() {
               <UserGuideView hidden />
             </Suspense>
           )}
-          <Suspense fallback={null}>
+          <Suspense fallback={documentStageFallback}>
             <EditorDocumentStage
               compactWorkspaceLayout={compactWorkspaceLayout}
               rootPaneId={rootPane?.id ?? rootPaneId}

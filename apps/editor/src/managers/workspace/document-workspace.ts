@@ -10,8 +10,6 @@ import {
 import { LazyVideoImportManager } from "$/managers/files/lazy-video-import";
 import { videoProjectFileName } from "$/managers/files/video-import-state";
 import { CanvasPointerController } from "$/managers/input/controllers/pointer-controller";
-import { NormalMapPreferences } from "$/managers/normal-maps/normal-map-preferences";
-import { PhasePreferences } from "$/managers/phase/phase-preferences";
 import {
   WorkspaceDiagnosticAction,
   type DiagnosticsPort,
@@ -103,6 +101,7 @@ import { SpriteNames } from "$/managers/workspace/sprite-names";
 import type {
   WorkspaceRecovery,
   ClosedProjectEntry,
+  DeferredRecoveredSlot,
 } from "$/managers/workspace/workspace-recovery";
 import {
   exampleProjectFileName,
@@ -150,8 +149,12 @@ const PROJECT_PREFERENCE_PREFIX = "project:";
 const LOCAL_PROJECT_RECENT_PREFIX = "local-project:";
 const EXAMPLE_PROJECT_WIDTH = 128;
 const EXAMPLE_PROJECT_HEIGHT = 80;
+const BACKGROUND_DEFERRED_HYDRATION_DELAY_MS = 150;
+const BACKGROUND_DEFERRED_HYDRATION_YIELD_MS = 0;
 
 const TOOL_PREFERENCES_KEY = "xse.workspace.tool-preferences.v1";
+const NORMAL_MAP_PREFERENCES_STORAGE_KEY = "xse.normal-map.preferences.v1";
+const PHASE_PREFERENCES_STORAGE_KEY = "xse.phase.preferences.v1";
 
 function isPlaygroundName(name: string | undefined | null) {
   return name === exampleProjectName || name === exampleProjectFileName;
@@ -265,9 +268,19 @@ export class DocumentWorkspace {
   readonly clipboard = new ImageClipboard();
   readonly shortcuts: ShortcutManager;
   readonly effectPreferences: EffectDialogPreferences;
-  readonly normalMapPreferences: NormalMapPreferences;
-  readonly phasePreferences: PhasePreferences;
   readonly userPresets: UserPresetsManager;
+  private readonly scopedPreferences = new Map<string, { reset(): void }>();
+  getScopedPreferences<T extends { reset(): void }>(
+    key: string,
+    create: (storage: PreferenceStoragePort) => T,
+  ): T {
+    let instance = this.scopedPreferences.get(key) as T | undefined;
+    if (!instance) {
+      instance = create(this.preferenceStorage);
+      this.scopedPreferences.set(key, instance);
+    }
+    return instance;
+  }
   readonly ports: WorkspaceSessionPorts;
   private readonly sessionPorts: EditorSessionPorts<string>;
   readonly slots: DocumentSlot[];
@@ -362,11 +375,14 @@ export class DocumentWorkspace {
   private snapshot: DocumentWorkspaceSnapshot;
   private initialization: Promise<void> | null = null;
   private recoveryRetry: Promise<void> | null = null;
+  private deferredSlots = new Map<string, DeferredRecoveredSlot>();
+  private deferredHydrations = new Map<string, Promise<void>>();
   private openingRecent = new Map<string, Promise<boolean>>();
   private closedProjects: ClosedProjectEntry[] = [];
   private closedProjectsRefresh = 0;
   private closedProjectsHydrated = false;
   private defaultPlaygroundInitialization: Promise<void> | null = null;
+  private pendingRememberTasks = new Set<Promise<void>>();
   private closedDocuments: ClosedDocumentSnapshot[] = [];
   private closedDocumentBytes = 0;
   private pendingCloseSnapshots = new Map<string, EditorPersistenceSnapshot>();
@@ -384,6 +400,7 @@ export class DocumentWorkspace {
   private disposal: Promise<void> | null = null;
   private backgroundClosedProjectsTimer: number | null = null;
   private backgroundPlaygroundTimer: number | null = null;
+  private backgroundDeferredTimer: number | null = null;
   private unsubscribeRecovery: () => void;
 
   constructor({
@@ -427,8 +444,6 @@ export class DocumentWorkspace {
     this.userDataVisibilityPreferences = readUserDataVisibilityPreferences(preferenceStorage);
     this.diagnostics = diagnostics;
     this.effectPreferences = new EffectDialogPreferences(preferenceStorage);
-    this.normalMapPreferences = new NormalMapPreferences(preferenceStorage);
-    this.phasePreferences = new PhasePreferences(preferenceStorage);
     this.userPresets = new UserPresetsManager(userPresetStorage, (error) =>
       this.active.session.reportError(error),
     );
@@ -853,8 +868,13 @@ export class DocumentWorkspace {
     this.notify();
   }
   getFilePreferences = (): FilePreferences => this.filePreferences;
+  private isRecentListFullyHydrated() {
+    return (
+      this.closedProjectsHydrated && this.slots.some((slot) => slot.session.isRecentHydrated())
+    );
+  }
   private getPreHydrationRecentFallback() {
-    if (typeof window === "undefined" || this.closedProjectsHydrated) return [];
+    if (typeof window === "undefined" || this.isRecentListFullyHydrated()) return [];
     if (this.recentFilesCatalog.hasCachedSnapshot())
       return this.recentFilesCatalog.getCachedEntries();
     if (this.recentFilesCatalog.isProjectDismissed(exampleProjectId)) return [];
@@ -862,7 +882,7 @@ export class DocumentWorkspace {
     const playgroundOpen = this.slots.some(
       (slot) =>
         !this.closed.has(slot.id) &&
-        (isPlaygroundName(slot.core.getSnapshot().document?.name) ||
+        (isPlaygroundName(slot.core.getSnapshot().document?.name ?? slot.name) ||
           slot.session.getActiveRecentId() === exampleProjectId ||
           this.isPlaygroundProjectId(this.getProjectId(slot.id))),
     );
@@ -877,7 +897,7 @@ export class DocumentWorkspace {
     ];
   }
   private syncRecentFilesCache() {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !this.isRecentListFullyHydrated()) return;
     const entries = this.recentFilesCatalog.list(
       this.recent.getList(),
       this.closedProjects,
@@ -906,6 +926,10 @@ export class DocumentWorkspace {
       ? (this.recentFilesCatalog.recentIdForProject(projectId) ?? projectId)
       : id;
     const openSlot = this.findOpenRecentFile(id);
+    if (openSlot && this.deferredSlots.has(openSlot.documentId)) {
+      await this.hydrateDeferredSlot(openSlot.documentId);
+      if (this.disposed) return;
+    }
     const linkedProjectId =
       projectId ??
       this.closedProjects.find(
@@ -985,6 +1009,7 @@ export class DocumentWorkspace {
       : id;
     this.deletingBrowserCopy = true;
     try {
+      if (this.pendingRememberTasks.size) await Promise.all(this.pendingRememberTasks);
       await this.recovery.flush();
       await Promise.all(this.slots.map((slot) => slot.session.restoreRecent()));
       await Promise.all(this.slots.map((slot) => slot.session.flushPersistence()));
@@ -1055,8 +1080,9 @@ export class DocumentWorkspace {
     this.colorPickerPreferences.reset();
     this.setEditorPreferences({ ...DEFAULT_EDITOR_PREFERENCES });
     this.effectPreferences.reset();
-    this.normalMapPreferences.reset();
-    this.phasePreferences.reset();
+    for (const preferences of this.scopedPreferences.values()) preferences.reset();
+    this.preferenceStorage.writeJson(NORMAL_MAP_PREFERENCES_STORAGE_KEY, null);
+    this.preferenceStorage.writeJson(PHASE_PREFERENCES_STORAGE_KEY, null);
     this.setUndoOptions(DEFAULT_UNDO_PREFERENCES);
     this.setFilePreferences(DEFAULT_FILE_PREFERENCES);
     this.setCursorPreferences(DEFAULT_CURSOR_PREFERENCES);
@@ -1266,6 +1292,7 @@ export class DocumentWorkspace {
     });
     let activation = session.getSnapshot().documentActivation;
     let recentId = session.getActiveRecentId();
+    let recentFilesRef = session.getSnapshot().recentFiles;
     let tabName = core.getSnapshot().document?.name ?? name;
     let playbackDocumentId = core.getSnapshot().document?.id;
     let tabRevision = core.getSnapshot().persistenceRevision;
@@ -1424,6 +1451,10 @@ export class DocumentWorkspace {
     });
     const unsubscribeSession = session.subscribe(() => {
       const state = session.getSnapshot();
+      if (state.recentFiles !== recentFilesRef) {
+        recentFilesRef = state.recentFiles;
+        this.syncRecentFilesCache();
+      }
       const activated = activation !== state.documentActivation;
       const closed = activated && state.documentActivationKind === "close";
       activation = state.documentActivation;
@@ -1738,6 +1769,8 @@ export class DocumentWorkspace {
       const paneChanged = this.activePaneId !== paneId || this.paneActiveIds.get(paneId) !== id;
       this.activePaneId = paneId;
       this.paneActiveIds.set(paneId, id);
+      if (this.deferredSlots.has(destination.documentId))
+        void this.hydrateDeferredSlot(destination.documentId);
       if (paneChanged) this.notify();
       return true;
     }
@@ -1765,6 +1798,8 @@ export class DocumentWorkspace {
     destination.session.selectView(destination.core);
     this.active.core.drawing.settings.applyPreferences(preferences);
     this.active.core.canvas.setView({ appearance: previous.view.appearance });
+    if (this.deferredSlots.has(destination.documentId))
+      void this.hydrateDeferredSlot(destination.documentId);
     this.notify();
     this.rememberLayout();
     return true;
@@ -2002,6 +2037,12 @@ export class DocumentWorkspace {
         (slot) =>
           slot.id !== id && !this.closed.has(slot.id) && slot.documentId === closingSlot.documentId,
       );
+    const closedDeferred =
+      !otherView && closingSlot ? this.deferredSlots.get(closingSlot.documentId) : undefined;
+    if (closedDeferred && closingSlot) {
+      this.deferredSlots.delete(closingSlot.documentId);
+      this.recovery.discardDeferredSlot?.(closingSlot.documentId);
+    }
     if (!otherView) this.ports.releaseDocumentHandle(closingSlot?.documentId ?? id);
     this.closed.add(id);
     const closingPaneId = this.paneForTab(id);
@@ -2042,9 +2083,22 @@ export class DocumentWorkspace {
       next?.core.canvas.setView({ appearance });
       if (next) next.session.selectView(next.core);
     }
+    const closedEntry = closedSnapshot
+      ? {
+          name: closedSnapshot.document.name,
+          width: closedSnapshot.document.width,
+          height: closedSnapshot.document.height,
+        }
+      : closedDeferred
+        ? {
+            name: closedDeferred.name,
+            width: closedDeferred.width,
+            height: closedDeferred.height,
+          }
+        : null;
     if (
       !otherView &&
-      closedSnapshot &&
+      closedEntry &&
       closedProjectId &&
       !this.recentFilesCatalog.isProjectDismissed(closedProjectId) &&
       !this.closedProjects.some((project) => project.id === closedProjectId)
@@ -2052,9 +2106,9 @@ export class DocumentWorkspace {
       this.closedProjects = [
         {
           id: closedProjectId,
-          name: closedSnapshot.document.name,
-          width: closedSnapshot.document.width,
-          height: closedSnapshot.document.height,
+          name: closedEntry.name,
+          width: closedEntry.width,
+          height: closedEntry.height,
           updatedAt: Date.now(),
         },
         ...this.closedProjects,
@@ -2084,6 +2138,12 @@ export class DocumentWorkspace {
       !this.active.session.canStartInteraction()
     )
       return;
+    if (this.deferredSlots.has(slot.documentId)) {
+      this.pendingCloseProjectIds.set(id, this.getProjectId(id));
+      this.pendingCloseRecentIds.set(id, slot.session.getActiveRecentId());
+      this.close(id);
+      return;
+    }
     if (!this.select(id)) return;
     const otherView = this.slots.some(
       (candidate) =>
@@ -2200,6 +2260,7 @@ export class DocumentWorkspace {
   }
   async clearRecentFiles(): Promise<void> {
     const generation = ++this.recentClearGeneration;
+    if (this.pendingRememberTasks.size) await Promise.all(this.pendingRememberTasks);
     let closedProjects = this.closedProjects;
     try {
       await this.recovery.flush();
@@ -2740,17 +2801,22 @@ export class DocumentWorkspace {
       this.select(slot.id);
       this.recordWorkspaceEvent(WorkspaceDiagnosticAction.BrowserProjectOpened, slot);
       // Persist recent-list linkage in the background so switching from Home is immediate.
-      void slot.session
+      // Refresh closedProjects only after remembering completes so the entry never drops out.
+      const rememberTask = slot.session
         .rememberCurrentDocument(recentId)
         .then((rememberedId) => {
           if (this.disposed) return;
           this.recentFilesCatalog.linkProject(projectId, rememberedId);
-          if (this.closedProjectsHydrated) this.syncRecentFilesCache();
+          this.syncRecentFilesCache();
         })
         .catch((error) => {
           if (!this.disposed) this.active.session.reportError(error, SessionOperation.Recent);
+        })
+        .finally(() => {
+          this.pendingRememberTasks.delete(rememberTask);
+          if (!this.disposed) void this.refreshClosedProjects();
         });
-      void this.refreshClosedProjects();
+      this.pendingRememberTasks.add(rememberTask);
       return true;
     } catch (error) {
       this.closed.add(slot.id);
@@ -2774,7 +2840,9 @@ export class DocumentWorkspace {
 
   private removeEmptyStartupSlots() {
     const emptySlotIds = new Set(
-      this.slots.filter((slot) => !slot.core.getSnapshot().document).map((slot) => slot.id),
+      this.slots
+        .filter((slot) => !slot.core.getSnapshot().document && !this.deferredSlots.has(slot.id))
+        .map((slot) => slot.id),
     );
     if (!emptySlotIds.size) return;
 
@@ -2813,7 +2881,9 @@ export class DocumentWorkspace {
     // The startup gate below still awaits and reports the original promise.
     void presets.catch(() => {});
     try {
-      const saved = await this.recovery.restore();
+      const saved = await this.recovery.restore(undefined, undefined, {
+        deferInactive: typeof window !== "undefined",
+      });
       if (this.disposed) return;
       if (saved) {
         // Do not replace edits made while storage hydration was in progress.
@@ -2851,9 +2921,10 @@ export class DocumentWorkspace {
   private installRecoveredWorkspace(
     saved: NonNullable<Awaited<ReturnType<WorkspaceRecovery["restore"]>>>,
   ) {
+    this.deferredSlots.clear();
     for (const id of saved.layout.slotIds) {
       if (!this.slots.some((slot) => slot.id === id))
-        this.slots.push(this.createSlot(id, "Untitled"));
+        this.slots.push(this.createSlot(id, saved.deferred?.get(id)?.name ?? "Untitled"));
     }
     for (const slot of this.slots) {
       const snapshot = saved.documents.get(slot.id);
@@ -2869,6 +2940,22 @@ export class DocumentWorkspace {
             this.documentPreferences.copy(this.getDocumentPreferenceId(slot.id), key);
           this.documentPreferenceKeys.set(slot.id, key);
           this.restoreDocumentPreferences(slot.core, key);
+        }
+        continue;
+      }
+      const deferredInfo = saved.deferred?.get(slot.id);
+      if (deferredInfo) {
+        slot.name = deferredInfo.name;
+        this.deferredSlots.set(slot.id, deferredInfo);
+        const recentId = isPlaygroundName(deferredInfo.name)
+          ? exampleProjectId
+          : saved.layout.recentIds?.[slot.id];
+        if (recentId) {
+          slot.session.restoreRecentIdentity(recentId);
+          const key = `${RECENT_PREFERENCE_PREFIX}${recentId}`;
+          if (!this.documentPreferences.has(key))
+            this.documentPreferences.copy(this.getDocumentPreferenceId(slot.id), key);
+          this.documentPreferenceKeys.set(slot.id, key);
         }
       }
     }
@@ -2924,8 +3011,9 @@ export class DocumentWorkspace {
       this.recentFilesCatalog.linkProject(existingProject.id, exampleProjectId);
       const playgroundIsOpen = this.slots.some(
         (slot) =>
-          isPlaygroundName(slot.core.getSnapshot().document?.name) ||
-          slot.session.getActiveRecentId() === exampleProjectId,
+          !this.closed.has(slot.id) &&
+          (isPlaygroundName(slot.core.getSnapshot().document?.name ?? slot.name) ||
+            slot.session.getActiveRecentId() === exampleProjectId),
       );
       if (!playgroundIsOpen) {
         this.closedProjects = [
@@ -2940,9 +3028,10 @@ export class DocumentWorkspace {
     if (
       this.slots.some(
         (slot) =>
-          isPlaygroundName(slot.core.getSnapshot().document?.name) ||
-          slot.session.getActiveRecentId() === exampleProjectId ||
-          this.isPlaygroundProjectId(this.getProjectId(slot.id)),
+          !this.closed.has(slot.id) &&
+          (isPlaygroundName(slot.core.getSnapshot().document?.name ?? slot.name) ||
+            slot.session.getActiveRecentId() === exampleProjectId ||
+            this.isPlaygroundProjectId(this.getProjectId(slot.id))),
       )
     )
       return;
@@ -2991,14 +3080,86 @@ export class DocumentWorkspace {
     );
   }
 
+  private hydrateDeferredSlot(slotId: string): Promise<void> {
+    if (this.disposed || this.closed.has(slotId) || !this.deferredSlots.has(slotId))
+      return Promise.resolve();
+    const pending = this.deferredHydrations.get(slotId);
+    if (pending) return pending;
+    const run = (async () => {
+      try {
+        const snapshot = await this.recovery.hydrateDeferredSlot?.(slotId);
+        if (this.disposed || this.closed.has(slotId) || !this.deferredSlots.has(slotId)) return;
+        const info = this.deferredSlots.get(slotId)!;
+        this.deferredSlots.delete(slotId);
+        if (!snapshot) return;
+        const slot = this.slots.find((item) => item.id === slotId);
+        if (!slot || slot.core.getSnapshot().document) return;
+        const appearance = this.active.core.getSnapshot().view.appearance;
+        const recentId = isPlaygroundName(snapshot.document.name)
+          ? exampleProjectId
+          : slot.session.getActiveRecentId();
+        // Pre-bind the project preference key so core.subscribe restores instead of resetting.
+        this.documentPreferenceKeys.set(slotId, `${PROJECT_PREFERENCE_PREFIX}${info.projectId}`);
+        slot.core.restorePersistenceSnapshot(snapshot);
+        if (recentId) {
+          slot.session.restoreRecentIdentity(recentId);
+          const key = `${RECENT_PREFERENCE_PREFIX}${recentId}`;
+          if (!this.documentPreferences.has(key))
+            this.documentPreferences.copy(this.getDocumentPreferenceId(slotId), key);
+          this.documentPreferenceKeys.set(slotId, key);
+          this.restoreDocumentPreferences(slot.core, key);
+        }
+        slot.core.canvas.setView({ appearance });
+        this.linkRecentFileToWorkspaceProject(slotId);
+        this.notify();
+      } catch (error) {
+        if (this.disposed) return;
+        this.deferredSlots.delete(slotId);
+        this.recovery.suspend(error);
+        this.active.session.reportError(error, SessionOperation.Initialization);
+        this.notify();
+      }
+    })();
+    this.deferredHydrations.set(slotId, run);
+    const cleanup = () => {
+      if (this.deferredHydrations.get(slotId) === run) this.deferredHydrations.delete(slotId);
+    };
+    void run.then(cleanup, cleanup);
+    return run;
+  }
+
+  private async hydrateDeferredSlotsInBackground() {
+    while (!this.disposed && this.deferredSlots.size > 0) {
+      const nextSlotId = this.deferredSlots.keys().next().value;
+      if (!nextSlotId) break;
+      await this.hydrateDeferredSlot(nextSlotId);
+      if (this.disposed || this.deferredSlots.size === 0 || typeof window === "undefined") break;
+      await new Promise<void>((resolve) => {
+        this.backgroundDeferredTimer = window.setTimeout(() => {
+          this.backgroundDeferredTimer = null;
+          resolve();
+        }, BACKGROUND_DEFERRED_HYDRATION_YIELD_MS);
+      });
+    }
+  }
+
   /** Start project-list scans and bundled sample seeding after the first editor paint. */
   startBackgroundInitialization() {
     if (this.disposed || !this.ready || typeof window === "undefined") return;
     if (this.backgroundPlaygroundTimer === null) {
       this.backgroundPlaygroundTimer = window.setTimeout(() => {
         this.backgroundPlaygroundTimer = null;
-        if (!this.disposed) void this.ensureDefaultPlayground();
+        if (!this.disposed) {
+          this.recovery.prepareCodec?.();
+          void this.ensureDefaultPlayground();
+        }
       }, 0);
+    }
+    if (this.deferredSlots.size > 0 && this.backgroundDeferredTimer === null) {
+      this.backgroundDeferredTimer = window.setTimeout(() => {
+        this.backgroundDeferredTimer = null;
+        if (!this.disposed) void this.hydrateDeferredSlotsInBackground();
+      }, BACKGROUND_DEFERRED_HYDRATION_DELAY_MS);
     }
     if (this.backgroundClosedProjectsTimer === null) {
       this.backgroundClosedProjectsTimer = window.setTimeout(() => {
@@ -3034,7 +3195,9 @@ export class DocumentWorkspace {
       if (!canInstall())
         throw this.recovery.getSnapshot().error ?? new Error("Workspace recovery is not writable");
       try {
-        const saved = await this.recovery.restore(undefined, canInstall);
+        const saved = await this.recovery.restore(undefined, canInstall, {
+          deferInactive: typeof window !== "undefined",
+        });
         if (!canInstall()) throw new Error("Workspace changed before recovery completed");
         if (saved) this.installRecoveredWorkspace(saved);
         this.removeEmptyStartupSlots();
@@ -3255,7 +3418,9 @@ export class DocumentWorkspace {
         window.clearTimeout(this.backgroundPlaygroundTimer);
       if (this.backgroundClosedProjectsTimer !== null)
         window.clearTimeout(this.backgroundClosedProjectsTimer);
+      if (this.backgroundDeferredTimer !== null) window.clearTimeout(this.backgroundDeferredTimer);
     }
+    this.deferredSlots.clear();
     // A normal unmount can drain writes. OS termination still relies on the
     // checkpoints made while the app was active.
     this.disposal = (this.initialization ?? Promise.resolve())

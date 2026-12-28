@@ -45,6 +45,10 @@ function createLazyRasterExportPort(): RasterExportPort {
   const load = () =>
     (portPromise ??= import("$/adapters/files/raster-export").then(
       ({ createBrowserRasterExportPort }) => createBrowserRasterExportPort(),
+      (error: unknown) => {
+        portPromise = null;
+        throw error;
+      },
     ));
   return {
     encodePngPlan: (plan, options) => load().then((port) => port.encodePngPlan(plan, options)),
@@ -72,6 +76,10 @@ function createLazyAnimalCrossingExportPort(
         loadedPort = createBrowserAnimalCrossingExportPort(exportOutput);
         return loadedPort;
       },
+      (error: unknown) => {
+        portPromise = null;
+        throw error;
+      },
     ));
   return {
     preview: (pixels, settings, selected, signal) =>
@@ -91,6 +99,10 @@ function createLazyProjectSharingPort(): ProjectSharingPort {
         loadedPort = createBrowserProjectSharing();
         return loadedPort;
       },
+      (error: unknown) => {
+        portPromise = null;
+        throw error;
+      },
     ));
   return {
     canCopy: typeof navigator.clipboard?.writeText === "function",
@@ -109,6 +121,10 @@ function createLazyWebpExportPort(): WebpExportPort {
   const load = () =>
     (portPromise ??= import("$/adapters/files/webp-export").then(
       ({ createBrowserWebpExportPort }) => createBrowserWebpExportPort(),
+      (error: unknown) => {
+        portPromise = null;
+        throw error;
+      },
     ));
   return {
     supportsLossless: () => typeof Worker === "function",

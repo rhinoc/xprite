@@ -21,6 +21,7 @@ import {
   patchNormalMapDraft,
   type NormalMapDraft,
 } from "$/managers/normal-maps/normal-map-draft";
+import { NormalMapPreferences } from "$/managers/normal-maps/normal-map-preferences";
 import {
   resolveNormalMapSourceDocument,
   type NormalMapRealDocumentRecord,
@@ -105,24 +106,28 @@ function renderSource(...args: Parameters<typeof normalMapSourcePixels>): {
   }
 }
 
+const NORMAL_MAP_PREFERENCES_KEY = "normal-map";
+
 /** Coordinates detached source snapshots, generated-layer identity and live previews for the active editor. */
 export function useNormalMapManager(enabled: boolean) {
   const source = useDialogEditorSource();
   const { workspace } = useEditorRuntimeManagerContext();
+  const normalMapPreferences = workspace.getScopedPreferences(
+    NORMAL_MAP_PREFERENCES_KEY,
+    (storage) => new NormalMapPreferences(storage),
+  );
   const telemetry = useTelemetry();
   const createProcessor = useNormalMapProcessorFactory();
   const [target, setTarget] = useState<DialogEditorTarget | null>(null);
   const [generatingMask, setGeneratingMask] = useState(false);
-  const [maskOptions, setMaskOptions] = useState(() => workspace.normalMapPreferences.maskOptions);
+  const [maskOptions, setMaskOptions] = useState(() => normalMapPreferences.maskOptions);
   const [maskId, setMaskId] = useState(NORMAL_FLAT_SOURCE);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [sourceId, setSourceId] = useState(NORMAL_VISIBLE_SOURCE);
   const [shadingSourceId, setShadingSourceId] = useState(PAINTED_LIGHT_FROM_SOURCE);
   const [diffuseId, setDiffuseId] = useState(NORMAL_VISIBLE_SOURCE);
   const [normalId, setNormalId] = useState(NORMAL_FLAT_SOURCE);
-  const [frameScope, setFrameScopeState] = useState<string>(
-    () => workspace.normalMapPreferences.frameScope,
-  );
+  const [frameScope, setFrameScopeState] = useState<string>(() => normalMapPreferences.frameScope);
   const [selectedFramesSnapshot, setSelectedFramesSnapshot] = useState<number[]>([]);
   const [previewFrameState, setPreviewFrameState] = useState(0);
   const [batchProgress, setBatchProgress] = useState<{ completed: number; total: number } | null>(
@@ -132,8 +137,8 @@ export function useNormalMapManager(enabled: boolean) {
   const batchController = useRef<{ abort(): void } | null>(null);
   const batchRunning = batchProgress !== null;
   const [draft, setDraft] = useState<NormalMapDraft>(() => ({
-    options: workspace.normalMapPreferences.options,
-    manualAngle: workspace.normalMapPreferences.hasManualPaintedLightAngle,
+    options: normalMapPreferences.options,
+    manualAngle: normalMapPreferences.hasManualPaintedLightAngle,
     estimateSource: null,
   }));
   const { options, manualAngle, estimateSource } = draft;
@@ -191,14 +196,14 @@ export function useNormalMapManager(enabled: boolean) {
   const effectiveFrameScope = useMemo(() => {
     if (frameCount <= 1) return NormalMapFrameScope.Current;
     if (frameScope === NormalMapFrameScope.Selected && validSelectedFrames.length === 0)
-      return workspace.normalMapPreferences.frameScope;
+      return normalMapPreferences.frameScope;
     if (
       frameScope.startsWith(NORMAL_FRAME_TAG_PREFIX) &&
       !tags.some((tag) => `${NORMAL_FRAME_TAG_PREFIX}${tag.name}` === frameScope)
     )
       return NormalMapFrameScope.Current;
     return frameScope;
-  }, [frameCount, frameScope, validSelectedFrames.length, tags, workspace.normalMapPreferences]);
+  }, [frameCount, frameScope, validSelectedFrames.length, tags, normalMapPreferences]);
   const targetFrames = useMemo(
     () => resolveNormalMapFrames(effectiveFrameScope, frameCount, frame, validSelectedFrames, tags),
     [effectiveFrameScope, frameCount, frame, validSelectedFrames, tags],
@@ -583,13 +588,9 @@ export function useNormalMapManager(enabled: boolean) {
         }
         const rememberedScope = capturedFrameCount > 1 ? capturedScope : undefined;
         if (capturedGeneratingMask) {
-          workspace.normalMapPreferences.acceptedMask(capturedMaskOptions, rememberedScope);
+          normalMapPreferences.acceptedMask(capturedMaskOptions, rememberedScope);
         } else {
-          workspace.normalMapPreferences.accepted(
-            capturedOptions,
-            capturedManualAngle,
-            rememberedScope,
-          );
+          normalMapPreferences.accepted(capturedOptions, capturedManualAngle, rememberedScope);
           setLight((value) => ({ ...value, invertY: capturedOptions.invertY }));
         }
         setPreviewOpen(true);
@@ -843,7 +844,7 @@ export function useNormalMapManager(enabled: boolean) {
       const initialScope = initialNormalMapFrameScope(
         currentFrameCount,
         selected,
-        workspace.normalMapPreferences.frameScope,
+        normalMapPreferences.frameScope,
       );
       const currentTags = currentTimeline
         ? timelineTags(currentTimeline).map((tag) => ({
@@ -866,11 +867,11 @@ export function useNormalMapManager(enabled: boolean) {
         pickNormalMapPreviewFrame(initialFrames, currentActiveFrame, currentActiveFrame),
       );
       setDraft({
-        options: workspace.normalMapPreferences.options,
-        manualAngle: workspace.normalMapPreferences.hasManualPaintedLightAngle,
+        options: normalMapPreferences.options,
+        manualAngle: normalMapPreferences.hasManualPaintedLightAngle,
         estimateSource: null,
       });
-      setMaskOptions(workspace.normalMapPreferences.maskOptions);
+      setMaskOptions(normalMapPreferences.maskOptions);
       setAppliedRevision(null);
       setApplyError("");
       setTarget(source.target);

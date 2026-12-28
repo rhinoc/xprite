@@ -39,7 +39,9 @@ import {
   type FlipOrientation,
 } from "$/image-editing/transform";
 import type { TilesetMode } from "$/tilemap/types";
-import { DEFAULT_LIGHT_MASK_LAYER_NAME } from "@xprite/lighter";
+
+// Keep the default layer label local so core editing does not statically pull @xprite/lighter.
+const DEFAULT_LIGHT_MASK_LAYER_NAME = "Light Mask";
 
 export interface ImageEditingSettings {
   background: Rgba;

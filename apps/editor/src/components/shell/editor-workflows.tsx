@@ -17,6 +17,7 @@ import { useAnimationActions } from "$/components/timeline/animation-actions";
 import { useTimelineActions } from "$/components/timeline/timeline-actions";
 import { tUi } from "$/i18n";
 import { ClipboardRegion } from "$/managers/clipboard";
+import { useEditorFields } from "$/managers/editor/editor-state-manager";
 import { VideoImportStage } from "$/managers/files/video-import-state";
 import { loadBundledPalettePresets } from "$/managers/palette/palette-actions-model";
 import { useEditorPreferences } from "$/managers/preferences/use-editor-preferences";
@@ -100,6 +101,7 @@ const keyboardShortcutsDialog = preloadableLazy(() =>
   ),
 );
 const KeyboardShortcutsDialog = keyboardShortcutsDialog.Component;
+const EXPORTER_IDLE_PRELOAD_DELAY_MS = 3_000;
 /** Dialogs whose first open fetched and parsed a large chunk on demand (UX audit M3). */
 const IDLE_PRELOADED_DIALOGS = [
   newSpriteDialog.preload,
@@ -301,15 +303,20 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
     getCommandContext,
     clearPointer,
   });
-  useEffect(
-    () =>
-      preloadWhenIdle([
-        ...IDLE_PRELOADED_DIALOGS,
-        () => registry.ensureLoaded(),
-        loadBundledPalettePresets,
-      ]),
-    [registry],
-  );
+  const { tab: activeEditorTab } = useEditorFields(["tab"]);
+  useEffect(() => {
+    if (activeEditorTab !== "document") return;
+    const cancelDialogs = preloadWhenIdle(IDLE_PRELOADED_DIALOGS);
+    let cancelExporters: (() => void) | undefined;
+    const exporterTimer = window.setTimeout(() => {
+      cancelExporters = preloadWhenIdle([() => registry.ensureLoaded()]);
+    }, EXPORTER_IDLE_PRELOAD_DELAY_MS);
+    return () => {
+      cancelDialogs();
+      window.clearTimeout(exporterTimer);
+      cancelExporters?.();
+    };
+  }, [activeEditorTab, registry]);
   useEditorWorkflowHandlers({
     onFocusCapture: (event) => {
       const region = clipboardRegionAt(event.target);
