@@ -47,6 +47,23 @@ export interface ResolvedShortcutDragAction {
 
 const dragVectorIdentity = (definition: ShortcutDefinition) =>
   JSON.stringify(["drag-vector", definition.key]);
+
+const SHORTCUT_BY_KEY = new Map<string, ShortcutDefinition>();
+const SHORTCUT_BY_TOOL = new Map<string, ShortcutDefinition>();
+const COMMAND_SHORTCUTS_BY_ID = new Map<string, ShortcutDefinition[]>();
+for (const entry of SHORTCUT_DEFINITIONS) {
+  if (!SHORTCUT_BY_KEY.has(entry.key)) SHORTCUT_BY_KEY.set(entry.key, entry);
+  if (entry.command?.type === "tool" && !SHORTCUT_BY_TOOL.has(entry.command.tool))
+    SHORTCUT_BY_TOOL.set(entry.command.tool, entry);
+  if (entry.kind === ShortcutBindingKind.Command) {
+    let list = COMMAND_SHORTCUTS_BY_ID.get(entry.id);
+    if (!list) {
+      list = [];
+      COMMAND_SHORTCUTS_BY_ID.set(entry.id, list);
+    }
+    list.push(entry);
+  }
+}
 const hasCommand = (definition: ShortcutDefinition) =>
   (definition.kind === ShortcutBindingKind.Command ||
     definition.kind === ShortcutBindingKind.Tool) &&
@@ -552,19 +569,27 @@ export class ShortcutManager {
     return fallback;
   }
   formatToolShortcut(tool: string, fallback = ""): string {
-    const definition = SHORTCUT_DEFINITIONS.find(
-      (entry) => entry.command?.type === "tool" && entry.command.tool === tool,
-    );
+    const definition = SHORTCUT_BY_TOOL.get(tool);
     return definition ? this.bindings(definition).join(", ") : fallback;
   }
   formatShortcut(commandId: string, params?: Record<string, string>, fallback = ""): string {
-    const definition = SHORTCUT_DEFINITIONS.find(
-      (entry) =>
-        entry.kind === ShortcutBindingKind.Command &&
-        entry.id === commandId &&
-        shortcutIdentity(entry.kind, entry.id, entry.context, entry.params) ===
-          shortcutIdentity(entry.kind, entry.id, entry.context, params),
-    );
+    const candidates = COMMAND_SHORTCUTS_BY_ID.get(commandId);
+    let definition: ShortcutDefinition | undefined;
+    if (candidates) {
+      if (candidates.length === 1 && !params && !candidates[0].params) {
+        definition = candidates[0];
+      } else {
+        for (const entry of candidates) {
+          if (
+            shortcutIdentity(entry.kind, entry.id, entry.context, entry.params) ===
+            shortcutIdentity(entry.kind, entry.id, entry.context, params)
+          ) {
+            definition = entry;
+            break;
+          }
+        }
+      }
+    }
     return definition ? this.bindings(definition)[0] || "" : firstShortcut(fallback);
   }
   matchesCommandShortcut(
@@ -573,7 +598,7 @@ export class ShortcutManager {
     params?: Record<string, string>,
   ): boolean {
     const key = shortcutIdentity(ShortcutBindingKind.Command, commandId, "Any", params);
-    const definition = SHORTCUT_DEFINITIONS.find((entry) => entry.key === key);
+    const definition = SHORTCUT_BY_KEY.get(key);
     return Boolean(
       definition && this.bindings(definition).some((binding) => shortcutMatches(binding, input)),
     );

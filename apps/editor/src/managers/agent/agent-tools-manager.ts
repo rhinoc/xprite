@@ -34,6 +34,7 @@ import {
   blendNormalAt,
   buildPaletteRamp,
   effectiveLayerVisible,
+  ImageExportLimitError,
   isBackgroundLayer,
   layerEditable,
   MAX_IMAGE_PIXELS,
@@ -52,16 +53,12 @@ import {
   type ValidateOptions,
 } from "@xprite/editor-core";
 import { convertPixelsToSrgb, hexToRgba, workingColorProfile } from "@xprite/editor-core/color";
-import {
-  decodeGifAnimation,
-  encodeGif,
-  isGifData,
-  renderExportAnimation,
-  exportGeometry,
-  assertExportEncodingDimensions,
-  ImageExportLimitError,
-  type ExportFileOptions,
-} from "@xprite/editor-core/import-export/image";
+import type { ExportFileOptions } from "@xprite/editor-core/import-export/image";
+
+let imageIoPromise: Promise<typeof import("@xprite/editor-core/import-export/image")> | null = null;
+function loadImageIo() {
+  return (imageIoPromise ??= import("@xprite/editor-core/import-export/image"));
+}
 import {
   clipOverlayToCanvas,
   compositeOverlayRegion,
@@ -324,6 +321,7 @@ export class AgentToolsManager {
         );
       return { pixels: preview.pixels, duration, sourceFrame: frameIndex };
     });
+    const { encodeGif } = await loadImageIo();
     const bytes = encodeGif(frames);
     const filename = `${docBaseName(slot)}-preview.gif`;
     return {
@@ -1074,6 +1072,8 @@ export class AgentToolsManager {
         layers: "visible",
         frame: indices[0],
       };
+      const { assertExportEncodingDimensions, encodeGif, exportGeometry, renderExportAnimation } =
+        await loadImageIo();
       const geometry = exportGeometry(doc, options);
       const layout =
         format === AgentFileFormat.Spritesheet && input.layout !== undefined
@@ -1168,6 +1168,7 @@ export class AgentToolsManager {
       throw new BatchEditError(BatchEditErrorCode.InvalidInput, "Unsupported export format");
     let bytes: Uint8Array;
     if (format === AgentFileFormat.Png) {
+      const { assertExportEncodingDimensions } = await loadImageIo();
       assertExportEncodingDimensions(doc.width, doc.height, `${baseName}.png`);
       const read = this.pixels(
         slot,
@@ -1216,12 +1217,17 @@ export class AgentToolsManager {
     if (format !== "auto" && format !== "png" && format !== "gif")
       throw new BatchEditError(BatchEditErrorCode.InvalidInput, "Unsupported format");
     let frames: readonly { pixels: PixelBuffer; durationMs?: number }[];
-    if ((format === "gif" || format === "auto") && isGifData(bytes)) {
-      const animation = decodeGifAnimation(bytes, { includeStatic: true });
-      if (!animation) throw new BatchEditError(BatchEditErrorCode.InvalidInput, "Invalid GIF");
-      frames = animation.frames;
-    } else if (format === "gif") {
-      throw new BatchEditError(BatchEditErrorCode.InvalidInput, "bytes are not GIF data");
+    if (format === "gif" || format === "auto") {
+      const { decodeGifAnimation, isGifData } = await loadImageIo();
+      if (isGifData(bytes)) {
+        const animation = decodeGifAnimation(bytes, { includeStatic: true });
+        if (!animation) throw new BatchEditError(BatchEditErrorCode.InvalidInput, "Invalid GIF");
+        frames = animation.frames;
+      } else if (format === "gif") {
+        throw new BatchEditError(BatchEditErrorCode.InvalidInput, "bytes are not GIF data");
+      } else {
+        frames = [{ pixels: await this.port.decodeImage(bytes) }];
+      }
     } else {
       frames = [{ pixels: await this.port.decodeImage(bytes) }];
     }

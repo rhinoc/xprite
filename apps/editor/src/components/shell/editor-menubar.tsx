@@ -43,6 +43,23 @@ import { UI_SCALE_Y } from "@xprite/ui/canvas";
 import "$/components/shell/editor-menubar.module.css";
 
 const PLAYBACK_SPEEDS = [0.25, 0.5, 1, 1.5, 2, 3] as const;
+
+function commandShortcutLookupKey(
+  command: string | undefined,
+  params?: Readonly<Record<string, unknown>>,
+) {
+  if (!command) return "";
+  if (!params) return command;
+  const keys = Object.keys(params);
+  return keys.length === 0 ? command : `${command}\0${JSON.stringify(params)}`;
+}
+
+const MENU_SHORTCUT_BY_COMMAND = new Map<string, (typeof SHORTCUT_DEFINITIONS)[number]>();
+for (const entry of SHORTCUT_DEFINITIONS) {
+  if (entry.kind !== ShortcutBindingKind.Command) continue;
+  const key = commandShortcutLookupKey(entry.id, entry.params);
+  if (!MENU_SHORTCUT_BY_COMMAND.has(key)) MENU_SHORTCUT_BY_COMMAND.set(key, entry);
+}
 const UndoHistoryWindow = lazyChunk(() =>
   import("$/components/dialogs/undo-history-window").then((module) => ({
     default: module.UndoHistoryWindow,
@@ -509,11 +526,9 @@ export function EditorMenubar({ presentation }: { presentation?: "bar" | "rail" 
           ) ?? node.shortcut)
         : node.shortcut,
     onResolved: (node, capability) => {
-      const definition = SHORTCUT_DEFINITIONS.find(
-        (entry) =>
-          entry.kind === ShortcutBindingKind.Command &&
-          entry.id === node.command &&
-          JSON.stringify(entry.params ?? {}) === JSON.stringify(node.params ?? {}),
+      if (!node.command) return;
+      const definition = MENU_SHORTCUT_BY_COMMAND.get(
+        commandShortcutLookupKey(node.command, node.params),
       );
       if (definition && !definition.command) menuCapabilities.set(definition.key, capability);
     },

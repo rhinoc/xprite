@@ -101,6 +101,7 @@ const keyboardShortcutsDialog = preloadableLazy(() =>
   ),
 );
 const KeyboardShortcutsDialog = keyboardShortcutsDialog.Component;
+const EXPORTER_IDLE_PRELOAD_DELAY_MS = 3_000;
 /** Dialogs whose first open fetched and parsed a large chunk on demand (UX audit M3). */
 const IDLE_PRELOADED_DIALOGS = [
   newSpriteDialog.preload,
@@ -305,7 +306,16 @@ export function EditorWorkflows(props: EditorWorkflowsProps) {
   const { tab: activeEditorTab } = useEditorFields(["tab"]);
   useEffect(() => {
     if (activeEditorTab !== "document") return;
-    return preloadWhenIdle([...IDLE_PRELOADED_DIALOGS, () => registry.ensureLoaded()]);
+    const cancelDialogs = preloadWhenIdle(IDLE_PRELOADED_DIALOGS);
+    let cancelExporters: (() => void) | undefined;
+    const exporterTimer = window.setTimeout(() => {
+      cancelExporters = preloadWhenIdle([() => registry.ensureLoaded()]);
+    }, EXPORTER_IDLE_PRELOAD_DELAY_MS);
+    return () => {
+      cancelDialogs();
+      window.clearTimeout(exporterTimer);
+      cancelExporters?.();
+    };
   }, [activeEditorTab, registry]);
   useEditorWorkflowHandlers({
     onFocusCapture: (event) => {

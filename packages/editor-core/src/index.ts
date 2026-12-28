@@ -17,6 +17,7 @@ export * from "$/image-editing/advanced-filters";
 export * from "$/image-editing/normal-map-document";
 export * from "$/image-editing/pixel-cleanup";
 export { ImageExportLimitError } from "$/import-export/image/export-plan";
+export { projectPngImage } from "$/import-export/image/project-preview";
 export { pngFileName } from "$/import-export/file-names";
 export { projectFromClipboardImage } from "$/import-export/aseprite/profile-clipboard";
 export type * from "$/image-editing";

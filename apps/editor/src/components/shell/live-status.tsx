@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useWorkspaceLayoutConfiguration } from "$/components/shared/editor-layout-context";
 import { ProfileColorPreview } from "$/components/shared/profile-color-preview";
@@ -19,6 +19,7 @@ import { UI_SCALE } from "@xprite/ui/canvas";
 import styles from "$/components/shell/live-status.module.css";
 
 const TEXT_WIDTH_SHRINK_RATIO = 2;
+const ANNOUNCEMENT_DEBOUNCE_MS = 200;
 
 /** Pointer-frequency updates stay local to the source indicator row. */
 export function FunctionalStatusText({
@@ -60,6 +61,19 @@ export function FunctionalStatusText({
           return text ? [{ text }] : [];
         });
   const announcement = formatLiveStatusAnnouncement(indicators);
+  const [liveAnnouncement, setLiveAnnouncement] = useState(announcement);
+  useEffect(() => {
+    if (announcement === liveAnnouncement) return;
+    if (notice || !liveAnnouncement) {
+      setLiveAnnouncement(announcement);
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setLiveAnnouncement(announcement),
+      ANNOUNCEMENT_DEBOUNCE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [announcement, notice, liveAnnouncement]);
   const previousTextWidths = useRef<readonly (number | null)[]>([]);
   const textWidths = indicators.map((indicator, index) => {
     if (!("text" in indicator)) return null;
@@ -146,12 +160,13 @@ export function FunctionalStatusText({
           top: -Math.floor(relativeTo.y * sy),
           width: Math.max(2, contentWidth),
           height: 30,
+          contain: "layout style",
           pointerEvents: "none",
         }}
       >
         {artwork}
       </span>
-      <span className="xse-status-announcement">{announcement}</span>
+      <span className="xse-status-announcement">{liveAnnouncement}</span>
       {undoTooltip && (
         <span
           role="tooltip"

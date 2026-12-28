@@ -47,7 +47,7 @@ const CORE_CHUNK_NAME = "editor-core";
 const CORE_MODULE_PATTERN = /[\\/]packages[\\/]editor-core[\\/]src[\\/]/;
 const CORE_IMAGE_IO_CHUNK_NAME = "editor-core-image-io";
 const CORE_IMAGE_IO_MODULE_PATTERN =
-  /[\\/]packages[\\/]editor-core[\\/]src[\\/]import-export[\\/]image[\\/]/;
+  /[\\/]packages[\\/]editor-core[\\/]src[\\/]import-export[\\/]image[\\/](?!project-preview\.ts$)/;
 const UI_CHUNK_NAME = "ui";
 const UI_MODULE_PATTERN = /[\\/]packages[\\/]ui[\\/]/;
 const BEDROCK_CHUNK_NAME = "bedrock";

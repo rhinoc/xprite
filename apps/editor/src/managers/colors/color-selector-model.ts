@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import { tUi } from "$/i18n";
 import type { ColorHoverValue } from "$/managers/colors/color-hover-store";
@@ -94,19 +94,34 @@ export function useColorSelectorModel(options: ColorSelectorModelOptions) {
           interaction.button === EditorSelectorButton.Primary
         ? WorkingColorTarget.Foreground
         : latest.current.target;
-  const stateForTarget = (target: WorkingColorTarget) => {
-    const color = hexToRgba(latest.current[target]);
-    const state = selectorStateForColor(color, preferences);
-    const draft = drafts[target];
-    if (draft?.core === core && draft.owner === owner && draft.color === rgbaToHex(color)) {
-      state.hsv = draft.hsv;
-      state.hsl = draft.hsl;
-      if (draft.anchor && draft.mode === preferences.mode && draft.harmony === preferences.harmony)
-        return selectorStateForColor(draft.anchor, preferences);
+  const { mode, discrete, harmony } = preferences;
+  const activeColorHex = options[options.target];
+  const activeDraft = drafts[options.target];
+  const displayed = useMemo(() => {
+    const color = hexToRgba(activeColorHex);
+    const state = selectorStateForColor(color, { mode, discrete, harmony });
+    if (
+      activeDraft?.core === core &&
+      activeDraft.owner === owner &&
+      activeDraft.color === rgbaToHex(color)
+    ) {
+      state.hsv = activeDraft.hsv;
+      state.hsl = activeDraft.hsl;
+      if (activeDraft.anchor && activeDraft.mode === mode && activeDraft.harmony === harmony)
+        return selectorStateForColor(activeDraft.anchor, { mode, discrete, harmony });
     }
     return state;
-  };
-  const displayed = stateForTarget(options.target);
+  }, [activeColorHex, activeDraft, core, owner, mode, discrete, harmony]);
+  const sample = useCallback(
+    (part: EditorSelectorPart, point: ColorSelectorPoint, interaction: EditorSelectorInteraction) =>
+      sampleColorSelector(displayed, part, point, interaction),
+    [displayed],
+  );
+  const indicators = useCallback(
+    (part: EditorSelectorPart, width: number, height: number) =>
+      colorSelectorIndicators(displayed, part, width, height),
+    [displayed],
+  );
   const commit = (sample: ColorSelectorSample, interaction: EditorSelectorInteraction) => {
     const target = interactionTarget(interaction);
     const color = rgbaToHex(sample.color);
@@ -147,15 +162,8 @@ export function useColorSelectorModel(options: ColorSelectorModelOptions) {
     gestureOwner,
     wheel: isColorWheel(preferences.mode),
     state: displayed,
-    sample: (
-      part: EditorSelectorPart,
-      point: ColorSelectorPoint,
-      interaction: EditorSelectorInteraction,
-    ) => {
-      return sampleColorSelector(displayed, part, point, interaction);
-    },
-    indicators: (part: EditorSelectorPart, width: number, height: number) =>
-      colorSelectorIndicators(displayed, part, width, height),
+    sample,
+    indicators,
     onChange: commit,
     onHover: (sample: ColorSelectorSample | null) => {
       if (!sample) {
