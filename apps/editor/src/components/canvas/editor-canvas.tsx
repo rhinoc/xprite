@@ -944,8 +944,17 @@ export function EditorCanvas({
     let baseKey: readonly unknown[] = [];
     const hoverCanvas = document.createElement("canvas");
     const hoverContext = hoverCanvas.getContext("2d");
+    const VIRTUAL_CURSOR_STAGES = 4;
+    const VIRTUAL_CURSOR_LIGHT_THRESHOLD = 170;
+    const VIRTUAL_CURSOR_LIT_RGB = [255, 255, 125] as const;
+
     const flashCanvas = document.createElement("canvas");
     const flashContext = flashCanvas.getContext("2d");
+    const virtualCursorCanvas = document.createElement("canvas");
+    const virtualCursorContext = virtualCursorCanvas.getContext("2d", {
+      willReadFrequently: true,
+    });
+    let virtualCursorCacheKey = "";
     const layerFlash = new LayerFlashTracker();
     let uploadedFlashId = 0;
     const paintingScale =
@@ -3432,35 +3441,71 @@ export function EditorCanvas({
         const part = assets.style.parts[virtualCursorPart];
         const focusX = part.focusx ?? 0;
         const focusY = part.focusy ?? 0;
+        const litStage = cursorDown
+          ? VIRTUAL_CURSOR_STAGES
+          : armProgress > 0
+            ? Math.min(VIRTUAL_CURSOR_STAGES, Math.floor(armProgress * VIRTUAL_CURSOR_STAGES) + 1)
+            : 0;
         context.save();
         context.setTransform(CANVAS_BACKING_SCALE, 0, 0, CANVAS_BACKING_SCALE, 0, 0);
-        paintUiIcon(context, assets, virtualCursorPart, cx - focusX, cy - focusY, { scale: 1 });
-        if (armProgress > 0 && !cursorDown) {
-          const barWidth = 14;
-          const barHeight = 4;
-          const innerWidth = barWidth - 2;
-          const barX = Math.max(0, Math.min(v.width - barWidth, cx - Math.floor(barWidth / 2)));
-          const belowY = cy + (part.height - focusY) + 1;
-          const barY =
-            belowY + barHeight <= v.height ? belowY : Math.max(0, cy - focusY - barHeight - 1);
-          context.fillStyle = assets.style.colors.editor_sprite_border;
-          context.fillRect(barX, barY, barWidth, barHeight);
-          context.fillStyle = assets.style.colors.editor_face;
-          context.fillRect(barX + 1, barY + 1, innerWidth, barHeight - 2);
-          context.fillStyle = assets.style.colors.selected;
-          context.fillRect(
-            barX + 1,
-            barY + 1,
-            Math.max(1, Math.round(innerWidth * armProgress)),
-            barHeight - 2,
-          );
-        } else if (cursorDown) {
-          const dotX = Math.max(0, Math.min(v.width - 4, cx + 4));
-          const dotY = Math.max(0, Math.min(v.height - 4, cy + 4));
-          context.fillStyle = assets.style.colors.editor_sprite_border;
-          context.fillRect(dotX, dotY, 4, 4);
-          context.fillStyle = assets.style.colors.selected;
-          context.fillRect(dotX + 1, dotY + 1, 2, 2);
+        if (litStage > 0 && virtualCursorContext) {
+          const cacheKey = `${virtualCursorPart}:${litStage}`;
+          if (virtualCursorCacheKey !== cacheKey) {
+            if (
+              virtualCursorCanvas.width !== part.width ||
+              virtualCursorCanvas.height !== part.height
+            ) {
+              virtualCursorCanvas.width = part.width;
+              virtualCursorCanvas.height = part.height;
+            }
+            virtualCursorContext.clearRect(0, 0, part.width, part.height);
+            paintUiIcon(virtualCursorContext, assets, virtualCursorPart, 0, 0, { scale: 1 });
+            const sprite = virtualCursorContext.getImageData(0, 0, part.width, part.height);
+            const data = sprite.data;
+            const isCrosshair = virtualCursorPart === "cursor_crosshair";
+            const fillRowStart = Math.floor(
+              (part.height * (VIRTUAL_CURSOR_STAGES - litStage)) / VIRTUAL_CURSOR_STAGES,
+            );
+            for (let py = 0; py < part.height; py++) {
+              for (let px = 0; px < part.width; px++) {
+                const offset = (py * part.width + px) * 4;
+                if (
+                  data[offset + 3] === 0 ||
+                  data[offset] <= VIRTUAL_CURSOR_LIGHT_THRESHOLD ||
+                  data[offset + 1] <= VIRTUAL_CURSOR_LIGHT_THRESHOLD ||
+                  data[offset + 2] <= VIRTUAL_CURSOR_LIGHT_THRESHOLD
+                )
+                  continue;
+                let lit = false;
+                if (isCrosshair) {
+                  const dx = px - focusX;
+                  const dy = py - focusY;
+                  const armIndex =
+                    dy < 0 && Math.abs(dy) >= Math.abs(dx)
+                      ? 0
+                      : dx > 0 && Math.abs(dx) >= Math.abs(dy)
+                        ? 1
+                        : dy > 0 && Math.abs(dy) >= Math.abs(dx)
+                          ? 2
+                          : 3;
+                  lit = armIndex < litStage;
+                } else {
+                  lit = py >= fillRowStart;
+                }
+                if (lit) {
+                  data[offset] = VIRTUAL_CURSOR_LIT_RGB[0];
+                  data[offset + 1] = VIRTUAL_CURSOR_LIT_RGB[1];
+                  data[offset + 2] = VIRTUAL_CURSOR_LIT_RGB[2];
+                }
+              }
+            }
+            virtualCursorContext.putImageData(sprite, 0, 0);
+            virtualCursorCacheKey = cacheKey;
+          }
+          context.imageSmoothingEnabled = false;
+          context.drawImage(virtualCursorCanvas, cx - focusX, cy - focusY);
+        } else {
+          paintUiIcon(context, assets, virtualCursorPart, cx - focusX, cy - focusY, { scale: 1 });
         }
         context.restore();
         if (touchCursor.isPending() && !document.hidden) schedule();
@@ -4701,6 +4746,8 @@ export function EditorCanvas({
       hoverCanvas.height = 0;
       flashCanvas.width = 0;
       flashCanvas.height = 0;
+      virtualCursorCanvas.width = 0;
+      virtualCursorCanvas.height = 0;
       sourceCanvas.width = 0;
       sourceCanvas.height = 0;
       paintingCursorRenderer.dispose();

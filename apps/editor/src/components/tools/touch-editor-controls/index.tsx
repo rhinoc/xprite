@@ -381,7 +381,7 @@ export function TouchShortcutRail({
     {
       id: TouchShortcutId.FingerCursor,
       label: TouchShortcutId.FingerCursor,
-      icon: "pivot_handle",
+      pixelIcon: "touch-cursor",
       onClick: toggleFingerCursorMode,
       selected: cursorModeActive,
       disabled: !state.hasDocument,
