@@ -1,6 +1,9 @@
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
-import { DEFAULT_TOUCH_INPUT_PREFERENCES } from "$/managers/preferences/touch-input-preferences";
+import {
+  DEFAULT_TOUCH_INPUT_PREFERENCES,
+  type TouchInputPreferences,
+} from "$/managers/preferences/touch-input-preferences";
 import { useOptionalEditorRuntimeManagerContext } from "$/managers/workspace/editor-runtime-context";
 
 const subscribeEmpty = () => () => {};
@@ -14,6 +17,21 @@ export function useTouchInputPreferences() {
     runtime?.workspace.subscribe ?? subscribeEmpty,
     runtime?.workspace.getTouchInputPreferences ?? getDefaults,
     getDefaults,
+  );
+}
+
+/** Update persisted touch input preferences directly from touch workspace controls. */
+export function useUpdateTouchInputPreferences() {
+  const runtime = useOptionalEditorRuntimeManagerContext();
+  return useCallback(
+    (patch: Partial<TouchInputPreferences>) => {
+      if (!runtime) return;
+      runtime.workspace.setTouchInputPreferences({
+        ...runtime.workspace.getTouchInputPreferences(),
+        ...patch,
+      });
+    },
+    [runtime],
   );
 }
 

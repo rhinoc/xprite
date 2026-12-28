@@ -2,6 +2,7 @@
 export enum FingerMode {
   Auto = "auto",
   Draw = "draw",
+  Cursor = "cursor",
   Pan = "pan",
 }
 export enum CanvasPointerTarget {
@@ -13,7 +14,7 @@ export interface PointerIdentity {
   pointerType: string;
 }
 export type PointerStart = {
-  action: "ignore" | "edit" | "pan" | "touch-gesture";
+  action: "ignore" | "edit" | "pan" | "cursor" | "touch-gesture";
   interrupt: boolean;
 };
 
@@ -111,13 +112,16 @@ export class CanvasPointerController {
       }
     }
     this.owner = { pointerId: id, pointerType: type };
+    const effective = this.getSnapshot().effectiveFingerMode;
     return {
       action:
-        type === "touch" &&
-        target !== CanvasPointerTarget.Editable &&
-        this.getSnapshot().effectiveFingerMode === FingerMode.Pan
-          ? "pan"
-          : "edit",
+        type === "touch" && effective === FingerMode.Cursor
+          ? "cursor"
+          : type === "touch" &&
+              target !== CanvasPointerTarget.Editable &&
+              effective === FingerMode.Pan
+            ? "pan"
+            : "edit",
       interrupt,
     };
   }

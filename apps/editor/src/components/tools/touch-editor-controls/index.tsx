@@ -7,7 +7,11 @@ import { toolGroups } from "$/components/tools/tool-rail";
 import { TouchShortcutButton } from "$/components/tools/touch-editor-controls/TouchShortcutButton";
 import { tUi, tUiSource, useUiLanguage } from "$/i18n";
 import { useTouchInteractionPreferences } from "$/managers/input/input-interaction-context";
-import { useTouchInputPreferences } from "$/managers/preferences/use-touch-input-preferences";
+import { FingerMode } from "$/managers/preferences/touch-input-preferences";
+import {
+  useTouchInputPreferences,
+  useUpdateTouchInputPreferences,
+} from "$/managers/preferences/use-touch-input-preferences";
 import { useToolRailModel } from "$/managers/tools/tool-rail-model";
 import {
   touchToolCanConstrain,
@@ -90,6 +94,7 @@ enum TouchShortcutId {
   NudgeRight = "Move Selection Right",
   NudgeUp = "Move Selection Up",
   NudgeDown = "Move Selection Down",
+  FingerCursor = "Trackpad cursor",
   PreviousTool = "Previous Tool",
   Constrain = "Constrain",
   DuplicateDrag = "Duplicate Drag",
@@ -122,6 +127,7 @@ const selectionShortcutIds = [
   TouchShortcutId.NudgeDown,
 ];
 const drawingShortcutIds = [
+  TouchShortcutId.FingerCursor,
   TouchShortcutId.PreviousTool,
   TouchShortcutId.Constrain,
   TouchShortcutId.DuplicateDrag,
@@ -159,6 +165,16 @@ export function TouchShortcutRail({
   const state = useTouchEditorSnapshotModel();
   const touchPreferences = useTouchInteractionPreferences();
   const inputPreferences = useTouchInputPreferences();
+  const updateTouchInputPreferences = useUpdateTouchInputPreferences();
+  const previousNonCursorFingerMode = useRef<FingerMode>(FingerMode.Auto);
+  if (inputPreferences.fingerMode !== FingerMode.Cursor)
+    previousNonCursorFingerMode.current = inputPreferences.fingerMode;
+  const cursorModeActive = inputPreferences.fingerMode === FingerMode.Cursor;
+  const toggleFingerCursorMode = () => {
+    updateTouchInputPreferences({
+      fingerMode: cursorModeActive ? previousNonCursorFingerMode.current : FingerMode.Cursor,
+    });
+  };
   const tools = useToolRailModel();
   const previousToolIcon =
     toolGroups.flatMap((group) => group.tools).find((tool) => tool.value === tools.previousTool)
@@ -362,6 +378,14 @@ export function TouchShortcutRail({
           },
         ] satisfies TouchShortcutAction[])
       : []),
+    {
+      id: TouchShortcutId.FingerCursor,
+      label: TouchShortcutId.FingerCursor,
+      pixelIcon: "touch-cursor",
+      onClick: toggleFingerCursorMode,
+      selected: cursorModeActive,
+      disabled: !state.hasDocument,
+    },
     {
       id: TouchShortcutId.PreviousTool,
       label: TouchShortcutId.PreviousTool,

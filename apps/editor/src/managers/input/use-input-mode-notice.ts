@@ -31,9 +31,11 @@ export function useInputModeNotice() {
         key:
           snapshot.fingerMode === FingerMode.Auto && snapshot.penDetected
             ? "ui.input.mode.pen.detected"
-            : snapshot.effectiveFingerMode === FingerMode.Pan
-              ? "ui.input.mode.finger.pan"
-              : "ui.input.mode.finger.draw",
+            : snapshot.effectiveFingerMode === FingerMode.Cursor
+              ? "ui.input.mode.finger.cursor"
+              : snapshot.effectiveFingerMode === FingerMode.Pan
+                ? "ui.input.mode.finger.pan"
+                : "ui.input.mode.finger.draw",
       });
     });
   }, [controller]);

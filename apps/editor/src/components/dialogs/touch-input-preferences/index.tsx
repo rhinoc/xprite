@@ -25,6 +25,7 @@ const TOUCH_HOLD_DELAY_OPTIONS = Array.from(
 const FINGER_MODE_OPTIONS = [
   { value: FingerMode.Auto, label: "Automatic: draw with fingers until a pen is used" },
   { value: FingerMode.Draw, label: "Draw with fingers" },
+  { value: FingerMode.Cursor, label: "Trackpad cursor with fingers" },
   { value: FingerMode.Pan, label: "Navigate with fingers" },
 ];
 

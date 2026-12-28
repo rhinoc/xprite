@@ -10,6 +10,7 @@ import deleteIcon from "$assets/icons/xprite/delete.webp?url";
 import downloadIcon from "$assets/icons/xprite/download.svg?url";
 import folderIcon from "$assets/icons/xprite/file-manager.webp?url";
 import filePlusIcon from "$assets/icons/xprite/new-file.webp?url";
+import touchCursorIcon from "$assets/icons/xprite/touch-cursor.svg?url";
 import cutIcon from "$assets/icons/xprite/touch-cut.webp?url";
 import exportIcon from "$assets/icons/xprite/touch-export.webp?url";
 import gridIcon from "$assets/icons/xprite/touch-grid.webp?url";
@@ -44,6 +45,7 @@ const iconSources = {
   "section-copy": sectionCopyIcon,
   "section-x": sectionXIcon,
   tab: tabIcon,
+  "touch-cursor": touchCursorIcon,
   "workspace-settings": workspaceSettingsIcon,
   undo: undoIcon,
   "zoom-in": zoomInIcon,
@@ -80,6 +82,7 @@ export function PixelArtIcon({ name, size }: { name: PixelArtIconName; size?: nu
     drawnIconNames.has(name) ? styles.drawn : undefined,
     smallDrawnIconNames.has(name) ? styles.smallDrawn : undefined,
     originalColor ? styles.originalColor : undefined,
+    name === "touch-cursor" ? styles.touchCursor : undefined,
     name === "workspace-settings" ? styles.workspaceSettings : undefined,
   ]
     .filter(Boolean)

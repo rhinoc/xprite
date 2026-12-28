@@ -118,7 +118,7 @@ Default gestures:
 
 Fingers can draw until you use a pen. After that, fingers pan and the pen draws.
 
-To always draw or pan with fingers, choose a mode in **Edit → Preferences → Touch → Single-finger action**. This section also controls pinch zoom, undo and redo gestures, color picking and hold delays.
+To always draw, steer a cursor, or pan with fingers, choose a mode in **Edit → Preferences → Touch → Single-finger action**, or toggle **Trackpad cursor** in the shortcut toolbar. In trackpad cursor mode, drag to move the crosshair, tap to click, or pause briefly before dragging to draw continuously. This section also controls pinch zoom, undo and redo gestures, color picking and hold delays.
 
 ![Touch preferences.](images/en/touch-settings.webp)
 
