@@ -148,6 +148,8 @@ const VIEW_SLOT_ID_PREFIX = "view-";
 const RECENT_PREFERENCE_PREFIX = "recent:";
 const PROJECT_PREFERENCE_PREFIX = "project:";
 const LOCAL_PROJECT_RECENT_PREFIX = "local-project:";
+const EXAMPLE_PROJECT_WIDTH = 128;
+const EXAMPLE_PROJECT_HEIGHT = 80;
 
 const TOOL_PREFERENCES_KEY = "xse.workspace.tool-preferences.v1";
 
@@ -363,6 +365,8 @@ export class DocumentWorkspace {
   private openingRecent = new Map<string, Promise<boolean>>();
   private closedProjects: ClosedProjectEntry[] = [];
   private closedProjectsRefresh = 0;
+  private closedProjectsHydrated = false;
+  private defaultPlaygroundInitialization: Promise<void> | null = null;
   private closedDocuments: ClosedDocumentSnapshot[] = [];
   private closedDocumentBytes = 0;
   private pendingCloseSnapshots = new Map<string, EditorPersistenceSnapshot>();
@@ -849,9 +853,46 @@ export class DocumentWorkspace {
     this.notify();
   }
   getFilePreferences = (): FilePreferences => this.filePreferences;
+  private getPreHydrationRecentFallback() {
+    if (typeof window === "undefined" || this.closedProjectsHydrated) return [];
+    if (this.recentFilesCatalog.hasCachedSnapshot())
+      return this.recentFilesCatalog.getCachedEntries();
+    if (this.recentFilesCatalog.isProjectDismissed(exampleProjectId)) return [];
+    if (this.recent.getList().length > 0 || this.closedProjects.length > 0) return [];
+    const playgroundOpen = this.slots.some(
+      (slot) =>
+        !this.closed.has(slot.id) &&
+        (isPlaygroundName(slot.core.getSnapshot().document?.name) ||
+          slot.session.getActiveRecentId() === exampleProjectId ||
+          this.isPlaygroundProjectId(this.getProjectId(slot.id))),
+    );
+    if (playgroundOpen) return [];
+    return [
+      {
+        id: `${LOCAL_PROJECT_RECENT_PREFIX}${exampleProjectId}`,
+        name: exampleProjectName,
+        width: EXAMPLE_PROJECT_WIDTH,
+        height: EXAMPLE_PROJECT_HEIGHT,
+      },
+    ];
+  }
+  private syncRecentFilesCache() {
+    if (typeof window === "undefined") return;
+    const entries = this.recentFilesCatalog.list(
+      this.recent.getList(),
+      this.closedProjects,
+      this.filePreferences.recentItemLimit,
+    );
+    this.recentFilesCatalog.setCachedEntries(entries);
+  }
   getRecentFiles() {
     return this.recentFilesCatalog
-      .list(this.recent.getList(), this.closedProjects, this.filePreferences.recentItemLimit)
+      .list(
+        this.recent.getList(),
+        this.closedProjects,
+        this.filePreferences.recentItemLimit,
+        this.getPreHydrationRecentFallback(),
+      )
       .map((file) => ({ ...file, isOpen: this.isRecentFileOpen(file.id) }));
   }
   async downloadRecentFile(id: string): Promise<void> {
@@ -979,6 +1020,7 @@ export class DocumentWorkspace {
         this.recentFilesCatalog.dismissProjects([exampleProjectId]);
       const removedProjects = new Set(projectIds);
       this.closedProjectsRefresh++;
+      this.closedProjectsHydrated = true;
       this.closedProjects = projects.filter((project) => !removedProjects.has(project.id));
       this.closedDocuments = this.closedDocuments.filter(
         (entry) => entry.recentId !== recentId && !removedProjects.has(entry.projectId ?? ""),
@@ -987,6 +1029,7 @@ export class DocumentWorkspace {
         (bytes, entry) => bytes + entry.bytes,
         0,
       );
+      this.syncRecentFilesCache();
       this.notify();
     } finally {
       this.deletingBrowserCopy = false;
@@ -1999,7 +2042,26 @@ export class DocumentWorkspace {
       next?.core.canvas.setView({ appearance });
       if (next) next.session.selectView(next.core);
     }
+    if (
+      !otherView &&
+      closedSnapshot &&
+      closedProjectId &&
+      !this.recentFilesCatalog.isProjectDismissed(closedProjectId) &&
+      !this.closedProjects.some((project) => project.id === closedProjectId)
+    ) {
+      this.closedProjects = [
+        {
+          id: closedProjectId,
+          name: closedSnapshot.document.name,
+          width: closedSnapshot.document.width,
+          height: closedSnapshot.document.height,
+          updatedAt: Date.now(),
+        },
+        ...this.closedProjects,
+      ];
+    }
     this.syncVisiblePanePreferences();
+    if (this.closedProjectsHydrated) this.syncRecentFilesCache();
     this.notify();
     this.rememberLayout();
     void this.recovery
@@ -2166,8 +2228,10 @@ export class DocumentWorkspace {
         .map((slot) => this.getProjectId(slot.id) ?? ""),
     ]);
     this.recentFilesCatalog.clearPinned();
+    this.closedProjectsHydrated = true;
     this.closedProjects = closedProjects;
     for (const slot of this.slots) slot.session.clearRecentFiles();
+    this.syncRecentFilesCache();
     this.notify();
     const persist = this.ports.saveRecentImages;
     if (!persist) return;
@@ -2607,11 +2671,7 @@ export class DocumentWorkspace {
     return opening;
   }
   private async openRecentOnce(id: string): Promise<boolean> {
-    if (id.startsWith(LOCAL_PROJECT_RECENT_PREFIX))
-      return this.openClosedProject(id.slice(LOCAL_PROJECT_RECENT_PREFIX.length));
-    const existing = this.slots.find(
-      (slot) => !this.closed.has(slot.id) && slot.session.getActiveRecentId() === id,
-    );
+    const existing = this.findOpenRecentFile(id);
     if (existing) {
       const selected = this.select(existing.id);
       if (selected)
@@ -2620,6 +2680,8 @@ export class DocumentWorkspace {
         });
       return selected;
     }
+    if (id.startsWith(LOCAL_PROJECT_RECENT_PREFIX))
+      return this.openClosedProject(id.slice(LOCAL_PROJECT_RECENT_PREFIX.length));
     if (!this.active.session.canStartInteraction()) return false;
     const linkedProject = this.closedProjects.find(
       (project) =>
@@ -2627,10 +2689,24 @@ export class DocumentWorkspace {
         this.recentFilesCatalog.recentIdForProject(project.id) === id,
     );
     if (linkedProject) return this.openClosedProject(linkedProject.id);
-    const slot = this.appendSlot();
-    await slot.session.restoreRecent();
+    if (!this.closedProjectsHydrated) {
+      const mappedProjectId = this.recentFilesCatalog.projectIdForRecent(id);
+      if (mappedProjectId) {
+        try {
+          return await this.openClosedProject(mappedProjectId);
+        } catch {
+          // Fall back to recent-image storage if the cached project entry no longer exists.
+        }
+      }
+    }
+    const cachedName = this.getRecentFiles().find((entry) => entry.id === id)?.name;
+    await this.active.session.restoreRecent();
+    if (this.disposed) return false;
+    const slot = this.appendSlot(cachedName);
+    slot.session.refreshRecent();
     if ((await slot.session.openRecent(id)) === SessionOutcome.Created && this.select(slot.id)) {
       this.linkRecentFileToWorkspaceProject(slot.id);
+      if (this.closedProjectsHydrated) this.syncRecentFilesCache();
       this.recordWorkspaceEvent(WorkspaceDiagnosticAction.RecentImageOpened, slot, {
         recentId: id,
       });
@@ -2642,6 +2718,15 @@ export class DocumentWorkspace {
   }
   private async openClosedProject(projectId: string): Promise<boolean> {
     if (!this.active.session.canStartInteraction()) return false;
+    if (
+      projectId === exampleProjectId &&
+      !this.closedProjects.some((project) => project.id === projectId)
+    ) {
+      await this.ensureDefaultPlayground();
+      if (this.disposed) return false;
+      const existing = this.findOpenRecentFile(`${LOCAL_PROJECT_RECENT_PREFIX}${projectId}`);
+      if (existing) return this.select(existing.id);
+    }
     const { snapshot, head } = await this.recovery.loadClosedProject(projectId);
     if (this.disposed) return false;
     const slot = this.appendSlot(snapshot.document.name);
@@ -2651,11 +2736,20 @@ export class DocumentWorkspace {
       slot.core.restorePersistenceSnapshot(snapshot);
       const recentId = this.recentFilesCatalog.recentIdForProject(projectId) ?? projectId;
       slot.session.restoreRecentIdentity(recentId);
-      const rememberedId = await slot.session.rememberCurrentDocument(recentId);
-      this.recentFilesCatalog.linkProject(projectId, rememberedId);
       this.restoreDocumentPreferences(slot.core, this.getDocumentPreferenceId(slot.id));
       this.select(slot.id);
       this.recordWorkspaceEvent(WorkspaceDiagnosticAction.BrowserProjectOpened, slot);
+      // Persist recent-list linkage in the background so switching from Home is immediate.
+      void slot.session
+        .rememberCurrentDocument(recentId)
+        .then((rememberedId) => {
+          if (this.disposed) return;
+          this.recentFilesCatalog.linkProject(projectId, rememberedId);
+          if (this.closedProjectsHydrated) this.syncRecentFilesCache();
+        })
+        .catch((error) => {
+          if (!this.disposed) this.active.session.reportError(error, SessionOperation.Recent);
+        });
       void this.refreshClosedProjects();
       return true;
     } catch (error) {
@@ -2669,7 +2763,9 @@ export class DocumentWorkspace {
     try {
       const projects = await this.recovery.listClosedProjects();
       if (this.disposed || refresh !== this.closedProjectsRefresh) return;
+      this.closedProjectsHydrated = true;
       this.closedProjects = projects;
+      this.syncRecentFilesCache();
       this.notify();
     } catch (error) {
       if (!this.disposed) this.active.session.reportError(error);
@@ -2734,7 +2830,7 @@ export class DocumentWorkspace {
     this.removeEmptyStartupSlots();
     await Promise.all([
       presets,
-      typeof window === "undefined" ? this.initializeDefaultPlayground() : undefined,
+      typeof window === "undefined" ? this.ensureDefaultPlayground() : undefined,
       canPickSaveFile()
         ? this.ports.hydrateDocumentHandles?.(this.recoveryLayout().slotIds)
         : undefined,
@@ -2801,6 +2897,16 @@ export class DocumentWorkspace {
     this.paneActiveIds = new Map([["main", this.activeId]]);
   }
 
+  private ensureDefaultPlayground(): Promise<void> {
+    if (this.defaultPlaygroundInitialization) return this.defaultPlaygroundInitialization;
+    const pending = this.initializeDefaultPlayground().finally(() => {
+      if (this.defaultPlaygroundInitialization === pending)
+        this.defaultPlaygroundInitialization = null;
+    });
+    this.defaultPlaygroundInitialization = pending;
+    return pending;
+  }
+
   private async initializeDefaultPlayground(): Promise<void> {
     if (this.disposed || this.recentFilesCatalog.isProjectDismissed(exampleProjectId)) return;
     let existingProject: ClosedProjectEntry | null;
@@ -2822,7 +2928,11 @@ export class DocumentWorkspace {
           slot.session.getActiveRecentId() === exampleProjectId,
       );
       if (!playgroundIsOpen) {
-        this.closedProjects = [existingProject, ...this.closedProjects];
+        this.closedProjects = [
+          existingProject,
+          ...this.closedProjects.filter((project) => project.id !== existingProject.id),
+        ];
+        if (this.closedProjectsHydrated) this.syncRecentFilesCache();
         this.notify();
       }
       return;
@@ -2860,6 +2970,7 @@ export class DocumentWorkspace {
           ...this.closedProjects.filter((project) => project.id !== playground.id),
         ];
         this.recentFilesCatalog.linkProject(playground.id, exampleProjectId);
+        if (this.closedProjectsHydrated) this.syncRecentFilesCache();
         this.notify();
       }
     } catch (reason) {
@@ -2886,7 +2997,7 @@ export class DocumentWorkspace {
     if (this.backgroundPlaygroundTimer === null) {
       this.backgroundPlaygroundTimer = window.setTimeout(() => {
         this.backgroundPlaygroundTimer = null;
-        if (!this.disposed) void this.initializeDefaultPlayground();
+        if (!this.disposed) void this.ensureDefaultPlayground();
       }, 0);
     }
     if (this.backgroundClosedProjectsTimer === null) {
