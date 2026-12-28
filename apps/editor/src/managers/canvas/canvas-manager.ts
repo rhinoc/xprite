@@ -27,7 +27,11 @@ import {
   CanvasHistoryGestureController,
   TouchHistoryAction,
 } from "$/managers/input/controllers/history-gesture";
-import { CanvasPointerController } from "$/managers/input/controllers/pointer-controller";
+import {
+  CanvasPointerController,
+  FingerMode,
+} from "$/managers/input/controllers/pointer-controller";
+import { TouchCursorController } from "$/managers/input/controllers/touch-cursor";
 export { CanvasZoomGesture } from "$/managers/input/controllers/zoom-gesture";
 import type { ModifierKeys } from "$/managers/input/policies/action-modifiers";
 import {
@@ -389,8 +393,10 @@ export {
   usesBrushBoundaryCursor,
   stepZoomPercent,
   HapticFeedbackKind,
+  FingerMode,
   CanvasPointerController,
   CanvasHistoryGestureController,
+  TouchCursorController,
   StagedTouchIntent,
   createTouchContact,
   touchTapStart,

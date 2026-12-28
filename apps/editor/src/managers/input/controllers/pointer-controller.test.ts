@@ -80,6 +80,27 @@ describe("pointer-controller", () => {
       "remaining touch cannot restart after cancellation",
     );
     c.end(touch(13));
+    c.setFingerMode("cursor");
+    assert.equal(
+      c.begin(touch(15)).action,
+      "cursor",
+      "cursor mode routes single-finger touch through trackpad cursor control",
+    );
+    assert.deepEqual(
+      c.begin(touch(16)),
+      { action: "touch-gesture", interrupt: true },
+      "multi-touch still interrupts cursor mode for pan/zoom/undo",
+    );
+    c.end(touch(16));
+    c.end(touch(15));
+    assert.equal(
+      c.begin(pen(17)).action,
+      "edit",
+      "stylus still draws directly even when finger mode is cursor",
+    );
+    c.end(pen(17));
+    assert.equal(c.begin(touch(18)).action, "cursor", "explicit cursor overrides pen detection");
+    c.end(touch(18));
     c.setFingerMode("auto");
     c.resetPenDetection();
     assert.equal(c.begin(touch(14)).action, "edit");

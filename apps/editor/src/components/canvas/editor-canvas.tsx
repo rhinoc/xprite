@@ -20,6 +20,8 @@ import {
   cursorPreviewRaster,
   LayerFlashTracker,
   CanvasPointerController,
+  FingerMode,
+  TouchCursorController,
   CanvasToolId,
   CanvasZoomGesture,
   type CanvasQuickTool,
@@ -146,9 +148,11 @@ import {
 import {
   measureUiText,
   uiFontHeight,
+  paintUiIcon,
   paintUiPart,
   paintUiText,
   useUiAssets,
+  type UiPartName,
 } from "@xprite/ui/assets";
 import {
   configureCanvasPresentation,
@@ -1165,6 +1169,7 @@ export function EditorCanvas({
     let shortcutDrag: CanvasShortcutDrag | null = null;
     let activePointer: number | null = null;
     let activePointerButton: number | undefined;
+    let lastCursorEvent: PointerEvent | null = null;
     const syncQuickTool = (focusCanvas = false) => {
       const editingText =
         document.activeElement instanceof Element &&
@@ -1414,9 +1419,12 @@ export function EditorCanvas({
       selectionCopyModifier = !!actions.copySelection;
       transformModifier = selectionModifier || selectionCopyModifier || event.altKey;
     };
-    const input = (event: CanvasPointerSample, remember = true): PointerInput => {
+    const inputAtScreen = (
+      raw: Point,
+      event: CanvasPointerSample,
+      remember = true,
+    ): PointerInput => {
       const state = getSnapshot(),
-        raw = screenPoint(event),
         v = viewport(),
         p = constrainDragInput
           ? {
@@ -1445,6 +1453,8 @@ export function EditorCanvas({
       }
       return result;
     };
+    const input = (event: CanvasPointerSample, remember = true): PointerInput =>
+      inputAtScreen(screenPoint(event), event, remember);
     const sampleTouchColor = (event: PointerEvent): boolean => {
       const state = getSnapshot();
       if (!state.document) return false;
@@ -1621,6 +1631,104 @@ export function EditorCanvas({
     const schedule = () => {
       if (!disposed && !frame) frame = requestAnimationFrame(draw);
     };
+    const touchCursor = new TouchCursorController({
+      onHover: (pos) => {
+        pointerScreen = pos;
+        inside = true;
+        const at = { x: Math.floor(pos.x), y: Math.floor(pos.y) };
+        hoveredTransform = hitTransform(at);
+        if (lastCursorEvent) editor.pointerMove(inputAtScreen(pos, lastCursorEvent));
+        schedule();
+      },
+      onArmingChange: () => {
+        schedule();
+      },
+      onBeginDraw: (pos) => {
+        pointerScreen = pos;
+        inside = true;
+        triggerHapticRef.current(HapticFeedbackKind.Selection);
+        syncTouchDrawing(true);
+        const at = { x: Math.floor(pos.x), y: Math.floor(pos.y) };
+        previousDragPoint = at;
+        constrainDragInput = false;
+        if (lastCursorEvent) {
+          const pointInput = inputAtScreen(pos, lastCursorEvent);
+          const hit = hitTransform(at);
+          if (
+            hit &&
+            editor.beginSelectionTransform(
+              hit,
+              pointInput,
+              !!actionModifiers(lastCursorEvent).copySelection,
+            )
+          ) {
+            schedule();
+            return;
+          }
+          editor.pointerDown(pointInput);
+        }
+        schedule();
+      },
+      onDrawMove: (pos) => {
+        pointerScreen = pos;
+        inside = true;
+        const at = { x: Math.floor(pos.x), y: Math.floor(pos.y) };
+        const stateBeforeMove = getSnapshot();
+        if (
+          autoScroll &&
+          previousDragPoint &&
+          (stateBeforeMove.preview ||
+            stateBeforeMove.floatingPaste ||
+            stateBeforeMove.inlineText ||
+            isSelectionTool(stateBeforeMove.settings.tool))
+        ) {
+          flushView();
+          const next = canvasAutoScroll(previousDragPoint, at, getSnapshot().view.pan, viewport());
+          constrainDragInput = true;
+          if (
+            next.pan.x !== stateBeforeMove.view.pan.x ||
+            next.pan.y !== stateBeforeMove.view.pan.y
+          )
+            editor.setView({
+              pan: stateBeforeMove.document
+                ? clampCanvasPan(
+                    next.pan,
+                    viewport(),
+                    stateBeforeMove.document,
+                    stateBeforeMove.view.zoom,
+                    stateBeforeMove.view.tiledMode,
+                  )
+                : next.pan,
+            });
+        }
+        previousDragPoint = at;
+        if (lastCursorEvent) editor.pointerMove(inputAtScreen(pos, lastCursorEvent));
+        schedule();
+      },
+      onEndDraw: (pos) => {
+        flushView();
+        if (lastCursorEvent) editor.pointerUp(inputAtScreen(pos, lastCursorEvent));
+        syncTouchDrawing(false);
+        schedule();
+      },
+      onCancelDraw: (preserveStroke) => {
+        flushView();
+        if (!(preserveStroke && editor.finishInterruptedGesture())) editor.cancelPointerGesture();
+        syncTouchDrawing(false);
+        schedule();
+      },
+      onTap: (pos) => {
+        pointerScreen = pos;
+        inside = true;
+        triggerHapticRef.current(HapticFeedbackKind.Selection);
+        if (lastCursorEvent) {
+          const pointInput = inputAtScreen(pos, lastCursorEvent);
+          editor.pointerDown(pointInput);
+          editor.pointerUp(pointInput);
+        }
+        schedule();
+      },
+    });
     // Native cursor images preserve the OS accessibility size. Only install a
     // decoded PNG; retain the current cursor while the next contrast variant loads.
     const updatePaintingCursor = () => {
@@ -3287,6 +3395,76 @@ export function EditorCanvas({
         });
         context.restore();
       }
+      const virtualCursorPos = touchCursor.getPosition();
+      if (virtualCursorPos) {
+        const armProgress = touchCursor.getArmProgress(performance.now());
+        const cursorDown = touchCursor.isDrawing();
+        const cx = Math.floor(virtualCursorPos.x);
+        const cy = Math.floor(virtualCursorPos.y);
+        const virtualCursorPart: UiPartName =
+          pan || quickTool === CanvasToolId.Hand || state.settings.tool === "hand"
+            ? "cursor_scroll"
+            : quickToolActive || state.settings.tool === "eyedropper"
+              ? "cursor_eyedropper"
+              : quickTool === CanvasToolId.Move || state.settings.tool === "move"
+                ? "cursor_move"
+                : state.settings.tool === "zoom"
+                  ? "cursor_magnifier"
+                  : symmetryDrag || axisHover
+                    ? (symmetryDrag?.axis ?? axisHover?.axis) === "x"
+                      ? "cursor_size_we"
+                      : "cursor_size_ns"
+                    : hoveredTransform
+                      ? hoveredTransform === "bounds"
+                        ? "cursor_move_selection"
+                        : hoveredTransform === "pivot"
+                          ? "cursor_hand"
+                          : "cursor_move"
+                      : movingSelection
+                        ? selectionCopyModifier
+                          ? "cursor_normal_add"
+                          : "cursor_move"
+                        : forbiddenPaint
+                          ? "cursor_forbidden"
+                          : state.settings.tool === "text"
+                            ? "cursor_normal"
+                            : "cursor_crosshair";
+        const part = assets.style.parts[virtualCursorPart];
+        const focusX = part.focusx ?? 0;
+        const focusY = part.focusy ?? 0;
+        context.save();
+        context.setTransform(CANVAS_BACKING_SCALE, 0, 0, CANVAS_BACKING_SCALE, 0, 0);
+        paintUiIcon(context, assets, virtualCursorPart, cx - focusX, cy - focusY, { scale: 1 });
+        if (armProgress > 0 && !cursorDown) {
+          const barWidth = 14;
+          const barHeight = 4;
+          const innerWidth = barWidth - 2;
+          const barX = Math.max(0, Math.min(v.width - barWidth, cx - Math.floor(barWidth / 2)));
+          const belowY = cy + (part.height - focusY) + 1;
+          const barY =
+            belowY + barHeight <= v.height ? belowY : Math.max(0, cy - focusY - barHeight - 1);
+          context.fillStyle = assets.style.colors.editor_sprite_border;
+          context.fillRect(barX, barY, barWidth, barHeight);
+          context.fillStyle = assets.style.colors.editor_face;
+          context.fillRect(barX + 1, barY + 1, innerWidth, barHeight - 2);
+          context.fillStyle = assets.style.colors.selected;
+          context.fillRect(
+            barX + 1,
+            barY + 1,
+            Math.max(1, Math.round(innerWidth * armProgress)),
+            barHeight - 2,
+          );
+        } else if (cursorDown) {
+          const dotX = Math.max(0, Math.min(v.width - 4, cx + 4));
+          const dotY = Math.max(0, Math.min(v.height - 4, cy + 4));
+          context.fillStyle = assets.style.colors.editor_sprite_border;
+          context.fillRect(dotX, dotY, 4, 4);
+          context.fillStyle = assets.style.colors.selected;
+          context.fillRect(dotX + 1, dotY + 1, 2, 2);
+        }
+        context.restore();
+        if (touchCursor.isPending() && !document.hidden) schedule();
+      }
       present();
       if (lastPresentedDocument !== doc.id || lastPresentedRevision !== state.pixelRevision) {
         canvasInputPort.debugInput("canvas-presented", undefined, {
@@ -3377,7 +3555,10 @@ export function EditorCanvas({
     };
     const interruptPointer = (preserveStroke = false) => {
       traceInput("interrupt-pointer", undefined, { preserveStroke });
+      const hadTouchCursor = activePointer !== null && touchCursor.owns(activePointer);
+      touchCursor.cancel(preserveStroke);
       if (
+        !hadTouchCursor &&
         activePointer !== null &&
         !pan &&
         !stagedTouch &&
@@ -3456,16 +3637,20 @@ export function EditorCanvas({
       handledDoubleClick = false;
       clickCount = 1;
       optionModifier = event.altKey;
-      pointerScreen = screenPoint(event);
+      if (event.pointerType !== "touch" || !touchCursor.getPosition())
+        pointerScreen = screenPoint(event);
       inside = true;
       updateActionIndicators(event);
       if (start.interrupt) {
         interruptPointer();
         if (event.pointerType !== "touch") {
+          touchCursor.hide();
           touchPoints.clear();
           touchSession = null;
           historyGesture.cancel();
         }
+      } else if (event.pointerType !== "touch") {
+        touchCursor.hide();
       }
       const hadInlineText = !!getSnapshot().inlineText;
       if (hadInlineText) inlineTextInput.current?.focus({ preventScroll: true });
@@ -3530,6 +3715,20 @@ export function EditorCanvas({
             y: Math.trunc(getSnapshot().view.pan.y),
           },
         };
+        schedule();
+        return;
+      }
+      if (start.action === "cursor" && event.pointerType === "touch") {
+        lastCursorEvent = event;
+        const pos = touchCursor.begin(
+          event.pointerId,
+          clientPoint(event),
+          performance.now(),
+          viewport(),
+        );
+        pointerScreen = pos;
+        inside = true;
+        previousDragPoint = { x: Math.floor(pos.x), y: Math.floor(pos.y) };
         schedule();
         return;
       }
@@ -3688,6 +3887,7 @@ export function EditorCanvas({
       });
       if (!accepted) return;
       cancelPendingPenLeave();
+      if (event.pointerType === "mouse" && touchCursor.getPosition()) touchCursor.hide();
       optionModifier = event.altKey;
       pointerScreen = screenPoint(event);
       updateActionIndicators(event);
@@ -3717,6 +3917,21 @@ export function EditorCanvas({
           schedule();
           return;
         }
+      }
+      if (touchCursor.owns(event.pointerId)) {
+        lastCursorEvent = event;
+        const rect = readCanvasRect();
+        const v = viewport();
+        const screenPerClient = {
+          x: rect.width > 0 ? v.width / rect.width : 1,
+          y: rect.height > 0 ? v.height / rect.height : 1,
+        };
+        const pos = touchCursor.move(event.pointerId, clientPoint(event), v, screenPerClient, 1);
+        if (pos) {
+          pointerScreen = pos;
+          inside = true;
+        }
+        return;
       }
       if (touchPick?.pointer === event.pointerId) {
         if (touchPick.active) {
@@ -3863,6 +4078,16 @@ export function EditorCanvas({
         }
       }
       if (activePointer !== event.pointerId) return;
+      if (touchCursor.owns(event.pointerId)) {
+        lastCursorEvent = event;
+        touchCursor.end(event.pointerId, performance.now());
+        activePointer = null;
+        previousDragPoint = null;
+        constrainDragInput = false;
+        lastCursorEvent = null;
+        schedule();
+        return;
+      }
       if (touchPick?.pointer === event.pointerId) {
         const pending = touchPick;
         if (pending.timer !== null) window.clearTimeout(pending.timer);
@@ -4011,6 +4236,14 @@ export function EditorCanvas({
     };
     const leave = () => {
       cancelPendingPenLeave();
+      const virtualPos = touchCursor.getPosition();
+      if (virtualPos) {
+        pointerScreen = virtualPos;
+        inside = true;
+        updatePaintingCursor();
+        schedule();
+        return;
+      }
       inside = false;
       pointerScreen = null;
       updatePaintingCursor();
@@ -4378,6 +4611,28 @@ export function EditorCanvas({
         updatePaintingCursor();
       }
     };
+    const syncFingerCursorMode = () => {
+      if (pointers.getSnapshot().effectiveFingerMode === FingerMode.Cursor) {
+        const pos = touchCursor.ensurePosition(viewport());
+        pointerScreen = pos;
+        inside = true;
+      } else {
+        touchCursor.hide();
+        if (activePointer === null) {
+          inside = false;
+          pointerScreen = null;
+          hoveredTransform = null;
+          editor.clearPointer();
+        }
+      }
+      schedule();
+    };
+    const unsubscribeFingerMode = pointers.subscribeFingerMode(syncFingerCursorMode);
+    if (pointers.getSnapshot().effectiveFingerMode === FingerMode.Cursor) {
+      const pos = touchCursor.ensurePosition(viewport());
+      pointerScreen = pos;
+      inside = true;
+    }
     const unsubscribe = subscribe(schedule),
       resize = observeResize([canvas], () => {
         const rect = clientRect(canvas);
@@ -4404,6 +4659,8 @@ export function EditorCanvas({
       disposed = true;
       scheduleDraw.current = null;
       resizeCanvas.current = null;
+      unsubscribeFingerMode();
+      touchCursor.hide();
       unsubscribe();
       resize();
       cancelAnimationFrame(frame);

@@ -137,6 +137,7 @@ export const PREFERENCES_SEARCH_LABELS: Readonly<Record<string, readonly string[
     "Single-finger action",
     "Automatic: draw with fingers until a pen is used",
     "Draw with fingers",
+    "Trackpad cursor with fingers",
     "Navigate with fingers",
     "Two-finger tap to undo",
     "Three-finger tap to redo",
