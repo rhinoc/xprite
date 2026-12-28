@@ -45,6 +45,9 @@ const REACT_RUNTIME_CHUNK_NAME = "react-runtime";
 const REACT_RUNTIME_MODULE_PATTERN = /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/;
 const CORE_CHUNK_NAME = "editor-core";
 const CORE_MODULE_PATTERN = /[\\/]packages[\\/]editor-core[\\/]src[\\/]/;
+const CORE_IMAGE_IO_CHUNK_NAME = "editor-core-image-io";
+const CORE_IMAGE_IO_MODULE_PATTERN =
+  /[\\/]packages[\\/]editor-core[\\/]src[\\/]import-export[\\/]image[\\/]/;
 const UI_CHUNK_NAME = "ui";
 const UI_MODULE_PATTERN = /[\\/]packages[\\/]ui[\\/]/;
 const BEDROCK_CHUNK_NAME = "bedrock";
@@ -546,6 +549,11 @@ export default defineConfig({
               test: CORE_MODULE_PATTERN,
               tags: ["$initial"],
               priority: 25,
+            },
+            {
+              name: CORE_IMAGE_IO_CHUNK_NAME,
+              test: CORE_IMAGE_IO_MODULE_PATTERN,
+              priority: 22,
             },
             {
               name: UI_CHUNK_NAME,

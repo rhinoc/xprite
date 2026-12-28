@@ -30,7 +30,7 @@ import {
   type AsepriteDecodeOptions,
 } from "@xprite/editor-core/import-export/aseprite";
 import { asepriteFileName, pngFileName } from "@xprite/editor-core/import-export/file-names";
-import { projectPngImage } from "@xprite/editor-core/import-export/image";
+import { projectPngImage } from "@xprite/editor-core/import-export/image/project-preview";
 import {
   SessionSaveIntent,
   type SessionProject,

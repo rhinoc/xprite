@@ -21,7 +21,11 @@ import type { SpriteTimeline } from "$/timeline/timeline";
 describe("tilemap-editor-v2", () => {
   it("tilemap-editor-v2 behavior", async () => {
     const bundle = await build({
-      entryPoints: ["packages/editor-core/src/index.ts"],
+      stdin: {
+        contents:
+          'export * from "./packages/editor-core/src/index.ts";export * from "./packages/editor-core/src/import-export/index.ts";',
+        resolveDir: process.cwd(),
+      },
       bundle: true,
       platform: "node",
       format: "esm",
@@ -583,7 +587,7 @@ describe("tilemap-editor", () => {
     const b = await build({
       stdin: {
         contents:
-          'export * from "./packages/editor-core/src/index.ts";export * from "./packages/editor-core/src/tilemap/model.ts";export * from "./apps/editor/src/adapters/workers/recovery-codec.ts";',
+          'export * from "./packages/editor-core/src/index.ts";export * from "./packages/editor-core/src/import-export/index.ts";export * from "./packages/editor-core/src/tilemap/model.ts";export * from "./apps/editor/src/adapters/workers/recovery-codec.ts";',
         resolveDir: process.cwd(),
       },
       bundle: true,

@@ -28,6 +28,7 @@
     "./import-export/image": "./src/import-export/image/index.ts",
     "./import-export/image/animation": "./src/import-export/image/animation.ts",
     "./import-export/image/import-sprite-sheet": "./src/import-export/image/import-sprite-sheet.ts",
+    "./import-export/image/project-preview": "./src/import-export/image/project-preview.ts",
     "./import-export/palette": "./src/import-export/palette.ts",
     "./import-export/palette/resources": "./src/import-export/palette/resources.ts",
     "./import-export/psd": "./src/import-export/psd/index.ts",

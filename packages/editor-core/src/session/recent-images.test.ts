@@ -6,7 +6,11 @@ import { describe, it } from "vitest";
 describe("recent-images", () => {
   it("recent-images behavior", async () => {
     const { outputFiles } = await build({
-      entryPoints: ["packages/editor-core/src/index.ts"],
+      stdin: {
+        contents:
+          'export * from "./packages/editor-core/src/index.ts";export * from "./packages/editor-core/src/session/index.ts";',
+        resolveDir: process.cwd(),
+      },
       bundle: true,
       platform: "node",
       format: "esm",

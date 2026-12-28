@@ -8,7 +8,7 @@ describe("four-interactions", () => {
     const { outputFiles } = await build({
       stdin: {
         contents:
-          'export * from "./packages/editor-core/src/index.ts";export * from "./apps/editor/src/managers/input/policies/auto-scroll.ts";',
+          'export * from "./packages/editor-core/src/index.ts";export * from "./packages/editor-core/src/import-export/index.ts";export * from "./apps/editor/src/managers/input/policies/auto-scroll.ts";',
         resolveDir: process.cwd(),
       },
       bundle: true,
