@@ -991,7 +991,9 @@ export class WorkspaceRecovery {
       },
       initialHead: restored?.head,
       initialPersistedRevision: restored
-        ? (restored.persistedRevision ?? state.persistenceRevision)
+        ? "persistedRevision" in restored
+          ? (restored.persistedRevision ?? state.persistenceRevision)
+          : state.persistenceRevision
         : undefined,
       capture: () => ({ revision: next.revision, snapshot: next.snapshot }),
       save: async (snapshot, expectedHead) => {

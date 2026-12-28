@@ -1081,12 +1081,8 @@ export class DocumentWorkspace {
     this.setEditorPreferences({ ...DEFAULT_EDITOR_PREFERENCES });
     this.effectPreferences.reset();
     for (const preferences of this.scopedPreferences.values()) preferences.reset();
-    try {
-      this.preferenceStorage.removeItem(NORMAL_MAP_PREFERENCES_STORAGE_KEY);
-      this.preferenceStorage.removeItem(PHASE_PREFERENCES_STORAGE_KEY);
-    } catch {
-      /* Keep in-session preferences reset when storage is unavailable. */
-    }
+    this.preferenceStorage.writeJson(NORMAL_MAP_PREFERENCES_STORAGE_KEY, null);
+    this.preferenceStorage.writeJson(PHASE_PREFERENCES_STORAGE_KEY, null);
     this.setUndoOptions(DEFAULT_UNDO_PREFERENCES);
     this.setFilePreferences(DEFAULT_FILE_PREFERENCES);
     this.setCursorPreferences(DEFAULT_CURSOR_PREFERENCES);

@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreBinaries": ["c\\+\\+", "clang\\+\\+", "ego-browser"],
+  "ignoreBinaries": ["c\\+\\+", "clang\\+\\+", "ego-browser", "openssl", "tailscale"],
   "ignoreDependencies": ["@posthog/cli", "check-unused-css", "dependency-cruiser", "edgeone"],
   "workspaces": {
     "services/share": {
