@@ -12,7 +12,14 @@ export function loadStylesheet(href: string): Promise<void> {
   const pending = new Promise<void>((resolve, reject) => {
     const prior = document.head.querySelector<HTMLLinkElement>(`link[data-xprite-href="${href}"]`);
     if (prior) {
-      resolve();
+      if (prior.sheet) {
+        resolve();
+        return;
+      }
+      prior.addEventListener("load", () => resolve(), { once: true });
+      prior.addEventListener("error", () => reject(new Error(`Cannot load stylesheet: ${href}`)), {
+        once: true,
+      });
       return;
     }
     const link = document.createElement("link");
