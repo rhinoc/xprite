@@ -93,6 +93,10 @@ function createLazyNormalMapProcessor(): NormalMapProcessingPort {
         instance = created;
         return created;
       },
+      (error: unknown) => {
+        loading = null;
+        throw error;
+      },
     ));
   };
   return {
@@ -120,6 +124,10 @@ function createLazyPhaseProcessor(): PhaseProcessingPort {
         }
         instance = created;
         return created;
+      },
+      (error: unknown) => {
+        loading = null;
+        throw error;
       },
     ));
   };

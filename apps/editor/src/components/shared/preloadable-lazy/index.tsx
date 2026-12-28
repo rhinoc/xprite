@@ -10,6 +10,7 @@ const IDLE_PRELOAD_FALLBACK_MS = 1_500;
 export interface PreloadableComponent<P extends object> {
   Component: ComponentType<P>;
   preload(): Promise<ComponentType<P>>;
+  isLoaded(): boolean;
 }
 
 /**
@@ -40,7 +41,7 @@ export function preloadableLazy<P extends object>(
     const Ready = loaded;
     return Ready ? <Ready {...props} /> : <Lazy {...props} />;
   }
-  return { Component, preload };
+  return { Component, preload, isLoaded: () => loaded !== null };
 }
 
 interface IdleWindow {

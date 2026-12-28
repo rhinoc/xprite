@@ -367,6 +367,7 @@ export class DocumentWorkspace {
   private closedProjectsRefresh = 0;
   private closedProjectsHydrated = false;
   private defaultPlaygroundInitialization: Promise<void> | null = null;
+  private pendingRememberTasks = new Set<Promise<void>>();
   private closedDocuments: ClosedDocumentSnapshot[] = [];
   private closedDocumentBytes = 0;
   private pendingCloseSnapshots = new Map<string, EditorPersistenceSnapshot>();
@@ -853,8 +854,13 @@ export class DocumentWorkspace {
     this.notify();
   }
   getFilePreferences = (): FilePreferences => this.filePreferences;
+  private isRecentListFullyHydrated() {
+    return (
+      this.closedProjectsHydrated && this.slots.some((slot) => slot.session.isRecentHydrated())
+    );
+  }
   private getPreHydrationRecentFallback() {
-    if (typeof window === "undefined" || this.closedProjectsHydrated) return [];
+    if (typeof window === "undefined" || this.isRecentListFullyHydrated()) return [];
     if (this.recentFilesCatalog.hasCachedSnapshot())
       return this.recentFilesCatalog.getCachedEntries();
     if (this.recentFilesCatalog.isProjectDismissed(exampleProjectId)) return [];
@@ -877,7 +883,7 @@ export class DocumentWorkspace {
     ];
   }
   private syncRecentFilesCache() {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !this.isRecentListFullyHydrated()) return;
     const entries = this.recentFilesCatalog.list(
       this.recent.getList(),
       this.closedProjects,
@@ -985,6 +991,7 @@ export class DocumentWorkspace {
       : id;
     this.deletingBrowserCopy = true;
     try {
+      if (this.pendingRememberTasks.size) await Promise.all(this.pendingRememberTasks);
       await this.recovery.flush();
       await Promise.all(this.slots.map((slot) => slot.session.restoreRecent()));
       await Promise.all(this.slots.map((slot) => slot.session.flushPersistence()));
@@ -1266,6 +1273,7 @@ export class DocumentWorkspace {
     });
     let activation = session.getSnapshot().documentActivation;
     let recentId = session.getActiveRecentId();
+    let recentFilesRef = session.getSnapshot().recentFiles;
     let tabName = core.getSnapshot().document?.name ?? name;
     let playbackDocumentId = core.getSnapshot().document?.id;
     let tabRevision = core.getSnapshot().persistenceRevision;
@@ -1424,6 +1432,10 @@ export class DocumentWorkspace {
     });
     const unsubscribeSession = session.subscribe(() => {
       const state = session.getSnapshot();
+      if (state.recentFiles !== recentFilesRef) {
+        recentFilesRef = state.recentFiles;
+        this.syncRecentFilesCache();
+      }
       const activated = activation !== state.documentActivation;
       const closed = activated && state.documentActivationKind === "close";
       activation = state.documentActivation;
@@ -2200,6 +2212,7 @@ export class DocumentWorkspace {
   }
   async clearRecentFiles(): Promise<void> {
     const generation = ++this.recentClearGeneration;
+    if (this.pendingRememberTasks.size) await Promise.all(this.pendingRememberTasks);
     let closedProjects = this.closedProjects;
     try {
       await this.recovery.flush();
@@ -2740,17 +2753,22 @@ export class DocumentWorkspace {
       this.select(slot.id);
       this.recordWorkspaceEvent(WorkspaceDiagnosticAction.BrowserProjectOpened, slot);
       // Persist recent-list linkage in the background so switching from Home is immediate.
-      void slot.session
+      // Refresh closedProjects only after remembering completes so the entry never drops out.
+      const rememberTask = slot.session
         .rememberCurrentDocument(recentId)
         .then((rememberedId) => {
           if (this.disposed) return;
           this.recentFilesCatalog.linkProject(projectId, rememberedId);
-          if (this.closedProjectsHydrated) this.syncRecentFilesCache();
+          this.syncRecentFilesCache();
         })
         .catch((error) => {
           if (!this.disposed) this.active.session.reportError(error, SessionOperation.Recent);
+        })
+        .finally(() => {
+          this.pendingRememberTasks.delete(rememberTask);
+          if (!this.disposed) void this.refreshClosedProjects();
         });
-      void this.refreshClosedProjects();
+      this.pendingRememberTasks.add(rememberTask);
       return true;
     } catch (error) {
       this.closed.add(slot.id);

@@ -89,6 +89,10 @@ export function loadBundledPalettePresets(): Promise<readonly BundledPalettePres
       bundledPresetsCache = readBundledPalettePresets();
       return bundledPresetsCache;
     },
+    (error: unknown) => {
+      bundledPresetsPromise = null;
+      throw error;
+    },
   ));
 }
 export const loadDefaultEditorPalette = readDefaultPalette;

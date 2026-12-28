@@ -49,6 +49,10 @@ export class LazyVideoImportManager {
         for (const listener of this.listeners) listener();
         return manager;
       },
+      (error: unknown) => {
+        this.loading = null;
+        throw error;
+      },
     ));
   }
 
