@@ -29,6 +29,7 @@ import { packageLocalAliases } from "../../infra/package-local-aliases.ts";
 import { publicPackageAssets } from "../../infra/public-package-assets.ts";
 import { siteHtml, SiteIconStyle } from "../../infra/site-html.ts";
 import { localAiModelDevProxy } from "../../packages/local-ai-pixelate/src/vite-dev-models.ts";
+import { earlyStartupPreload } from "./build/early-startup-preload.ts";
 import { editorOffline } from "./build/editor-offline.ts";
 
 const appRoot = dirname(fileURLToPath(import.meta.url));
@@ -457,6 +458,7 @@ export default defineConfig({
     debugInputMiddleware(),
     bundleLicenseNotices(),
     preserveEditorStyleEffects(),
+    earlyStartupPreload(),
     ...(!isItchBuild ? [editorOffline(editorOutput)] : []),
     ...(isItchBuild ? [itchDistribution(), contentVersionedOutput()] : []),
   ],
