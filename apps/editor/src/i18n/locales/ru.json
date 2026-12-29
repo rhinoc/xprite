@@ -1585,6 +1585,7 @@
   "ui.timeline.paste.insufficient.target.layers": "Выберите слой, под которым достаточно слоёв для вставки диапазона.",
   "ui.timeline.paste.incompatible.tilemap.layer": "Преобразуйте целевой слой в тайловую карту, чтобы вставить эти ячейки.",
   "ui.timeline.paste.incompatible.tilemap.palette": "В этом тайлсете используются разные цвета в разных кадрах. Вставляйте по одному кадру.",
+  "ui.tilemap.paste.incompatible.tile.size": "Размер тайла не совпадает с целевой тайловой картой.",
   "ui.sprite.sheet.output.format.unsupported": "Спрайт-лист можно экспортировать в PNG, JPEG, GIF, WebP или APNG.",
   "ui.enable.an.output.file.or.open.sprite.sheet": "Включите выходной файл или «Открыть спрайт-лист».",
   "ui.no.previous.export.for.this.document": "Этот документ ещё не экспортировался.",

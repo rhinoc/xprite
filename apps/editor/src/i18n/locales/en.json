@@ -1585,6 +1585,7 @@
   "ui.timeline.paste.insufficient.target.layers": "Select an active layer with enough layers below it to paste this range.",
   "ui.timeline.paste.incompatible.tilemap.layer": "Convert the destination layer to a tilemap before pasting these cels.",
   "ui.timeline.paste.incompatible.tilemap.palette": "This tileset uses different colors across frames. Paste one frame at a time.",
+  "ui.tilemap.paste.incompatible.tile.size": "Tile size does not match the destination tilemap.",
   "ui.sprite.sheet.output.format.unsupported": "Sprite sheet output supports PNG, JPEG, GIF, WebP and APNG.",
   "ui.enable.an.output.file.or.open.sprite.sheet": "Enable an output file or Open Sprite Sheet.",
   "ui.no.previous.export.for.this.document": "No previous export for this document.",

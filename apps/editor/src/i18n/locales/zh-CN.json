@@ -1585,6 +1585,7 @@
   "ui.timeline.paste.insufficient.target.layers": "选择一个下方有足够图层的活动图层，再粘贴此范围。",
   "ui.timeline.paste.incompatible.tilemap.layer": "请先将目标图层转换为瓦片地图，再粘贴这些格。",
   "ui.timeline.paste.incompatible.tilemap.palette": "此瓦片集在不同帧中使用了不同颜色，请逐帧粘贴。",
+  "ui.tilemap.paste.incompatible.tile.size": "瓦片尺寸与目标瓦片地图不匹配。",
   "ui.sprite.sheet.output.format.unsupported": "精灵图支持导出为 PNG、JPEG、GIF、WebP 或 APNG。",
   "ui.enable.an.output.file.or.open.sprite.sheet": "请启用输出文件或“打开精灵表”。",
   "ui.no.previous.export.for.this.document": "此文档没有上一次导出记录。",

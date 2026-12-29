@@ -14,11 +14,20 @@ export enum TimelinePasteRejectionReason {
   InsufficientTargetLayers = "insufficient-target-layers",
   IncompatibleTilemapLayer = "incompatible-tilemap-layer",
   IncompatibleTilemapPalette = "incompatible-tilemap-palette",
+  IncompatibleTilemapTileSize = "incompatible-tilemap-tile-size",
 }
 
 export type TimelinePasteResult =
   | { accepted: true }
   | { accepted: false; reason: TimelinePasteRejectionReason };
+
+export enum ImagePasteRejectionReason {
+  IncompatibleTilemapTileSize = "incompatible-tilemap-tile-size",
+}
+
+export type ImagePasteResult =
+  | { accepted: true }
+  | { accepted: false; reason?: ImagePasteRejectionReason };
 
 export interface TimelinePastePlan {
   timeline: SpriteTimeline;

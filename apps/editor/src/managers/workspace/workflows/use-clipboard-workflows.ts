@@ -9,7 +9,11 @@ import type { TelemetryManager } from "$/managers/telemetry/telemetry-manager";
 import type { DocumentWorkspace } from "$/managers/workspace/document-workspace";
 import { measuredEditorViewport } from "$/managers/workspace/editor-layout";
 import { openClipboardImageInWorkspace } from "$/managers/workspace/workflows/use-file-import-workflows";
-import { TimelinePasteRejectionReason, type RasterEditor } from "@xprite/editor-core";
+import {
+  ImagePasteRejectionReason,
+  TimelinePasteRejectionReason,
+  type RasterEditor,
+} from "@xprite/editor-core";
 
 /** Map a core timeline-paste rejection code to its localized UI notice string. */
 export function timelinePasteRejectionMessage(reason: TimelinePasteRejectionReason): string {
@@ -32,8 +36,18 @@ export function timelinePasteRejectionMessage(reason: TimelinePasteRejectionReas
       return tUi("ui.timeline.paste.incompatible.tilemap.layer");
     case TimelinePasteRejectionReason.IncompatibleTilemapPalette:
       return tUi("ui.timeline.paste.incompatible.tilemap.palette");
+    case TimelinePasteRejectionReason.IncompatibleTilemapTileSize:
+      return tUi("ui.tilemap.paste.incompatible.tile.size");
     default:
       return tUi("ui.timeline.paste.empty.range");
+  }
+}
+
+/** Map a core canvas-paste rejection code to its localized UI notice string. */
+export function imagePasteRejectionMessage(reason: ImagePasteRejectionReason): string {
+  switch (reason) {
+    case ImagePasteRejectionReason.IncompatibleTilemapTileSize:
+      return tUi("ui.tilemap.paste.incompatible.tile.size");
   }
 }
 
@@ -90,6 +104,13 @@ export function useClipboardWorkflows(options: ClipboardWorkflowOptions) {
     createDocument: (payload) => openClipboardImageInWorkspace(workspace, payload),
     getViewport: () => measuredEditorViewport(workspace.active.core, editor.timelineVisible),
     onError: (message) => workspace.active.session.reportError(message),
+    onImagePasteRejected: (reason) => {
+      editor.setNotice(imagePasteRejectionMessage(reason));
+      telemetry.featureUsed(TelemetryFeature.Clipboard, TelemetryFeatureAction.Rejected, {
+        operation: "paste-image",
+        reason,
+      });
+    },
     onTimelinePasteRejected: (reason) => {
       editor.setNotice(timelinePasteRejectionMessage(reason));
       telemetry.featureUsed(TelemetryFeature.Clipboard, TelemetryFeatureAction.Rejected, {

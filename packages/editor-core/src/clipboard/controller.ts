@@ -24,8 +24,10 @@ import {
   type TimelineClipboard,
 } from "$/clipboard/timeline";
 import {
+  ImagePasteRejectionReason,
   TimelinePasteRejectionReason,
   type FloatingPaste,
+  type ImagePasteResult,
   type TimelinePasteResult,
 } from "$/clipboard/types";
 import { libreSpriteWorkingBrushColor } from "$/color/operations/color-mode";
@@ -199,11 +201,34 @@ export class ClipboardController {
     return this.pasteTimelineClipboardResult(data, sameDocument).accepted;
   }
 
-  beginImagePaste(image: ClipboardImage, position?: Point): boolean {
+  beginImagePasteResult(image: ClipboardImage, position?: Point): ImagePasteResult {
     const document = this.port.getDocument();
-    if (!document || document.layer.locked) return false;
+    if (!document || document.layer.locked) return { accepted: false };
+    const pasteAsTiles =
+      !!image.tilemap &&
+      this.port.isActiveLayerTilemap() &&
+      (this.port.getSettings().tilemapMode ?? TilemapDisplayMode.Tiles) ===
+        TilemapDisplayMode.Tiles;
+    if (pasteAsTiles) {
+      const timeline = document.timeline;
+      const targetLayer = timeline?.layers[timeline.activeLayer];
+      const targetTileset =
+        targetLayer?.kind === "tilemap"
+          ? timeline?.tilesets?.find((s) => s.id === targetLayer.tilesetId)
+          : undefined;
+      if (
+        targetTileset &&
+        (targetTileset.tileWidth !== image.tilemap!.tileset.tileWidth ||
+          targetTileset.tileHeight !== image.tilemap!.tileset.tileHeight)
+      ) {
+        return {
+          accepted: false,
+          reason: ImagePasteRejectionReason.IncompatibleTilemapTileSize,
+        };
+      }
+    }
     const owned = cloneClipboardImage(prepareImageClipboardForDocument(image, document));
-    if (!this.port.resolveInlineTextAndFloatingPaste()) return false;
+    if (!this.port.resolveInlineTextAndFloatingPaste()) return { accepted: false };
     this.port.stopPlayback();
     this.port.cancelGesture();
     const origin = position ??
@@ -211,17 +236,13 @@ export class ClipboardController {
         x: Math.trunc(document.width / 2) - Math.trunc(owned.pixels.width / 2),
         y: Math.trunc(document.height / 2) - Math.trunc(owned.pixels.height / 2),
       };
-    if (
-      owned.tilemap &&
-      this.port.isActiveLayerTilemap() &&
-      (this.port.getSettings().tilemapMode ?? TilemapDisplayMode.Tiles) === TilemapDisplayMode.Tiles
-    ) {
+    if (pasteAsTiles && owned.tilemap) {
       let pasted = false;
       this.port.commitDocumentEdit("Paste", (current) => {
         pasted = pasteTilemapClipboard(current, owned, origin);
         if (pasted) current.selection = clipboardPasteMask(owned, origin);
       });
-      return pasted;
+      return { accepted: pasted };
     }
     const mask = clipboardPasteMask(owned, origin);
     this.port.beginHistoryTransaction(document, "Paste");
@@ -247,7 +268,11 @@ export class ClipboardController {
     this.port.setAllocationError(null);
     this.port.setStatus("Move selection; Enter to commit, Escape to cancel");
     this.port.publish();
-    return true;
+    return { accepted: true };
+  }
+
+  beginImagePaste(image: ClipboardImage, position?: Point): boolean {
+    return this.beginImagePasteResult(image, position).accepted;
   }
 
   cancelFloatingPaste(): void {
