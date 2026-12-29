@@ -1585,6 +1585,7 @@
   "ui.timeline.paste.insufficient.target.layers": "이 범위를 붙여넣으려면 아래에 충분한 레이어가 있는 레이어를 선택하세요.",
   "ui.timeline.paste.incompatible.tilemap.layer": "셀을 붙여넣기 전에 대상 레이어를 타일맵으로 변환하세요.",
   "ui.timeline.paste.incompatible.tilemap.palette": "이 타일셋은 프레임마다 다른 색상을 사용합니다. 한 번에 한 프레임씩 붙여넣으세요.",
+  "ui.tilemap.paste.incompatible.tile.size": "타일 크기가 대상 타일맵과 일치하지 않습니다.",
   "ui.sprite.sheet.output.format.unsupported": "스프라이트 시트는 PNG, JPEG, GIF, WebP, APNG로 내보낼 수 있습니다.",
   "ui.enable.an.output.file.or.open.sprite.sheet": "출력 파일 또는 '스프라이트 시트 열기'를 켜세요.",
   "ui.no.previous.export.for.this.document": "이 문서에는 이전 내보내기 기록이 없습니다.",

@@ -359,6 +359,8 @@ export function pasteTimelineClipboardWithResult(
       const from = data.tilesets?.find((s) => s.id === source.tilesetId),
         to = sets.find((s) => s.id === target.tilesetId);
       if (!from || !to) throw new Error("Clipboard Tileset is missing");
+      if (to.tileWidth !== from.tileWidth || to.tileHeight !== from.tileHeight)
+        return reject(TimelinePasteRejectionReason.IncompatibleTilemapTileSize);
       const merged = mergeClipboardTileset(to, from);
       sets = sets.map((s) => (s.id === to.id ? merged.tileset : s));
       const links = new Map<

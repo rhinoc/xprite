@@ -1585,6 +1585,7 @@
   "ui.timeline.paste.insufficient.target.layers": "Selecione uma camada com camadas suficientes abaixo para colar este intervalo.",
   "ui.timeline.paste.incompatible.tilemap.layer": "Converta a camada de destino em um tilemap antes de colar estes cels.",
   "ui.timeline.paste.incompatible.tilemap.palette": "Este tileset usa cores diferentes entre quadros. Cole um quadro por vez.",
+  "ui.tilemap.paste.incompatible.tile.size": "O tamanho do tile não corresponde ao tilemap de destino.",
   "ui.sprite.sheet.output.format.unsupported": "A folha de sprites pode ser exportada como PNG, JPEG, GIF, WebP ou APNG.",
   "ui.enable.an.output.file.or.open.sprite.sheet": "Ative um arquivo de saída ou Abrir sprite sheet.",
   "ui.no.previous.export.for.this.document": "Não há exportação anterior para este documento.",

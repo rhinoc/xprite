@@ -167,6 +167,10 @@ describe("clipboard [feature-1-6]", () => {
         copySelection: () => copy,
         copyTimelineSelection: () => null,
         pasteTimelineClipboardResult: () => ({ accepted: false, reason: "editor-busy" }),
+        beginImagePasteResult: () => {
+          staged++;
+          return { accepted: true };
+        },
         beginImagePaste: () => {
           staged++;
           return true;
@@ -282,6 +286,10 @@ describe("clipboard [feature-1-6]", () => {
       ...mock,
       clipboard: {
         ...mock.clipboard,
+        beginImagePasteResult: () => {
+          eventPastes++;
+          return { accepted: true };
+        },
         beginImagePaste: () => {
           eventPastes++;
           return true;

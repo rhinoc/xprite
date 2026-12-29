@@ -1585,6 +1585,7 @@
   "ui.timeline.paste.insufficient.target.layers": "Selecciona una capa con suficientes capas debajo para pegar este rango.",
   "ui.timeline.paste.incompatible.tilemap.layer": "Convierte la capa de destino en mapa de mosaicos antes de pegar estas celdas.",
   "ui.timeline.paste.incompatible.tilemap.palette": "Este conjunto de mosaicos usa colores distintos entre cuadros. Pega un cuadro cada vez.",
+  "ui.tilemap.paste.incompatible.tile.size": "El tamaño de mosaico no coincide con el mapa de mosaicos de destino.",
   "ui.sprite.sheet.output.format.unsupported": "La hoja de sprites admite PNG, JPEG, GIF, WebP y APNG.",
   "ui.enable.an.output.file.or.open.sprite.sheet": "Activa un archivo de salida o Abrir hoja de sprites.",
   "ui.no.previous.export.for.this.document": "No hay una exportación anterior para este documento.",

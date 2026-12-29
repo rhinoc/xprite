@@ -15,6 +15,7 @@ import {
   cloneClipboardImage,
   clipboardPastePosition,
   type ClipboardImage,
+  type ImagePasteRejectionReason,
 } from "@xprite/editor-core";
 import {
   cloneTimelineClipboard,
@@ -385,6 +386,7 @@ export interface ClipboardActionOptions {
   createDocument(image: ClipboardImage): void | Promise<void>;
   getViewport?(): { width: number; height: number };
   onError?(message: string): void;
+  onImagePasteRejected?(reason: ImagePasteRejectionReason): void;
   onTimelinePasteRejected?(reason: TimelinePasteRejectionReason): void;
   clipboard?: ImageClipboard;
 }
@@ -616,10 +618,12 @@ export function createClipboardActions(options: ClipboardActionOptions) {
       const state = core.getSnapshot(),
         doc = state.document!;
       const viewport = options.getViewport?.() ?? { width: doc.width, height: doc.height };
-      return core.clipboard.beginImagePaste(
+      const result = core.clipboard.beginImagePasteResult(
         image,
         clipboardPastePosition(image, doc, viewport, state.view),
       );
+      if (!result.accepted && result.reason) options.onImagePasteRejected?.(result.reason);
+      return result.accepted;
     } catch (error) {
       return fail(error);
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ClipboardRegion } from "$/managers/clipboard";
+import { ClipboardRegion, createClipboardActions, ImageClipboard } from "$/managers/clipboard";
 import { InteractionBlocker } from "$/managers/ports/diagnostics";
 import { TelemetryOperationOutcome } from "$/managers/ports/telemetry";
 import { PreferenceResetTarget } from "$/managers/preferences/reset-preferences";
@@ -13,7 +13,10 @@ import {
   computeWorkflowInteractionState,
   type WorkflowInteractionFlags,
 } from "$/managers/workspace/workflows/interaction-blockers";
-import { timelinePasteRejectionMessage } from "$/managers/workspace/workflows/use-clipboard-workflows";
+import {
+  imagePasteRejectionMessage,
+  timelinePasteRejectionMessage,
+} from "$/managers/workspace/workflows/use-clipboard-workflows";
 import {
   dispatchRequestedEditorAction,
   shouldDeferNativePaste,
@@ -31,7 +34,13 @@ import {
   resetEditorPreferences,
   type PreferenceResetDeps,
 } from "$/managers/workspace/workflows/use-preferences-and-text-workflows";
-import { EffectKind, TimelinePasteRejectionReason } from "@xprite/editor-core";
+import {
+  EffectKind,
+  ImagePasteRejectionReason,
+  RasterEditor,
+  TilemapDisplayMode,
+  TimelinePasteRejectionReason,
+} from "@xprite/editor-core";
 import { SessionOutcome } from "@xprite/editor-core/session";
 import { PalettePresetKind } from "@xprite/editor-ui/palette/model";
 
@@ -159,10 +168,58 @@ describe("save telemetry, clipboard rejection, preferences reset, and command di
     );
   });
 
-  it("maps timeline paste rejection reasons to non-empty localized notices", () => {
+  it("maps timeline and image paste rejection reasons to non-empty localized notices", () => {
     for (const reason of Object.values(TimelinePasteRejectionReason)) {
       expect(timelinePasteRejectionMessage(reason).length).toBeGreaterThan(0);
     }
+    for (const reason of Object.values(ImagePasteRejectionReason)) {
+      expect(imagePasteRejectionMessage(reason).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("routes mismatched tilemap canvas paste to onImagePasteRejected without calling onError", async () => {
+    const source = new RasterEditor({
+      width: 16,
+      height: 16,
+      data: new Uint8ClampedArray(16 * 16 * 4),
+    });
+    source.tilemap.addTilemapLayer({ tileWidth: 4, tileHeight: 4 });
+    source.drawing.settings.setSettings({
+      tilemapMode: TilemapDisplayMode.Pixels,
+      tool: "pencil",
+      foreground: [255, 0, 0, 255],
+    });
+    source.pointerDown({ x: 0, y: 0 });
+    source.pointerUp();
+    source.drawing.settings.setSettings({ tilemapMode: TilemapDisplayMode.Tiles });
+    source.selection.selectAll();
+
+    const target = new RasterEditor({
+      width: 16,
+      height: 16,
+      data: new Uint8ClampedArray(16 * 16 * 4),
+    });
+    target.tilemap.addTilemapLayer({ tileWidth: 8, tileHeight: 8 });
+    target.drawing.settings.setSettings({ tilemapMode: TilemapDisplayMode.Tiles });
+
+    const clipboard = new ImageClipboard();
+    let activeCore = source;
+    const onError = vi.fn();
+    const onImagePasteRejected = vi.fn();
+    const actions = createClipboardActions({
+      clipboard,
+      getCore: () => activeCore,
+      createDocument: vi.fn(),
+      onError,
+      onImagePasteRejected,
+    });
+    await expect(actions.copy()).resolves.toBe(true);
+    activeCore = target;
+    await expect(actions.paste()).resolves.toBe(false);
+    expect(onImagePasteRejected).toHaveBeenCalledExactlyOnceWith(
+      ImagePasteRejectionReason.IncompatibleTilemapTileSize,
+    );
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it("resets only the requested preference groups and flushes async writes", async () => {

@@ -1585,6 +1585,7 @@
   "ui.timeline.paste.insufficient.target.layers": "この範囲を貼り付けるには、下に十分なレイヤーがあるレイヤーを選択してください。",
   "ui.timeline.paste.incompatible.tilemap.layer": "セルを貼り付ける前に、貼り付け先をタイルマップに変換してください。",
   "ui.timeline.paste.incompatible.tilemap.palette": "このタイルセットはフレームごとに異なる色を使っています。1 フレームずつ貼り付けてください。",
+  "ui.tilemap.paste.incompatible.tile.size": "タイルサイズが貼り付け先のタイルマップと一致しません。",
   "ui.sprite.sheet.output.format.unsupported": "スプライトシートは PNG、JPEG、GIF、WebP、APNG で出力できます。",
   "ui.enable.an.output.file.or.open.sprite.sheet": "出力ファイルか「スプライトシートを開く」を有効にしてください。",
   "ui.no.previous.export.for.this.document": "このドキュメントには前回のエクスポートがありません。",
