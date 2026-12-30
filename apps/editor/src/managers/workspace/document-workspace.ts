@@ -384,6 +384,7 @@ export class DocumentWorkspace {
   private closedProjects: ClosedProjectEntry[] = [];
   private closedProjectsRefresh = 0;
   private closedProjectsHydrated = false;
+  private defaultPlaygroundSettled = false;
   private defaultPlaygroundInitialization: Promise<void> | null = null;
   private defaultPlaygroundSnapshot: Promise<EditorPersistenceSnapshot> | null = null;
   private defaultPlaygroundSeedInFlight: {
@@ -883,9 +884,19 @@ export class DocumentWorkspace {
     this.notify();
   }
   getFilePreferences = (): FilePreferences => this.filePreferences;
+  private isDefaultPlaygroundPending() {
+    return (
+      typeof window !== "undefined" &&
+      !this.defaultPlaygroundSettled &&
+      !this.recentFilesCatalog.isProjectDismissed(exampleProjectId) &&
+      !this.recentFilesCatalog.hasCachedSnapshot()
+    );
+  }
   private isRecentListFullyHydrated() {
     return (
-      this.closedProjectsHydrated && this.slots.some((slot) => slot.session.isRecentHydrated())
+      this.closedProjectsHydrated &&
+      !this.isDefaultPlaygroundPending() &&
+      this.slots.some((slot) => slot.session.isRecentHydrated())
     );
   }
   private getPreHydrationRecentFallback() {
@@ -901,7 +912,8 @@ export class DocumentWorkspace {
           slot.session.getActiveRecentId() === exampleProjectId ||
           this.isPlaygroundProjectId(this.getProjectId(slot.id))),
     );
-    if (playgroundOpen) return [];
+    if (playgroundOpen && this.pendingRememberTasks.size === 0 && this.openingRecent.size === 0)
+      return [];
     return [
       {
         id: `${LOCAL_PROJECT_RECENT_PREFIX}${exampleProjectId}`,
@@ -2964,6 +2976,10 @@ export class DocumentWorkspace {
   private async refreshClosedProjects() {
     const refresh = ++this.closedProjectsRefresh;
     try {
+      if (this.pendingRememberTasks.size) {
+        await Promise.all(this.pendingRememberTasks);
+        if (this.disposed || refresh !== this.closedProjectsRefresh) return;
+      }
       const projects = await this.recovery.listClosedProjects();
       if (this.disposed || refresh !== this.closedProjectsRefresh) return;
       if (this.seededPlayground) {
@@ -3183,69 +3199,80 @@ export class DocumentWorkspace {
   }
 
   private async initializeDefaultPlayground(): Promise<void> {
-    if (this.disposed || this.recentFilesCatalog.isProjectDismissed(exampleProjectId)) return;
-    let existingProject: ClosedProjectEntry | null;
     try {
-      existingProject = await this.recovery.findProjectByName(
-        exampleProjectName,
-        exampleProjectFileName,
-      );
-    } catch (reason) {
-      await this.rememberBundledProjectFallback();
-      this.active.session.reportError(reason, SessionOperation.Initialization);
-      return;
-    }
-    if (existingProject) {
-      this.recentFilesCatalog.linkProject(existingProject.id, exampleProjectId);
-      if (!this.isPlaygroundOpen()) {
-        this.closedProjects = [
-          existingProject,
-          ...this.closedProjects.filter((project) => project.id !== existingProject.id),
-        ];
-        if (this.closedProjectsHydrated) this.syncRecentFilesCache();
-        this.notify();
-      }
-      return;
-    }
-    if (this.defaultPlaygroundDirectOpenPending || this.isPlaygroundOpen()) return;
-
-    try {
-      const snapshot = await this.loadDefaultPlaygroundSnapshot();
-      if (this.disposed || this.defaultPlaygroundDirectOpenPending || this.isPlaygroundOpen())
-        return;
-      const cleanSnapshot = { ...snapshot, dirty: false };
-      this.defaultPlaygroundSeedInFlight = {
-        projectId: exampleProjectId,
-        snapshot: cleanSnapshot,
-      };
-      let playground: SeededProjectEntry | null | undefined;
+      if (this.disposed || this.recentFilesCatalog.isProjectDismissed(exampleProjectId)) return;
+      let existingProject: ClosedProjectEntry | null;
       try {
-        playground = await this.recovery.seedProject(exampleProjectId, snapshot);
-      } finally {
-        this.defaultPlaygroundSeedInFlight = null;
+        existingProject = await this.recovery.findProjectByName(
+          exampleProjectName,
+          exampleProjectFileName,
+        );
+      } catch (reason) {
+        await this.rememberBundledProjectFallback();
+        this.active.session.reportError(reason, SessionOperation.Initialization);
+        return;
       }
-      if (playground && !this.disposed) {
-        if (!this.isPlaygroundOpen()) {
-          if (playground.created && playground.head) {
-            this.seededPlayground = {
-              projectId: playground.id,
-              head: playground.head,
-              updatedAt: playground.updatedAt,
-              snapshot: cleanSnapshot,
-            };
-          }
+      if (existingProject) {
+        this.recentFilesCatalog.linkProject(existingProject.id, exampleProjectId);
+        if (
+          !this.isPlaygroundOpen() &&
+          (this.closedProjectsHydrated || !this.recentFilesCatalog.hasCachedSnapshot())
+        ) {
+          this.closedProjectsRefresh++;
           this.closedProjects = [
-            playground,
-            ...this.closedProjects.filter((project) => project.id !== playground.id),
+            existingProject,
+            ...this.closedProjects.filter((project) => project.id !== existingProject.id),
           ];
+          if (!this.closedProjectsHydrated) void this.refreshClosedProjects();
         }
-        this.recentFilesCatalog.linkProject(playground.id, exampleProjectId);
-        if (this.closedProjectsHydrated) this.syncRecentFilesCache();
+        return;
+      }
+      if (this.defaultPlaygroundDirectOpenPending || this.isPlaygroundOpen()) return;
+
+      try {
+        const snapshot = await this.loadDefaultPlaygroundSnapshot();
+        if (this.disposed || this.defaultPlaygroundDirectOpenPending || this.isPlaygroundOpen())
+          return;
+        const cleanSnapshot = { ...snapshot, dirty: false };
+        this.defaultPlaygroundSeedInFlight = {
+          projectId: exampleProjectId,
+          snapshot: cleanSnapshot,
+        };
+        let playground: SeededProjectEntry | null | undefined;
+        try {
+          playground = await this.recovery.seedProject(exampleProjectId, snapshot);
+        } finally {
+          this.defaultPlaygroundSeedInFlight = null;
+        }
+        if (playground && !this.disposed) {
+          if (!this.isPlaygroundOpen()) {
+            if (playground.created && playground.head) {
+              this.seededPlayground = {
+                projectId: playground.id,
+                head: playground.head,
+                updatedAt: playground.updatedAt,
+                snapshot: cleanSnapshot,
+              };
+            }
+            this.closedProjectsRefresh++;
+            this.closedProjects = [
+              playground,
+              ...this.closedProjects.filter((project) => project.id !== playground.id),
+            ];
+            if (!this.closedProjectsHydrated) void this.refreshClosedProjects();
+          }
+          this.recentFilesCatalog.linkProject(playground.id, exampleProjectId);
+        }
+      } catch (reason) {
+        await this.rememberBundledProjectFallback();
+        this.active.session.reportError(reason, SessionOperation.Initialization);
+      }
+    } finally {
+      this.defaultPlaygroundSettled = true;
+      if (!this.disposed) {
+        this.syncRecentFilesCache();
         this.notify();
       }
-    } catch (reason) {
-      await this.rememberBundledProjectFallback();
-      this.active.session.reportError(reason, SessionOperation.Initialization);
     }
   }
   private rememberBundledProjectFallback(): Promise<void> {
