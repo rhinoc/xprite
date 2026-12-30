@@ -28,6 +28,9 @@ import { hydratePixelStorage } from "@xprite/editor-core/document";
 
 type CodecResult = Uint8Array | EditorPersistenceSnapshot | PackedRecentSnapshot | RecentSnapshot;
 const PIXEL_BATCH_BYTES = 8 * 1024 * 1024;
+/** Small snapshots (such as the bundled example) decode inline while the worker is still booting. */
+const INLINE_DECODE_MAX_BYTES = 64 * 1024;
+const INLINE_RECENT_MAX_PIXELS = 256 * 256;
 const MAIN_THREAD_YIELD_MS = 0;
 const WORKER_LOAD_DIAGNOSTIC = "The recovery codec worker script could not be loaded";
 
@@ -67,6 +70,7 @@ function restoreWorkerError(value: string | SerializedRecoveryCodecError): Error
 export class RecoveryCodecClient {
   private readonly client: ManagedWorkerClient<RecoveryCodecRequest, RecoveryCodecResponse>;
   private readonly workerLoadRetryDelayMs: number;
+  private readonly usesDefaultWorker: boolean;
   private fallbackCodec?: Promise<typeof import("$/adapters/workers/recovery-codec")>;
   private fallbackCompression?: RecoveryCompression;
   private readonly snapshotDelta = new RecoverySnapshotDeltaSender();
@@ -76,6 +80,7 @@ export class RecoveryCodecClient {
     if (options.worker !== undefined && options.workerFactory)
       throw new Error("Provide worker or workerFactory, not both");
     this.workerLoadRetryDelayMs = options.workerLoadRetryDelayMs ?? WORKER_LOAD_RETRY_DELAY_MS;
+    this.usesDefaultWorker = options.worker === undefined && !options.workerFactory;
     const workerFactory =
       options.worker !== undefined
         ? undefined
@@ -199,6 +204,16 @@ export class RecoveryCodecClient {
 
   async decode(bytes: Uint8Array): Promise<EditorPersistenceSnapshot> {
     this.assertOpen();
+    if (
+      this.client.isUsingFallback ||
+      (this.usesDefaultWorker &&
+        !this.client.hasAnswered &&
+        bytes.byteLength <= INLINE_DECODE_MAX_BYTES)
+    ) {
+      const codec = await this.getFallbackCodec();
+      this.assertOpen();
+      return codec.decodeRecoverySnapshot(bytes);
+    }
     return this.client
       .request<EditorPersistenceSnapshot>({
         buildRequest: (id) => ({
@@ -254,6 +269,18 @@ export class RecoveryCodecClient {
 
   async unpackRecent(snapshot: PackedRecentSnapshot): Promise<RecentSnapshot> {
     this.assertOpen();
+    if (
+      this.client.isUsingFallback ||
+      (this.usesDefaultWorker &&
+        !this.client.hasAnswered &&
+        snapshot.width * snapshot.height <= INLINE_RECENT_MAX_PIXELS)
+    ) {
+      const { unpackRecentSnapshot } = await this.importFallback(
+        () => import("$/adapters/workers/recent-snapshot"),
+      );
+      this.assertOpen();
+      return unpackRecentSnapshot(snapshot);
+    }
     return this.client
       .request<RecentSnapshot>({
         buildRequest: (id) => ({

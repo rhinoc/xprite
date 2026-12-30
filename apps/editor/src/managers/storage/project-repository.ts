@@ -123,14 +123,19 @@ export class ProjectRepository {
       }
       if (size !== generation.size) throw corrupt();
       bytes = new Uint8Array(size);
+      const loadedParts = await Promise.all(
+        generation.parts.map(async (part) => {
+          const value = await this.store(generation.backend).read(part.id);
+          if (
+            value.byteLength !== part.size ||
+            (await this.options.checksum(value)) !== part.checksum
+          )
+            throw corrupt();
+          return value;
+        }),
+      );
       let offset = 0;
-      for (const part of generation.parts) {
-        const value = await this.store(generation.backend).read(part.id);
-        if (
-          value.byteLength !== part.size ||
-          (await this.options.checksum(value)) !== part.checksum
-        )
-          throw corrupt();
+      for (const value of loadedParts) {
         bytes.set(value, offset);
         offset += value.byteLength;
       }
@@ -449,6 +454,10 @@ export class ProjectRepository {
         /* Publication already succeeded; cleanup is best effort. */
       }
     }
+  }
+  prepare(): void {
+    if (this.closed) return;
+    this.options.stores[this.preferredBackend]?.prepare?.();
   }
   close(): void {
     if (this.closed) return;

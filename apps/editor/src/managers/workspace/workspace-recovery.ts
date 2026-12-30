@@ -62,6 +62,10 @@ export interface ClosedProjectEntry {
   width: number;
   height: number;
 }
+export interface SeededProjectEntry extends ClosedProjectEntry {
+  head: string;
+  created: boolean;
+}
 export interface DeferredRecoveredSlot {
   projectId: string;
   head: string;
@@ -119,10 +123,11 @@ export class WorkspaceRecovery {
   >();
   private adopted = new Map<
     string,
-    { projectId: string; head: string; persistedRevision?: number }
+    { projectId: string; head?: string; persistedRevision?: number }
   >();
   private deferred = new Map<string, DeferredRecoveredSlot>();
   private hydratingDeferred = new Map<string, Promise<EditorPersistenceSnapshot | null>>();
+  private pendingSeeds = new Map<string, Promise<SeededProjectEntry>>();
   private bindings = new Map<string, Binding>();
   private retiring = new Set<Binding>();
   private retiringErrors = new Map<Binding, unknown>();
@@ -345,10 +350,21 @@ export class WorkspaceRecovery {
   }
   /** Store the bundled playground as a durable browser project without making
    * it appear as a user-created recent-image snapshot. Existing data always wins. */
-  async seedProject(
+  seedProject(projectId: string, snapshot: EditorPersistenceSnapshot): Promise<SeededProjectEntry> {
+    const existingPending = this.pendingSeeds.get(projectId);
+    if (existingPending) return existingPending;
+    const run = this.seedProjectOnce(projectId, snapshot);
+    this.pendingSeeds.set(projectId, run);
+    const cleanup = () => {
+      if (this.pendingSeeds.get(projectId) === run) this.pendingSeeds.delete(projectId);
+    };
+    void run.then(cleanup, cleanup);
+    return run;
+  }
+  private async seedProjectOnce(
     projectId: string,
     snapshot: EditorPersistenceSnapshot,
-  ): Promise<ClosedProjectEntry> {
+  ): Promise<SeededProjectEntry> {
     if (this.stopped || !this.writable)
       throw new Error(tUi("ui.browser.project.storage.not.ready"));
     const existing = await this.repository.load(projectId);
@@ -361,6 +377,8 @@ export class WorkspaceRecovery {
         updatedAt: existing.record.updatedAt,
         width: Number(existing.record.metadata.width) || 0,
         height: Number(existing.record.metadata.height) || 0,
+        head: existing.record.head.id,
+        created: false,
       };
     }
     const storedSnapshot = { ...snapshot, dirty: false };
@@ -384,6 +402,8 @@ export class WorkspaceRecovery {
         updatedAt: saved.updatedAt,
         width: Number(saved.metadata.width) || 0,
         height: Number(saved.metadata.height) || 0,
+        head: saved.head.id,
+        created: true,
       };
     } catch (error) {
       // Another tab may have seeded the same singleton while this tab encoded it.
@@ -395,6 +415,8 @@ export class WorkspaceRecovery {
           updatedAt: concurrent.record.updatedAt,
           width: Number(concurrent.record.metadata.width) || 0,
           height: Number(concurrent.record.metadata.height) || 0,
+          head: concurrent.record.head.id,
+          created: false,
         };
       throw error;
     }
@@ -425,14 +447,13 @@ export class WorkspaceRecovery {
       })
       .sort((left, right) => right.updatedAt - left.updatedAt);
   }
-  async loadClosedProject(
+  async loadClosedProjectIfExists(
     id: string,
-  ): Promise<{ snapshot: EditorPersistenceSnapshot; head: string }> {
+  ): Promise<{ snapshot: EditorPersistenceSnapshot; head: string } | null> {
     if (this.layout.slotIds.some((slotId) => this.slotProjectId(slotId) === id))
       throw new Error("Project is already open");
     const loaded = await this.repository.load(id);
-    if (!loaded || loaded.record.metadata.kind !== "editor-project")
-      throw new Error("Saved project is unavailable");
+    if (!loaded || loaded.record.metadata.kind !== "editor-project") return null;
     try {
       return { snapshot: await this.codec.decode(loaded.bytes), head: loaded.record.head.id };
     } catch (error) {
@@ -445,6 +466,13 @@ export class WorkspaceRecovery {
       });
     }
   }
+  async loadClosedProject(
+    id: string,
+  ): Promise<{ snapshot: EditorPersistenceSnapshot; head: string }> {
+    const loaded = await this.loadClosedProjectIfExists(id);
+    if (!loaded) throw new Error("Saved project is unavailable");
+    return loaded;
+  }
   async getClosedProjectHead(id: string): Promise<string | null> {
     if (this.layout.slotIds.some((slotId) => this.slotProjectId(slotId) === id))
       throw new Error("Project is already open");
@@ -453,11 +481,16 @@ export class WorkspaceRecovery {
     if (record.metadata.kind !== "editor-project") throw new Error("Saved project is unavailable");
     return record.head.id;
   }
-  adoptClosedProject(slotId: string, projectId: string, head: string, persistSnapshot = false) {
+  adoptClosedProject(
+    slotId: string,
+    projectId: string,
+    head: string | undefined,
+    persistSnapshot = false,
+  ) {
     this.adopted.set(slotId, {
       projectId,
       head,
-      ...(persistSnapshot ? { persistedRevision: -1 } : {}),
+      ...(persistSnapshot || head === undefined ? { persistedRevision: -1 } : {}),
     });
   }
   async forkSlot(
@@ -975,12 +1008,15 @@ export class WorkspaceRecovery {
     this.adopted.delete(slot.id);
     if (deferred) this.deferred.delete(slot.id);
     const projectId = restored?.projectId ?? this.createId();
+    const initialRevision = state.persistenceRevision;
+    const pendingSeed =
+      restored && restored.head === undefined ? this.pendingSeeds.get(projectId) : undefined;
     const next = {
       core: slot.core,
       runtimeId: state.document.id,
       projectId,
       snapshot,
-      revision: state.persistenceRevision,
+      revision: initialRevision,
     } as Binding;
     next.coordinator = createAutosaveCoordinator<EditorPersistenceSnapshot, string>({
       projectId,
@@ -999,6 +1035,16 @@ export class WorkspaceRecovery {
       save: async (snapshot, expectedHead) => {
         const revision = next.revision;
         const startedAt = this.now();
+        let effectiveExpectedHead = expectedHead;
+        if (effectiveExpectedHead === null && pendingSeed) {
+          const seeded = await pendingSeed.catch(() => null);
+          if (seeded?.head) {
+            if (seeded.created && revision === initialRevision && !snapshot.dirty) {
+              return seeded.head;
+            }
+            effectiveExpectedHead = seeded.head;
+          }
+        }
         const trace = (kind: string, extra: Record<string, unknown> = {}) =>
           this.inputDiagnostics?.debugInput(kind, undefined, {
             extra: {
@@ -1007,7 +1053,7 @@ export class WorkspaceRecovery {
               projectId,
               revision,
               latestRevision: next.revision,
-              expectedHead,
+              expectedHead: effectiveExpectedHead,
               durationMs: this.now() - startedAt,
               ...extra,
             },
@@ -1018,7 +1064,7 @@ export class WorkspaceRecovery {
           trace("autosave-encoded", { byteLength: bytes.byteLength });
           const record = await this.repository.save({
             projectId,
-            expectedHead,
+            expectedHead: effectiveExpectedHead,
             bytes,
             bytesOwnership: ProjectBytesOwnership.Immutable,
             metadata: {
@@ -1187,9 +1233,11 @@ export class WorkspaceRecovery {
     await this.flush();
     this.publish({ error: null });
   }
-  /** Eagerly warm the recovery codec worker after first paint so opening closed projects is immediate. */
+  /** Eagerly warm recovery workers after first paint so opening closed projects is immediate. */
   prepareCodec() {
-    if (!this.stopped) this.codec.prepare?.();
+    if (this.stopped) return;
+    this.codec.prepare?.();
+    this.repository.prepare?.();
   }
 
   /** No final-save guarantee on process termination; active checkpoints matter. */
@@ -1202,6 +1250,7 @@ export class WorkspaceRecovery {
       binding.coordinator.dispose();
     this.deferred.clear();
     this.hydratingDeferred.clear();
+    this.pendingSeeds.clear();
     this.codec.close();
     this.repository.close();
     this.listeners.clear();

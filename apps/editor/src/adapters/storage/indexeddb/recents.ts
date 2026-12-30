@@ -232,7 +232,11 @@ export class IndexedDbRecentImages {
       if (revision === this.catalogRevision)
         this.versions.set(id, { token: contentVersion, generation: record.generation });
       const payload = await this.payloads(db, record);
-      const snapshot = await this.getCodec().unpackRecent(payload.image);
+      const codec = this.getCodec();
+      const [snapshot, unpackedProject] = await Promise.all([
+        codec.unpackRecent(payload.image),
+        payload.project ? codec.unpackRecent(payload.project) : Promise.resolve(undefined),
+      ]);
       if (!(snapshot.rgba instanceof ArrayBuffer))
         throw new Error("A stored recent image has invalid pixels.");
       const image = {
@@ -241,9 +245,7 @@ export class IndexedDbRecentImages {
         data: new Uint8ClampedArray(snapshot.rgba),
       };
       assertPixelBuffer(image);
-      const project = payload.project
-        ? (await this.getCodec().unpackRecent(payload.project)).project
-        : undefined;
+      const project = unpackedProject?.project;
       if (record.hasProject && !project) throw new Error("A stored recent project is missing.");
       if (project) assertPixelBuffer(project.image);
       if (this.closed) throw new Error("Recent-file storage is closed");

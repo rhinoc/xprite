@@ -5,6 +5,7 @@ import { EditorCanvas } from "$/components/canvas/editor-canvas";
 import { EditorFrame, editorFrameBounds } from "$/components/canvas/editor-frame";
 import { EditorPanSurface } from "$/components/canvas/pan-surface";
 import { useEditorLayoutSettings } from "$/components/shared/editor-layout-context";
+import { DocumentLoadingState } from "$/components/shell/document-loading-state";
 import { tUi, useUiLanguage } from "$/i18n";
 import { useCanvasManager, stepZoomPercent } from "$/managers/canvas/canvas-manager";
 import {
@@ -267,25 +268,29 @@ function FunctionalViewport({ showScrollbars }: { showScrollbars: boolean }) {
     <>
       <div ref={viewportRef} className="xse-viewport">
         {!viewportSize ? null : editor.tab === "document" ? (
-          <div
-            style={{
-              position: "absolute",
-              left: canvasLayout.left / uiElementScale,
-              top: canvasLayout.top / uiElementScale,
-              width: canvasLayout.width,
-              height: canvasLayout.height,
-              transform: `scale(${1 / uiElementScale})`,
-              transformOrigin: "top left",
-            }}
-          >
-            <EditorCanvas
-              autoScroll={preferences.autoScroll}
-              zoomFromCenterWithWheel={preferences.zoomFromCenterWithWheel}
-              surfaceBounds={surfaceBounds}
-              uiElementScale={uiElementScale}
-              cursor={canvasManager.input?.cursors.editorCursor(state.settings.tool)}
-            />
-          </div>
+          doc ? (
+            <div
+              style={{
+                position: "absolute",
+                left: canvasLayout.left / uiElementScale,
+                top: canvasLayout.top / uiElementScale,
+                width: canvasLayout.width,
+                height: canvasLayout.height,
+                transform: `scale(${1 / uiElementScale})`,
+                transformOrigin: "top left",
+              }}
+            >
+              <EditorCanvas
+                autoScroll={preferences.autoScroll}
+                zoomFromCenterWithWheel={preferences.zoomFromCenterWithWheel}
+                surfaceBounds={surfaceBounds}
+                uiElementScale={uiElementScale}
+                cursor={canvasManager.input?.cursors.editorCursor(state.settings.tool)}
+              />
+            </div>
+          ) : (
+            <DocumentLoadingState />
+          )
         ) : (
           <div className="xse-home">
             <h2>Xprite</h2>

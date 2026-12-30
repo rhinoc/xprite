@@ -83,6 +83,7 @@ export interface PayloadStore {
   write(id: string, bytes: Uint8Array): Promise<void>;
   read(id: string): Promise<Uint8Array>;
   remove?(id: string): Promise<void>;
+  prepare?(): void;
   close?(): void;
 }
 
