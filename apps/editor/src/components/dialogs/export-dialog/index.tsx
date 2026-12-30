@@ -30,10 +30,6 @@ import { clientRect, dropdownArrowOffsetY } from "@xprite/ui/utils";
 
 import styles from "$/components/dialogs/export-dialog/export-dialog.module.css";
 
-export function preloadExportPanels() {
-  return Promise.resolve();
-}
-
 const SELECTOR_HEIGHT = 42;
 const CONTROL_HEIGHT = 30;
 const CONTROL_GAP = 8;
