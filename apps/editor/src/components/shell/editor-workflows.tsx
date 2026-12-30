@@ -61,11 +61,10 @@ const preferencesDialog = preloadableLazy(() =>
   import("$/components/dialogs/preferences-dialog").then((module) => module.PreferencesDialog),
 );
 const PreferencesDialog = preferencesDialog.Component;
-const SaveAsDialog = lazyChunk(() =>
-  import("$/components/dialogs/save-as").then((module) => ({
-    default: module.SaveAsDialog,
-  })),
+const saveAsDialog = preloadableLazy(() =>
+  import("$/components/dialogs/save-as").then((module) => module.SaveAsDialog),
 );
+const SaveAsDialog = saveAsDialog.Component;
 // The output panel loads with the window, so the first open is not an empty frame.
 const exportDialog = preloadableLazy(() =>
   import("$/components/dialogs/export-dialog").then((module) =>
@@ -73,11 +72,10 @@ const exportDialog = preloadableLazy(() =>
   ),
 );
 const ExportDialog = exportDialog.Component;
-const ShareProjectDialog = lazyChunk(() =>
-  import("$/components/dialogs/share-project").then((module) => ({
-    default: module.ShareProjectDialog,
-  })),
+const shareProjectDialog = preloadableLazy(() =>
+  import("$/components/dialogs/share-project").then((module) => module.ShareProjectDialog),
 );
+const ShareProjectDialog = shareProjectDialog.Component;
 
 const ImportSpriteSheetDialog = lazyChunk(() =>
   import("$/components/dialogs/sprite-sheet-dialog").then((module) => ({
@@ -90,11 +88,12 @@ const ColorPicker = lazyChunk(() =>
 const TextDialog = lazyChunk(() =>
   import("$/components/dialogs/text-dialog").then((module) => ({ default: module.TextDialog })),
 );
-const DuplicateSpriteDialog = lazyChunk(() =>
-  import("$/components/dialogs/duplicate-sprite-dialog").then((module) => ({
-    default: module.DuplicateSpriteDialog,
-  })),
+const duplicateSpriteDialog = preloadableLazy(() =>
+  import("$/components/dialogs/duplicate-sprite-dialog").then(
+    (module) => module.DuplicateSpriteDialog,
+  ),
 );
+const DuplicateSpriteDialog = duplicateSpriteDialog.Component;
 const keyboardShortcutsDialog = preloadableLazy(() =>
   import("$/components/dialogs/keyboard-shortcuts").then(
     (module) => module.EditorKeyboardShortcutsDialog,
@@ -109,15 +108,45 @@ const IDLE_PRELOADED_DIALOGS = [
   preferencesDialog.preload,
   keyboardShortcutsDialog.preload,
 ];
-const AboutDialog = lazyChunk(() =>
-  import("$/components/dialogs/about").then((module) => ({ default: module.AboutDialog })),
+const aboutDialog = preloadableLazy(() =>
+  import("$/components/dialogs/about").then((module) => module.AboutDialog),
 );
-const SupportDialog = lazyChunk(() =>
-  import("$/components/dialogs/support").then((module) => ({ default: module.SupportDialog })),
+const AboutDialog = aboutDialog.Component;
+const supportDialog = preloadableLazy(() =>
+  import("$/components/dialogs/support").then((module) => module.SupportDialog),
 );
-const FeedbackDialog = lazyChunk(() =>
-  import("$/components/dialogs/feedback").then((module) => ({ default: module.FeedbackDialog })),
+const SupportDialog = supportDialog.Component;
+const feedbackDialog = preloadableLazy(() =>
+  import("$/components/dialogs/feedback").then((module) => module.FeedbackDialog),
 );
+const FeedbackDialog = feedbackDialog.Component;
+
+/** Preload File-menu dialogs and sharing helper when the File menu opens. */
+export function preloadFileDialogs() {
+  void newSpriteDialog.preload().catch(() => {});
+  void saveAsDialog.preload().catch(() => {});
+  void exportDialog.preload().catch(() => {});
+  void shareProjectDialog.preload().catch(() => {});
+  void import("$/managers/files/project-sharing").catch(() => {});
+}
+
+/** Preload Edit-menu settings/shortcut dialogs when the Edit menu opens. */
+export function preloadEditDialogs() {
+  void preferencesDialog.preload().catch(() => {});
+  void keyboardShortcutsDialog.preload().catch(() => {});
+}
+
+/** Preload Sprite-menu dialogs when the Sprite menu opens. */
+export function preloadSpriteDialogs() {
+  void duplicateSpriteDialog.preload().catch(() => {});
+}
+
+/** Preload Help-menu dialogs when the Help menu opens. */
+export function preloadHelpDialogs() {
+  void aboutDialog.preload().catch(() => {});
+  void supportDialog.preload().catch(() => {});
+  void feedbackDialog.preload().catch(() => {});
+}
 
 type EditorWorkflowsProps = Omit<
   EditorWorkflowOptions,

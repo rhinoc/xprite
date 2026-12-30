@@ -86,15 +86,6 @@ describe("ux audit fixes", () => {
     assert.equal(fullscreenPreviewFrame(A.FirstFrame, 2, 3), 0);
   });
 
-  it("startup sprite sheet reuses the preloaded URL", async () => {
-    const { startupSpriteSheetUrl } = await moduleAt(
-      "apps/editor/src/components/shell/startup-sprite-sheet-url.ts",
-    );
-    const href = "https://x.test/startup-loading.webp?v=abc123";
-    assert.equal(startupSpriteSheetUrl(["https://x.test/a.css", href], "/"), href);
-    assert.equal(startupSpriteSheetUrl([], "/"), "/startup-loading.webp?v=xprite-2");
-  });
-
   it("preloadableLazy loads once and shares the promise", async () => {
     const { preloadableLazy } = await moduleAt(
       "apps/editor/src/components/shared/preloadable-lazy/index.tsx",

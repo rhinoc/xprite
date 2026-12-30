@@ -19,7 +19,11 @@ import type {
   DocumentWorkspaceSnapshot,
 } from "$/managers/workspace/document-workspace";
 import type { EditorSnapshot } from "@xprite/editor-core";
-import type { EditorSession, EditorSessionSnapshot } from "@xprite/editor-core/session";
+import {
+  SessionOperation,
+  type EditorSession,
+  type EditorSessionSnapshot,
+} from "@xprite/editor-core/session";
 
 export interface DocumentNavigationWorkflowOptions {
   workspace: DocumentWorkspace;
@@ -249,25 +253,26 @@ export function useDocumentNavigationWorkflows(options: DocumentNavigationWorkfl
     reopenClosedFile: () => {
       if (!canStartInteraction()) return;
       flushPendingLayerProperties();
-      void (async () => {
-        if (await workspace.reopenClosedFile()) {
-          const transition = automaticViewTransition(EditorViewChangeReason.DocumentOpened);
-          setRecoveryOpen(false, transition);
-          editor.openTab("document", transition);
-        }
-      })().catch((error) => session.reportError(error));
+      const beforeTabs = workspace.getSnapshot().tabs.length;
+      const reopening = workspace.reopenClosedFile();
+      if (workspace.getSnapshot().tabs.length > beforeTabs) {
+        const transition = automaticViewTransition(EditorViewChangeReason.DocumentOpened);
+        setRecoveryOpen(false, transition);
+        editor.openTab("document", transition);
+      }
+      void reopening.catch((error) => session.reportError(error));
     },
     openRecent: (id: string) => {
       if (!canStartInteraction()) return;
       flushPendingLayerProperties();
       telemetry.recentOpenRequested(id);
-      void workspace.openRecent(id).then((opened) => {
-        if (opened) {
-          const transition = automaticViewTransition(EditorViewChangeReason.DocumentOpened);
-          setRecoveryOpen(false, transition);
-          editor.openTab("document", transition);
-        }
-      });
+      const opening = workspace.openRecent(id);
+      if (workspace.getSnapshot().tabs.length > 0 && workspace.isRecentFileOpen(id)) {
+        const transition = automaticViewTransition(EditorViewChangeReason.DocumentOpened);
+        setRecoveryOpen(false, transition);
+        editor.openTab("document", transition);
+      }
+      void opening.catch((error) => session.reportError(error, SessionOperation.Recent));
     },
     pinRecent: (id: string, pinned: boolean) => workspace.setRecentFilePinned(id, pinned),
     selectDocumentTab: (id: string) => {

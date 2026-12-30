@@ -38,6 +38,8 @@ import {
 } from "@xprite/editor-core/session";
 
 const ASEPRITE_MIME = "application/x-aseprite";
+/** Small projects (such as the 7.6 KB bundled sample) decode faster inline than spawning a module worker. */
+const WORKER_IMPORT_MIN_BYTES = 64 * 1024;
 const DEVELOPMENT_DIAGNOSTIC_ARTIFACT_ENDPOINT = "/__debug/diagnostic-artifact";
 const DEVELOPMENT_ARTIFACT_NAME_FALLBACK = "unnamed.aseprite";
 
@@ -316,7 +318,11 @@ export async function decodeAsepriteBlob(
       ),
       maxCelPixels: Math.min(EDITOR_ASEPRITE_LIMITS.maxCelPixels, Math.floor(maxProjectBytes / 4)),
     };
-    if (!options.inflate && !options.decompressionStream) {
+    if (
+      !options.inflate &&
+      !options.decompressionStream &&
+      bytes.byteLength >= WORKER_IMPORT_MIN_BYTES
+    ) {
       const pending = importAsepriteInWorker({ bytes, fileName, limits });
       if (pending) {
         try {

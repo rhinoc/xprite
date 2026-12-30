@@ -40,6 +40,10 @@ export class OpfsPayloadStore implements PayloadStore {
     return this.run(() => this.store.remove(id));
   }
 
+  prepare(): void {
+    this.store.prepare();
+  }
+
   close(): void {
     this.store.close();
   }

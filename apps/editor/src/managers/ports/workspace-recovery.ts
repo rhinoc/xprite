@@ -23,6 +23,7 @@ export interface WorkspaceRecoveryRepository {
     reuseFromProjectId?: string;
   }): Promise<WorkspaceRecoveryProjectRecord>;
   list(): Promise<WorkspaceRecoveryProjectRecord[]>;
+  prepare?(): void;
   close(): void;
   remove?(projectId: string, expectedHead: string): Promise<void>;
 }

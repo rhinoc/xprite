@@ -10,6 +10,8 @@ import {
   encodeAsepriteSync,
 } from "@xprite/editor-core/import-export";
 
+const WORKER_BOUNDARY_TEST_BYTES = 64 * 1024;
+
 afterEach(async () => {
   vi.unstubAllGlobals();
   await changeUiLanguage("en");
@@ -75,7 +77,7 @@ it("preserves a structured worker preflight reason through the real import bound
     },
   );
   await expect(
-    decodeAsepriteBlob(new Blob([new Uint8Array(128)]), "private.aseprite"),
+    decodeAsepriteBlob(new Blob([new Uint8Array(WORKER_BOUNDARY_TEST_BYTES)]), "private.aseprite"),
   ).rejects.toMatchObject({
     name: "AsepriteCodecError",
     message: expect.stringContaining("unsupported feature"),
@@ -210,7 +212,10 @@ describe("structured AsepriteIssueCode on browser file and inflate limits", () =
       },
     );
     await expect(
-      decodeAsepriteBlob(new Blob([new Uint8Array(128)]), "corrupt-zlib.aseprite"),
+      decodeAsepriteBlob(
+        new Blob([new Uint8Array(WORKER_BOUNDARY_TEST_BYTES)]),
+        "corrupt-zlib.aseprite",
+      ),
     ).rejects.toMatchObject({
       name: "Error",
       message: "Invalid zlib checksum",

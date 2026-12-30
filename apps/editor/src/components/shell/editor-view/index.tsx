@@ -14,6 +14,7 @@ import { PhaseActionsProvider, PhaseDialogsHost } from "$/components/phase/phase
 import { useEditorLayout } from "$/components/shared/editor-layout-context";
 import { lazyChunk } from "$/components/shared/lazy-chunk";
 import { preloadableLazy } from "$/components/shared/preloadable-lazy";
+import { DocumentLoadingState } from "$/components/shell/document-loading-state";
 import { useEditorActions } from "$/components/shell/editor-actions";
 import { EditorMenubar } from "$/components/shell/editor-menubar";
 import type { WorkspaceTabDropPreview } from "$/components/shell/editor-view/document-stage";
@@ -237,7 +238,10 @@ function DocumentScene() {
   const actions = useEditorActions()!;
   const hasDocuments = actions.documentTabs.length > 0;
   useEditorLocation(editor.tab, editor.openTab, hasDocuments);
-  const name = activeDocument?.name ?? "Untitled";
+  const activeTabName = actions.documentTabs.find(
+    (tab) => tab.id === actions.activeDocumentId,
+  )?.name;
+  const name = activeDocument?.name ?? activeTabName ?? "Untitled";
   const [dropPreview, setDropPreview] = useState<WorkspaceTabDropPreview | null>(null);
   const [workspaceLayoutOpen, setWorkspaceLayoutOpen] = useState(false);
   const rootPaneId = actions.workspaceRootPaneId;
@@ -449,12 +453,28 @@ function DocumentScene() {
       }
     >
       {editor.openTabs.includes(HelpDocumentTab.Guide) && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            guideSelected ? (
+              <div className="xse-workspace-pane">
+                <DocumentLoadingState />
+              </div>
+            ) : null
+          }
+        >
           <UserGuideView hidden={!guideSelected} />
         </Suspense>
       )}
       {guideSelected ? null : actions.recoveryOpen ? (
-        <Suspense fallback={null}>{recoveryView}</Suspense>
+        <Suspense
+          fallback={
+            <div className="xse-workspace-pane">
+              <DocumentLoadingState />
+            </div>
+          }
+        >
+          {recoveryView}
+        </Suspense>
       ) : (
         homeView
       )}
@@ -468,7 +488,9 @@ function DocumentScene() {
           : "xse-touch-composition xse-touch-main"
       }
     >
-      <div className="xse-workspace-pane" />
+      <div className="xse-workspace-pane">
+        <DocumentLoadingState />
+      </div>
     </div>
   );
   return (
@@ -492,7 +514,9 @@ function DocumentScene() {
               workspaceLayoutOpen={workspaceLayoutOpen}
               onWorkspaceLayoutOpenChange={setWorkspaceLayoutOpen}
               filename={name}
-              dimensions={`${activeDocument?.width ?? 0} x ${activeDocument?.height ?? 0}`}
+              dimensions={
+                activeDocument ? `${activeDocument.width} x ${activeDocument.height}` : ""
+              }
             />
           </Suspense>
         </>

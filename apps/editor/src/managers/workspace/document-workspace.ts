@@ -102,6 +102,7 @@ import type {
   WorkspaceRecovery,
   ClosedProjectEntry,
   DeferredRecoveredSlot,
+  SeededProjectEntry,
 } from "$/managers/workspace/workspace-recovery";
 import {
   exampleProjectFileName,
@@ -378,10 +379,24 @@ export class DocumentWorkspace {
   private deferredSlots = new Map<string, DeferredRecoveredSlot>();
   private deferredHydrations = new Map<string, Promise<void>>();
   private openingRecent = new Map<string, Promise<boolean>>();
+  private openingRecentSlots = new Map<string, string>();
+  private loadingRecentSlots = new Set<string>();
   private closedProjects: ClosedProjectEntry[] = [];
   private closedProjectsRefresh = 0;
   private closedProjectsHydrated = false;
   private defaultPlaygroundInitialization: Promise<void> | null = null;
+  private defaultPlaygroundSnapshot: Promise<EditorPersistenceSnapshot> | null = null;
+  private defaultPlaygroundSeedInFlight: {
+    projectId: string;
+    snapshot: EditorPersistenceSnapshot;
+  } | null = null;
+  private defaultPlaygroundDirectOpenPending = false;
+  private seededPlayground: {
+    projectId: string;
+    head: string;
+    updatedAt: number;
+    snapshot: EditorPersistenceSnapshot;
+  } | null = null;
   private pendingRememberTasks = new Set<Promise<void>>();
   private closedDocuments: ClosedDocumentSnapshot[] = [];
   private closedDocumentBytes = 0;
@@ -969,10 +984,10 @@ export class DocumentWorkspace {
       await this.ports.write(pixels, file.name, SessionSaveIntent.Export);
     }
   }
-  private isRecentFileOpen(id: string) {
+  isRecentFileOpen(id: string) {
     return Boolean(this.findOpenRecentFile(id));
   }
-  private findOpenRecentFile(id: string) {
+  private findOpenRecentFile(id: string, excludeSlotId?: string) {
     const projectId = id.startsWith(LOCAL_PROJECT_RECENT_PREFIX)
       ? id.slice(LOCAL_PROJECT_RECENT_PREFIX.length)
       : null;
@@ -981,6 +996,7 @@ export class DocumentWorkspace {
       : id;
     return this.slots.find(
       (slot) =>
+        slot.id !== excludeSlotId &&
         !this.closed.has(slot.id) &&
         (slot.session.getActiveRecentId() === recentId ||
           (!!projectId && this.getProjectId(slot.id) === projectId) ||
@@ -1041,8 +1057,10 @@ export class DocumentWorkspace {
       for (const slot of this.slots) slot.session.removeRecentFiles([recentId]);
       this.recentFilesCatalog.forgetBrowserCopy([recentId, id], projectIds);
       // Deleting the bundled browser copy must also survive startup seeding.
-      if (recentId === exampleProjectId)
+      if (recentId === exampleProjectId) {
+        this.seededPlayground = null;
         this.recentFilesCatalog.dismissProjects([exampleProjectId]);
+      }
       const removedProjects = new Set(projectIds);
       this.closedProjectsRefresh++;
       this.closedProjectsHydrated = true;
@@ -1244,17 +1262,21 @@ export class DocumentWorkspace {
     }
     this.notify();
   }
-  async recoverProject(id: string) {
-    const snapshot = await this.recovery.loadRecoveryEntry(id);
-    if (this.disposed) return;
-    const slot = this.appendSlot(snapshot.document.name);
+  async recoverProject(id: string, initialName?: string) {
+    const slot = this.appendSlot(initialName ?? "Untitled", { loading: true });
+    this.select(slot.id);
     try {
+      const snapshot = await this.recovery.loadRecoveryEntry(id);
+      if (this.disposed || this.closed.has(slot.id)) return;
+      this.loadingRecentSlots.delete(slot.id);
+      slot.name = snapshot.document.name;
       slot.core.restorePersistenceSnapshot({ ...snapshot, dirty: true });
-      this.select(slot.id);
+      this.rememberLayout();
+      this.notify();
       this.recordWorkspaceEvent(WorkspaceDiagnosticAction.ProjectRecovered, slot);
     } catch (error) {
-      this.closed.add(slot.id);
-      this.notify();
+      this.loadingRecentSlots.delete(slot.id);
+      if (!this.disposed && !this.closed.has(slot.id)) this.close(slot.id);
       throw error;
     }
   }
@@ -1642,7 +1664,7 @@ export class DocumentWorkspace {
   }
   private recoveryLayout() {
     const views = this.order
-      .filter((id) => !this.closed.has(id))
+      .filter((id) => !this.closed.has(id) && !this.loadingRecentSlots.has(id))
       .map((id) => ({
         id,
         documentId: this.getDocumentId(id),
@@ -1654,8 +1676,11 @@ export class DocumentWorkspace {
         return recentId ? [[id, recentId]] : [];
       }),
     );
+    const activeId = this.loadingRecentSlots.has(this.activeId)
+      ? (views[0]?.id ?? "")
+      : this.activeId;
     return {
-      activeId: this.activeId,
+      activeId,
       slotIds,
       views,
       ...(Object.keys(recentIds).length ? { recentIds } : {}),
@@ -2043,6 +2068,7 @@ export class DocumentWorkspace {
       this.deferredSlots.delete(closingSlot.documentId);
       this.recovery.discardDeferredSlot?.(closingSlot.documentId);
     }
+    this.loadingRecentSlots.delete(id);
     if (!otherView) this.ports.releaseDocumentHandle(closingSlot?.documentId ?? id);
     this.closed.add(id);
     const closingPaneId = this.paneForTab(id);
@@ -2131,13 +2157,13 @@ export class DocumentWorkspace {
   }
   requestClose(id = this.activeId) {
     const slot = this.slots.find((slot) => slot.id === id);
-    if (
-      !slot ||
-      this.closed.has(id) ||
-      !slot.session.canStartInteraction() ||
-      !this.active.session.canStartInteraction()
-    )
+    if (!slot || this.closed.has(id)) return;
+    if (this.loadingRecentSlots.has(id)) {
+      this.loadingRecentSlots.delete(id);
+      this.close(id);
       return;
+    }
+    if (!slot.session.canStartInteraction() || !this.active.session.canStartInteraction()) return;
     if (this.deferredSlots.has(slot.documentId)) {
       this.pendingCloseProjectIds.set(id, this.getProjectId(id));
       this.pendingCloseRecentIds.set(id, slot.session.getActiveRecentId());
@@ -2198,15 +2224,24 @@ export class DocumentWorkspace {
     const entry = this.closedDocuments.shift()!;
     this.closedDocumentBytes -= entry.bytes;
     this.reopeningClosedDocument = true;
-    this.notifyIfTabsChanged();
+    const slot = this.appendSlot(entry.snapshot.document.name, { loading: !!entry.projectId });
     try {
+      if (!this.select(slot.id)) throw new Error("The closed document could not be activated");
       let project: { projectId: string; head: string } | undefined;
       if (entry.projectId) {
         await this.recovery.flush();
+        if (this.disposed || this.closed.has(slot.id)) {
+          this.restoreClosedDocumentToStack(entry);
+          return false;
+        }
         const head = await this.recovery.getClosedProjectHead(entry.projectId);
+        if (this.disposed || this.closed.has(slot.id)) {
+          this.restoreClosedDocumentToStack(entry);
+          return false;
+        }
         if (head) project = { projectId: entry.projectId, head };
       }
-      const reopened = this.restoreClosedDocument(entry, project);
+      const reopened = this.restoreClosedDocumentIntoSlot(slot, entry, project);
       if (!reopened) return false;
       try {
         await this.recovery.flush();
@@ -2215,6 +2250,8 @@ export class DocumentWorkspace {
       }
       return true;
     } catch (error) {
+      this.loadingRecentSlots.delete(slot.id);
+      if (!this.disposed && !this.closed.has(slot.id)) this.close(slot.id);
       this.restoreClosedDocumentToStack(entry);
       this.active.session.reportError(error);
       return false;
@@ -2224,12 +2261,13 @@ export class DocumentWorkspace {
     }
   }
 
-  private restoreClosedDocument(
+  private restoreClosedDocumentIntoSlot(
+    slot: DocumentSlot,
     entry: ClosedDocumentSnapshot,
     project?: { projectId: string; head: string },
   ): boolean {
-    const slot = this.appendSlot(entry.snapshot.document.name);
     try {
+      this.loadingRecentSlots.delete(slot.id);
       if (project) this.recovery.adoptClosedProject(slot.id, project.projectId, project.head, true);
       slot.core.restorePersistenceSnapshot(entry.snapshot);
       if (entry.recentId) {
@@ -2238,15 +2276,23 @@ export class DocumentWorkspace {
       }
       this.documentPreferences.copy(entry.preferenceId, this.getDocumentPreferenceId(slot.id));
       this.restoreDocumentPreferences(slot.core, this.getDocumentPreferenceId(slot.id));
-      if (!this.select(slot.id)) throw new Error("The closed document could not be activated");
+      if (entry.recentId) {
+        const key = `${RECENT_PREFERENCE_PREFIX}${entry.recentId}`;
+        if (!this.documentPreferences.has(key))
+          this.documentPreferences.copy(this.getDocumentPreferenceId(slot.id), key);
+        this.documentPreferenceKeys.set(slot.id, key);
+        this.restoreDocumentPreferences(slot.core, key);
+      }
+      this.rememberLayout();
+      this.notify();
       this.recordWorkspaceEvent(WorkspaceDiagnosticAction.ClosedDocumentReopened, slot, {
         previousProjectId: entry.projectId ?? undefined,
       });
       return true;
     } catch (error) {
-      this.closed.add(slot.id);
+      this.loadingRecentSlots.delete(slot.id);
+      if (!this.disposed && !this.closed.has(slot.id)) this.close(slot.id);
       this.restoreClosedDocumentToStack(entry);
-      this.notify();
       this.active.session.reportError(error);
       return false;
     }
@@ -2359,7 +2405,7 @@ export class DocumentWorkspace {
     this.sharedSettings = { ...this.sharedSettings, ...settings };
     for (const slot of this.slots) slot.core.drawing.settings.setSettings(settings);
   }
-  private appendSlot(name = "Untitled") {
+  private appendSlot(name = "Untitled", options?: { loading?: boolean }) {
     this.clearTabDockHistory();
     const slot = this.createSlot(`document-${this.createId()}`, name);
     slot.core.drawing.settings.applyPreferences(
@@ -2375,6 +2421,7 @@ export class DocumentWorkspace {
     tabs.push(slot.id);
     this.paneTabs.set(paneId, tabs);
     this.paneActiveIds.set(paneId, slot.id);
+    if (options?.loading) this.loadingRecentSlots.add(slot.id);
     if (this.ready) this.recovery.start([slot], this.recoveryLayout());
     return slot;
   }
@@ -2722,16 +2769,11 @@ export class DocumentWorkspace {
   openRecent(id: string): Promise<boolean> {
     if (this.deletingBrowserCopy) return Promise.resolve(false);
     const pending = this.openingRecent.get(id);
-    if (pending) return pending;
-    const opening = this.openRecentOnce(id);
-    this.openingRecent.set(id, opening);
-    const clearPending = () => {
-      if (this.openingRecent.get(id) === opening) this.openingRecent.delete(id);
-    };
-    void opening.then(clearPending, clearPending);
-    return opening;
-  }
-  private async openRecentOnce(id: string): Promise<boolean> {
+    if (pending) {
+      const pendingSlotId = this.openingRecentSlots.get(id);
+      if (pendingSlotId && !this.closed.has(pendingSlotId)) this.select(pendingSlotId);
+      return pending;
+    }
     const existing = this.findOpenRecentFile(id);
     if (existing) {
       const selected = this.select(existing.id);
@@ -2739,96 +2781,196 @@ export class DocumentWorkspace {
         this.recordWorkspaceEvent(WorkspaceDiagnosticAction.RecentImageOpened, existing, {
           recentId: id,
         });
-      return selected;
+      return Promise.resolve(selected);
     }
-    if (id.startsWith(LOCAL_PROJECT_RECENT_PREFIX))
-      return this.openClosedProject(id.slice(LOCAL_PROJECT_RECENT_PREFIX.length));
-    if (!this.active.session.canStartInteraction()) return false;
-    const linkedProject = this.closedProjects.find(
-      (project) =>
-        !this.recentFilesCatalog.isProjectDismissed(project.id) &&
-        this.recentFilesCatalog.recentIdForProject(project.id) === id,
-    );
-    if (linkedProject) return this.openClosedProject(linkedProject.id);
-    if (!this.closedProjectsHydrated) {
-      const mappedProjectId = this.recentFilesCatalog.projectIdForRecent(id);
-      if (mappedProjectId) {
+    if (!this.active.session.canStartInteraction()) return Promise.resolve(false);
+
+    // Open and select the tab synchronously so clicking a recent item produces immediate
+    // visual feedback (INP) while storage reads or codec work finish inside the tab.
+    const explicitProjectId = id.startsWith(LOCAL_PROJECT_RECENT_PREFIX)
+      ? id.slice(LOCAL_PROJECT_RECENT_PREFIX.length)
+      : null;
+    const recentEntry = this.getRecentFiles().find((entry) => entry.id === id);
+    const initialName =
+      recentEntry?.name ??
+      (explicitProjectId === exampleProjectId ? exampleProjectName : "Untitled");
+    const slot = this.appendSlot(initialName, { loading: true });
+    const pendingRecentId = explicitProjectId
+      ? (this.recentFilesCatalog.recentIdForProject(explicitProjectId) ?? explicitProjectId)
+      : id;
+    slot.session.restoreRecentIdentity(pendingRecentId);
+    if (explicitProjectId)
+      this.documentPreferenceKeys.set(slot.id, `${PROJECT_PREFERENCE_PREFIX}${explicitProjectId}`);
+    this.openingRecentSlots.set(id, slot.id);
+    this.select(slot.id);
+
+    const opening = this.openRecentIntoSlot(id, slot);
+    this.openingRecent.set(id, opening);
+    const clearPending = () => {
+      if (this.openingRecent.get(id) === opening) {
+        this.openingRecent.delete(id);
+        this.openingRecentSlots.delete(id);
+      }
+    };
+    void opening.then(clearPending, clearPending);
+    return opening;
+  }
+  private async openRecentIntoSlot(id: string, slot: DocumentSlot): Promise<boolean> {
+    let opened = false;
+    try {
+      if (id.startsWith(LOCAL_PROJECT_RECENT_PREFIX)) {
+        opened = await this.openClosedProjectIntoSlot(
+          id.slice(LOCAL_PROJECT_RECENT_PREFIX.length),
+          slot,
+        );
+        return opened;
+      }
+      const linkedProject = this.closedProjects.find(
+        (project) =>
+          !this.recentFilesCatalog.isProjectDismissed(project.id) &&
+          this.recentFilesCatalog.recentIdForProject(project.id) === id,
+      );
+      if (linkedProject) {
+        opened = await this.openClosedProjectIntoSlot(linkedProject.id, slot);
+        return opened;
+      }
+      if (!this.closedProjectsHydrated) {
+        const mappedProjectId = this.recentFilesCatalog.projectIdForRecent(id);
+        if (mappedProjectId) {
+          try {
+            opened = await this.openClosedProjectIntoSlot(mappedProjectId, slot);
+            return opened;
+          } catch {
+            if (this.disposed || this.closed.has(slot.id)) return false;
+            // Fall back to recent-image storage if the cached project entry no longer exists.
+          }
+        }
+      }
+      await this.active.session.restoreRecent();
+      if (this.disposed || this.closed.has(slot.id)) return false;
+      slot.session.refreshRecent();
+      if ((await slot.session.openRecent(id)) === SessionOutcome.Created) {
+        if (this.disposed || this.closed.has(slot.id)) return false;
+        this.loadingRecentSlots.delete(slot.id);
+        this.linkRecentFileToWorkspaceProject(slot.id);
+        this.rememberLayout();
+        if (this.closedProjectsHydrated) this.syncRecentFilesCache();
+        this.recordWorkspaceEvent(WorkspaceDiagnosticAction.RecentImageOpened, slot, {
+          recentId: id,
+        });
+        this.notify();
+        opened = true;
+        return true;
+      }
+      return false;
+    } finally {
+      this.loadingRecentSlots.delete(slot.id);
+      if (!opened && !this.disposed && !this.closed.has(slot.id)) this.close(slot.id);
+    }
+  }
+  private async openClosedProjectIntoSlot(projectId: string, slot: DocumentSlot): Promise<boolean> {
+    let resolvedProjectId = projectId;
+    let loaded: { snapshot: EditorPersistenceSnapshot; head?: string } | null = null;
+    if (projectId === exampleProjectId) {
+      if (this.seededPlayground?.projectId === projectId) {
+        loaded = { snapshot: this.seededPlayground.snapshot, head: this.seededPlayground.head };
+        this.seededPlayground = null;
+      } else if (this.defaultPlaygroundSeedInFlight?.projectId === projectId) {
+        // The bundled snapshot is already decoded in memory; open immediately while the
+        // in-flight seed finishes in the background and hands its head to autosave.
+        loaded = { snapshot: this.defaultPlaygroundSeedInFlight.snapshot, head: undefined };
+      } else if (typeof this.recovery.loadClosedProjectIfExists === "function") {
+        this.defaultPlaygroundDirectOpenPending = true;
         try {
-          return await this.openClosedProject(mappedProjectId);
-        } catch {
-          // Fall back to recent-image storage if the cached project entry no longer exists.
+          loaded = await this.recovery.loadClosedProjectIfExists(projectId);
+          if (this.disposed || this.closed.has(slot.id)) return false;
+          if (!loaded && !this.closedProjectsHydrated) {
+            const existingByName = await this.recovery.findProjectByName(
+              exampleProjectName,
+              exampleProjectFileName,
+            );
+            if (this.disposed || this.closed.has(slot.id)) return false;
+            if (existingByName && existingByName.id !== projectId) {
+              resolvedProjectId = existingByName.id;
+              loaded = await this.recovery.loadClosedProject(existingByName.id);
+            }
+          }
+          if (!loaded) {
+            const snapshot = await this.loadDefaultPlaygroundSnapshot();
+            if (this.disposed || this.closed.has(slot.id)) return false;
+            const existing = this.findOpenRecentFile(
+              `${LOCAL_PROJECT_RECENT_PREFIX}${projectId}`,
+              slot.id,
+            );
+            if (existing) {
+              this.loadingRecentSlots.delete(slot.id);
+              this.close(slot.id);
+              return this.select(existing.id);
+            }
+            loaded = { snapshot: { ...snapshot, dirty: false }, head: undefined };
+          }
+        } finally {
+          this.defaultPlaygroundDirectOpenPending = false;
+        }
+      } else if (!this.closedProjects.some((project) => project.id === projectId)) {
+        await this.ensureDefaultPlayground();
+        if (this.disposed || this.closed.has(slot.id)) return false;
+        const existing = this.findOpenRecentFile(
+          `${LOCAL_PROJECT_RECENT_PREFIX}${projectId}`,
+          slot.id,
+        );
+        if (existing) {
+          this.loadingRecentSlots.delete(slot.id);
+          this.close(slot.id);
+          return this.select(existing.id);
         }
       }
     }
-    const cachedName = this.getRecentFiles().find((entry) => entry.id === id)?.name;
-    await this.active.session.restoreRecent();
-    if (this.disposed) return false;
-    const slot = this.appendSlot(cachedName);
-    slot.session.refreshRecent();
-    if ((await slot.session.openRecent(id)) === SessionOutcome.Created && this.select(slot.id)) {
-      this.linkRecentFileToWorkspaceProject(slot.id);
-      if (this.closedProjectsHydrated) this.syncRecentFilesCache();
-      this.recordWorkspaceEvent(WorkspaceDiagnosticAction.RecentImageOpened, slot, {
-        recentId: id,
-      });
-      return true;
-    }
-    this.closed.add(slot.id);
+    const { snapshot, head } = loaded ?? (await this.recovery.loadClosedProject(resolvedProjectId));
+    if (this.disposed || this.closed.has(slot.id)) return false;
+    if (this.seededPlayground?.projectId === resolvedProjectId) this.seededPlayground = null;
+    this.loadingRecentSlots.delete(slot.id);
+    slot.name = snapshot.document.name;
+    this.documentPreferenceKeys.set(slot.id, `${PROJECT_PREFERENCE_PREFIX}${resolvedProjectId}`);
+    this.recovery.adoptClosedProject(slot.id, resolvedProjectId, head, head === undefined);
+    slot.core.restorePersistenceSnapshot(snapshot);
+    const recentId =
+      this.recentFilesCatalog.recentIdForProject(resolvedProjectId) ?? resolvedProjectId;
+    slot.session.restoreRecentIdentity(recentId);
+    if (head === undefined) this.recentFilesCatalog.linkProject(resolvedProjectId, recentId);
+    this.restoreDocumentPreferences(slot.core, this.getDocumentPreferenceId(slot.id));
+    this.rememberLayout();
     this.notify();
-    return false;
-  }
-  private async openClosedProject(projectId: string): Promise<boolean> {
-    if (!this.active.session.canStartInteraction()) return false;
-    if (
-      projectId === exampleProjectId &&
-      !this.closedProjects.some((project) => project.id === projectId)
-    ) {
-      await this.ensureDefaultPlayground();
-      if (this.disposed) return false;
-      const existing = this.findOpenRecentFile(`${LOCAL_PROJECT_RECENT_PREFIX}${projectId}`);
-      if (existing) return this.select(existing.id);
-    }
-    const { snapshot, head } = await this.recovery.loadClosedProject(projectId);
-    if (this.disposed) return false;
-    const slot = this.appendSlot(snapshot.document.name);
-    try {
-      this.documentPreferenceKeys.set(slot.id, `${PROJECT_PREFERENCE_PREFIX}${projectId}`);
-      this.recovery.adoptClosedProject(slot.id, projectId, head);
-      slot.core.restorePersistenceSnapshot(snapshot);
-      const recentId = this.recentFilesCatalog.recentIdForProject(projectId) ?? projectId;
-      slot.session.restoreRecentIdentity(recentId);
-      this.restoreDocumentPreferences(slot.core, this.getDocumentPreferenceId(slot.id));
-      this.select(slot.id);
-      this.recordWorkspaceEvent(WorkspaceDiagnosticAction.BrowserProjectOpened, slot);
-      // Persist recent-list linkage in the background so switching from Home is immediate.
-      // Refresh closedProjects only after remembering completes so the entry never drops out.
-      const rememberTask = slot.session
-        .rememberCurrentDocument(recentId)
-        .then((rememberedId) => {
-          if (this.disposed) return;
-          this.recentFilesCatalog.linkProject(projectId, rememberedId);
-          this.syncRecentFilesCache();
-        })
-        .catch((error) => {
-          if (!this.disposed) this.active.session.reportError(error, SessionOperation.Recent);
-        })
-        .finally(() => {
-          this.pendingRememberTasks.delete(rememberTask);
-          if (!this.disposed) void this.refreshClosedProjects();
-        });
-      this.pendingRememberTasks.add(rememberTask);
-      return true;
-    } catch (error) {
-      this.closed.add(slot.id);
-      this.notify();
-      throw error;
-    }
+    this.recordWorkspaceEvent(WorkspaceDiagnosticAction.BrowserProjectOpened, slot);
+    // Persist recent-list linkage in the background so switching from Home is immediate.
+    // Refresh closedProjects only after remembering completes so the entry never drops out.
+    const rememberTask = slot.session
+      .rememberCurrentDocument(recentId)
+      .then((rememberedId) => {
+        if (this.disposed) return;
+        this.recentFilesCatalog.linkProject(resolvedProjectId, rememberedId);
+        this.syncRecentFilesCache();
+      })
+      .catch((error) => {
+        if (!this.disposed) this.active.session.reportError(error, SessionOperation.Recent);
+      })
+      .finally(() => {
+        this.pendingRememberTasks.delete(rememberTask);
+        if (!this.disposed) void this.refreshClosedProjects();
+      });
+    this.pendingRememberTasks.add(rememberTask);
+    return true;
   }
   private async refreshClosedProjects() {
     const refresh = ++this.closedProjectsRefresh;
     try {
       const projects = await this.recovery.listClosedProjects();
       if (this.disposed || refresh !== this.closedProjectsRefresh) return;
+      if (this.seededPlayground) {
+        const current = projects.find((project) => project.id === this.seededPlayground?.projectId);
+        if (!current || current.updatedAt !== this.seededPlayground.updatedAt)
+          this.seededPlayground = null;
+      }
       this.closedProjectsHydrated = true;
       this.closedProjects = projects;
       this.syncRecentFilesCache();
@@ -2922,6 +3064,9 @@ export class DocumentWorkspace {
     saved: NonNullable<Awaited<ReturnType<WorkspaceRecovery["restore"]>>>,
   ) {
     this.deferredSlots.clear();
+    this.loadingRecentSlots.clear();
+    this.openingRecentSlots.clear();
+    this.seededPlayground = null;
     for (const id of saved.layout.slotIds) {
       if (!this.slots.some((slot) => slot.id === id))
         this.slots.push(this.createSlot(id, saved.deferred?.get(id)?.name ?? "Untitled"));
@@ -2994,6 +3139,49 @@ export class DocumentWorkspace {
     return pending;
   }
 
+  private isPlaygroundOpen(): boolean {
+    return this.slots.some(
+      (slot) =>
+        !this.closed.has(slot.id) &&
+        (isPlaygroundName(slot.core.getSnapshot().document?.name ?? slot.name) ||
+          slot.session.getActiveRecentId() === exampleProjectId ||
+          this.isPlaygroundProjectId(this.getProjectId(slot.id))),
+    );
+  }
+
+  private loadDefaultPlaygroundSnapshot(): Promise<EditorPersistenceSnapshot> {
+    if (this.defaultPlaygroundSnapshot) return this.defaultPlaygroundSnapshot;
+    const pending = (async () => {
+      const core = new RasterEditor();
+      const bootstrap = new EditorSession(
+        core,
+        this.sessionPorts,
+        undefined,
+        undefined,
+        "playground-seed",
+      );
+      try {
+        await bootstrap.initialize(this.ports.registerAsset(projectUrl, exampleProjectName), {
+          rememberInitial: false,
+          awaitPersistence: false,
+        });
+        const snapshot = core.getPersistenceSnapshot();
+        if (!snapshot)
+          throw new Error(
+            bootstrap.getSnapshot().error?.message ?? tUi("ui.playground.load.failed"),
+          );
+        return snapshot;
+      } finally {
+        bootstrap.dispose();
+      }
+    })();
+    this.defaultPlaygroundSnapshot = pending;
+    void pending.finally(() => {
+      if (this.defaultPlaygroundSnapshot === pending) this.defaultPlaygroundSnapshot = null;
+    });
+    return pending;
+  }
+
   private async initializeDefaultPlayground(): Promise<void> {
     if (this.disposed || this.recentFilesCatalog.isProjectDismissed(exampleProjectId)) return;
     let existingProject: ClosedProjectEntry | null;
@@ -3009,13 +3197,7 @@ export class DocumentWorkspace {
     }
     if (existingProject) {
       this.recentFilesCatalog.linkProject(existingProject.id, exampleProjectId);
-      const playgroundIsOpen = this.slots.some(
-        (slot) =>
-          !this.closed.has(slot.id) &&
-          (isPlaygroundName(slot.core.getSnapshot().document?.name ?? slot.name) ||
-            slot.session.getActiveRecentId() === exampleProjectId),
-      );
-      if (!playgroundIsOpen) {
+      if (!this.isPlaygroundOpen()) {
         this.closedProjects = [
           existingProject,
           ...this.closedProjects.filter((project) => project.id !== existingProject.id),
@@ -3025,39 +3207,38 @@ export class DocumentWorkspace {
       }
       return;
     }
-    if (
-      this.slots.some(
-        (slot) =>
-          !this.closed.has(slot.id) &&
-          (isPlaygroundName(slot.core.getSnapshot().document?.name ?? slot.name) ||
-            slot.session.getActiveRecentId() === exampleProjectId ||
-            this.isPlaygroundProjectId(this.getProjectId(slot.id))),
-      )
-    )
-      return;
+    if (this.defaultPlaygroundDirectOpenPending || this.isPlaygroundOpen()) return;
 
-    const core = new RasterEditor();
-    const bootstrap = new EditorSession(
-      core,
-      this.sessionPorts,
-      undefined,
-      undefined,
-      "playground-seed",
-    );
     try {
-      await bootstrap.initialize(this.ports.registerAsset(projectUrl, exampleProjectName), {
-        rememberInitial: false,
-        awaitPersistence: false,
-      });
-      const snapshot = core.getPersistenceSnapshot();
-      if (!snapshot)
-        throw new Error(bootstrap.getSnapshot().error?.message ?? tUi("ui.playground.load.failed"));
-      const playground = await this.recovery.seedProject(exampleProjectId, snapshot);
-      if (playground) {
-        this.closedProjects = [
-          playground,
-          ...this.closedProjects.filter((project) => project.id !== playground.id),
-        ];
+      const snapshot = await this.loadDefaultPlaygroundSnapshot();
+      if (this.disposed || this.defaultPlaygroundDirectOpenPending || this.isPlaygroundOpen())
+        return;
+      const cleanSnapshot = { ...snapshot, dirty: false };
+      this.defaultPlaygroundSeedInFlight = {
+        projectId: exampleProjectId,
+        snapshot: cleanSnapshot,
+      };
+      let playground: SeededProjectEntry | null | undefined;
+      try {
+        playground = await this.recovery.seedProject(exampleProjectId, snapshot);
+      } finally {
+        this.defaultPlaygroundSeedInFlight = null;
+      }
+      if (playground && !this.disposed) {
+        if (!this.isPlaygroundOpen()) {
+          if (playground.created && playground.head) {
+            this.seededPlayground = {
+              projectId: playground.id,
+              head: playground.head,
+              updatedAt: playground.updatedAt,
+              snapshot: cleanSnapshot,
+            };
+          }
+          this.closedProjects = [
+            playground,
+            ...this.closedProjects.filter((project) => project.id !== playground.id),
+          ];
+        }
         this.recentFilesCatalog.linkProject(playground.id, exampleProjectId);
         if (this.closedProjectsHydrated) this.syncRecentFilesCache();
         this.notify();
@@ -3065,8 +3246,6 @@ export class DocumentWorkspace {
     } catch (reason) {
       await this.rememberBundledProjectFallback();
       this.active.session.reportError(reason, SessionOperation.Initialization);
-    } finally {
-      bootstrap.dispose();
     }
   }
   private rememberBundledProjectFallback(): Promise<void> {
@@ -3146,13 +3325,11 @@ export class DocumentWorkspace {
   /** Start project-list scans and bundled sample seeding after the first editor paint. */
   startBackgroundInitialization() {
     if (this.disposed || !this.ready || typeof window === "undefined") return;
+    this.recovery.prepareCodec?.();
     if (this.backgroundPlaygroundTimer === null) {
       this.backgroundPlaygroundTimer = window.setTimeout(() => {
         this.backgroundPlaygroundTimer = null;
-        if (!this.disposed) {
-          this.recovery.prepareCodec?.();
-          void this.ensureDefaultPlayground();
-        }
+        if (!this.disposed) void this.ensureDefaultPlayground();
       }, 0);
     }
     if (this.deferredSlots.size > 0 && this.backgroundDeferredTimer === null) {
@@ -3421,6 +3598,9 @@ export class DocumentWorkspace {
       if (this.backgroundDeferredTimer !== null) window.clearTimeout(this.backgroundDeferredTimer);
     }
     this.deferredSlots.clear();
+    this.loadingRecentSlots.clear();
+    this.openingRecentSlots.clear();
+    this.seededPlayground = null;
     // A normal unmount can drain writes. OS termination still relies on the
     // checkpoints made while the app was active.
     this.disposal = (this.initialization ?? Promise.resolve())

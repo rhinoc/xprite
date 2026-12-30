@@ -14,6 +14,7 @@ export interface ByteStore {
   write(key: string, bytes: Uint8Array): Promise<void>;
   read(key: string): Promise<Uint8Array>;
   remove(key: string): Promise<void>;
+  prepare?(): void;
   close(): void;
 }
 
@@ -227,6 +228,10 @@ export class OpfsByteStore implements ByteStore {
 
   async remove(key: string): Promise<void> {
     await this.send("remove", key);
+  }
+
+  prepare(): void {
+    this.client.prepare();
   }
 
   close(): void {
