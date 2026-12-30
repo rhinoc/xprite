@@ -161,6 +161,58 @@ describe("bundled-recents", () => {
     assert.equal(await workspace.openRecent("local-project:bundled:hello-project"), true);
     assert.equal(workspace.getSnapshot().tabs.length, count + 1);
     workspace.dispose();
+
+    // Regression: slow bundled sample seeding must not flicker Recent files (present -> empty -> present)
+    // when listClosedProjects() and listRecentImages() finish before seedProject() settles.
+    {
+      const slowStorage = new Map<string, string>();
+      let releaseSeed: (() => void) | null = null;
+      const seedGate = new Promise<void>((resolve) => {
+        releaseSeed = resolve;
+      });
+      const slowRecovery = new WorkspaceRecovery();
+      const origSeed = slowRecovery.seedProject;
+      slowRecovery.seedProject = async (id: string, snapshot: unknown) => {
+        await seedGate;
+        return origSeed(id, snapshot);
+      };
+      const slowWorkspace = new DocumentWorkspace({
+        databaseName: "slow-seed",
+        ports: new BrowserSessionPorts(),
+        recovery: slowRecovery,
+        createId: () => `test-${++nextId}`,
+        preferenceStorage: createJsonStorage({
+          getItem: (key: string) => slowStorage.get(key) ?? null,
+          setItem: (key: string, value: string) => slowStorage.set(key, value),
+        }),
+      });
+      const observedNames: string[][] = [slowWorkspace.getRecentFiles().map((item) => item.name)];
+      const unsub = slowWorkspace.subscribe(() => {
+        observedNames.push(slowWorkspace.getRecentFiles().map((item) => item.name));
+      });
+      await slowWorkspace.initialize();
+      await slowWorkspace.active.session.restoreRecent();
+      slowWorkspace.startBackgroundInitialization();
+      timers.flush();
+      for (let i = 0; i < 16; i++) await Promise.resolve();
+      // Closed projects and recent images have both hydrated while seedProject is still pending.
+      assert.deepEqual(
+        slowWorkspace.getRecentFiles().map((item) => item.name),
+        ["example.aseprite"],
+      );
+      releaseSeed!();
+      for (let i = 0; i < 16; i++) await Promise.resolve();
+      assert.deepEqual(
+        slowWorkspace.getRecentFiles().map((item) => item.name),
+        ["example.aseprite"],
+      );
+      assert.ok(
+        observedNames.every((names) => names.length === 1 && names[0] === "example.aseprite"),
+        `Recent files flickered during slow sample seeding: ${JSON.stringify(observedNames)}`,
+      );
+      unsub();
+      slowWorkspace.dispose();
+    }
     console.log("Fresh workspaces list the bundled Hello sample without opening a blank tab.");
   }, 60_000);
 });
