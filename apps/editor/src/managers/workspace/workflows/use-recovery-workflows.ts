@@ -114,13 +114,15 @@ export function useRecoveryWorkflows(options: RecoveryWorkflowOptions) {
   };
 
   const recoverProjects = async (ids: readonly string[]) => {
-    if (!canStartInteraction()) return;
+    if (!canStartInteraction() || !ids.length) return;
     setRecoveryBusy(true);
     try {
-      for (const id of ids) await workspace.recoverProject(id);
+      const names = new Map(recoveryItems.map((item) => [item.id, item.name]));
+      const tasks = ids.map((id) => workspace.recoverProject(id, names.get(id)));
       const transition = automaticViewTransition(EditorViewChangeReason.DocumentRecovered);
       setRecoveryOpen(false, transition);
       editor.openTab("document", transition);
+      await Promise.all(tasks);
     } catch (reason) {
       session.reportError(reason);
     } finally {

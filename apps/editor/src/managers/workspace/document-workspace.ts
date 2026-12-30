@@ -1262,17 +1262,21 @@ export class DocumentWorkspace {
     }
     this.notify();
   }
-  async recoverProject(id: string) {
-    const snapshot = await this.recovery.loadRecoveryEntry(id);
-    if (this.disposed) return;
-    const slot = this.appendSlot(snapshot.document.name);
+  async recoverProject(id: string, initialName?: string) {
+    const slot = this.appendSlot(initialName ?? "Untitled", { loading: true });
+    this.select(slot.id);
     try {
+      const snapshot = await this.recovery.loadRecoveryEntry(id);
+      if (this.disposed || this.closed.has(slot.id)) return;
+      this.loadingRecentSlots.delete(slot.id);
+      slot.name = snapshot.document.name;
       slot.core.restorePersistenceSnapshot({ ...snapshot, dirty: true });
-      this.select(slot.id);
+      this.rememberLayout();
+      this.notify();
       this.recordWorkspaceEvent(WorkspaceDiagnosticAction.ProjectRecovered, slot);
     } catch (error) {
-      this.closed.add(slot.id);
-      this.notify();
+      this.loadingRecentSlots.delete(slot.id);
+      if (!this.disposed && !this.closed.has(slot.id)) this.close(slot.id);
       throw error;
     }
   }
@@ -2220,15 +2224,24 @@ export class DocumentWorkspace {
     const entry = this.closedDocuments.shift()!;
     this.closedDocumentBytes -= entry.bytes;
     this.reopeningClosedDocument = true;
-    this.notifyIfTabsChanged();
+    const slot = this.appendSlot(entry.snapshot.document.name, { loading: !!entry.projectId });
     try {
+      if (!this.select(slot.id)) throw new Error("The closed document could not be activated");
       let project: { projectId: string; head: string } | undefined;
       if (entry.projectId) {
         await this.recovery.flush();
+        if (this.disposed || this.closed.has(slot.id)) {
+          this.restoreClosedDocumentToStack(entry);
+          return false;
+        }
         const head = await this.recovery.getClosedProjectHead(entry.projectId);
+        if (this.disposed || this.closed.has(slot.id)) {
+          this.restoreClosedDocumentToStack(entry);
+          return false;
+        }
         if (head) project = { projectId: entry.projectId, head };
       }
-      const reopened = this.restoreClosedDocument(entry, project);
+      const reopened = this.restoreClosedDocumentIntoSlot(slot, entry, project);
       if (!reopened) return false;
       try {
         await this.recovery.flush();
@@ -2237,6 +2250,8 @@ export class DocumentWorkspace {
       }
       return true;
     } catch (error) {
+      this.loadingRecentSlots.delete(slot.id);
+      if (!this.disposed && !this.closed.has(slot.id)) this.close(slot.id);
       this.restoreClosedDocumentToStack(entry);
       this.active.session.reportError(error);
       return false;
@@ -2246,12 +2261,13 @@ export class DocumentWorkspace {
     }
   }
 
-  private restoreClosedDocument(
+  private restoreClosedDocumentIntoSlot(
+    slot: DocumentSlot,
     entry: ClosedDocumentSnapshot,
     project?: { projectId: string; head: string },
   ): boolean {
-    const slot = this.appendSlot(entry.snapshot.document.name);
     try {
+      this.loadingRecentSlots.delete(slot.id);
       if (project) this.recovery.adoptClosedProject(slot.id, project.projectId, project.head, true);
       slot.core.restorePersistenceSnapshot(entry.snapshot);
       if (entry.recentId) {
@@ -2260,15 +2276,23 @@ export class DocumentWorkspace {
       }
       this.documentPreferences.copy(entry.preferenceId, this.getDocumentPreferenceId(slot.id));
       this.restoreDocumentPreferences(slot.core, this.getDocumentPreferenceId(slot.id));
-      if (!this.select(slot.id)) throw new Error("The closed document could not be activated");
+      if (entry.recentId) {
+        const key = `${RECENT_PREFERENCE_PREFIX}${entry.recentId}`;
+        if (!this.documentPreferences.has(key))
+          this.documentPreferences.copy(this.getDocumentPreferenceId(slot.id), key);
+        this.documentPreferenceKeys.set(slot.id, key);
+        this.restoreDocumentPreferences(slot.core, key);
+      }
+      this.rememberLayout();
+      this.notify();
       this.recordWorkspaceEvent(WorkspaceDiagnosticAction.ClosedDocumentReopened, slot, {
         previousProjectId: entry.projectId ?? undefined,
       });
       return true;
     } catch (error) {
-      this.closed.add(slot.id);
+      this.loadingRecentSlots.delete(slot.id);
+      if (!this.disposed && !this.closed.has(slot.id)) this.close(slot.id);
       this.restoreClosedDocumentToStack(entry);
-      this.notify();
       this.active.session.reportError(error);
       return false;
     }

@@ -301,6 +301,9 @@ export function useDocumentOutputWorkflows(options: DocumentOutputWorkflowOption
   const currentDocument = core.getSnapshot().document;
   const currentExporter = registryLoaded ? registry.get(lastExport?.exporter) : undefined;
   const actions = {
+    prepareExport: () => {
+      if (!registry.loaded) void registry.ensureLoaded().catch(() => {});
+    },
     exportFile: () => openExport(),
     exportCopy: () => openExport(),
     share: platform.files.sharing

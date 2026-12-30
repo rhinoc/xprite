@@ -9,7 +9,14 @@ import { usePhaseActions } from "$/components/phase/phase-actions";
 import { useEditorLayout } from "$/components/shared/editor-layout-context";
 import { lazyChunk } from "$/components/shared/lazy-chunk";
 import { PixelArtIcon } from "$/components/shared/pixel-art-icon";
+import { preloadableLazy } from "$/components/shared/preloadable-lazy";
 import { useEditorActions } from "$/components/shell/editor-actions";
+import {
+  preloadEditDialogs,
+  preloadFileDialogs,
+  preloadHelpDialogs,
+  preloadSpriteDialogs,
+} from "$/components/shell/editor-workflows";
 import { mapMenuCatalog, type MenuCommandCapability } from "$/components/shell/menu-catalog";
 import { useAnimationActions } from "$/components/timeline/animation-actions";
 import { useLayerCommandActions } from "$/components/timeline/layer-command-actions";
@@ -60,11 +67,10 @@ for (const entry of SHORTCUT_DEFINITIONS) {
   const key = commandShortcutLookupKey(entry.id, entry.params);
   if (!MENU_SHORTCUT_BY_COMMAND.has(key)) MENU_SHORTCUT_BY_COMMAND.set(key, entry);
 }
-const UndoHistoryWindow = lazyChunk(() =>
-  import("$/components/dialogs/undo-history-window").then((module) => ({
-    default: module.UndoHistoryWindow,
-  })),
+const undoHistoryWindow = preloadableLazy(() =>
+  import("$/components/dialogs/undo-history-window").then((module) => module.UndoHistoryWindow),
 );
+const UndoHistoryWindow = undoHistoryWindow.Component;
 const TilemapDialog = lazyChunk(() =>
   import("$/components/tools/tilemap-controls").then((module) => ({
     default: module.TilemapDialog,
@@ -1050,9 +1056,11 @@ export function EditorMenubar({ presentation }: { presentation?: "bar" | "rail" 
           onExpandedChange={(open) => {
             if (open) {
               actions.loadRecentFiles?.();
+              actions.prepareExport?.();
               actions.prepareText?.();
               // Peek only when clipboard-read already granted (probe no-ops otherwise).
               actions.probeClipboardImage?.();
+              preloadFileDialogs();
             }
           }}
           renderTrigger={({ buttonRef, ...props }) => (
@@ -1095,14 +1103,23 @@ export function EditorMenubar({ presentation }: { presentation?: "bar" | "rail" 
             bounds={{ x: 0, y: 0, width: layout.sceneWidth, height: menuHeight }}
             expandOnHover={chromePreferences.expandMenuBarItemsOnMouseover}
             onMenuOpen={(index) => {
-              if (index === 0) actions.loadRecentFiles?.();
-              if (index === 1) {
+              const label = menus[index]?.label;
+              if (label === "File") {
+                actions.loadRecentFiles?.();
+                actions.prepareExport?.();
+                preloadFileDialogs();
+              }
+              if (label === "Edit") {
                 actions.prepareText?.();
+                preloadEditDialogs();
+                void undoHistoryWindow.preload().catch(() => {});
                 void preloadEffectDialogs().catch(() => {});
               }
+              if (label === "Sprite") preloadSpriteDialogs();
+              if (label === "Help") preloadHelpDialogs();
               // File / Edit: peek only when clipboard-read is already granted (probe skips
               // otherwise) so the first Open from Clipboard click can still request permission.
-              if (index === 0 || index === 1) actions.probeClipboardImage?.();
+              if (label === "File" || label === "Edit") actions.probeClipboardImage?.();
             }}
           />
         </div>

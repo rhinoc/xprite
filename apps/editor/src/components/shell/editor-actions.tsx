@@ -100,6 +100,7 @@ export interface EditorActions {
   resizeWorkspaceSplit: (splitId: string, ratio: number) => void;
   save: () => void;
   saveAs: () => void;
+  prepareExport?: () => void;
   exportFile: () => void;
   exportCopy: () => void;
   share?: () => void;

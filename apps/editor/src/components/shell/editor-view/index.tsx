@@ -453,12 +453,28 @@ function DocumentScene() {
       }
     >
       {editor.openTabs.includes(HelpDocumentTab.Guide) && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            guideSelected ? (
+              <div className="xse-workspace-pane">
+                <DocumentLoadingState />
+              </div>
+            ) : null
+          }
+        >
           <UserGuideView hidden={!guideSelected} />
         </Suspense>
       )}
       {guideSelected ? null : actions.recoveryOpen ? (
-        <Suspense fallback={null}>{recoveryView}</Suspense>
+        <Suspense
+          fallback={
+            <div className="xse-workspace-pane">
+              <DocumentLoadingState />
+            </div>
+          }
+        >
+          {recoveryView}
+        </Suspense>
       ) : (
         homeView
       )}

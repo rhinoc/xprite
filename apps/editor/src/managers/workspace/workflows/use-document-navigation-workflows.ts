@@ -253,13 +253,14 @@ export function useDocumentNavigationWorkflows(options: DocumentNavigationWorkfl
     reopenClosedFile: () => {
       if (!canStartInteraction()) return;
       flushPendingLayerProperties();
-      void (async () => {
-        if (await workspace.reopenClosedFile()) {
-          const transition = automaticViewTransition(EditorViewChangeReason.DocumentOpened);
-          setRecoveryOpen(false, transition);
-          editor.openTab("document", transition);
-        }
-      })().catch((error) => session.reportError(error));
+      const beforeTabs = workspace.getSnapshot().tabs.length;
+      const reopening = workspace.reopenClosedFile();
+      if (workspace.getSnapshot().tabs.length > beforeTabs) {
+        const transition = automaticViewTransition(EditorViewChangeReason.DocumentOpened);
+        setRecoveryOpen(false, transition);
+        editor.openTab("document", transition);
+      }
+      void reopening.catch((error) => session.reportError(error));
     },
     openRecent: (id: string) => {
       if (!canStartInteraction()) return;
