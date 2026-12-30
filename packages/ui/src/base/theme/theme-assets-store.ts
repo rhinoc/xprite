@@ -202,7 +202,16 @@ export function reportThemeAssetError(error: unknown) {
 function decodeImage(url: string) {
   return new Promise<HTMLCanvasElement>((resolve, reject) => {
     const image = new Image();
+    let settled = false;
+    let stopVisibilityListener: (() => void) | undefined;
+    const cleanup = () => {
+      stopVisibilityListener?.();
+      stopVisibilityListener = undefined;
+    };
     const rasterize = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
       const canvas = document.createElement("canvas");
       canvas.width = image.naturalWidth;
       canvas.height = image.naturalHeight;
@@ -216,14 +225,29 @@ function decodeImage(url: string) {
       resolve(canvas);
     };
     image.onload = () => {
-      // Decode off the main thread before blitting so startup avoids a ~140ms long task.
-      if (typeof image.decode === "function") {
+      // Decode off the main thread before blitting so visible startup avoids a ~140ms long task.
+      // Chromium suspends image.decode() while a tab is hidden, so fall back to direct blitting
+      // whenever the document is already hidden or becomes hidden mid-decode.
+      if (typeof image.decode === "function" && !pageIsLeaving()) {
+        if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+          const onVisibilityChange = () => {
+            if (pageIsLeaving()) rasterize();
+          };
+          document.addEventListener("visibilitychange", onVisibilityChange);
+          stopVisibilityListener = () =>
+            document.removeEventListener("visibilitychange", onVisibilityChange);
+        }
         void image.decode().then(rasterize, rasterize);
       } else {
         rasterize();
       }
     };
-    image.onerror = () => reject(new Error(`Cannot load theme asset: ${url}`));
+    image.onerror = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error(`Cannot load theme asset: ${url}`));
+    };
     image.src = url;
   });
 }

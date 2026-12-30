@@ -15,13 +15,20 @@ import { macintoshArtwork } from "$/base/theme/themes/macintosh/artwork";
 
 type Outcome = "load" | "error";
 
-function stubBrowser(outcomes: Outcome[], visibility: () => string) {
+function stubBrowser(
+  outcomes: Outcome[],
+  visibility: () => string,
+  options?: { decode?: () => Promise<void> },
+) {
   let created = 0;
+  let drawCount = 0;
+  const visibilityListeners = new Set<() => void>();
   class FakeImage {
     naturalWidth = 4;
     naturalHeight = 4;
     onload: (() => void) | null = null;
     onerror: (() => void) | null = null;
+    decode = options?.decode;
     set src(_value: string) {
       const outcome = outcomes[created++] ?? "error";
       queueMicrotask(() => (outcome === "load" ? this.onload?.() : this.onerror?.()));
@@ -32,11 +39,28 @@ function stubBrowser(outcomes: Outcome[], visibility: () => string) {
     get visibilityState() {
       return visibility();
     },
+    addEventListener(type: string, listener: () => void) {
+      if (type === "visibilitychange") visibilityListeners.add(listener);
+    },
+    removeEventListener(type: string, listener: () => void) {
+      if (type === "visibilitychange") visibilityListeners.delete(listener);
+    },
     createElement: () => ({
-      getContext: () => ({ drawImage() {}, imageSmoothingEnabled: true }),
+      getContext: () => ({
+        drawImage() {
+          drawCount++;
+        },
+        imageSmoothingEnabled: true,
+      }),
     }),
   });
-  return () => created;
+  return Object.assign(() => created, {
+    drawCount: () => drawCount,
+    listenerCount: () => visibilityListeners.size,
+    emitVisibilityChange: () => {
+      for (const listener of visibilityListeners) listener();
+    },
+  });
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -87,6 +111,55 @@ describe("theme asset image loading", () => {
     await vi.advanceTimersByTimeAsync(1_000);
     expect(await caught).toBeInstanceOf(ThemeAssetInterruptedError);
     expect(attempts()).toBe(1);
+  });
+
+  it("skips image.decode() when the document is hidden so background-tab startup never stalls", async () => {
+    const decode = vi.fn(() => new Promise<void>(() => {}));
+    const browser = stubBrowser(["load"], () => "hidden", { decode });
+    await expect(loadThemeImageForTest("/hidden.png")).resolves.toBeDefined();
+    expect(decode).not.toHaveBeenCalled();
+    expect(browser.drawCount()).toBe(1);
+    expect(browser.listenerCount()).toBe(0);
+  });
+
+  it("falls back to direct rasterization if the document becomes hidden while image.decode() is pending", async () => {
+    let visibility = "visible";
+    let resolveDecode!: () => void;
+    const decode = vi.fn(() => new Promise<void>((resolve) => (resolveDecode = resolve)));
+    const browser = stubBrowser(["load"], () => visibility, { decode });
+
+    const pending = loadThemeImageForTest("/mid-hide.png");
+    await Promise.resolve();
+    expect(decode).toHaveBeenCalledTimes(1);
+    expect(browser.drawCount()).toBe(0);
+    expect(browser.listenerCount()).toBe(1);
+
+    visibility = "hidden";
+    browser.emitVisibilityChange();
+    await expect(pending).resolves.toBeDefined();
+    expect(browser.drawCount()).toBe(1);
+    expect(browser.listenerCount()).toBe(0);
+
+    resolveDecode();
+    await Promise.resolve();
+    expect(browser.drawCount()).toBe(1);
+  });
+
+  it("waits for image.decode() while the document remains visible and cleans up its listener", async () => {
+    let resolveDecode!: () => void;
+    const decode = vi.fn(() => new Promise<void>((resolve) => (resolveDecode = resolve)));
+    const browser = stubBrowser(["load"], () => "visible", { decode });
+
+    const pending = loadThemeImageForTest("/visible.png");
+    await Promise.resolve();
+    expect(decode).toHaveBeenCalledTimes(1);
+    expect(browser.drawCount()).toBe(0);
+    expect(browser.listenerCount()).toBe(1);
+
+    resolveDecode();
+    await expect(pending).resolves.toBeDefined();
+    expect(browser.drawCount()).toBe(1);
+    expect(browser.listenerCount()).toBe(0);
   });
 });
 
