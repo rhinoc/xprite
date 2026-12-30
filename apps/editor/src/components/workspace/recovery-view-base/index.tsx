@@ -185,7 +185,7 @@ export function RecoveryView({
     if (!locked && ids.length) onRecover(ids);
   };
   const listItems: MultipleListBoxItem[] = [];
-  if (loading)
+  if (loading && items.length === 0)
     listItems.push({ value: LOADING_ITEM_ID, label: labels.loading, height: LOADING_ROW_HEIGHT });
   else if (items.length) {
     listItems.push({ separator: true, label: labels.previousSessions, heading: true });

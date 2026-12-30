@@ -2141,6 +2141,7 @@ export class DocumentWorkspace {
       !this.recentFilesCatalog.isProjectDismissed(closedProjectId) &&
       !this.closedProjects.some((project) => project.id === closedProjectId)
     ) {
+      this.closedProjectsRefresh++;
       this.closedProjects = [
         {
           id: closedProjectId,

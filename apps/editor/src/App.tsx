@@ -261,20 +261,32 @@ function EditorApplication({
     };
   }, [runtime.startup, workspace, uiStore]);
 
+  const [initialProjectPending, setInitialProjectPending] = useState(Boolean(initialProject));
+  const [initialRecentPending, setInitialRecentPending] = useState(Boolean(initialRecent));
+
   useEffect(() => {
     if (runtime.startup !== "ready" || !initialProject || initialProjectImported.current) return;
     let cancelled = false;
-    void initialProject.then((result) => {
-      if (cancelled || initialProjectImported.current) return;
-      initialProjectImported.current = true;
-      if (result instanceof Error) workspace.active.session.reportError(result);
-      else if (result) {
-        workspace.createDocumentFromProject(result.project, result.name);
-        uiStore
-          .getState()
-          .setTab("document", automaticViewTransition(EditorViewChangeReason.DocumentOpened));
-      }
-    });
+    void initialProject
+      .then((result) => {
+        if (cancelled || initialProjectImported.current) return;
+        initialProjectImported.current = true;
+        if (result instanceof Error) workspace.active.session.reportError(result);
+        else if (result) {
+          workspace.createDocumentFromProject(result.project, result.name);
+          uiStore
+            .getState()
+            .setTab("document", automaticViewTransition(EditorViewChangeReason.DocumentOpened));
+        }
+      })
+      .catch((reason) => {
+        if (cancelled || initialProjectImported.current) return;
+        initialProjectImported.current = true;
+        workspace.active.session.reportError(reason);
+      })
+      .finally(() => {
+        if (!cancelled) setInitialProjectPending(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -284,12 +296,25 @@ function EditorApplication({
   useEffect(() => {
     if (runtime.startup !== "ready" || !initialRecent || initialRecentOpened.current) return;
     initialRecentOpened.current = true;
-    void workspace.openRecent(initialRecent).then((opened) => {
-      if (opened)
-        uiStore
-          .getState()
-          .setTab("document", automaticViewTransition(EditorViewChangeReason.DocumentOpened));
-    });
+    const opening = workspace.openRecent(initialRecent);
+    if (workspace.getSnapshot().tabs.length > 0 && workspace.isRecentFileOpen(initialRecent)) {
+      uiStore
+        .getState()
+        .setTab("document", automaticViewTransition(EditorViewChangeReason.DocumentOpened));
+    }
+    void opening
+      .then((opened) => {
+        if (opened)
+          uiStore
+            .getState()
+            .setTab("document", automaticViewTransition(EditorViewChangeReason.DocumentOpened));
+      })
+      .catch((reason) => {
+        workspace.active.session.reportError(reason);
+      })
+      .finally(() => {
+        setInitialRecentPending(false);
+      });
   }, [runtime.startup, initialRecent, workspace, uiStore]);
 
   useEffect(() => {
@@ -309,11 +334,22 @@ function EditorApplication({
   }, [runtime.startup, runtime.appearanceMode, runtime.appearanceTheme, workspace, telemetry]);
 
   useEffect(() => {
-    if (runtime.startup === "ready" && runtime.workspaceSnapshot.tabs.length === 0)
+    if (
+      runtime.startup === "ready" &&
+      !initialProjectPending &&
+      !initialRecentPending &&
+      runtime.workspaceSnapshot.tabs.length === 0
+    )
       uiStore
         .getState()
         .openTab("home", automaticViewTransition(EditorViewChangeReason.NoDocuments));
-  }, [runtime.startup, runtime.workspaceSnapshot.tabs.length, uiStore]);
+  }, [
+    runtime.startup,
+    initialProjectPending,
+    initialRecentPending,
+    runtime.workspaceSnapshot.tabs.length,
+    uiStore,
+  ]);
 
   const language = currentUiLanguage();
   const content = useMemo(
