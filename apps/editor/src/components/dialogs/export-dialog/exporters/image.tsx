@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 
 import type { ExportFileDialogDraft } from "$/components/dialogs/export-file-dialog";
-import { lazyChunk } from "$/components/shared/lazy-chunk";
+import { preloadableLazy } from "$/components/shared/preloadable-lazy";
 import {
   useImageExportCapabilities,
   type ExportFileDialogOptions,
@@ -13,11 +13,15 @@ import {
   type ImageExporterSource,
 } from "$/managers/files/exporters/image";
 
-const Dialog = lazyChunk(() =>
-  import("$/components/dialogs/export-file-dialog").then((module) => ({
-    default: module.ExportFileDialog,
-  })),
+const exportFileDialog = preloadableLazy(() =>
+  import("$/components/dialogs/export-file-dialog").then((module) => module.ExportFileDialog),
 );
+const Dialog = exportFileDialog.Component;
+
+/** Preload the default image export panel so the Export window renders synchronously. */
+export function preloadImageExporterPanel() {
+  return exportFileDialog.preload().then(() => undefined);
+}
 
 function ImageExporterView(props: ExporterViewProps<ImageExporterSource, ExportFileDialogOptions>) {
   const capabilities = useImageExportCapabilities();

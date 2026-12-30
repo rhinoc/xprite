@@ -65,11 +65,14 @@ const saveAsDialog = preloadableLazy(() =>
   import("$/components/dialogs/save-as").then((module) => module.SaveAsDialog),
 );
 const SaveAsDialog = saveAsDialog.Component;
-// The output panel loads with the window, so the first open is not an empty frame.
+// The default output panel loads with the window, so the first open is not an empty frame.
 const exportDialog = preloadableLazy(() =>
-  import("$/components/dialogs/export-dialog").then((module) =>
-    module.preloadExportPanels().then(() => module.ExportDialog),
-  ),
+  Promise.all([
+    import("$/components/dialogs/export-dialog"),
+    import("$/components/dialogs/export-dialog/exporters").then((module) =>
+      module.preloadDefaultExporterPanel(),
+    ),
+  ]).then(([module]) => module.ExportDialog),
 );
 const ExportDialog = exportDialog.Component;
 const shareProjectDialog = preloadableLazy(() =>

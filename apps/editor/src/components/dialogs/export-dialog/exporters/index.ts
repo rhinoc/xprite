@@ -1,6 +1,9 @@
 import { animalCrossingExporter } from "$/components/dialogs/export-dialog/exporters/animal-crossing";
 import { beadExporter } from "$/components/dialogs/export-dialog/exporters/beads";
-import { imageExporter } from "$/components/dialogs/export-dialog/exporters/image";
+import {
+  imageExporter,
+  preloadImageExporterPanel,
+} from "$/components/dialogs/export-dialog/exporters/image";
 import {
   spriteSheetExporter,
   tilesetExporter,
@@ -14,3 +17,5 @@ export const defaultExporters: readonly RegisteredExporter[] = [
   animalCrossingExporter,
   beadExporter,
 ];
+
+export const preloadDefaultExporterPanel = preloadImageExporterPanel;
