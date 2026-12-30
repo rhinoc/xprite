@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import type { useEditor } from "$/managers/editor/editor-state-manager";
 import {
@@ -37,6 +37,7 @@ export function useRecoveryWorkflows(options: RecoveryWorkflowOptions) {
   const [recoverySelectedIds, setRecoverySelectedIds] = useState<readonly string[]>([]);
   const [recoveryItems, setRecoveryItems] = useState<RecoveryItem[]>([]);
   const [recoveryLoading, setRecoveryLoading] = useState(false);
+  const recoveryRefreshGeneration = useRef(0);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [deleteRecoveryIds, setDeleteRecoveryIds] = useState<readonly string[] | null>(null);
   const [deleteBrowserCopyItem, setDeleteBrowserCopyItem] = useState<{
@@ -63,18 +64,19 @@ export function useRecoveryWorkflows(options: RecoveryWorkflowOptions) {
   };
 
   const refreshRecovery = async () => {
-    if (recoveryLoading) return;
+    const generation = ++recoveryRefreshGeneration.current;
     setRecoveryLoading(true);
     setRecoverySelectedIds([]);
     try {
       const entries = await workspace.recovery.listRecoveryEntries();
+      if (generation !== recoveryRefreshGeneration.current) return;
       setRecoveryItems(entries.map(presentRecoveryEntry));
       const failure = entries.find((entry) => entry.readError)?.readError;
       if (failure) session.reportError(failure);
     } catch (reason) {
-      session.reportError(reason);
+      if (generation === recoveryRefreshGeneration.current) session.reportError(reason);
     } finally {
-      setRecoveryLoading(false);
+      if (generation === recoveryRefreshGeneration.current) setRecoveryLoading(false);
     }
   };
 
