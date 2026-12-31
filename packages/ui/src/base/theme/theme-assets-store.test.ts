@@ -197,4 +197,54 @@ describe("bitmap theme CJK fonts", () => {
     expect(loadFont).toHaveBeenCalledWith("14px FusionPixel10Aseprite", "图");
     expect(loadFont).toHaveBeenCalledWith("12px FusionPixel12", "图");
   });
+
+  it("completes startup when document.fonts.load rejects with NetworkError", async () => {
+    stubBrowser(["load", "load", "load"], () => "visible");
+    const loadFont = vi.fn(async () => {
+      throw new DOMException("A network error occurred.", "NetworkError");
+    });
+    Object.assign(document, { fonts: { load: loadFont } });
+
+    const artwork = macintoshArtwork(UiColorScheme.Light);
+    const theme: UiTheme = {
+      id: "blocked-fonts",
+      label: "blocked-fonts",
+      cursors: {},
+      typography: asepriteTypography,
+      load: async () => ({
+        ...artwork,
+        definition: { ...artwork.definition, typography: asepriteTypography },
+      }),
+    };
+
+    const assets = await preloadThemeAssets(UiColorScheme.Light, "en", theme);
+    expect(assets.sheet).toBeDefined();
+    expect(assets.cjkFontReady).toBe(false);
+    expect(loadFont).toHaveBeenCalledWith("14px Aseprite");
+  });
+
+  it("completes CJK startup with cjkFontReady false when loadCjkFonts rejects", async () => {
+    stubBrowser(["load", "load", "load"], () => "visible");
+    const loadFont = vi.fn(async () => []);
+    Object.assign(document, { fonts: { load: loadFont } });
+
+    const artwork = macintoshArtwork(UiColorScheme.Light);
+    const theme: UiTheme = {
+      id: "failed-cjk-stylesheet",
+      label: "failed-cjk-stylesheet",
+      cursors: {},
+      typography: asepriteTypography,
+      load: async () => ({
+        ...artwork,
+        definition: { ...artwork.definition, typography: asepriteTypography },
+      }),
+      loadCjkFonts: async () => {
+        throw new Error("Cannot load stylesheet: /assets/cjk-fonts.css");
+      },
+    };
+
+    const assets = await preloadThemeAssets(UiColorScheme.Light, "zh-CN", theme);
+    expect(assets.sheet).toBeDefined();
+    expect(assets.cjkFontReady).toBe(false);
+  });
 });
