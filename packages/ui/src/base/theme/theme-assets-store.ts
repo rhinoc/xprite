@@ -82,7 +82,11 @@ async function loadThemePrimaryCjkFont(
   typography: UiStyleDefinition["typography"],
   uiTheme: UiTheme,
 ) {
-  await uiTheme.loadCjkFonts?.();
+  try {
+    await uiTheme.loadCjkFonts?.();
+  } catch {
+    return false;
+  }
   const face = primaryCjkFaceRequest(typography);
   return loadCjkFont(face.family, face.size);
 }
@@ -285,9 +289,14 @@ export const loadThemeImageForTest = decodeImageWithRetry;
 async function loadThemeFonts(typography: UiStyleDefinition["typography"]): Promise<void> {
   if (typeof document === "undefined" || !document.fonts) return;
   await Promise.all(
-    FONT_ROLES.map((role) => {
+    FONT_ROLES.map(async (role) => {
       const font = typography[role];
-      return document.fonts.load(`${font.fontSize}px ${font.fontFamily}`);
+      try {
+        await document.fonts.load(`${font.fontSize}px ${font.fontFamily}`);
+      } catch {
+        // Font fetches can fail with NetworkError under font blockers, restricted networks,
+        // or transient drops; let CSS/bitmap fallbacks handle text instead of failing startup.
+      }
     }),
   );
 }
