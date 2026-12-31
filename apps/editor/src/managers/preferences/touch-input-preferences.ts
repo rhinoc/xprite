@@ -34,7 +34,7 @@ export const DEFAULT_TOUCH_INPUT_PREFERENCES: TouchInputPreferences = {
   longPressPickEnabled: true,
   longPressPickDelayMs: 450,
   hapticsEnabled: true,
-  dimPanelsWhileDrawing: true,
+  dimPanelsWhileDrawing: false,
 };
 
 export function normalizeTouchInputPreferences(value: unknown): TouchInputPreferences {

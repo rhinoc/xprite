@@ -296,6 +296,11 @@ export function EditorSurface({
   useEffect(() => {
     preferences.writeWorkspacePanelLayoutSelection(workspaceLayoutSelection);
   }, [preferences, workspaceLayoutSelection]);
+  useEffect(() => {
+    if (typeof document === "undefined" || !style.colors.window_face) return;
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = style.colors.window_face;
+  }, [style.colors.window_face]);
   const compact = layoutWidth < UI_COMPACT_WIDTH_THRESHOLD;
   const horizontalInset =
     editor.tab === "home"
