@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 # Aseprite をオンラインで編集：ブラウザツール 4 種を比較
@@ -36,7 +36,7 @@ Aseprite はデスクトップ向けのソフトです。[公式](https://www.as
 
 ## ブラウザで編集して `.aseprite` に保存し直す
 
-Xprite エディターは `.ase` と `.aseprite` を元の形式のまま読み込みます。レイヤー、レイヤーグループ、タイルマップ、タグ、ミリ秒単位のフレーム表示時間もすべて保持されます。作業が終わったら **ファイル → 名前を付けて保存 → ファイルマネージャー** で `.aseprite` ファイルを端末に保存し、Aseprite で開いて作業を続けられます。
+Xprite エディターは `.ase` と `.aseprite` を元の形式のまま読み込みます。レイヤー、レイヤーグループ、タイルマップ、タグ、ミリ秒単位のフレーム表示時間もすべて保持されます。さらに `.psd`/`.psb` のローカル読み込み（`.aseprite` への保存対応）や MP4・MOV・WebM 動画からのフレーム取り込み、法線マップとリアルタイムのライティングプレビュー、環境フェーズ、スマホ・タブレット向けのトラックパッドカーソルモードにも対応しています。作業が終わったら **ファイル → 名前を付けて保存 → ファイルマネージャー** で `.aseprite` ファイルを端末に保存し、Aseprite で開いて作業を続けられます。
 
 ![example.aseprite を開いた Xprite。下のタイムラインにレイヤーとフレームが並び、オニオンスキンがオンになっている](images/editor-with-aseprite-en.png)
 
@@ -56,7 +56,7 @@ Pixelorama も [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases
 
 この 3 つはブラウザで一から描くことに重きを置いていて、それぞれ Xprite にない機能があります。
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard)：インストールも登録も不要。`.aseprite` や PSD のほかに ORA、GAL、PIXIL、アニメーション GIF も開け、PSD・MP4・JSON アトラスのエクスポートに対応します。レイヤーには色相、トーンカーブ、コントラストなどの非破壊調整を適用できます。
+- [Novaboard](https://marcel0ll.itch.io/novaboard)：インストールも登録も不要。Xprite も `.psd`/`.psb` をローカルで読み込んで `.aseprite` に保存できますが、Novaboard はさらに ORA・GAL・PIXIL 形式の読み込み、PSD・MP4・JSON アトラスのエクスポート、色相・トーンカーブ・コントラストなどの非破壊レイヤー調整に対応している点が強みです。
 - [Manabit](https://manabit.app/docs/features/import-export/)：1 つのプロジェクトにキャラクター、タイルセット、マップ、UI をまとめられ、Map Builder ではタイルセットから直接ステージを描けます。アニメーションを 1 行に 1 つずつ並べた PNG ストリップとして、1〜8 倍の倍率でエクスポートできます。ログイン後の無料プランでは、ローカルプロジェクト 1 つとクラウドプロジェクト 1 つ（クラウドストレージ 25 MB）が使えます。買い切りのライセンスでローカルプロジェクトの制限がなくなり、Windows のデスクトップアプリも使えるようになります。
 - [Pixelorama](https://pixelorama.org/user_manual/installation)：無料のオープンソースで、Windows・macOS・Linux 向けのデスクトップアプリとブラウザ版があります。Android 版は試験的です。タイムラインはオーディオレイヤーに対応し、タイルマップは矩形、アイソメトリック、六角形を選べます。
 

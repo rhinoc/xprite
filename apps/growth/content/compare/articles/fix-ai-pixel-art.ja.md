@@ -1,6 +1,6 @@
 ---
 published: 2026-10-23
-updated: 2026-10-23
+updated: 2027-01-01
 ---
 
 # AI ドット絵を直す：本物のグリッドを復元（魔法の AI ではない）
@@ -58,13 +58,13 @@ Xprite の [AI ドット絵を修正](/tools/fix-ai-pixel-art/?utm_source=compar
 | 写真・絵画・UI 画面をドット風にしたい | [画像をドット絵に](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) → **画像を変換** |
 | もともとネイティブのドット絵で、拡大されただけ | どちらの Recover パスでも可；修正 AI は AI/柔らかいケース向けの表記 |
 
-両ツールは同じエンジンを共有します。修正 AI ページは復元向けの文言とサンプルが既定；Pixelate は汎用コンバーターです。
+両ツールは同じエンジンを共有します。修正 AI ページは復元向けの文言とサンプルが既定で、Pixelate は汎用コンバーターとして **PixelOE**、**Kuwahara 2-Means**、そして WebGPU 対応ブラウザで端末内実行できる**ローカル WebGPU AI（XPixel-v5）**に対応しています（アップロード不要）。
 
 ## グリッドのあと：Xprite で編集
 
 復元した PNG は出発点です。[エディター](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art)では次ができます。
 
-- 輪郭を手直しし、誤検出のマスを直す。
+- **編集 → エフェクト → ピクセルの整理…**（Clean Pixels）で孤立ピクセル、余分な角ピクセル、半透明のにじみをまとめて整え、さらに手作業で輪郭や誤検出のマスを直す。
 - パレットにスナップ（インデックスカラー含む）してゲーム素材にする。
 - フレーム、オニオンスキン、タグを足してアニメにする。
 - 既にその形式で作業しているなら `.ase` / `.aseprite` を開いて保存。

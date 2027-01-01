@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 # Aseprite en iPad e iOS: editor gratis en Safari y 3 apps
@@ -42,17 +42,19 @@ Las tres también exportan PSD y video, algo que Xprite no hace. Pixaki además 
 
 ## Cuándo usar Xprite
 
-Si llevas el mismo archivo `.aseprite` de la computadora al iPad y viceversa y no quieres comprar otro editor, Xprite cumple. Funciona en el navegador, es gratis y no tiene compras dentro de la app. Al abrir un proyecto indexado de 8 bits o en escala de grises de 16 bits, el modo de color se mantiene, así que puedes seguir dibujando enseguida. Exporta `.aseprite`, PNG, GIF, APNG y hojas de sprites; JPEG y WebP dependen del navegador.
+Si llevas el mismo archivo `.aseprite` de la computadora al iPad y viceversa y no quieres comprar otro editor, Xprite cumple. Funciona en el navegador, es gratis y no tiene compras dentro de la app. Al abrir un proyecto indexado de 8 bits o en escala de grises de 16 bits, el modo de color se mantiene, así que puedes seguir dibujando enseguida. También puedes importar directamente archivos `.psd` con capas exportados desde Procreate en Safari, seguir editándolos en el iPad y guardarlos como `.aseprite` (consulta [PSD a Aseprite](/es/compare/psd-to-aseprite/); Xprite sigue sin exportar PSD ni video). Exporta `.aseprite`, PNG, GIF, APNG y hojas de sprites; JPEG y WebP dependen del navegador.
 
 ![Xprite con example.aseprite abierto: capas y cuadros en la línea de tiempo de abajo, con el papel cebolla activado](images/editor-with-aseprite-en.png)
 
-En Xprite, el Apple Pencil y los dedos se reparten el trabajo: en cuanto detecta un lápiz, el lápiz dibuja y el dedo desplaza el lienzo. Después de recargar la página, usa el lápiz una vez más para que vuelva a cambiar. Es la opción **Automático: dibujar con los dedos hasta usar un lápiz óptico** de **Acción con un dedo**, en **Editar → Preferencias → Táctil**, y ahí puedes elegir una opción fija.
+En Xprite, el Apple Pencil y los dedos se reparten el trabajo: en cuanto detecta un lápiz, el lápiz dibuja y el dedo desplaza el lienzo. Después de recargar la página, usa el lápiz una vez más para que vuelva a cambiar. Es la opción **Automático: dibujar con los dedos hasta usar un lápiz óptico** de **Acción con un dedo**, en **Editar → Preferencias → Táctil**, y ahí puedes elegir una opción fija. Con **Píxel perfecto** activado, Xprite también aplica histéresis en los bordes de píxel para el lápiz óptico, evitando microtemblores del Apple Pencil y píxeles dobles no deseados.
 
 ![La página Táctil de Preferencias, con Acción con un dedo en Automático: dibujar con los dedos hasta usar un lápiz óptico](images/touch-settings-en.png)
 
 Sin teclado, esto ayuda:
 
-- Gestos: toca con dos dedos para deshacer y con tres para rehacer; mantén los dedos apoyados para repetir. También se admiten desplazar, hacer zoom y mantener pulsado para tomar un color. Puedes activarlos y desactivarlos como se explica en [Dedos y lápiz](/es/help/#dedos-y-lápiz).
+- Modo cursor táctil: si dibujas con el dedo en iPhone o iPad sin Apple Pencil, activa **Cursor táctil** en la barra de accesos rápidos o en **Acción con un dedo**. Arrastra para mover la mira sin tapar los píxeles, toca para pintar un píxel o haz una breve pausa antes de arrastrar para trazar de forma continua.
+- Herramientas de resorte: mantén pulsada otra herramienta en la barra para cambiar temporalmente mientras dibujas y suelta para volver a la anterior.
+- Gestos y respuesta háptica: toca con dos dedos para deshacer y con tres para rehacer; mantén los dedos apoyados para repetir. Desplazar, hacer zoom, mantener pulsado para tomar un color y **Respuesta háptica para gestos táctiles** se configuran en **Táctil** (consulta [Dedos y lápiz](/es/help/#dedos-y-lápiz)).
 - Barra de accesos rápidos: actívala en **Ver → Mostrar → Barra de accesos rápidos**. Con una selección, los botones de flecha la mueven de píxel en píxel, y **Mantener proporción**, **Desde el centro** y **Duplicar al arrastrar** sustituyen a las teclas modificadoras. Consulta [Barra de accesos rápidos](/es/help/#barra-de-accesos-rápidos).
 - Pantalla de inicio: en Safari, toca el botón Compartir y luego **Agregar a pantalla de inicio**. Después de abrirlo una vez con conexión, puedes dibujar sin conexión. Si no se abre sin conexión, ábrelo otra vez con conexión. Consulta [Añadir al escritorio y usar sin conexión](/es/help/#añadir-al-escritorio-y-usar-sin-conexión).
 - Compartir: **Archivo → Compartir...** empaqueta el proyecto en un enlace o un código QR en tu dispositivo, sin subirlo a ningún sitio. La otra persona abre una copia, así que no pueden editar juntos. Si el proyecto es demasiado grande, exporta un archivo.

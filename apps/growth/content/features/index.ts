@@ -176,11 +176,15 @@ export const FEATURE_DETAILS = [
       es: "Pixel art en iPad y móvil: tacto y lápiz óptico | Xprite",
     },
     searchDescription: {
-      en: "Draw pixel art with touch or a pen. Pan with two fingers, pinch to zoom, tap with two fingers to undo, and use the shortcut toolbar for modifier keys.",
-      ru: "Рисуйте пиксель-арт пальцем или пером. Двигайте холст двумя пальцами, масштабируйте щипком, отменяйте касанием двумя пальцами, модификаторы — на панели ярлыков.",
+      en: "Draw pixel art on iPad and phones with touch, Apple Pencil, trackpad cursor mode, spring tools, two-finger undo, and the shortcut toolbar.",
+      "zh-CN":
+        "在 iPad 和手机浏览器里免费画像素画：支持 Apple Pencil、手指触控板光标、长按弹簧工具、双指撤销与快捷工具栏。",
+      ja: "iPad やスマホのブラウザでドット絵を無料描画。Apple Pencil、トラックパッドカーソル、長押し一時切替、2 本指で元に戻すに対応。",
+      ko: "아이패드·휴대폰 브라우저에서 무료 도트 그리기. Apple Pencil, 트랙패드 커서, 길게 눌러 임시 도구 전환, 두 손가락 실행 취소 지원.",
+      ru: "Рисуйте пиксель-арт на iPad и телефоне пальцем или пером: курсор тачпада, пружинные инструменты, отмена двумя пальцами и панель быстрых действий.",
       "pt-BR":
-        "Desenhe pixel art com toque ou caneta. Mova a tela com dois dedos, faça pinça para zoom, toque com dois dedos para desfazer e use a barra de atalhos.",
-      es: "Dibuja pixel art con el dedo o un lápiz óptico. Mueve el lienzo con dos dedos, pellizca para hacer zoom, toca con dos dedos para deshacer y usa accesos rápidos.",
+        "Desenhe pixel art no iPad e celular com toque ou caneta: cursor touchpad, ferramentas de mola, desfazer com dois dedos e barra de atalhos.",
+      es: "Dibuja pixel art en iPad y móvil con el dedo o lápiz óptico: cursor táctil, herramientas de resorte, deshacer con dos dedos y barra de accesos.",
     },
   },
   {

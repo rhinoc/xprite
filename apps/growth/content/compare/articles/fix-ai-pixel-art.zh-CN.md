@@ -1,6 +1,6 @@
 ---
 published: 2026-10-23
-updated: 2026-10-23
+updated: 2027-01-01
 ---
 
 # 修复 AI 像素画：还原真实网格（不是魔法 AI）
@@ -58,13 +58,13 @@ Xprite 的 [修复 AI 像素画](/tools/fix-ai-pixel-art/?utm_source=compare&utm
 | 照片、绘画或 UI 截图，要做成像素风 | [图片转像素画](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) → **转换图片** |
 | 本来就是原生像素画，只是被放大了 | 两个工具的 Recover 路径都行；修复 AI 更面向 AI/偏软的情况 |
 
-两个工具共用同一引擎。修复 AI 页默认文案和示例偏还原；Pixelate 是通用转换器。
+两个工具共用同一引擎。修复 AI 页默认文案和示例偏还原；Pixelate 是通用转换器，现已支持 **PixelOE**、**Kuwahara 2-Means**，以及在支持 WebGPU 的浏览器里运行的**本地 WebGPU AI（XPixel-v5）**（文件仍留在本机，不上传）。
 
 ## 网格对了以后：在 Xprite 里编辑
 
 还原出的 PNG 只是起点。在[编辑器](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art)里你可以：
 
-- 手修轮廓，改掉误检的格子。
+- 用编辑器内置的「编辑」→「特效」→「清理像素…」（Clean Pixels）清理孤立杂点、拐角多余像素、吸附调色板和半透明毛边，再手修轮廓和误检格子。
 - 对齐调色板（含索引色），做游戏素材。
 - 加帧、洋葱皮和标签做动画。
 - 打开并保存 `.ase` / `.aseprite`，如果你本来就用这格式。

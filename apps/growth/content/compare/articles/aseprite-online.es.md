@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 # Aseprite online: edita archivos .aseprite gratis en el navegador
@@ -36,7 +36,7 @@ Ocultar capas en el visor solo afecta a la vista previa y a la exportación; el 
 
 ## Edita en el navegador y guarda de nuevo en `.aseprite`
 
-El editor de Xprite lee `.ase` y `.aseprite` en su formato original. Se conservan las capas, los grupos de capas, los mapas de tiles, las etiquetas y la duración de los cuadros en milisegundos. Cuando termines, elige **Archivo → Guardar como → Gestor de archivos** para guardar el archivo `.aseprite` en tu dispositivo y luego ábrelo en Aseprite para seguir trabajando.
+El editor de Xprite lee `.ase` y `.aseprite` en su formato original. Se conservan las capas, los grupos de capas, los mapas de tiles, las etiquetas y la duración de los cuadros en milisegundos. Además de `.aseprite`, Xprite ahora importa `.psd`/`.psb` de forma local y convierte videos MP4, MOV o WebM en cuadros de animación, incluye generación de mapas de normales con vista previa de iluminación en tiempo real y fase ambiental, y añade un modo cursor táctil para móviles y tabletas. Cuando termines, elige **Archivo → Guardar como → Gestor de archivos** para guardar el archivo `.aseprite` en tu dispositivo y luego ábrelo en Aseprite para seguir trabajando.
 
 ![Xprite con example.aseprite abierto: capas y cuadros en la línea de tiempo de abajo, con el papel cebolla activado](images/editor-with-aseprite-en.png)
 
@@ -56,7 +56,7 @@ Pixelorama también puede exportar `.aseprite` desde la [v1.2.2](https://github.
 
 Estos tres se inclinan más por dibujar desde cero en el navegador, y cada uno tiene funciones que Xprite no tiene:
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard): sin instalación ni registro. Además de `.aseprite` y PSD, abre archivos ORA, GAL, PIXIL y GIF animados, exporta PSD, MP4 y atlas JSON, y las capas admiten ajustes no destructivos como tono, curvas y contraste.
+- [Novaboard](https://marcel0ll.itch.io/novaboard): sin instalación ni registro. Aunque Xprite ya importa `.psd`/`.psb` localmente y guarda en `.aseprite`, Novaboard destaca por abrir también archivos ORA, GAL y PIXIL, exportar PSD, MP4 y atlas JSON, y ofrecer ajustes no destructivos de capa como tono, curvas y contraste.
 - [Manabit](https://manabit.app/docs/features/import-export/): un proyecto puede reunir personajes, tilesets, mapas e interfaz, y el Map Builder pinta niveles directamente desde un tileset. Puede exportar animaciones como una tira PNG con una animación por fila, escalada de 1× a 8×. El plan gratuito, una vez que inicias sesión, incluye 1 proyecto local y 1 proyecto en la nube con 25 MB de almacenamiento. Una licencia de pago único quita el límite de proyectos locales y añade la app de escritorio para Windows.
 - [Pixelorama](https://pixelorama.org/user_manual/installation): gratuito y de código abierto, con apps de escritorio para Windows, macOS y Linux y una versión web; la versión para Android es experimental. La línea de tiempo admite capas de audio, y los mapas de tiles pueden ser rectangulares, isométricos o hexagonales.
 

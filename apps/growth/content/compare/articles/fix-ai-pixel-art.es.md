@@ -1,6 +1,6 @@
 ---
 published: 2026-10-23
-updated: 2026-10-23
+updated: 2027-01-01
 ---
 
 # Corregir pixel art de IA: recuperar la cuadrícula real (no es magia de IA)
@@ -58,13 +58,13 @@ Privacidad: el procesamiento se queda en tu dispositivo. El archivo de origen nu
 | Foto, pintura o captura de UI para estilizar como píxeles | [Imagen a pixel art](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) → **Convertir imagen** |
 | Pixel art ya nativo que solo se amplió | La ruta Recover de cualquiera de las dos herramientas; Fix AI está etiquetado para el caso de IA/blando |
 
-Ambas herramientas comparten el mismo motor. La página Fix AI prioriza el texto y el ejemplo de recuperación; Pixelate es el conversor general.
+Ambas herramientas comparten el mismo motor. La página Fix AI prioriza el texto y el ejemplo de recuperación; Pixelate es el conversor general y ahora admite **PixelOE**, **Kuwahara 2-Means** e **IA local con WebGPU (XPixel-v5)** en tu propio dispositivo, sin subir archivos.
 
 ## Después de la cuadrícula: editar en Xprite
 
 Un PNG recuperado es un punto de partida. En el [editor](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) puedes:
 
-- Limpiar contornos y corregir a mano celdas mal detectadas.
+- Usar **Editar → Efectos → Limpiar píxeles...** (Clean Pixels) para quitar píxeles aislados, limpiar dobles, ajustar a la paleta y definir el alfa, y luego afinar los contornos a mano.
 - Ajustar a una paleta (incluido color indexado) para assets de juego.
 - Añadir cuadros, papel cebolla y etiquetas para animación.
 - Abrir y guardar `.ase` / `.aseprite` si ya trabajas en ese formato.

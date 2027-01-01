@@ -208,7 +208,7 @@ La recuperación automática usa la misma vía de almacenamiento que el guardado
   "kind": "flow",
   "label": "Crear un enlace para compartir",
   "steps": [
-    { "label": "Preparar candidatos", "detail": "Empaquetar los píxeles de varias formas: planos por canal, diferencias entre cuadros, color indexado, tiles" },
+    { "label": "Preparar candidatos", "detail": "Empaquetar los píxeles de varias formas: codificación de contexto 2D, planos por canal, diferencias entre cuadros, color indexado, tiles" },
     { "label": "Quedarse con el más pequeño", "detail": "Probar cada candidato sin comprimir, con DEFLATE y con Zstd, y quedarse con el más pequeño" },
     { "label": "Codificar como texto", "detail": "Los enlaces usan Base64url; los códigos QR prueban Base32 y Base43 y se quedan con el más corto" },
     { "label": "Armar el enlace", "detail": "Dirección del editor + #share= + marcador de codificación + datos" }
@@ -216,7 +216,7 @@ La recuperación automática usa la misma vía de almacenamiento que el guardado
 }
 ```
 
-- El empaquetado, la compresión y la decodificación se ejecutan en un Worker. Zstd se ejecuta como WebAssembly: los datos se comprimen primero con nivel 19, y los resultados de menos de 1 MiB se vuelven a comprimir con un nivel más alto. Si WebAssembly no se carga, solo se usa DEFLATE, y el enlace se sigue abriendo.
+- El empaquetado, la compresión y la decodificación se ejecutan en un Worker. Junto con DEFLATE y Zstd en WebAssembly (comprimido primero en nivel 19 y recomprimido en un nivel más alto por debajo de 1 MiB), un codificador de rango con contexto 2D predice píxeles a partir de vecinos espaciales y cuadros previos para quedarse con el candidato más corto. Si WebAssembly no se carga, DEFLATE y el códec de contexto 2D siguen funcionando y el enlace se abre sin problemas.
 - El modo alfanumérico de un código QR usa solo 5,5 bits por carácter, lo que es más compacto que el modo byte, así que los códigos QR usan una codificación Base43 formada solo por caracteres de ese modo.
 - Cuando se abre un enlace, el editor lee los datos que van después de `#share=`, los quita de inmediato de la barra de direcciones con `history.replaceState` y se los pasa a un Worker para decodificarlos.
 - Los enlaces de más de 1800 caracteres muestran un aviso de que algunas apps de mensajería pueden cortarlos. No se crean enlaces de más de 65 536 caracteres.
@@ -250,9 +250,11 @@ Un mouse tiene un solo puntero, pero en una pantalla táctil puede haber un láp
 
 El umbral de arrastre también depende del tipo de puntero: un dedo tiene que moverse más de 8 píxeles CSS para que cuente como arrastre, mientras que a un mouse o un lápiz le basta con 1 píxel.
 
+Para dibujar con un dedo sin lápiz óptico, el modo **Cursor táctil** convierte el lienzo en un trackpad relativo para que el dedo nunca tape el píxel objetivo: arrastrar guía la mira, un toque rápido pinta un punto y hacer una pausa breve (~160 ms) antes de arrastrar traza de forma continua. En la barra de herramientas, mantener pulsada otra herramienta (~220 ms) la activa temporalmente como **herramienta de resorte** y vuelve a la anterior al soltar; arrastrar más allá de la tolerancia cancela la activación para no interferir con el desplazamiento de la barra.
+
 ### Trazos más finos
 
-Para ahorrar trabajo, los navegadores combinan varios eventos `pointermove` de un mismo fotograma en uno solo. Cuando dibujas con un lápiz, tomamos todas las muestras combinadas de `getCoalescedEvents()`, cada una con su valor de presión. Los navegadores también ofrecen muestras predichas, que no usamos: un punto predicho puede no coincidir con el trazo real y nunca debe acabar en el historial de deshacer.
+Para ahorrar trabajo, los navegadores combinan varios eventos `pointermove` de un mismo fotograma en uno solo. Cuando dibujas con un lápiz, tomamos todas las muestras combinadas de `getCoalescedEvents()`, cada una con su valor de presión. Los navegadores también ofrecen muestras predichas, que no usamos: un punto predicho puede no coincidir con el trazo real y nunca debe acabar en el historial de deshacer. Con **Píxel perfecto** activo para lápiz óptico, un filtro de histéresis de borde de 0,25 píxeles mantiene la celda activa hasta cruzar con claridad el borde, suprimiendo el temblor de 240 Hz del Apple Pencil sin impedir retrocesos intencionados de 1 píxel.
 
 ```ts
 /** Real samples only: predicted input must never reach document history. */

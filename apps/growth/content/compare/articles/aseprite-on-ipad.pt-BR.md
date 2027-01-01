@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2027-01-01
 ---
 
 # Aseprite no iPad: uma opção grátis e 3 apps comparados
@@ -45,17 +45,19 @@ Os três também exportam PSD e vídeo, o que o Xprite não faz. O Pixaki també
 
 ## Quando usar o Xprite
 
-Se você leva o mesmo arquivo `.aseprite` do computador para o iPad e vice-versa e não quer comprar outro editor, o Xprite resolve. Ele roda no navegador, é grátis e não tem compras no app. Ao abrir um projeto indexado de 8 bits ou em escala de cinza de 16 bits, o modo de cor continua o mesmo, então dá para seguir desenhando na hora. Ele exporta `.aseprite`, PNG, GIF, APNG e sprite sheets; JPEG e WebP dependem do navegador.
+Se você leva o mesmo arquivo `.aseprite` do computador para o iPad e vice-versa e não quer comprar outro editor, o Xprite resolve. Ele roda no navegador, é grátis e não tem compras no app. Ao abrir um projeto indexado de 8 bits ou em escala de cinza de 16 bits, o modo de cor continua o mesmo, então dá para seguir desenhando na hora. Também dá para importar diretamente arquivos `.psd` em camadas exportados do Procreate no Safari, continuar editando no iPad e salvar em `.aseprite` (veja [PSD para Aseprite](/pt-BR/compare/psd-to-aseprite/); o Xprite continua sem exportar PSD ou vídeo). Ele exporta `.aseprite`, PNG, GIF, APNG e sprite sheets; JPEG e WebP dependem do navegador.
 
 ![Xprite com example.aseprite aberto: camadas e quadros na linha do tempo embaixo, com a pele de cebola ativada](images/editor-with-aseprite-en.png)
 
-No Xprite, o Apple Pencil e os dedos dividem o trabalho: quando ele detecta um lápis, o lápis desenha e o dedo move a tela. Depois de recarregar a página, use o lápis mais uma vez para ele trocar de novo. Essa é a opção **Automático: desenhar com os dedos até usar uma caneta**, em **Ação com um dedo**, em **Editar → Preferências → Toque**, e você pode escolher ali uma opção fixa.
+No Xprite, o Apple Pencil e os dedos dividem o trabalho: quando ele detecta um lápis, o lápis desenha e o dedo move a tela. Depois de recarregar a página, use o lápis mais uma vez para ele trocar de novo. Essa é a opção **Automático: desenhar com os dedos até usar uma caneta**, em **Ação com um dedo**, em **Editar → Preferências → Toque**, e você pode escolher ali uma opção fixa. Com **Pixel perfeito** ativado, o Xprite também aplica histerese nas bordas dos pixels para a caneta, reduzindo tremores do Apple Pencil e pixels duplos indesejados.
 
 ![A página Toque nas Preferências, com Ação com um dedo em Automático: desenhar com os dedos até usar uma caneta](images/touch-settings-en.png)
 
 Sem teclado, isto ajuda:
 
-- Gestos: toque com dois dedos para desfazer e com três para refazer; mantenha os dedos na tela para repetir. Mover, aplicar zoom e tocar e segurar para pegar uma cor também funcionam. Dá para ligar e desligar cada um, como descrito em [Dedos e caneta](/pt-BR/help/#dedos-e-caneta).
+- Modo cursor touchpad: sem Apple Pencil, dá para desenhar pixel a pixel com o dedo no iPhone ou iPad ativando **Cursor touchpad** na barra de atalhos ou em **Ação com um dedo**. Arraste para guiar a mira sem tampar o pixel, toque para marcar um ponto ou faça uma breve pausa antes de arrastar para desenhar continuamente.
+- Ferramentas de mola: segure outra ferramenta na barra para alternar temporariamente enquanto desenha e solte para voltar à ferramenta anterior.
+- Gestos e resposta tátil: toque com dois dedos para desfazer e com três para refazer; mantenha os dedos na tela para repetir. Mover, aplicar zoom, tocar e segurar para pegar uma cor e a opção **Resposta tátil para gestos de toque** podem ser ajustados nas preferências de **Toque** (veja [Dedos e caneta](/pt-BR/help/#dedos-e-caneta)).
 - Barra de atalhos: ative em **Exibir → Mostrar → Barra de atalhos**. Com uma seleção, os botões de seta a movem 1 pixel por vez, e **Manter proporção**, **A partir do centro** e **Duplicar ao arrastar** substituem as teclas modificadoras. Veja [Barra de atalhos](/pt-BR/help/#barra-de-atalhos).
 - Tela de Início: no Safari, toque no botão Compartilhar e depois em **Adicionar à Tela de Início**. Depois de abrir uma vez com internet, dá para desenhar offline. Se não abrir offline, abra mais uma vez com internet. Veja [Adicionar à área de trabalho e usar offline](/pt-BR/help/#adicionar-à-área-de-trabalho-e-usar-offline).
 - Compartilhamento: **Arquivo → Compartilhar...** empacota o projeto em um link ou QR code no seu dispositivo, sem enviar para lugar nenhum. A outra pessoa abre uma cópia, então não dá para editar junto. Se o projeto for grande demais, exporte um arquivo.
