@@ -26,9 +26,9 @@ export const KOREAN_ARTICLES = {
     topic: "아이패드와 터치",
   },
   "piskel-alternatives": {
-    title: "Piskel 대안: 도트 애니메이션 에디터 3종 비교 | Xprite",
+    title: "무료 Piskel 대안: 온라인 도트 에디터 3종 비교 | Xprite",
     description:
-      "Piskel 대안 비교: Pixelorama는 .piskel을 바로 열고, Xprite는 브라우저에서 펜과 터치로 .aseprite를 편집하며, Pixilart는 작품 공유에 알맞습니다.",
+      "무료 온라인 Piskel 대안 비교: Xprite는 설치·광고 없이 브라우저에서 .aseprite와 터치를 지원하고, Pixelorama는 .piskel을 바로 열며, Pixilart는 공유에 알맞습니다.",
     summary:
       "Pixelorama는 .piskel을 바로 열 수 있고, Xprite는 .aseprite 편집과 터치 드로잉에, Pixilart는 작품 공유에 알맞습니다.",
     topic: "에디터 대안",
