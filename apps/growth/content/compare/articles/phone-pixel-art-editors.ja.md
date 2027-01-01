@@ -3,100 +3,74 @@ published: 2027-01-01
 updated: 2027-01-01
 ---
 
-# スマホ向けドット絵アプリ比較：Xprite・Pixel Studio・dotpict
+# スマホでドット絵を描くなら Xprite、Pixel Studio、dotpict のどれ？
 
-スマホでドット絵を描くとき、詰まりやすいのはたいてい 2 点です。指先でドットが隠れて狙いにくいことと、描いたデータを PC に戻しにくいこと。
+瞳に白い点を 1 つ打とうとすると、指先で目が丸ごと隠れます。[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) ではキャラクターの下で指を滑らせ、十字カーソルが瞳に重なったところでタップできます。
 
-インストール不要で無料・広告なし、`.aseprite` をそのまま開いて書き戻したいなら、スマホのブラウザで [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) を開くのが早道です。トラックパッドカーソルなら指で画面を隠さずに照準を動かせ、ローカルで `.psd` や `.psb` も読み込めます。ネイティブアプリを優先するなら多機能なアニメ制作向けの **Pixel Studio**、毎日のお題やコミュニティ重視なら 1 本指カーソルの **dotpict** が定番です。
+パソコンの Aseprite に戻すなら、Xprite と Pixel Studio はどちらも `.aseprite` を読み書きできます。Xprite はブラウザーで動く無料のオープンソースエディターです。Pixel Studio は有料版で Google ドライブと同期できます。毎日のお題に沿って描いて投稿するなら dotpict が便利です。
 
-用途ごとの選び分けは次のとおりです。
+## 描き方とファイルの受け渡し
 
-- **ブラウザで即起動・広告なし・`.aseprite` の読み書き：**[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors)。Safari や Chrome でそのまま使え、ログイン不要でデータは端末内に残ります。
-- **Android / iOS ネイティブアプリでレイヤーアニメや GIF・シート書き出し：****Pixel Studio**。オフライン動作が安定しており、PRO で Google Drive 同期が使えます。
-- **スキマ時間の小作品・お題投稿とコミュニティ：****dotpict**。1 本指でさっと描いてそのままアプリ内に投稿できます。
+| | Xprite | Pixel Studio | dotpict |
+| --- | --- | --- | --- |
+| 料金・広告 | 🆓 無料・オープンソース、広告なし | 💰 無料版は広告あり、PRO あり | 💰 広告・アプリ内課金あり |
+| 対応環境 | ✅ スマホのブラウザー | ✅ Android・iOS | ✅ Android・iOS |
+| 入力 | ✅ 直接描画・カーソル | ✅ タッチ・対応ペン | ✅ 指 1 本でカーソル操作 |
+| アニメーション | ✅ レイヤー・タグ・オニオンスキン | ✅ レイヤー・GIF・スプライトシート | ✅ コマ撮り |
+| `.aseprite` | ✅ 開く・保存 | ✅ 読み込み・書き出し | — |
+| 端末間の移動 | ⚠️ 手動でファイルを保存 | 💰 PRO で同期 | ⚠️ 作品を書き出す |
+| コミュニティ | ❌ 投稿機能なし | ✅ Pixel Network | ✅ 毎日のお題と投稿 |
 
-## Xprite・Pixel Studio・dotpict の比較
+## Pixel Studio のバックアップと同期
 
-|                    | Xprite                           | Pixel Studio                   | dotpict                         |
-| ------------------ | -------------------------------- | ------------------------------ | ------------------------------- |
-| 価格と広告         | 🆓 無料・広告なし・課金なし      | 💰 無料（広告あり）／PRO 課金  | 💰 無料（広告あり）／アプリ課金 |
-| プラットフォーム   | ✅ スマホブラウザ（PWA 対応）    | ✅ Android / iOS アプリ        | ✅ Android / iOS アプリ         |
-| 指でのドット精度   | ✅ トラックパッドカーソル／直接  | ✅ タッチ＋対応スタイラス      | ✅ 定番の 1 本指カーソル        |
-| レイヤーとアニメ   | ✅ レイヤー・タグ・オニオンスキン | ✅ レイヤー・GIF・シート書き出し | ✅ アニメーション対応           |
-| `.aseprite` 読み込み | ✅ そのまま開ける                | ✅ `.ase` / `.aseprite` 読込可 | ❌ 非対応                       |
-| `.aseprite` 保存   | ✅ そのまま書き戻し可能          | ❌ `.aseprite` 保存は不可      | ❌ 非対応                       |
-| オフライン利用     | ⚠️ 一度オンラインで開く必要あり  | ✅ ネイティブでオフライン完結  | ✅ ネイティブでオフライン完結   |
-| 端末間の受け渡し   | ⚠️ ファイルマネージャーで保存    | 💰 PRO Drive 同期（ストア別）  | ⚠️ 書き出し中心・公式同期なし   |
-| お題とコミュニティ | ❌ コミュニティなし              | —                              | ✅ 毎日のお題とコミュニティ     |
+Pixel Studio には [Android 版](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en)と [iOS 版](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad)があります。[対応形式の一覧](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats)では Aseprite の読み書きに対応しています。Pixel Studio で続きを描くなら、専用形式の `.psp` か圧縮版の `.psx` も残しておくと便利です。Xprite ではこの 2 形式を開けません。
 
-## Pixel Studio が優れている点
+無料の [Google Drive Backup](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ) で保存したファイルは、ドライブから手動でダウンロードできます。端末間で自動同期するには PRO の Drive Sync が必要です。ストアが異なる端末で使う場合は [PRO と PRO CROSS の違い](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO)を確認してください。
 
-**Pixel Studio** は [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en)・[iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad) 向けの専用アプリです。レイヤー編集、アニメーション、GIF・スプライトシート書き出し、ジェスチャー操作、縦画面モード、対応ペン入力まで揃っており、ブラウザのキャッシュ削除に左右されずオフラインで開けます。
+## dotpict で毎日のお題に参加する
 
-PC 版 Aseprite とファイルを行き来させる場合は、次の 2 点で引っかかります。
+[dotpict](https://apps.apple.com/us/app/dotpict/id995653343?platform=ipad) ではお題を選び、その場で描いて投稿できます。パレットやテンプレートが用意されたイベントもあります。同じ色を使ってほかの人がどう描いたか、投稿一覧で見比べられます。
 
-- **`.aseprite` は読み込み専用：**[公式フォーマット表](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats)のとおり、`.ase` / `.aseprite` は開けますが **`.aseprite` で保存し直すことはできません**。レイヤーやアニメを残すには `.psp` または `.psx` で保管する必要があります。
-- **同期とストア別の課金範囲：**無料の Drive Backup はアップロードのみで、別端末へのダウンロード同期には PRO Drive Sync が必要です（[Drive FAQ](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ)）。PRO と PRO CROSS で対応ストアが異なる点も購入前に確認が必要です（[PRO ガイド](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO)）。
+## Xprite で指をトラックパッドのように使う
 
-## dotpict が優れている点
+Safari か Chrome で [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) を開き、ショートカットツールバーの「トラックパッドカーソル」をタップします。「編集」→「環境設定」→「タッチ」→「1本指の操作」でも選べます。
 
-**dotpict**（[App Store](https://apps.apple.com/us/app/dotpict/id995653343?platform=ipad)）は 1 本指カーソルが看板機能です。指を滑らせて照準を合わせ、タップで 1 ドット打つため指先で絵が隠れません。毎日のお題やコミュニティ企画、アニメーション機能も揃っており、毎日短時間で描いて公開する流れに向いています。
+![縦画面のキャンバスに表示された十字カーソルと左側の切り替えボタン](images/phone-trackpad-cursor-en.png)
 
-PC に持ち帰って続きを描く用途では次の点がネックになります。
+指を滑らせるとカーソルが動き、タップすると点を打てます。線を引くときは、指を置いて少し待ってからドラッグします。線の端を消すなら、消しゴムを押さえたまま別の指で消します。ボタンを離すと元のツールに戻ります。
 
-- **広告とアプリ内課金：**無料版には広告があり、一部機能は課金が必要です。
-- **公開向け設計で `.aseprite` 非対応：**自動保存とコミュニティ投稿が中心で、編集可能な元データの端末間同期や `.aseprite` には対応していません。
+初期設定では 2 本指のタップで取り消し、3 本指でやり直しです。2 本指のドラッグで移動、ピンチで拡大縮小できます。選択範囲を 1 ピクセルだけ動かすにはツールバーの矢印を使います。[指とペンの操作](/ja/help/#指とペン)も参照してください。
 
-## Xprite を使う場面
+![タッチ設定の 1 本指の操作、ズーム、取り消しの項目](images/touch-settings-en.png)
 
-**Xprite** はスマホのブラウザで動き、無料・広告なし・課金なし・登録不要です。スマホで 1 ドットずつ正確に描き、そのまま PC 版 Aseprite に引き継ぎたいときに向いています。
+## パソコンで続きを描く
 
-- **トラックパッドカーソル：**指をドラッグして照準だけを動かし、タップで 1 ドット打ち、約 160ms 止めてからドラッグすると線や図形を連続描画できます。ペンなしでも指でピクセルが隠れません。
-- **スプリングツール：**ツールバーの消しゴムやスポイトを押し続けている間だけ一時的に切り替わり、指を離すと元のツールへ戻ります。
-- **縦画面レイアウトとジェスチャー：**縦画面ではキャンバス、ショートカットツールバー、パレット、タイムラインがセーフエリア対応のコンパクト配置に収まり、アクティブな前景色スウォッチもツールバー上に表示されます。2 本指でパン・ズーム・取り消し、3 本指でやり直し、タッチの触覚フィードバック、1 ピクセル単位の選択移動も使えます。
-- **`.aseprite` 読み書きと PSD 読み込み：**`.ase` / `.aseprite` をレイヤー・グループ・タイルマップ・タグ・ミリ秒フレーム時間ごと読み書きでき、ローカルでの `.psd` / `.psb` 読み込みやホーム画面追加によるオフライン PWA にも対応します。
+PSD や PSB も端末内で読み込めます。「ファイル」→「名前を付けて保存」→「ファイルマネージャー」で `.aseprite` を保存し、パソコンに渡せばレイヤーやフレームを編集できます。
 
-![縦画面スマホでトラックパッドカーソルを有効にした Xprite。example.aseprite 上に照準カーソルが表示され、左のショートカットツールバーと下部のパレット・タイムラインがコンパクトに並ぶ](images/phone-trackpad-cursor-en.png)
-
-使い始める前に次の点だけ押さえておくと安心です。
-
-- **クラウド同期はなし：**ブラウザ保存のプロジェクトはその端末・そのブラウザ内に留まり、サイトデータを消すと失われます。別端末へ移すときは「ファイル」→「名前を付けて保存」→「ファイルマネージャー」から手動で保存します。
-- **コミュニティやお題はなし：**エディター専用で、dotpict のような投稿フィードはありません。
-- **`.psp` / `.psx` は非対応：**Pixel Studio 固有のプロジェクトは開けません。
-- **モバイルブラウザのメモリ制限：**大きいキャンバスや多層・長尺アニメはスマホのブラウザメモリ上限に当たりやすく、重くなったり開けなかったりすることがあります。
-
-## スマホで Xprite を使うコツ
-
-縦画面で描く前に、次の 3 つを設定しておくと扱いやすくなります。
-
-1. **トラックパッドカーソルをオンにする：**「表示」→「表示」→「ショートカットツールバー」から「トラックパッドカーソル」を押すか、「編集」→「環境設定」→「タッチ」→「1本指の操作」で「指でトラックパッドカーソル」を選びます。ドラッグで照準移動、タップで点打ち、少し待ってからドラッグで連続描画できます（[指とペン](/ja/help/#指とペン)）。
-2. **長押し切り替えとジェスチャーを使う：**別ツールを押し続けて一時利用し、離して戻します。2 本指タップで取り消し、3 本指タップでやり直し、振動が必要ならタッチ環境設定で「タッチジェスチャーの触覚フィードバック」をオンにします。
-3. **端末にファイルを残し、オフライン前に一度開く：**「ファイル」→「名前を付けて保存」→「ファイルマネージャー」で `.aseprite` を端末に保存しておけば PC へそのまま移せます（[保存と復元](/ja/help/#保存と復元)）。オフラインで使う前にホーム画面へ追加し、オンラインで一度開いておきます（[デスクトップに追加してオフラインで使う](/ja/help/#デスクトップに追加してオフラインで使う)）。
-
-![環境設定のタッチページ。1本指の操作、ピンチズーム、取り消し・やり直しジェスチャー、触覚フィードバック、長押し遅延を設定できる](images/touch-settings-en.png)
+ブラウザー内の保存データはサイトデータの消去時に消えます。端末を替える前に[ファイルとして保存](/ja/help/#保存と復元)してください。[オフラインで使う](/ja/help/#デスクトップに追加してオフラインで使う)にはホーム画面に追加し、オンラインで一度開きます。大きな画像や長いアニメーションではメモリが足りなくなることがあります。
 
 ## よくある質問
 
-### スマホで無料・広告なしのドット絵ツールはありますか？
+### 無料で広告のないスマホ用ドット絵エディターは？
 
-はい。[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) はスマホブラウザで無料・広告なし・課金なし・ログイン不要で使えます。レイヤー、フレームアニメ、トラックパッドカーソル、`.aseprite` の読み書きに対応しています。Pixel Studio と dotpict にも無料版はありますが、広告やアプリ内課金があります。
+[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) は無料で広告もアプリ内課金もなく、登録も不要です。
 
-### スマホで指に隠れず 1 ドットずつ正確に描く方法は？
+### 指で描く場所を隠さない方法は？
 
-Xprite の「トラックパッドカーソル」（ショートカットツールバー、または「編集」→「環境設定」→「タッチ」→「1本指の操作」）をオンにします。指のスライドで照準を動かし、タップで 1 ドット打ち、少し止めてドラッグすれば連続描画できます。ネイティブアプリなら dotpict も同じ 1 本指カーソル方式です。
+トラックパッドカーソルを有効にし、指を滑らせて狙い、タップして描きます。dotpict にもカーソルがあります。
 
-### Android や iPhone で `.aseprite` を開いて保存できますか？
+### Android や iPhone で `.aseprite` を読み書きできますか？
 
-はい。Xprite なら Safari や Chrome で `.ase` / `.aseprite` を直接開き、「ファイル」→「名前を付けて保存」→「ファイルマネージャー」で標準の `.aseprite` として書き戻せます。Pixel Studio は読み込みのみで保存不可、dotpict は非対応です。
+はい。Xprite と Pixel Studio が対応しています。
 
-### Xprite は dotpict や Pixel Studio の代わりになりますか？
+### dotpict や Pixel Studio の代わりに Xprite を使えますか？
 
-広告なし・`.aseprite` の読み書き・ローカル PSD/PSB 読み込み・トラックパッドカーソルを重視するなら代わりになります。毎日のお題やコミュニティが目的なら dotpict、ネイティブアプリの PRO Drive 同期や既存の `.psp` / `.psx` を活かすなら Pixel Studio が向いています。
+ブラウザーでの作画やアニメーション編集に使えます。毎日のお題なら dotpict、Drive Sync や `.psx` が必要なら Pixel Studio が向いています。
 
-### Xprite はスマホでオフライン利用できますか？データはどこに保存されますか？
+### オフラインで描けますか？ 保存先はどこですか？
 
-ホーム画面に追加してオンラインで一度開けばオフラインでも使えます。ブラウザ保存のデータはそのブラウザ内にのみ残るため、キャッシュ削除に備えて「ファイル」→「名前を付けて保存」→「ファイルマネージャー」でファイル保存しておくのが確実です。
+オンラインで一度開けば使えます。ブラウザー保存はその端末だけに残ります。別にファイルを残すには「ファイルマネージャー」を選びます。
 
 ---
 
-スマホのブラウザからすぐ試せます：[Xprite を開く](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors)。手元の `.aseprite` を確認するだけなら [Aseprite ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors)、タブレットでの運用は [iPad で Aseprite を使う方法](/ja/compare/aseprite-on-ipad/) と[タッチ描画](/ja/features/touch-drawing/) も参考になります。
+[Xprite を開く](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) · [Aseprite ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) · [iPad で Aseprite を使う](/ja/compare/aseprite-on-ipad/) · [タッチとペンで描く](/ja/features/touch-drawing/)

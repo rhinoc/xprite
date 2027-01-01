@@ -3,100 +3,74 @@ published: 2027-01-01
 updated: 2027-01-01
 ---
 
-# Editores de pixel art para celular: Xprite, Pixel Studio e dotpict
+# Pixel art no celular com Xprite, Pixel Studio ou dotpict
 
-Desenhar pixel art no celular costuma travar em dois pontos: o dedo tampa o pixel exato na tela e depois fica difícil levar o arquivo de volta para o computador.
+Na hora de pôr um ponto de luz no olho do personagem, a ponta do dedo cobre o olho inteiro. No [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors), dá para deslizar o dedo abaixo do rosto, levar a mira até a pupila e tocar na tela para pintar.
 
-Se você quer um editor gratuito no navegador, sem anúncios nem compras no app e com leitura e gravação completas de `.aseprite`, abra o [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) no Safari ou no Chrome. O modo cursor touchpad move a mira sem o dedo cobrir a tela, e também importa `.psd` e `.psb` localmente. Entre os apps nativos, o **Pixel Studio** tem recursos mais completos de animação e exportação, enquanto o **dotpict** combina cursor de um dedo com temas diários e comunidade.
+Para continuar a animação no Aseprite no computador, tanto o Xprite quanto o Pixel Studio leem e gravam `.aseprite`. O Xprite é gratuito, tem código aberto e roda no navegador. O Pixel Studio é um app nativo com sincronização opcional pelo Google Drive. Para desenhar a partir de um tema diário e publicar no mesmo app, há o dotpict.
 
-Por perfil de uso:
+## Como desenhar e levar o arquivo para outro aparelho
 
-- **Direto no navegador, sem anúncios, abre e salva `.aseprite`:** [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors). Sem instalação nem conta, com arquivos mantidos no aparelho.
-- **App nativo Android / iOS para animação em camadas, GIF e sprite sheets:** **Pixel Studio**. Funciona offline nativamente e tem sincronização no Google Drive no plano PRO.
-- **Desenhos curtos no dia a dia com desafios e comunidade:** **dotpict**. Prático para rabiscar com um dedo e publicar direto no feed.
+| | Xprite | Pixel Studio | dotpict |
+| --- | --- | --- | --- |
+| Preço e anúncios | 🆓 Gratuito e de código aberto, sem anúncios | 💰 Grátis com anúncios, PRO opcional | 💰 Anúncios e compras no app |
+| Plataforma | ✅ Navegador do celular | ✅ Android e iOS | ✅ Android e iOS |
+| Entrada | ✅ Toque direto ou cursor | ✅ Toque e canetas compatíveis | ✅ Cursor com um dedo |
+| Animação | ✅ Camadas, tags e papel vegetal | ✅ Camadas, GIF e folhas de sprites | ✅ Quadro a quadro |
+| `.aseprite` | ✅ Abre e salva | ✅ Importa e exporta | — |
+| Transferência | ⚠️ Salvar o arquivo à mão | 💰 Drive Sync no PRO | ⚠️ Exportar a arte |
+| Comunidade | ❌ Sem feed | ✅ Pixel Network | ✅ Temas diários e publicações |
 
-## Xprite, Pixel Studio e dotpict em resumo
+## Backup e sincronização no Pixel Studio
 
-|                         | Xprite                              | Pixel Studio                        | dotpict                           |
-| ----------------------- | ----------------------------------- | ----------------------------------- | --------------------------------- |
-| Preço e anúncios        | 🆓 Grátis, sem anúncios nem compras | 💰 Grátis com anúncios; plano PRO   | 💰 Grátis com anúncios; compras   |
-| Plataforma e instalação | ✅ Navegador móvel (PWA)            | ✅ App nativo Android e iOS         | ✅ App nativo Android e iOS       |
-| Precisão com o dedo     | ✅ Cursor touchpad / toque direto   | ✅ Toque e canetas compatíveis      | ✅ Cursor clássico de um dedo     |
-| Camadas e animação      | ✅ Camadas, tags e papel cebola     | ✅ Camadas, GIF e sprite sheets     | ✅ Suporta animação               |
-| Abrir `.aseprite`       | ✅ Abre diretamente                 | ✅ Lê `.ase` / `.aseprite`          | ❌ Não suporta                    |
-| Salvar `.aseprite`      | ✅ Salva de volta em `.aseprite`    | ❌ Não salva em `.aseprite`         | ❌ Não suporta                    |
-| Uso offline             | ⚠️ Abrir uma vez online antes       | ✅ Funciona offline nativamente     | ✅ Funciona offline nativamente   |
-| Troca de dispositivo    | ⚠️ Salvar em Arquivos locais        | 💰 PRO Drive Sync (por loja)        | ⚠️ Exportação sem sincronização   |
-| Temas diários e feed    | ❌ Sem comunidade                   | —                                   | ✅ Desafios diários e comunidade  |
+O Pixel Studio tem apps para [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en) e [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad). A [tabela de formatos](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats) indica leitura e gravação de projetos do Aseprite. Para voltar ao Pixel Studio depois, guarde também uma cópia em `.psp` ou na versão compactada `.psx`. O Xprite não abre esses dois formatos.
 
-## O que o Pixel Studio faz melhor
+O [Google Drive Backup](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ) gratuito envia uma cópia ao Drive. Para recuperar o projeto, você pode baixar o arquivo manualmente. A sincronização automática nos dois sentidos exige o Drive Sync do PRO. Se os aparelhos usam lojas diferentes, confira [as diferenças entre PRO e PRO CROSS](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO).
 
-O **Pixel Studio** é um app nativo para [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en) e [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad). Traz camadas, animação quadro a quadro, exportação de GIF e sprite sheets, gestos, layout retrato e suporte a canetas compatíveis. Como os projetos ficam no próprio app, o uso offline não depende da limpeza de cache do navegador.
+## O tema do dia no dotpict
 
-Ao alternar entre o celular e o Aseprite no PC, dois pontos pesam:
+No [dotpict](https://apps.apple.com/us/app/dotpict/id995653343?platform=ipad) dá para escolher um tema, desenhar e publicar sem sair do app. Alguns eventos fornecem uma paleta e um modelo. No feed, você vê como outras pessoas desenharam o mesmo tema com aquelas cores.
 
-- **`.aseprite` só de leitura:** conforme a [matriz oficial de formatos](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats), o Pixel Studio abre `.ase` e `.aseprite`, mas **não salva de volta em `.aseprite`**. Para manter camadas e animação, é preciso guardar arquivos `.psp` ou `.psx` em vez de depender de PNG ou GIF.
-- **Sincronização e licenças por loja:** o Drive Backup gratuito só envia cópias; baixar em outro aparelho exige PRO Drive Sync ([Drive FAQ](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ)). PRO e PRO CROSS têm coberturas diferentes entre lojas, então vale conferir antes de assinar ([guia PRO](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO)).
+## Como usar o dedo como touchpad no Xprite
 
-## O que o dotpict faz melhor
+Abra o [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) no Safari ou Chrome e toque em **Cursor touchpad** na barra de atalhos. A opção também fica em **Editar → Preferências → Toque → Ação com um dedo**.
 
-O **dotpict** ([App Store](https://apps.apple.com/us/app/dotpict/id995653343?platform=ipad)) ficou conhecido pelo cursor de um dedo: você desliza o dedo para mover a mira e toca para pintar sem a ponta do dedo cobrir o pixel. Também inclui desafios diários, comunidade ativa e animação, ideal para terminar um sprite rápido e publicar no mesmo lugar.
+![Mira sobre a tela de desenho na vertical e botão do cursor à esquerda](images/phone-trackpad-cursor-en.png)
 
-Se a ideia for continuar o arquivo depois no computador, duas limitações aparecem:
+Deslize o dedo para mover a mira e toque para pintar. Para fazer um traço contínuo, encoste o dedo, espere um instante e arraste. Para apagar a ponta da linha, segure o botão da borracha e apague com outro dedo. Ao soltar o botão, a ferramenta anterior volta.
 
-- **Anúncios e compras no app:** a versão gratuita exibe anúncios e parte dos recursos é paga.
-- **Foco em publicação, sem `.aseprite`:** o fluxo gira em torno de salvamento automático e postagem na comunidade, sem sincronização de projetos editáveis entre dispositivos nem suporte a `.aseprite`.
+Por padrão, um toque com dois dedos desfaz e com três refaz. Arraste com dois dedos para mover a tela e faça uma pinça para ajustar o zoom. As setas da barra de atalhos movem a seleção um pixel por vez. Veja [Dedos e caneta](/pt-BR/help/#dedos-e-caneta).
 
-## Quando usar o Xprite
+![Preferências de toque com opções de um dedo, zoom e gestos para desfazer](images/touch-settings-en.png)
 
-O **Xprite** roda direto no navegador do celular, grátis, sem anúncios, sem compras no app e sem cadastro. Encaixa bem quando você quer precisão pixel a pixel no celular e pretende abrir o mesmo `.aseprite` no computador depois.
+## Como continuar no computador
 
-- **Cursor touchpad:** deslize um dedo para mover apenas a mira, toque para pintar um pixel ou pause cerca de 160 ms antes de arrastar para traçar linhas e formas. Não precisa de caneta e o dedo não tampa o ponto alvo.
-- **Ferramentas temporárias (spring):** segure outra ferramenta na barra — como Borracha ou Conta-gotas — para usar na hora e solte para voltar imediatamente à ferramenta anterior.
-- **Layout retrato e gestos:** na tela estreita, tela de desenho, barra de atalhos, paleta e linha do tempo ficam em um layout compacto adaptado para recortes e área segura, com a cor ativa visível direto na barra de ferramentas. Dois dedos fazem pan, zoom e desfazer; três dedos refazem; há resposta tátil opcional e botões de 1 pixel para mover seleções.
-- **Leitura/gravação `.aseprite` e importação PSD:** abre e salva `.ase` e `.aseprite` preservando camadas, grupos, tilemaps, tags e duração de quadros em milissegundos; importa `.psd` e `.psb` localmente e funciona offline como PWA pela Tela de Início.
+O Xprite também importa PSD e PSB no próprio celular. Use **Arquivo → Salvar como → Arquivos locais** e transfira o `.aseprite` para o computador para continuar editando camadas e quadros.
 
-![Xprite na tela vertical do celular com o modo Cursor touchpad ativado: mira sobre o arquivo example.aseprite, barra de atalhos à esquerda e abas compactas de Paleta e Linha do tempo abaixo](images/phone-trackpad-cursor-en.png)
-
-Pontos para levar em conta antes de usar:
-
-- **Sem nuvem por conta:** projetos salvos no Navegador ficam só naquele navegador do aparelho e somem se você limpar dados do site. Para trocar de dispositivo, salve o arquivo em **Arquivo → Salvar como → Arquivos locais**.
-- **Sem comunidade nem temas diários:** o Xprite é apenas um editor, sem feed social como o dotpict.
-- **Não abre `.psp` nem `.psx`:** projetos proprietários do Pixel Studio não podem ser importados diretamente.
-- **Memória do navegador móvel:** telas muito grandes, muitas camadas ou animações longas atingem o limite de memória do celular mais cedo do que no PC e podem ficar lentas ou falhar ao abrir.
-
-## Como usar o Xprite no celular
-
-Três ajustes rápidos deixam o desenho na vertical bem mais prático:
-
-1. **Ative o cursor touchpad:** toque em **Cursor touchpad** na **Barra de atalhos** (**Exibir → Mostrar → Barra de atalhos**) ou escolha **Cursor touchpad com os dedos** em **Editar → Preferências → Toque → Ação com um dedo**. Arraste para mirar, toque para marcar um pixel ou pause rapidamente antes de arrastar para traçar contínuo ([Dedos e caneta](/pt-BR/help/#dedos-e-caneta)).
-2. **Use troca temporária e gestos:** segure outra ferramenta na barra para alternar na hora e solte para voltar. Dois dedos desfazem, três dedos refazem, e dá para ativar **Resposta tátil para gestos de toque** nas preferências de toque.
-3. **Salve cópias no aparelho e abra uma vez online para usar offline:** use **Arquivo → Salvar como → Arquivos locais** para guardar o `.aseprite` no celular e levar ao Aseprite no PC ([Salvar e recuperar](/pt-BR/help/#salvar-e-recuperar)). Antes de trabalhar sem internet, adicione o site à Tela de Início e abra uma vez conectado ([Adicionar à área de trabalho e usar offline](/pt-BR/help/#adicionar-à-área-de-trabalho-e-usar-offline)).
-
-![A página Toque nas Preferências, exibindo Ação com um dedo, Zoom de pinça, gestos de desfazer e refazer, Resposta tátil para gestos de toque e atrasos](images/touch-settings-en.png)
+Projetos salvos no navegador somem ao limpar os dados do site. Antes de trocar de aparelho, [salve uma cópia em arquivo](/pt-BR/help/#salvar-e-recuperar). Para [usar offline](/pt-BR/help/#adicionar-à-área-de-trabalho-e-usar-offline), adicione o Xprite à tela inicial e abra uma vez com internet. Telas grandes ou animações longas podem exceder a memória do celular.
 
 ## Perguntas frequentes
 
-### Qual é o melhor editor de pixel art grátis e sem anúncios para celular?
+### Qual editor gratuito para celular não tem anúncios?
 
-O [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) é grátis no navegador do celular, sem anúncios, sem compras no app e sem conta. Tem camadas, animação por quadros, cursor touchpad e leitura/gravação completa de `.aseprite`. Pixel Studio e dotpict também oferecem versões gratuitas, mas incluem anúncios ou recursos pagos.
+O [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) não tem anúncios nem compras no app e dispensa cadastro.
 
-### Como desenhar pixel art com precisão no celular sem o dedo tampar os pixels?
+### Como desenhar sem cobrir o pixel com o dedo?
 
-Ative o modo **Cursor touchpad** no Xprite (na Barra de atalhos ou em **Editar → Preferências → Toque → Ação com um dedo**). O dedo desliza a mira deslocada, o toque pinta um pixel e uma pausa curta antes de arrastar desenha continuamente. Em apps nativos, o dotpict segue uma lógica parecida.
+Ative **Cursor touchpad**, deslize para mirar e toque para pintar. O dotpict também tem cursor.
 
-### Consigo abrir e salvar arquivos `.aseprite` no Android ou iPhone?
+### Dá para abrir e salvar `.aseprite` no Android ou iPhone?
 
-Sim. O Xprite abre `.ase` e `.aseprite` direto no Safari ou Chrome e salva de volta em `.aseprite` padrão via **Arquivo → Salvar como → Arquivos locais**. O Pixel Studio lê `.aseprite`, mas não grava de volta, e o dotpict não suporta o formato.
+Sim. O Xprite abre e salva o arquivo, e o Pixel Studio importa e exporta o formato.
 
-### O Xprite substitui bem o dotpict ou o Pixel Studio?
+### O Xprite substitui o dotpict ou o Pixel Studio?
 
-Sim, se você prioriza zero anúncios, leitura e gravação em `.aseprite`, importação local de PSD/PSB e cursor touchpad sem instalar app. Fique no dotpict se desafios diários e comunidade forem o foco, ou no Pixel Studio se depender de PRO Drive Sync e projetos `.psp`/`.psx`.
+Para desenhar e animar no navegador, sim. Para temas diários, prefira o dotpict. Para Drive Sync ou projetos `.psx`, use o Pixel Studio.
 
-### Posso usar o Xprite offline no celular e onde os arquivos ficam salvos?
+### O Xprite funciona offline? Onde ficam os projetos?
 
-Sim: adicione o Xprite à Tela de Início e abra uma vez online para guardar os recursos em cache. Projetos salvos no navegador ficam apenas naquele navegador sem sincronização; para evitar perda ao limpar dados, salve cópias em **Arquivo → Salvar como → Arquivos locais**.
+Sim, depois de abrir uma vez com internet. Os projetos do navegador ficam naquele aparelho. Escolha **Arquivos locais** para guardar uma cópia separada.
 
 ---
 
-Dá para testar direto no navegador do celular: [abrir Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors). Para inspecionar um `.aseprite` pronto, use o [Visualizador Aseprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors), ou veja [Aseprite no iPad](/pt-BR/compare/aseprite-on-ipad/) e [Desenho por toque](/pt-BR/features/touch-drawing/) para tablets.
+[Abrir o Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) · [Visualizador de Aseprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) · [Aseprite no iPad](/pt-BR/compare/aseprite-on-ipad/) · [Desenho por toque](/pt-BR/features/touch-drawing/)

@@ -3,100 +3,74 @@ published: 2027-01-01
 updated: 2027-01-01
 ---
 
-# 스마트폰 픽셀 아트 앱 비교: Xprite, Pixel Studio, dotpict
+# 휴대폰에서 픽셀 아트 그리기 — Xprite, Pixel Studio, dotpict 비교
 
-휴대폰에서 도트를 찍을 때 불편한 점은 보통 두 가지입니다. 손가락 끝이 픽셀을 가린다는 점과, 작업한 파일을 PC로 옮겨 이어 그리기 어렵다는 점입니다.
+캐릭터 눈에 흰 점 하나를 찍으려는데 손끝이 눈을 통째로 가립니다. [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors)에서는 캐릭터 아래쪽에서 손가락을 움직여 십자 커서를 눈에 맞춘 뒤 가볍게 탭하면 됩니다.
 
-앱 설치 없이 무료·무광고로 쓰고 `.aseprite`를 그대로 열고 저장하고 싶다면 모바일 브라우저에서 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors)를 열면 됩니다. 트랙패드 커서 모드로 손가락이 픽셀을 가리지 않고 조준할 수 있으며 로컬 `.psd`·`.psb` 가져오기도 지원합니다. 네이티브 앱을 원하면 애니메이션과 내보내기 기능이 탄탄한 **Pixel Studio**, 한 손가락 커서와 일일 주제 커뮤니티가 좋다면 **dotpict**를 많이 씁니다.
+컴퓨터의 Aseprite에서 이어 그리려면 Xprite와 Pixel Studio 모두 `.aseprite`를 읽고 쓸 수 있습니다. Xprite는 브라우저에서 실행되는 무료 오픈 소스 편집기입니다. Pixel Studio는 유료 버전에서 Google Drive 동기화를 지원합니다. 매일 주제를 받아 그린 뒤 바로 올리고 싶다면 dotpict가 편합니다.
 
-용도에 따라 나누면 이렇습니다.
+## 그리기와 파일 옮기기
 
-- **설치 없음, 무광고, `.aseprite` 읽기·저장:** [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors). Safari나 Chrome에서 바로 실행되며 계정 없이 파일이 기기에 남습니다.
-- **Android / iOS 네이티브 앱, 레이어 애니메이션과 GIF·시트 내보내기:** **Pixel Studio**. 오프라인 저장이 안정적이고 PRO 업그레이드 시 Google Drive 동기화를 씁니다.
-- **짧은 일상 도트, 매일 주어지는 주제와 커뮤니티:** **dotpict**. 한 손가락으로 빠르게 그리고 앱 안 피드에 바로 올릴 수 있습니다.
+| | Xprite | Pixel Studio | dotpict |
+| --- | --- | --- | --- |
+| 가격과 광고 | 🆓 무료 오픈 소스, 광고 없음 | 💰 무료판 광고, PRO 별도 | 💰 광고와 인앱 구매 |
+| 플랫폼 | ✅ 모바일 브라우저 | ✅ Android, iOS | ✅ Android, iOS |
+| 입력 | ✅ 직접 그리기 또는 커서 | ✅ 터치와 지원 펜 | ✅ 한 손가락 커서 |
+| 애니메이션 | ✅ 레이어, 태그, 어니언 스킨 | ✅ 레이어, GIF, 스프라이트 시트 | ✅ 프레임 애니메이션 |
+| `.aseprite` | ✅ 열기와 저장 | ✅ 가져오기와 내보내기 | — |
+| 기기 간 이동 | ⚠️ 직접 파일 저장 | 💰 PRO 동기화 | ⚠️ 작품 내보내기 |
+| 커뮤니티 | ❌ 피드 없음 | ✅ Pixel Network | ✅ 오늘의 주제와 작품 공유 |
 
-## Xprite, Pixel Studio, dotpict 비교
+## Pixel Studio의 백업과 동기화
 
-|                    | Xprite                        | Pixel Studio                   | dotpict                      |
-| ------------------ | ----------------------------- | ------------------------------ | ---------------------------- |
-| 가격 및 광고       | 🆓 무료, 광고·인앱 결제 없음  | 💰 무료(광고), PRO 유료 결제   | 💰 무료(광고), 인앱 결제     |
-| 플랫폼 및 설치     | ✅ 모바일 브라우저(PWA)       | ✅ Android / iOS 네이티브 앱   | ✅ Android / iOS 네이티브 앱 |
-| 손가락 정밀 입력   | ✅ 트랙패드 커서 / 직접 터치  | ✅ 터치 + 지원 스타일러스      | ✅ 대표 한 손가락 커서       |
-| 레이어·애니메이션  | ✅ 레이어·태그·어니언 스킨    | ✅ 레이어·GIF·스프라이트 시트  | ✅ 애니메이션 지원           |
-| `.aseprite` 열기   | ✅ 바로 열기                  | ✅ `.ase` / `.aseprite` 읽기   | ❌ 미지원                    |
-| `.aseprite` 저장   | ✅ 원본 형식으로 다시 저장    | ❌ `.aseprite` 저장 불가       | ❌ 미지원                    |
-| 오프라인 사용      | ⚠️ 온라인에서 1회 실행 필요   | ✅ 네이티브 오프라인 지원      | ✅ 네이티브 오프라인 지원    |
-| 기기 간 파일 이동  | ⚠️ 파일 관리자로 저장         | 💰 PRO Drive 동기화(스토어별)  | ⚠️ 내보내기 중심·동기화 없음 |
-| 일일 주제·커뮤니티 | ❌ 커뮤니티 없음              | —                              | ✅ 일일 주제 및 커뮤니티     |
+Pixel Studio에는 [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en)와 [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad) 앱이 있습니다. [공식 형식 표](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats)에 따르면 Aseprite 프로젝트를 읽고 쓸 수 있습니다. Pixel Studio에서 계속 작업하려면 전용 파일인 `.psp`나 압축 형식인 `.psx`도 남겨 두세요. Xprite에서는 두 형식을 열 수 없습니다.
 
-## Pixel Studio가 더 나은 점
+무료 [Google Drive 백업](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ)은 파일을 올려 줍니다. 복구할 때는 Drive에서 직접 내려받습니다. 두 기기가 자동으로 파일을 주고받으려면 PRO의 Drive Sync가 필요합니다. 앱 스토어가 서로 다르다면 [PRO와 PRO CROSS 차이](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO)를 확인하세요.
 
-**Pixel Studio**는 [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en)와 [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad) 전용 네이티브 앱입니다. 레이어 편집, 프레임 애니메이션, GIF·스프라이트 시트 내보내기, 제스처 탐색, 세로 레이아웃, 지원 스타일러스 입력이 잘 갖춰져 있습니다. 앱 내부 저장소를 쓰기 때문에 브라우저 캐시 정책과 무관하게 오프라인으로 열립니다.
+## dotpict에서 오늘의 주제로 그리기
 
-PC Aseprite와 파일을 오가려면 두 가지 제약이 걸립니다.
+[dotpict](https://apps.apple.com/us/app/dotpict/id995653343?platform=ipad)에서는 주제를 고르고 그린 뒤 바로 게시할 수 있습니다. 팔레트와 틀을 제공하는 행사도 있습니다. 같은 주제와 색으로 다른 사람들이 어떻게 그렸는지 피드에서 비교해 볼 수 있습니다.
 
-- **`.aseprite`는 읽기 전용:** [공식 형식 표](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats)에 따르면 `.ase`와 `.aseprite`를 열 수는 있지만 **`.aseprite`로 다시 저장할 수 없습니다**. 레이어와 애니메이션을 유지하려면 PNG·GIF가 아닌 `.psp`나 `.psx` 원본을 보관해야 합니다.
-- **동기화와 스토어별 라이선스:** 무료 Drive Backup은 업로드만 되고 다른 기기에서 내려받으려면 PRO Drive Sync가 필요합니다([Drive FAQ](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ)). PRO와 PRO CROSS는 적용 스토어가 다르므로 결제 전에 확인해야 합니다([PRO 안내](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO)).
+## Xprite에서 손가락으로 커서 움직이기
 
-## dotpict가 더 나은 점
+Safari나 Chrome에서 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors)를 열고 단축 도구 모음의 **트랙패드 커서**를 누릅니다. **편집 → 환경설정 → 터치 → 한 손가락 동작**에서도 선택할 수 있습니다.
 
-**dotpict**([App Store](https://apps.apple.com/us/app/dotpict/id995653343?platform=ipad))는 한 손가락 커서 조작으로 잘 알려져 있습니다. 손가락을 밀어 십자 커서를 움직이고 탭으로 점을 찍기 때문에 손끝이 캔버스를 가리지 않습니다. 매일 주어지는 주제 챌린지와 커뮤니티, 애니메이션 기능도 함께 있어 짧은 작업을 꾸준히 올리기 좋습니다.
+![세로 화면의 십자 커서와 왼쪽 트랙패드 커서 버튼](images/phone-trackpad-cursor-en.png)
 
-작업물을 PC로 옮겨 이어 그리기에는 두 가지가 아쉽습니다.
+손가락을 밀면 커서만 움직이고 탭하면 점이 찍힙니다. 선을 그리려면 잠깐 멈췄다가 드래그하세요. 선 끝을 지울 때는 지우개 버튼을 누른 채 다른 손가락으로 지웁니다. 버튼에서 손을 떼면 이전 도구로 돌아옵니다.
 
-- **광고와 인앱 결제:** 무료 버전에 광고가 들어가고 일부 기능은 결제가 필요합니다.
-- **게시 중심 구조, `.aseprite` 미지원:** 자동 저장과 커뮤니티 게시 위주여서 편집 가능한 원본 동기화나 `.aseprite` 호환은 지원하지 않습니다.
+기본 설정에서 두 손가락으로 탭하면 실행 취소, 세 손가락으로 탭하면 다시 실행합니다. 두 손가락으로 밀면 화면이 움직이고 오므리거나 벌리면 배율이 바뀝니다. 선택 영역을 한 픽셀만 옮길 때는 도구 모음의 화살표를 씁니다. [손가락과 펜 사용법](/ko/help/#손가락과-펜)도 참고하세요.
 
-## Xprite가 맞는 경우
+![한 손가락 동작과 확대 및 실행 취소 제스처가 있는 터치 설정](images/touch-settings-en.png)
 
-**Xprite**는 설치·광고·인앱 결제·계정 없이 모바일 브라우저에서 바로 실행됩니다. 스마트폰에서도 1픽셀 단위로 정확히 찍고, 끝난 파일은 PC Aseprite에서 그대로 이어 작업하려는 경우에 맞습니다.
+## 컴퓨터로 프로젝트 옮기기
 
-- **트랙패드 커서:** 한 손가락으로 드래그해 십자 커서만 옮기고, 탭으로 1픽셀을 찍으며, 약 160ms 멈춘 뒤 드래그하면 선이나 도형을 연속으로 그립니다. 스타일러스 없이도 손가락이 픽셀을 가리지 않습니다.
-- **스프링 도구 전환:** 도구 모음의 지우개나 스포이드 같은 다른 도구를 누른 채 임시로 쓰고, 손을 떼면 원래 도구로 바로 돌아옵니다.
-- **세로 레이아웃과 제스처:** 세로 화면에서 캔버스, 단축 도구 모음, 팔레트, 타임라인이 노치와 안전 영역(safe-area)에 맞춘 컴팩트 레이아웃으로 정리되고, 도구 모음에 현재 활성 전경색 스와치가 표시됩니다. 두 손가락 이동·확대·실행 취소, 세 손가락 다시 실행, 선택적 햅틱 피드백, 1픽셀 단위 선택 이동까지 지원합니다.
-- **`.aseprite` 읽기·저장과 PSD 가져오기:** `.ase`와 `.aseprite`를 레이어·그룹·타일맵·태그·밀리초 프레임 시간 그대로 읽고 저장합니다. 브라우저 로컬 `.psd`·`.psb` 가져오기도 되고 홈 화면에 추가하면 오프라인 PWA로 동작합니다.
+PSD와 PSB도 기기에서 불러올 수 있습니다. **파일 → 다른 이름으로 저장 → 파일 관리자**로 `.aseprite`를 저장하고 컴퓨터로 옮기면 레이어와 프레임을 계속 편집할 수 있습니다.
 
-![세로 스마트폰 화면에서 트랙패드 커서 모드를 켠 Xprite. example.aseprite 위에 십자 커서가 보이고 왼쪽 단축 도구 모음과 하단 팔레트·타임라인 탭이 배치되어 있습니다](images/phone-trackpad-cursor-en.png)
-
-미리 알아둘 점도 있습니다.
-
-- **계정 클라우드 동기화 없음:** 브라우저 저장 프로젝트는 현재 기기의 해당 브라우저에만 남고 사이트 데이터를 지우면 삭제됩니다. 다른 기기로 옮기려면 **파일 → 다른 이름으로 저장 → 파일 관리자**로 직접 파일을 저장해야 합니다.
-- **커뮤니티·일일 주제 없음:** 순수 에디터여서 dotpict 같은 피드나 챌린지는 없습니다.
-- **`.psp`/`.psx` 열기 불가:** Pixel Studio 전용 파일은 직접 열 수 없습니다.
-- **모바일 브라우저 메모리 제한:** 캔버스가 크거나 레이어·프레임이 많으면 데스크톱보다 먼저 브라우저 메모리 한계에 닿아 느려지거나 열리지 않을 수 있습니다.
-
-## 스마트폰에서 Xprite 활용하기
-
-세로 화면에서 처음 작업할 때 아래 세 가지만 맞춰 두면 훨씬 편합니다.
-
-1. **트랙패드 커서 켜기:** **보기 → 표시 → 단축 도구 모음**에서 **트랙패드 커서**를 누르거나 **편집 → 환경설정 → 터치 → 한 손가락 동작**에서 **손가락 트랙패드 커서**를 고릅니다. 드래그로 조준, 탭으로 점 찍기, 잠깐 멈춘 뒤 드래그로 연속 그리기가 됩니다([손가락과 펜](/ko/help/#손가락과-펜)).
-2. **길게 눌러 도구 전환과 제스처 쓰기:** 다른 도구를 누른 채 임시로 쓰고 손을 떼어 복귀합니다. 두 손가락 탭은 실행 취소, 세 손가락 탭은 다시 실행이며 진동이 필요하면 터치 환경설정에서 **터치 제스처 햅틱 피드백**을 켭니다.
-3. **기기에 파일 저장하고 오프라인 전 한 번 열기:** **파일 → 다른 이름으로 저장 → 파일 관리자**로 `.aseprite` 파일을 저장해 두면 PC Aseprite로 바로 옮길 수 있습니다([저장과 복구](/ko/help/#저장과-복구)). 오프라인으로 쓰기 전에 홈 화면에 추가하고 온라인에서 한 번 열어 둡니다([바탕 화면에 추가하고 오프라인으로 사용하기](/ko/help/#바탕-화면에-추가하고-오프라인으로-사용하기)).
-
-![환경설정의 터치 페이지. 한 손가락 동작, 핀치 줌, 실행 취소·다시 실행 제스처, 터치 제스처 햅틱 피드백과 지연 시간 설정이 표시됩니다](images/touch-settings-en.png)
+브라우저에 저장한 프로젝트는 사이트 데이터를 지우면 함께 사라집니다. 기기를 바꾸기 전에 [파일을 따로 저장하세요](/ko/help/#저장과-복구). [오프라인으로 사용](/ko/help/#바탕-화면에-추가하고-오프라인으로-사용하기)하려면 홈 화면에 추가한 뒤 인터넷에 연결한 상태에서 한 번 엽니다. 큰 캔버스나 긴 애니메이션은 휴대폰 메모리가 부족해 열리지 않을 수도 있습니다.
 
 ## 자주 묻는 질문
 
-### 스마트폰에서 광고 없이 무료로 쓸 수 있는 도트 앱이 있나요?
+### 광고 없는 무료 모바일 픽셀 아트 편집기가 있나요?
 
-네. 모바일 브라우저에서 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors)를 열면 광고, 인앱 결제, 계정 없이 무료로 쓸 수 있습니다. 레이어, 프레임 애니메이션, 트랙패드 커서, `.aseprite` 읽기·저장을 모두 지원합니다. Pixel Studio와 dotpict도 무료 버전이 있지만 광고나 유료 업그레이드가 포함됩니다.
+[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors)는 광고나 인앱 구매가 없고 가입 없이 무료로 쓸 수 있습니다.
 
-### 휴대폰에서 손가락에 가리지 않고 정확하게 도트를 찍으려면 어떻게 하나요?
+### 손가락으로 픽셀을 가리지 않으려면 어떻게 하나요?
 
-Xprite에서 **트랙패드 커서** 모드를 켜면 됩니다(단축 도구 모음 또는 **편집 → 환경설정 → 터치 → 한 손가락 동작**). 손가락을 밀면 커서가 떨어져 움직이고, 탭으로 1픽셀을 찍으며, 잠깐 멈춘 뒤 드래그하면 연속으로 그려집니다. 네이티브 앱 중에서는 dotpict도 비슷한 한 손가락 커서 방식을 씁니다.
+트랙패드 커서를 켜고 밀어서 조준한 뒤 탭하세요. dotpict에도 한 손가락 커서가 있습니다.
 
-### 안드로이드나 아이폰에서 `.aseprite` 파일을 열고 저장할 수 있나요?
+### Android와 iPhone에서 `.aseprite`를 열고 저장할 수 있나요?
 
-네. Xprite는 모바일 Safari와 Chrome에서 `.ase`·`.aseprite` 파일을 바로 열고 **파일 → 다른 이름으로 저장 → 파일 관리자**로 표준 `.aseprite` 파일로 다시 저장합니다. Pixel Studio는 읽기만 가능하고 저장은 지원하지 않으며, dotpict는 `.aseprite`를 지원하지 않습니다.
+네. Xprite와 Pixel Studio가 모두 지원합니다.
 
-### Xprite는 dotpict나 Pixel Studio의 대안이 될 수 있나요?
+### Xprite로 dotpict나 Pixel Studio를 대신할 수 있나요?
 
-광고 없는 환경, `.aseprite` 읽기·저장, 로컬 PSD/PSB 가져오기, 트랙패드 커서를 원한다면 바로 대체할 수 있습니다. 매일 주어지는 주제와 커뮤니티가 중요하다면 dotpict, 네이티브 앱의 PRO Drive 동기화나 기존 `.psp`/`.psx` 파일이 많다면 Pixel Studio가 더 맞습니다.
+그림과 애니메이션 편집에는 Xprite를 쓸 수 있습니다. 매일 주제를 받아 그리려면 dotpict가, Drive Sync나 `.psx`가 필요하면 Pixel Studio가 편합니다.
 
-### 휴대폰에서 Xprite를 오프라인으로 쓸 수 있나요? 작업물은 어디에 저장되나요?
+### 오프라인으로 그릴 수 있나요? 작품은 어디에 저장되나요?
 
-홈 화면에 추가한 뒤 온라인에서 한 번 열어 두면 오프라인에서도 쓸 수 있습니다. 브라우저 저장 파일은 현재 기기 브라우저에만 남고 동기화되지 않으므로, 데이터 삭제에 대비해 **파일 → 다른 이름으로 저장 → 파일 관리자**로 복사본을 저장해 두세요.
+온라인에서 한 번 열면 오프라인으로 쓸 수 있습니다. 브라우저 저장은 해당 기기에만 남습니다. 별도 파일이 필요하면 파일 관리자를 선택하세요.
 
 ---
 
-모바일 브라우저에서 바로 열어 볼 수 있습니다: [Xprite 열기](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors). 기존 `.aseprite` 파일 확인은 [Aseprite 뷰어](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors), 태블릿 작업 흐름은 [iPad에서 Aseprite 사용하기](/ko/compare/aseprite-on-ipad/)와 [터치 드로잉](/ko/features/touch-drawing/)에서 볼 수 있습니다.
+[Xprite 열기](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) · [Aseprite 뷰어](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) · [iPad에서 Aseprite 사용하기](/ko/compare/aseprite-on-ipad/) · [터치와 펜으로 그리기](/ko/features/touch-drawing/)

@@ -1,90 +1,75 @@
 ---
 published: 2026-12-25
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
-# PSD a Aseprite: abrir e importar archivos PSD gratis online
+# Cómo pasar un PSD a Aseprite sin combinar las capas
 
-Aseprite de escritorio no abre ni importa archivos `.psd` ni `.psb` de forma nativa: al arrastrar un archivo de Photoshop suele mostrar error o no reconocerlo. Para llevar capas desde Photoshop, Procreate o Clip Studio Paint a Aseprite sin instalar plugins ni exportar PNG capa por capa, ábrelo gratis en [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite). Xprite decodifica PSD y PSB en tu navegador sin subir archivos, conserva capas, grupos, máscaras, estilos y animaciones por cuadros, y guarda directo en `.aseprite` para seguir en Aseprite de escritorio.
+Aseprite de escritorio no abre PSD de forma nativa. Abre el `.psd` o `.psb` en [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite), guárdalo como `.aseprite` y sigue dibujando en Aseprite. Xprite es gratuito y de código abierto. El código del editor se distribuye bajo la licencia GPL-2.0-only y la conversión se hace en el navegador.
 
-Elige la vía según tu flujo de trabajo:
+Si dibujas el personaje y el fondo en capas distintas y exportas un solo PNG, tendrás que recortar el personaje para moverlo. Si abres el PSD original en [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite), basta con mover su capa.
 
-- **Convertir PSD/PSB a `.aseprite` online sin plugins:** abre [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) gratis en tu navegador — sin instalar, sin cuenta y sin subir archivos.
-- **Seguir en Aseprite de escritorio o exportar `.aseprite` de vuelta a `.psd`:** instala la extensión libre [aseprite-psd](https://github.com/minerva-studio/aseprite-psd), o usa una herramienta con exportación a PSD como Novaboard o Resprite.
-- **Traer una referencia plana o unos cuadros sin capas:** exporta PNG o una secuencia numerada de PNG desde tu app original y arrástralos a Aseprite.
+## Cuatro formas de llevar un dibujo a Aseprite
 
-## ¿Aseprite abre PSD? 4 métodos de importación comparados
+| | Xprite | aseprite-psd | Scripts de Lua | Exportación a PNG |
+| --- | --- | --- | --- | --- |
+| Precio | 🆓 Gratis y de código abierto | 🆓 Gratis y de código abierto | 🆓 Gratis y de código abierto | 🆓 Gratis |
+| Preparación | ✅ Abrir en el navegador | ⚠️ Instalar la extensión | ⚠️ Instalar scripts | ✅ Exportar desde la aplicación de origen |
+| Entrada | ✅ PSD y PSB | ✅ PSD y PSB | ⚠️ Algunos PSD de 8 bits | ⚠️ Convertir a PNG |
+| Capas | ✅ Grupos anidados | ✅ Grupos | ⚠️ Grupos sencillos | ❌ Capas combinadas |
+| Animación | ✅ Fotogramas y muestreo de vídeo | ✅ Fotograma a fotograma | ❌ Un fotograma | ⚠️ Secuencia de PNG |
+| Exportar PSD | ❌ No | ✅ PSD y PSB | ⚠️ Otro script | ❌ No |
 
-|                             | Xprite                      | aseprite-psd                  | Scripts Lua                  | Exportar PNG             |
-| --------------------------- | --------------------------- | ----------------------------- | ---------------------------- | ------------------------ |
-| Precio                      | 🆓 Gratis                   | 🆓 Gratis, código abierto     | 🆓 Gratis, código abierto    | 🆓 Gratis                |
-| Instalación                 | ✅ Funciona en navegador    | ⚠️ Requiere PC + extensión    | ⚠️ Copiar en carpeta scripts | ✅ Sin plugins           |
-| Formatos                    | ✅ PSD y PSB                | ✅ PSD y PSB                  | ⚠️ Sobre todo PSD 8 bits     | ❌ Exportar PNG antes    |
-| Capas y grupos              | ✅ Grupos y modos de fusión | ✅ Grupos y opacidad          | ⚠️ Capas y grupos básicos    | ❌ Se acoplan las capas  |
-| Máscaras, estilos y ajustes | ✅ Se hornean visualmente   | ⚠️ Se pierden efectos de PS   | ❌ Suelen omitirse           | ⚠️ Acoplar a mano        |
-| Línea de tiempo             | ✅ Cuadros y vídeo de PS    | ✅ Animación por cuadros PS   | ❌ Casi siempre 1 cuadro     | ⚠️ Exportar secuencia    |
-| Guardar como `.aseprite`    | ✅ Guardar como directo     | ✅ Guardar en Aseprite        | ✅ Guardar en Aseprite       | ✅ Tras importar         |
-| Exportar de vuelta a `.psd` | ❌ Aún no disponible        | ✅ Exporta PSD y PSB          | ⚠️ Requiere script aparte    | ❌ No                    |
+Si el archivo tiene que volver a Photoshop, la extensión [aseprite-psd](https://github.com/minerva-studio/aseprite-psd) convierte en ambos sentidos. Incluye una herramienta de línea de comandos para procesar lotes. El [script de Lua de Tin-01](https://github.com/Tin-01/aseprite-psd-scripts) sirve para volver a abrir los archivos RGB o RGBA de 8 bits que genera su script de exportación.
 
-En Aseprite de escritorio, la extensión `aseprite-psd` se usa desde **File → Import → Import PSD/PSB…** y **File → Export → Export PSD/PSB…**, no abriendo el archivo con doble clic. Los scripts Lua como `import from psd.lua` se colocan en **File → Scripts → Open Scripts Folder** y suelen admitir solo capas básicas RGB/RGBA de 8 bits.
+## Guardar un archivo .aseprite desde el navegador
 
-## Convertir PSD a .aseprite online sin plugins (3 pasos)
+1. Abre el PSD o PSB desde el menú **Archivo** de [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite).
+2. Despliega los grupos en la línea de tiempo. Oculta y vuelve a mostrar la capa del personaje para revisar la sombra y el contorno. Si hay animación, comprueba la duración de cada fotograma.
+3. Elige **Archivo → Guardar como → Gestor de archivos** y guarda el `.aseprite`. El [visor de Aseprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) permite revisar las capas y exportar PNG o GIF.
 
-No necesitas Photoshop ni extensiones de Aseprite para convertir un PSD por capas en `.aseprite`:
+## Qué se puede seguir editando
 
-1. Abre el [editor Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite), elige **Archivo → Abrir…** o arrastra tu `.psd` o `.psb` a la ventana. Todo se decodifica localmente en el navegador, sin subir archivos.
-2. Revisa capas y línea de tiempo. Xprite conserva grupos anidados, visibilidad, bloqueos, sectores y 19 modos de fusión estándar. Las máscaras de píxeles, máscaras vectoriales, máscaras de recorte, 15 capas de ajuste habituales, estilos de capa (sombra, trazo, resplandor, bisel, superposiciones) y los 8 modos extra de Photoshop se hornean en píxeles respetando el aspecto. Las animaciones por cuadros y líneas de tiempo de vídeo pasan a fotogramas editables.
-3. Sigue editando en Xprite o elige **Archivo → Guardar como → Administrador de archivos** para guardar un `.aseprite` estándar y abrirlo en Aseprite de escritorio.
+Xprite conserva la jerarquía de grupos, la visibilidad, los bloqueos y los sectores. Puedes cambiar entre 19 modos de fusión, como Multiplicar y Trama. En otros 8 modos de Photoshop, como Subexposición lineal, Xprite calcula el color con las capas inferiores al importar. Aunque luego cambies el fondo, ese color se queda igual.
 
-Ten en cuenta dos límites prácticos:
+Las máscaras de píxeles, vectoriales y de recorte y los estilos compatibles quedan aplicados a los píxeles. Xprite procesa 15 tipos de capas de ajuste, entre ellas Curvas y Niveles. Omite los ajustes ocultos o incompatibles. Conserva el PSD para retocar textos, trazados o el ángulo de una sombra.
 
-- **Las funciones no destructivas se rasterizan:** máscaras, recorte, estilos de capa, capas de ajuste, formas vectoriales y texto pasan a capas de píxeles normales, sin parámetros editables de Photoshop.
-- **Límites de tamaño, capas y fotogramas:** no se abren archivos de más de 32.768 píxeles por lado, ni con más de 256 capas o 4.096 fotogramas. Las líneas de tiempo de vídeo se muestrean hasta 240 fotogramas.
+El lienzo admite hasta 32.768 píxeles por lado y 64 millones de píxeles en total. Los grupos cuentan para el límite de 256 capas. También hay límites de tamaño de archivo y de memoria al descodificarlo.
 
-Una vez guardado el `.aseprite`, también puedes revisar capas o exportar PNG y GIF al instante con el [Visor de Aseprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite).
+Xprite admite hasta 4.096 fotogramas de animación de Photoshop. De la línea de tiempo de vídeo extrae hasta 240 fotogramas a intervalos regulares dentro del área de trabajo.
 
-## Importar capas de Photoshop, Procreate y Clip Studio Paint en Aseprite
+## Preparar el archivo de origen
 
-Muchos artistas bocetan en otra app y usan `.psd` como puente hacia Aseprite:
+En Photoshop o Clip Studio Paint, guarda un PSD o PSB con las capas separadas. Para llevarte cada fotograma de una animación de Clip Studio Paint, exporta una secuencia numerada de PNG.
 
-- **Photoshop:** guarda como `.psd` o `.psb` y arrástralo en Xprite para obtener `.aseprite` por capas, evitando el flujo manual de **Archivo → Exportar → Capas a archivos** en PNG. Si vas a limpiar pixel art, reduce el lienzo al tamaño final antes de importar.
-- **Procreate (iPad):** toca **Acciones → Compartir → PSD**, guarda el archivo en Archivos del iPad y ábrelo en Xprite desde Safari. Para editar `.aseprite` en tableta, consulta [Aseprite en iPad](/compare/aseprite-on-ipad/).
-- **Clip Studio Paint:** usa **Archivo → Guardar como** en `.psd` o `.psb` para mantener capas y carpetas. Como CSP no guarda su línea de tiempo en el formato de animación por cuadros de Photoshop dentro del PSD, exporta las animaciones cuadro a cuadro como secuencia PNG.
-
-## Cuándo convienen aseprite-psd, Novaboard o Resprite
-
-Xprite cubre por ahora solo la dirección **PSD/PSB → `.aseprite`**. En estos casos encaja mejor otra herramienta:
-
-- **Exportar `.aseprite` a `.psd`:** Xprite aún no exporta `.psd`. Si entregas capas desde Aseprite a Photoshop, Live2D o Spine, instala la extensión libre [aseprite-psd](https://github.com/minerva-studio/aseprite-psd) (importación y exportación PSD/PSB); en el navegador tienes [Novaboard](https://marcel0ll.itch.io/novaboard), y en apps nativas, Resprite.
-- **Conversión por lotes y automatización:** para decenas de PSD, la herramienta CLI de `aseprite-psd` junto con scripts de Aseprite es mucho más rápida.
-- **Texto editable y ajustes en vivo:** mientras el diseño o la tipografía sigan cambiando, termina primero en Photoshop, Photopea o Clip Studio Paint antes de pasar al editor de pixel art.
+En Procreate, toca **Acciones → Compartir → PSD**, guarda el documento en Archivos y ábrelo desde Safari. También puedes [seguir dibujando en el iPad](/es/compare/aseprite-on-ipad/).
 
 ## Preguntas frecuentes
 
-### ¿Aseprite puede abrir archivos PSD de forma nativa?
+### ¿Aseprite abre archivos PSD directamente?
 
-No. Aseprite de escritorio lee `.ase`, `.aseprite`, PNG, GIF y formatos similares, pero no incluye lector interno de `.psd`. Para importar PSD con capas, conviértelo a `.aseprite` en un editor web como Xprite o instala la extensión `aseprite-psd`.
+Por defecto, no. Convierte el archivo o instala [aseprite-psd](https://github.com/minerva-studio/aseprite-psd).
 
-### ¿Cómo importo capas PSD en Aseprite sin plugins?
+### ¿Cómo se importan las capas sin instalar complementos?
 
-Abre [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) en tu navegador, arrastra un `.psd` o `.psb` y guarda desde **Archivo → Guardar como → Administrador de archivos** en formato `.aseprite`. Aseprite de escritorio abrirá el archivo con todas las capas.
+Abre el PSD en [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) y guárdalo como `.aseprite`.
 
-### ¿Se conservan grupos de capas, máscaras, estilos y animaciones?
+### ¿Se conservan grupos, máscaras, estilos y animaciones?
 
-Sí. Xprite mantiene grupos anidados, visibilidad, sectores, 19 modos de fusión estándar y líneas de tiempo de cuadros o vídeo de Photoshop. Las máscaras, recortes, 15 capas de ajuste y estilos habituales se hornean en capas de píxeles en lugar de descartarse.
+Los grupos y fotogramas siguen siendo editables. Los píxeles incorporan el efecto de las máscaras y los estilos compatibles.
 
-### ¿Se puede exportar `.aseprite` a PSD en Aseprite o Xprite?
+### ¿Se puede exportar a PSD desde Aseprite o Xprite?
 
-Xprite aún no exporta `.psd`: importa `.psd`/`.psb` y exporta `.aseprite`, PNG, GIF, APNG, WebP y hojas de sprites. Para exportar `.aseprite` como `.psd`, instala la extensión `aseprite-psd` en Aseprite de escritorio o usa Novaboard o Resprite.
+Xprite solo importa PSD y PSB. Para exportar, usa aseprite-psd en Aseprite de escritorio.
 
-### ¿Por qué los archivos `.ase` de Photoshop no abren en Aseprite (ni al revés)?
+### ¿Por qué Aseprite no abre el `.ase` de Photoshop?
 
-Comparten la extensión `.ase` por coincidencia. En Photoshop, `.ase` es una paleta de colores Adobe Swatch Exchange y no una imagen por capas; en Aseprite, `.ase` y `.aseprite` son proyectos completos. Guarda las capas de Photoshop como `.psd` o `.psb`.
+Adobe Swatch Exchange guarda muestras de color con la extensión `.ase`. Aseprite usa esa misma extensión para proyectos.
 
-### ¿Se suben los archivos PSD a un servidor al convertirlos online en Xprite?
+### ¿Se sube el PSD a un servidor al convertirlo?
 
-No. Xprite decodifica el PSD y crea el `.aseprite` localmente en tu navegador; tu obra nunca sale de tu dispositivo.
+No. El navegador lee el original y crea el nuevo archivo en el dispositivo.
 
 ---
 
-¿Listo para convertir? [Abre PSD gratis en Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) o revisa tus `.aseprite` en el [Visor de Aseprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite). También puedes ver [Aseprite online](/compare/aseprite-online/) o [Editar proyectos de Aseprite](/features/aseprite-projects/).
+[Abrir un PSD en Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) · [Visor de Aseprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) · [Editores en línea](/es/compare/aseprite-online/) · [Proyectos de Aseprite](/es/features/aseprite-projects/)
