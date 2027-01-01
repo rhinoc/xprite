@@ -1,21 +1,21 @@
 # Recursos
 
-Desenhe pixel art e anime sprites, inspecione arquivos do Aseprite ou converta artes com as ferramentas de navegador do Xprite.
+Editor de pixel art gratuito e de código aberto no navegador: desenhe, anime sprites, inspecione arquivos Aseprite e converta imagens.
 
 ## Desenho e animação
 
-- [Desenhar pixel art](/features/draw-pixel-art/): Desenhe com lápis, balde, degradês e formas. Refine detalhes com seleções e pincéis personalizados, adicione texto e use simetria ou o modo lado a lado.
+- [Desenhar pixel art](/features/draw-pixel-art/): Desenhe com lápis, balde, degradês, formas, seleções, pincéis personalizados, texto, simetria e modo lado a lado. Inclui Limpar pixels, contorno seletivo, prévia de iluminação com normal map e efeitos de ambiente.
 - [Camadas e cores](/features/layers-and-colors/): Organize a arte em camadas e use cor RGB, tons de cinza ou indexada. Importe paletas, gere cores a partir de uma imagem e ajuste matiz, brilho ou curvas de cor.
-- [Animação quadro a quadro](/features/frame-animation/): Adicione e organize quadros na linha do tempo com pele de cebola. Tags dividem a animação em partes, e cels vinculados compartilham uma imagem entre quadros.
+- [Animação quadro a quadro](/features/frame-animation/): Adicione e organize quadros na linha do tempo com pele de cebola, tags e cels vinculados. Importe vídeos e sequências de imagens direto como quadros de animação.
 - [Criar tilemaps](/features/tilemaps/ "tiles > cenas"): Monte cenários com camadas de tilemap e exporte tilesets em PNG. Reaproveite tiles para criar mapas de jogos e cenários repetidos.
-- [Editar projetos do Aseprite](/features/aseprite-projects/ ".aseprite > .aseprite"): Abra projetos do Aseprite online com camadas, quadros e tags. Salve como `.aseprite` para continuar no Aseprite. O Xprite não executa scripts nem extensões.
-- [Exportar imagens e animações](/features/export-images-and-animation/ "arte > PNG · GIF"): Exporte imagens PNG e sprite sheets ou animações em GIF, APNG e WebP. Importe imagens ou animações existentes para continuar editando.
+- [Editar projetos do Aseprite](/features/aseprite-projects/ ".aseprite > .aseprite"): Abra `.ase` e `.aseprite` mantendo camadas, quadros e tags, ou importe `.psd` e `.psb` localmente, e salve de volta em `.aseprite`. Scripts e extensões não são suportados.
+- [Exportar imagens e animações](/features/export-images-and-animation/ "arte > PNG · GIF"): Exporte imagens PNG, JPEG ou WebP, sprite sheets PNG ou animações em GIF, APNG e WebP. Importe imagens ou animações existentes para continuar editando.
 
 ## Espaço de trabalho e compartilhamento
 
-- [Desenhar em tablets e celulares](/features/touch-drawing/): Desenhe com toque ou caneta. Mova a tela com dois dedos, faça pinça para dar zoom e toque com dois dedos para desfazer. A barra de atalhos traz os modificadores mais usados para editar por toque.
+- [Desenhar em tablets e celulares](/features/touch-drawing/): Desenhe com toque, caneta ou cursor touchpad sem cobrir os pixels. Segure outra ferramenta para troca temporária (ferramenta de mola) e use gestos de dois dedos e a barra de atalhos.
 - [Organizar o espaço de trabalho](/features/workspace-layout/): Mova, redimensione e encaixe painéis e salve o layout. Salve projetos no navegador ou como arquivos e adicione o Xprite à tela inicial para editar offline.
-- [Gravar o processo de desenho](/features/drawing-process/ "desenho > GIF"): Grave seu trabalho do primeiro esboço ao sprite pronto. Reveja a gravação ou exporte como GIF com os controles de processo de desenho do editor.
+- [Gravar o processo de desenho](/features/drawing-process/ "desenho > GIF"): Grave seu trabalho do primeiro esboço ao sprite pronto, reveja cada traço e exporte como arquivo `.xprite-replay` ou GIF da tela.
 - [Compartilhar arte](/features/share-artwork/ "projeto > link"): Crie um link ou QR code que abre seu sprite para ver e editar. Os links são gerados no seu dispositivo, sem enviar o arquivo do projeto.
 
 ## Ferramentas online

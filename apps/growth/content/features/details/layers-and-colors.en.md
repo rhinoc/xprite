@@ -7,6 +7,7 @@ Organize artwork in layers and use RGB, grayscale or indexed color. Import palet
 - Select a layer in the layer list to work on that part of your image.
 - Choose RGB, grayscale or indexed color under **Sprite → Color Mode**. Import a palette or generate one from an image.
 - Use **Edit → Adjustments** for brightness, hue or color curves, and **Select → Color Range** to select a color.
+- Select multiple images in **File → Open...** and choose **Open as Layers** to import them directly as a layer stack.
 
 ## Using and saving
 

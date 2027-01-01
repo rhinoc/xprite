@@ -1,6 +1,6 @@
 # Gravar o processo de desenho
 
-Grave seu trabalho do primeiro esboço ao sprite pronto. Reveja a gravação ou exporte como GIF com os controles de processo de desenho do editor.
+Grave seu trabalho do primeiro esboço ao sprite pronto, reveja cada traço e exporte como arquivo `.xprite-replay` ou GIF da tela.
 
 ## Por onde começar
 

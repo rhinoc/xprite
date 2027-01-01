@@ -7,7 +7,7 @@ Add and arrange frames on the timeline, with onion skinning for reference. Tags 
 - Add frames on the timeline and draw or modify each frame.
 - Enable **View → Show Onion Skin** to reference nearby frames. **Frame → Tags** names sections of an animation.
 - Use **Frame → Duplicate Linked Cel(s)** to share an image across frames, or **Frame → Reverse Frames** to reverse their order.
-- Open MP4, MOV or WebM videos via **File → Open...** to trim a clip, set the frame rate and size, and import it directly as animation frames (audio is not imported; supported codecs depend on your browser).
+- Open MP4, MOV or WebM videos via **File → Open...** to trim a clip, set the frame rate and size, and import it as animation frames. Audio is not imported, and supported codecs depend on the browser.
 - Select multiple images at once in **File → Open...** and choose **Open as Animation Frames** to batch-import a frame sequence into the timeline.
 
 ## Using and saving

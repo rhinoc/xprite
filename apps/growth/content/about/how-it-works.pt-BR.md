@@ -1,6 +1,6 @@
 # Como o Xprite funciona
 
-O Xprite leva o editor do Aseprite para o navegador: não há nada para instalar, nenhuma conta para criar e nenhum servidor que guarde sua arte. Este artigo explica, do ponto de vista de engenharia, como lemos e gravamos `.aseprite` no navegador, como desenhamos pixels nítidos com Canvas, onde seu trabalho fica guardado, como o editor abre sem conexão e como uma interface de desktop feita para mouse se adapta a dedos, canetas e telas de celular.
+O Xprite é um editor de pixel art gratuito e de código aberto que leva o fluxo do Aseprite para o navegador: não há nada para instalar, nenhuma conta para criar e nenhum servidor que guarde sua arte. Este artigo explica, do ponto de vista de engenharia, como o Xprite lê e grava `.aseprite` no navegador, desenha pixels nítidos com Canvas, guarda projetos localmente, abre sem conexão e adapta uma interface de desktop feita para mouse a dedos, canetas e telas de celular.
 
 ## Visão geral
 
@@ -49,7 +49,7 @@ Todo o trabalho do editor acontece no navegador. Tarefas pesadas rodam em Web Wo
 
 ### O formato do arquivo
 
-`.aseprite` é um formato binário little-endian: um cabeçalho de 128 bytes seguido de quadros, cada um formado por vários chunks. O número mágico do cabeçalho é `0xA5E0`, e o de cada quadro é `0xF1FA`. Nosso decodificador trata estes chunks:
+`.aseprite` é um formato binário little-endian: um cabeçalho de 128 bytes seguido de quadros, cada um formado por vários chunks. O número mágico do cabeçalho é `0xA5E0`, e o de cada quadro é `0xF1FA`. O decodificador trata estes chunks:
 
 | Tipo de chunk | Conteúdo                                                                           |
 | ------------- | ---------------------------------------------------------------------------------- |
@@ -79,9 +79,9 @@ Um arquivo aberto no navegador pode vir de qualquer lugar, então a decodificaç
 
 ### Decodificação em um Worker
 
-Descompactar dezenas de quadros leva tempo, e fazer isso na thread principal travaria a interface. Ao abrir um arquivo, nós o passamos para um Worker dedicado à decodificação, e os buffers de pixels decodificados voltam para a thread principal como objetos `Transferable`, sem cópia. Se o navegador não suportar Workers ou o Worker falhar, a decodificação volta para a thread principal.
+Descompactar dezenas de quadros leva tempo, e fazer isso na thread principal travaria a interface. Ao abrir um arquivo, o Xprite o passa para um Worker dedicado à decodificação, e os buffers de pixels decodificados voltam para a thread principal como objetos `Transferable`, sem cópia. Se o navegador não suportar Workers ou o Worker falhar, a decodificação volta para a thread principal.
 
-Os dados de pixel são compactados com zlib. Preferimos o `DecompressionStream("deflate")` nativo do navegador e limitamos a saída ao tamanho declarado no cabeçalho do chunk, para evitar bombas de descompressão. Quando ele não é suportado, usamos o [fflate](https://github.com/101arrowz/fflate). Esse caminho aloca um buffer de saída exatamente do tamanho declarado e confere a soma de verificação Adler-32.
+Os dados de pixel são compactados com zlib. A decodificação prefere o `DecompressionStream("deflate")` nativo do navegador e limita a saída ao tamanho declarado no cabeçalho do chunk, para evitar bombas de descompressão. Quando ele não é suportado, recorre ao [fflate](https://github.com/101arrowz/fflate), alocando um buffer de saída exatamente do tamanho declarado e conferindo a soma de verificação Adler-32.
 
 ### Só descompactar os pixels necessários
 
@@ -132,7 +132,7 @@ if (Number.isInteger(scaleX) && Number.isInteger(scaleY) /* and no offset */) {
 presentation.putImageData(renderer.render(context.getImageData(...)), 0, 0);
 ```
 
-Em escalas fracionárias, como densidade de tela 1,5 ou zoom de 110% no navegador, cada navegador amostra o `drawImage` de um jeito. As colunas de pixels ficam desiguais, ou a imagem inteira se desloca meio pixel. Nesse caso, fazemos nós mesmos a amostragem por vizinho mais próximo: para o tamanho de destino, calculamos antes a qual pixel de origem cada coluna e linha corresponde e guardamos isso em duas tabelas `Int32Array`. A amostragem copia cada pixel como um único `Uint32`, e sequências de linhas idênticas são copiadas inteiras com `copyWithin`.
+Em escalas fracionárias, como densidade de tela 1,5 ou zoom de 110% no navegador, cada navegador amostra o `drawImage` de um jeito. As colunas de pixels ficam desiguais, ou a imagem inteira se desloca meio pixel. Nesse caso, o Xprite faz a amostragem por vizinho mais próximo diretamente: para o tamanho de destino, calcula antes a qual pixel de origem cada coluna e linha corresponde e guarda isso em duas tabelas `Int32Array`. A amostragem copia cada pixel como um único `Uint32`, e sequências de linhas idênticas são copiadas inteiras com `copyWithin`.
 
 A interface segue a mesma ideia: cada controle é desenhado com 2 amostras por pixel lógico. Redimensionar a janela do navegador só muda o tamanho da área de trabalho; botões e menus continuam do mesmo tamanho.
 
@@ -142,7 +142,7 @@ O navegador codifica e decodifica PNG, JPEG, WebP e outras imagens:
 
 - A decodificação prefere `createImageBitmap`, com um elemento `<img>` como alternativa.
 - A codificação prefere `OffscreenCanvas.convertToBlob`, com o `toBlob` do `<canvas>` como alternativa.
-- Quando um navegador não suporta um formato, o `toBlob` não gera erro; ele devolve um PNG sem avisar. Por isso, depois de codificar conferimos o tipo real do resultado, e antes de exportar codificamos uma imagem de teste de 1×1 para descobrir quais formatos o navegador consegue exportar.
+- Quando um navegador não suporta um formato, o `toBlob` não gera erro; ele devolve um PNG sem avisar. Por isso, depois de codificar o editor confere o tipo real do resultado, e antes de exportar codifica uma imagem de teste de 1×1 para descobrir quais formatos o navegador consegue exportar.
 
 ## Onde seu trabalho fica guardado
 
@@ -159,11 +159,11 @@ Projetos no navegador existem só neste navegador, neste dispositivo, e não sã
 
 ### Arquivos locais: gravar direto no arquivo original
 
-Em navegadores com suporte à File System Access API (Chrome, Edge e outros no desktop), **Abrir** e **Salvar** abrem as janelas de arquivo do sistema. O que recebemos é um identificador do arquivo, não uma cópia:
+Em navegadores com suporte à File System Access API (Chrome, Edge e outros no desktop), **Abrir** e **Salvar** abrem as janelas de arquivo do sistema. O editor recebe um identificador do arquivo, não uma cópia:
 
 - O identificador é guardado no IndexedDB, então o próximo **Salvar** grava no mesmo arquivo sem perguntar onde.
-- Antes de gravar, pedimos permissão de leitura e escrita e então gravamos com `createWritable()`.
-- Os navegadores exigem que a janela de arquivo venha direto de um clique do usuário, então chamamos `showSaveFilePicker()` logo após o clique, sem nenhuma outra tarefa assíncrona no meio.
+- Antes de gravar, o Xprite solicita permissão de leitura e escrita e grava com `createWritable()`.
+- Os navegadores exigem que a janela de arquivo venha direto de um clique do usuário, então `showSaveFilePicker()` é chamado logo após o clique, sem nenhuma outra tarefa assíncrona no meio.
 - Quando a página está incorporada no iframe de outro site (um portal de jogos, por exemplo), o navegador não permite janelas de arquivo. O Xprite então baixa o arquivo, como faz em navegadores sem suporte.
 
 ### Navegador: catálogo no IndexedDB e dados no OPFS
@@ -197,7 +197,7 @@ Algumas regras evitam que os dados sejam corrompidos:
 
 A recuperação automática usa o mesmo caminho de armazenamento do salvamento no navegador. Enquanto você edita, o Xprite grava dados de recuperação a cada 2 minutos por padrão e os mantém por 7 dias. O intervalo e o número de dias podem ser alterados em **Editar → Preferências → Arquivos**. Se o navegador fechar de repente, escolha **Recuperar arquivos...** no Início para recuperar seu trabalho.
 
-## Links de compartilhamento: o sprite fica depois do
+## Links de compartilhamento: o sprite fica depois do `#`
 
 **Arquivo → Compartilhar...** não envia nada. O sprite é compactado e gravado na parte do link depois de `#share=` (o fragmento da URL). Os navegadores não enviam ao servidor nada que venha depois de `#`, então o compartilhamento nunca passa por um servidor.
 
@@ -233,7 +233,7 @@ Depois que você adiciona o Xprite à área de trabalho ou à Tela de Início, u
 - Só o resultado do build vai para o cache. Análises, o endereço de feedback e as páginas do site não passam pelo cache.
 - O cache de uma versão antiga só é apagado depois que todas as janelas do editor são fechadas.
 
-Em navegadores com suporte, também pedimos armazenamento persistente (`navigator.storage.persist()`) para diminuir a chance de o navegador apagar seu trabalho quando o espaço acabar.
+Em navegadores com suporte, o Xprite também pede armazenamento persistente (`navigator.storage.persist()`) para diminuir a chance de o navegador apagar projetos salvos quando o espaço acabar.
 
 ## Telas sensíveis ao toque e canetas
 
@@ -254,7 +254,7 @@ Para desenhar com um dedo sem caneta, o modo **Cursor touchpad** transforma a te
 
 ### Traços mais finos
 
-Para economizar trabalho, os navegadores juntam vários eventos `pointermove` de um mesmo quadro em um só. Quando você desenha com caneta, pegamos todas as amostras agrupadas de `getCoalescedEvents()`, cada uma com seu valor de pressão. Os navegadores também oferecem amostras previstas, que não usamos: um ponto previsto pode não bater com o traço real e nunca deve parar no histórico de desfazer. Com **Pixel perfeito** ativado para caneta, um filtro de histerese de borda de 0,25 pixel segura a célula ativa até a ponta cruzar claramente o limite, suprimindo tremores de 240 Hz do Apple Pencil sem impedir recuos intencionais de 1 pixel.
+Para economizar trabalho, os navegadores juntam vários eventos `pointermove` de um mesmo quadro em um só. Ao desenhar com caneta, o Xprite lê todas as amostras agrupadas de `getCoalescedEvents()`, cada uma com seu valor de pressão. As amostras previstas oferecidas pelo navegador são ignoradas: um ponto previsto pode não bater com o traço real e nunca deve parar no histórico de desfazer. Com **Pixel perfeito** ativado para caneta, um filtro de histerese de borda de 0,25 pixel segura a célula ativa até a ponta cruzar claramente o limite, suprimindo tremores de 240 Hz do Apple Pencil sem impedir recuos intencionais de 1 pixel.
 
 ```ts
 /** Real samples only: predicted input must never reach document history. */
@@ -266,17 +266,17 @@ const actual = coalesced.filter(
 
 ### Apple Pencil no iPad
 
-No Safari do iPad, toques do Apple Pencil disparam comportamentos do sistema por padrão, como seleção de texto e Escrever à Mão. Os listeners de toque do React são passivos e não conseguem impedir o comportamento padrão, então registramos um listener nativo `touchstart` não passivo direto na tela e nos controles arrastáveis, e chamamos `preventDefault()` só quando `touchType` é `stylus`. Campos de texto e outras áreas editáveis não são afetados, então você ainda pode escrever neles com o Escrever à Mão.
+No Safari do iPad, toques do Apple Pencil disparam comportamentos do sistema por padrão, como seleção de texto e Escrever à Mão. Os listeners de toque do React são passivos e não conseguem impedir o comportamento padrão, então um listener nativo `touchstart` não passivo é registrado direto na tela e nos controles arrastáveis, chamando `preventDefault()` só quando `touchType` é `stylus`. Campos de texto e outras áreas editáveis não são afetados, então você ainda pode escrever neles com o Escrever à Mão.
 
 ## Layout: da janela do desktop ao celular em pé
 
-A interface do Xprite recria o Aseprite 1.3. Os tamanhos das janelas e as posições dos controles vêm de medições do Aseprite 1.3.18, e testes os mantêm alinhados. Os gráficos do tema seguem o estilo pixelado do Aseprite, e a interface em chinês usa a fonte Fusion Pixel.
+A interface do Xprite recria o Aseprite 1.3. Os tamanhos das janelas e as posições dos controles vêm de medições do Aseprite 1.3.18, e testes os mantêm alinhados. Os gráficos do tema seguem o estilo pixelado do Aseprite, e as interfaces em chinês, japonês e coreano usam a fonte Fusion Pixel.
 
 Em uma tela larga, você tem o layout de desktop conhecido: a barra de menus no topo, a paleta à esquerda, as ferramentas à direita e a linha do tempo embaixo.
 
 ![O layout largo: barra de menus no topo, paleta e seletor de cor à esquerda, ferramentas à direita, linha do tempo embaixo](images/workspace-wide-en.png)
 
-Esse layout não cabe em um celular na vertical. Quando o **Layout do espaço de trabalho** está em **Auto** (o padrão), escolhemos um layout de acordo com o espaço disponível. Você também pode fixá-lo em **Layout largo** ou **Layout compacto**; veja o [guia do usuário](/help/#organizar-o-espaço-de-trabalho). As regras são:
+Esse layout não cabe em um celular na vertical. Quando o **Layout do espaço de trabalho** está em **Auto** (o padrão), o editor escolhe um layout de acordo com o espaço disponível. Você também pode fixá-lo em **Layout largo** ou **Layout compacto**; veja o [guia do usuário](/help/#organizar-o-espaço-de-trabalho). As regras são:
 
 | Com base em                             | Condição                                        | Resultado                                                                                         |
 | --------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -311,4 +311,4 @@ Veja todos os detalhes no [aviso de privacidade](/privacy/).
 
 ## Código aberto
 
-O código-fonte de tudo o que foi descrito aqui está no [GitHub](https://github.com/rhinoc/xprite). O código do editor é licenciado sob GPL-2.0-only.
+O código-fonte de tudo o que foi descrito aqui está no [GitHub](https://github.com/rhinoc/xprite). O Xprite é gratuito e de código aberto: o código do editor é licenciado sob GPL-2.0-only, e os pacotes de UI reutilizáveis sob MIT.

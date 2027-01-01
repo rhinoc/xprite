@@ -175,9 +175,9 @@ export const ARTICLES: readonly PublicArticle[] = [
       es: "Pixel art en el móvil",
     },
     description:
-      "Compare pixel art editors for phones: Xprite runs free in your browser with trackpad cursor & .aseprite; Pixel Studio and dotpict offer native apps.",
+      "Compare phone pixel art editors: Xprite is free & open source in the browser with trackpad cursor & .aseprite; Pixel Studio and dotpict are native apps.",
     summary:
-      "Xprite runs free in phone browsers with trackpad cursor and .aseprite read/write; Pixel Studio is a native app; dotpict adds daily prompts and a community.",
+      "Xprite is free and open source in phone browsers with trackpad cursor and .aseprite read/write; Pixel Studio is a native app; dotpict adds daily prompts and a community.",
     topic: "Phone and touch",
     dateModified: "2027-01-01",
   },

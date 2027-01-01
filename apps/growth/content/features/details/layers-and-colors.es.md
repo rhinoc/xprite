@@ -7,6 +7,7 @@ Organiza tu arte en capas con color RGB, escala de grises o indexado. Importa pa
 - Selecciona una capa en la lista de capas para trabajar en esa parte de la imagen.
 - Elige RGB, escala de grises o color indexado en **Sprite → Modo de color**. Importa una paleta o genérala a partir de una imagen.
 - Usa **Editar → Ajustes** para el brillo, el tono o las curvas de color, y **Seleccionar → Rango de color** para seleccionar un color.
+- Selecciona varias imágenes en **Archivo → Abrir...** y elige **Abrir como capas** para importarlas directamente como capas.
 
 ## Uso y guardado
 

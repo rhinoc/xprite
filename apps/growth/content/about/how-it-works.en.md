@@ -1,6 +1,6 @@
 # How Xprite Works
 
-Xprite brings the Aseprite editor into the browser: there's nothing to install, no account to create, and no server that stores your artwork. This article explains, from the engineering side, how we read and write `.aseprite` in the browser, how we draw crisp pixels with Canvas, where your work is stored, how the editor opens without a connection, and how a desktop interface built for a mouse adapts to fingers, pens and phone screens.
+Xprite is a free, open-source pixel art editor that brings the Aseprite workflow into the browser: there's nothing to install, no account to create, and no server that stores your artwork. This article explains, from the engineering side, how Xprite reads and writes `.aseprite` in the browser, draws crisp pixels with Canvas, stores projects locally, opens without a connection, and adapts a mouse-first desktop interface to fingers, pens and phone screens.
 
 ## The big picture
 
@@ -49,7 +49,7 @@ All of the editor's work happens in the browser. Heavy jobs run in Web Workers, 
 
 ### The file format
 
-`.aseprite` is a little-endian binary format: a 128-byte header followed by frames, each made of several chunks. The header's magic number is `0xA5E0`, and each frame's is `0xF1FA`. Our decoder handles these chunks:
+`.aseprite` is a little-endian binary format: a 128-byte header followed by frames, each made of several chunks. The header's magic number is `0xA5E0`, and each frame's is `0xF1FA`. The decoder handles these chunks:
 
 | Chunk type | Contents                                                                |
 | ---------- | ----------------------------------------------------------------------- |
@@ -79,9 +79,9 @@ A file opened in the browser could come from anywhere, so decoding happens in tw
 
 ### Decoding in a Worker
 
-Decompressing dozens of frames takes time, and doing it on the main thread would freeze the interface. When you open a file, we hand it to a dedicated decoding Worker, and the decoded pixel buffers are transferred back to the main thread as `Transferable` objects, without copying. If the browser doesn't support Workers or the Worker fails, decoding falls back to the main thread.
+Decompressing dozens of frames takes time, and doing it on the main thread would freeze the interface. When a file opens, Xprite hands it to a dedicated decoding Worker, and the decoded pixel buffers are transferred back to the main thread as `Transferable` objects without copying. If the browser doesn't support Workers or the Worker fails, decoding falls back to the main thread.
 
-Pixel data is zlib-compressed. We prefer the browser's native `DecompressionStream("deflate")` and cap its output at the size declared in the chunk header to guard against decompression bombs. When that isn't supported, we use [fflate](https://github.com/101arrowz/fflate). The other decompression path allocates an output buffer of exactly the declared size and verifies the Adler-32 checksum.
+Pixel data is zlib-compressed. Decoding prefers the browser's native `DecompressionStream("deflate")` and caps its output at the size declared in the chunk header to guard against decompression bombs. When that isn't supported, it falls back to [fflate](https://github.com/101arrowz/fflate), allocating an output buffer of exactly the declared size and verifying the Adler-32 checksum.
 
 ### Only decompress the pixels you need
 
@@ -132,7 +132,7 @@ if (Number.isInteger(scaleX) && Number.isInteger(scaleY) /* and no offset */) {
 presentation.putImageData(renderer.render(context.getImageData(...)), 0, 0);
 ```
 
-At fractional scales, such as a screen density of 1.5 or 110% browser zoom, browsers sample `drawImage` differently. Columns of pixels come out uneven, or the whole image shifts by half a pixel. In that case we do nearest-neighbor sampling ourselves: for the target size we precompute which source pixel each column and row maps to, and store them in two `Int32Array` lookup tables. Sampling copies each pixel as a single `Uint32`, and runs of identical rows are copied whole with `copyWithin`.
+At fractional scales, such as a screen density of 1.5 or 110% browser zoom, browsers sample `drawImage` differently. Columns of pixels come out uneven, or the whole image shifts by half a pixel. In that case, Xprite performs nearest-neighbor sampling directly: for the target size, it precomputes which source pixel each column and row maps to and stores them in two `Int32Array` lookup tables. Sampling copies each pixel as a single `Uint32`, and runs of identical rows are copied whole with `copyWithin`.
 
 The interface follows the same idea: every control is drawn with 2 samples per logical pixel. Resizing the browser window only changes the size of the workspace; buttons and menus stay the same size.
 
@@ -142,7 +142,7 @@ The browser encodes and decodes PNG, JPEG, WebP and other images:
 
 - Decoding prefers `createImageBitmap`, with an `<img>` element as the fallback.
 - Encoding prefers `OffscreenCanvas.convertToBlob`, with `<canvas>`'s `toBlob` as the fallback.
-- When a browser doesn't support a format, `toBlob` doesn't throw an error; it quietly returns a PNG. So after encoding we check the result's actual type, and before exporting we encode a 1×1 test image to find out which formats the browser can export.
+- When a browser doesn't support a format, `toBlob` doesn't throw an error; it quietly returns a PNG. After encoding, Xprite checks the result's actual MIME type, and before exporting it encodes a 1×1 test image to find out which formats the browser can export.
 
 ## Where your work is stored
 
@@ -159,11 +159,11 @@ Projects in the browser exist only in this browser on this device and don't sync
 
 ### File Manager: writing straight back to the original file
 
-In browsers that support the File System Access API (desktop Chrome, Edge and others), **Open** and **Save** bring up the system file dialogs. What we get is a file handle, not a copy of the file:
+In browsers that support the File System Access API (desktop Chrome, Edge and others), **Open** and **Save** bring up the system file dialogs. Xprite receives a file handle, not a copy of the file:
 
 - The file handle is stored in IndexedDB, so the next **Save** writes back to the same file without asking where.
-- Before writing, we request read-write permission, then write with `createWritable()`.
-- Browsers require the file dialog to come directly from a user's click, so we call `showSaveFilePicker()` right after the click, with no other async work in between.
+- Before writing, the editor requests read-write permission, then writes with `createWritable()`.
+- Browsers require the file dialog to come directly from a user's click, so `showSaveFilePicker()` is called right after the click, with no other async work in between.
 - When the page is embedded in another site's iframe (a game portal, for example), the browser doesn't allow file dialogs. Xprite then downloads the file, just as it does in browsers without support.
 
 ### Browser: an IndexedDB catalog plus OPFS data
@@ -197,7 +197,7 @@ A few rules keep the data from being corrupted:
 
 Automatic recovery uses the same storage path as saving to the browser. While you edit, Xprite saves recovery data every 2 minutes by default and keeps it for 7 days. You can change the interval and the number of days in **Edit → Preferences → Files**. If the browser closes unexpectedly, choose **Recover Files...** on Home to get your work back.
 
-## Share links: the sprite lives after the
+## Share links: the sprite lives after `#`
 
 **File → Share...** doesn't upload anything. The sprite is compressed and written into the part of the link after `#share=` (the URL fragment). Browsers don't send anything after `#` to the server, so sharing never touches a server.
 
@@ -233,7 +233,7 @@ After you add Xprite to your desktop or Home Screen, a Service Worker caches the
 - Only build output is cached. Analytics, the feedback endpoint and the website pages bypass the cache.
 - An old version's cache is deleted only after every editor window has closed.
 
-In browsers that support it, we also request persistent storage (`navigator.storage.persist()`) to make it less likely that the browser clears your work when space runs low.
+In browsers that support it, Xprite also requests persistent storage (`navigator.storage.persist()`) to make it less likely that the browser clears saved work when space runs low.
 
 ## Touch screens and pens
 
@@ -254,7 +254,7 @@ For single-finger drawing without a stylus, **Trackpad cursor** mode turns the c
 
 ### Finer strokes
 
-To save work, browsers merge several `pointermove` events within one frame into a single event. When you draw with a pen, we take all the merged samples from `getCoalescedEvents()`, each with its pressure value. Browsers also offer predicted samples, which we don't use: a predicted point may not match the real stroke, and it must never end up in the undo history. When **Pixel-perfect** is on for stylus input, a 0.25-pixel boundary hysteresis filter holds the active cell until the pen clearly crosses its edge, suppressing high-rate 240 Hz seam jitter without blocking deliberate 1-pixel pullbacks.
+To save work, browsers merge several `pointermove` events within one frame into a single event. When drawing with a pen, Xprite reads all merged samples from `getCoalescedEvents()`, each with its pressure value. Predicted samples offered by browsers are ignored: a predicted point may not match the real stroke and must never enter undo history. When **Pixel-perfect** is on for stylus input, a 0.25-pixel boundary hysteresis filter holds the active cell until the pen clearly crosses its edge, suppressing high-rate 240 Hz seam jitter without blocking deliberate 1-pixel pullbacks.
 
 ```ts
 /** Real samples only: predicted input must never reach document history. */
@@ -266,19 +266,19 @@ const actual = coalesced.filter(
 
 ### Apple Pencil on iPad
 
-In Safari on iPad, Apple Pencil touches trigger system behavior by default, such as text selection and Scribble. React's touch listeners are passive and can't prevent default behavior, so we register a non-passive native `touchstart` listener directly on the canvas and draggable controls, and call `preventDefault()` only when `touchType` is `stylus`. Text fields and other editable areas aren't affected, so you can still write in them with Scribble.
+In Safari on iPad, Apple Pencil touches trigger system behavior by default, such as text selection and Scribble. React's touch listeners are passive and can't prevent default behavior, so a non-passive native `touchstart` listener is registered directly on the canvas and draggable controls, calling `preventDefault()` only when `touchType` is `stylus`. Text fields and other editable areas aren't affected, so Scribble still works there.
 
 For editing `.aseprite` projects on an iPad in Safari versus App Store apps, see [Aseprite on iPad](/compare/aseprite-on-ipad/).
 
 ## Layout: from a desktop window to a phone in portrait
 
-Xprite's interface recreates Aseprite 1.3. Dialog sizes and control positions come from measurements of Aseprite 1.3.18, and tests keep them in line. The theme graphics follow Aseprite's pixel style, and the Chinese interface uses the Fusion Pixel font.
+Xprite's interface recreates Aseprite 1.3. Dialog sizes and control positions come from measurements of Aseprite 1.3.18, and tests keep them in line. The theme graphics follow Aseprite's pixel style, and the CJK interfaces use the Fusion Pixel font.
 
 On a wide screen you get the familiar desktop layout: the menu bar at the top, the palette on the left, tools on the right and the timeline at the bottom.
 
 ![The wide layout: menu bar at the top, palette and color picker on the left, tools on the right, timeline at the bottom](images/workspace-wide-en.png)
 
-That layout doesn't fit a phone held upright. When **Workspace layout** is set to **Auto** (the default), we choose a layout based on the available space. You can also fix it to **Wide layout** or **Compact layout**; see the [user guide](/help/#arrange-your-workspace). The rules are:
+That layout doesn't fit a phone held upright. When **Workspace layout** is set to **Auto** (the default), the editor chooses a layout based on the available space. It can also be fixed to **Wide layout** or **Compact layout**; see the [user guide](/help/#arrange-your-workspace). The rules are:
 
 | Based on                           | Condition                                | Result                                                                                   |
 | ---------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -313,4 +313,4 @@ See the [privacy notice](/privacy/) for the full details.
 
 ## Open source
 
-You can find the source code for everything described here on [GitHub](https://github.com/rhinoc/xprite). The editor code is licensed under GPL-2.0-only.
+The source code for everything described here is on [GitHub](https://github.com/rhinoc/xprite). Xprite is free and open source: the editor code is licensed under GPL-2.0-only, and the reusable UI packages under MIT.

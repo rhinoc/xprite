@@ -1,12 +1,12 @@
 # Exportar imágenes y animaciones
 
-Exporta imágenes PNG, hojas de sprites con JSON y animaciones GIF, APNG o WebP gratis en tu navegador con [Xprite](/), sin instalar ni crear cuenta. También puedes importar imágenes, animaciones o proyectos `.aseprite` para seguir editándolos.
+Exporta imágenes PNG, hojas de sprites con JSON y animaciones GIF, APNG o WebP en el editor gratuito y de código abierto [Xprite](/), sin instalar ni crear cuenta. También puedes importar imágenes, animaciones o proyectos `.aseprite` para seguir editándolos.
 
 ## Por dónde empezar
 
-- Elige **Archivo → Exportar → Exportar como...** para una imagen o animación.
+- Elige **Archivo → Exportar → Exportar como...** para imágenes fijas (PNG, JPEG, WebP) o animaciones (GIF, APNG, WebP).
 - Elige **Exportar hoja de sprites** para una hoja PNG, con datos JSON opcionales.
-- Usa **Exportar tileset** para exportar como PNG los tiles de una capa de mapa de tiles.
+- Usa **Exportar tileset** para exportar como PNG los tiles de una capa de mapa de tiles, o abre **Formato de exportación → Juegos y manualidades** para diseños QR de Animal Crossing y patrones de beads.
 
 ## Uso y guardado
 
