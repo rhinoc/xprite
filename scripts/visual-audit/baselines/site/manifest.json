@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-  "capturedAt": "2027-01-01T04:06:37.769Z",
+  "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+  "capturedAt": "2027-01-01T04:44:44.981Z",
   "captureComplete": true,
   "sourceHashes": {
     ".husky/pre-push": "1657bd0a3d7f3378dddf3d2b9ffbab957f5b2322be5734fde6255944bfd1f7f6",
@@ -664,7 +664,7 @@
     "apps/editor/src/managers/ports/replay.ts": "f0bb6eaec19cd51e12bac5c74377c8ef56de29c91e090b8bb8c28a3d6b608f85",
     "apps/editor/src/managers/ports/sharing.ts": "4f93a8a872f453fbbf7a9fc1e53e7f2b3b2c85d3f7ecfb59c78d486979cad0f9",
     "apps/editor/src/managers/ports/shortcut-files.ts": "e777cf86b7232bb9d11645802c3399e594ad6740690ffec71396069686ddc344",
-    "apps/editor/src/managers/ports/telemetry.ts": "9eb3b50788652330cd80732926669b4f8d1f29b01e6eee1bb789146829b2776e",
+    "apps/editor/src/managers/ports/telemetry.ts": "148f6581a4fa89d1d4fad590fe7cade7e15cb397d0ecf8f49edcc31a00a0eb21",
     "apps/editor/src/managers/ports/user-presets.ts": "1b647335c731604a0f7598efddbae205ac09cb3219031d1d2a821b101d1f65d6",
     "apps/editor/src/managers/ports/video-import.ts": "40db2e7648970f269221e04fe0b56fa1fa0aac80cf54cf173881b9db6612349a",
     "apps/editor/src/managers/ports/webp-export.ts": "b2049cc75aa6f2c46df9b38ee130e3016016224d5da87576fe38992f301daa30",
@@ -856,7 +856,7 @@
     "apps/growth/build/font-faces.ts": "b50dc82b6cce7641205a0002538c25e537ac57c6083910efd394feab7c3be8f8",
     "apps/growth/build/pages/article-pages.test.ts": "eac8e07ffba77ee80fe8bf5b342c81a05f6269d7fe69d67489792d779aadf5b6",
     "apps/growth/build/pages/article-pages.ts": "290cdc03effd24c8a74c26ef3257a0b6497daa05b9260d37fd975bcf2e9ea8f9",
-    "apps/growth/build/pages/article-source.test.ts": "3763174fee7feff12802ff7d9fa6ec22d8db54e87a803f7e6af1a7867260c6e8",
+    "apps/growth/build/pages/article-source.test.ts": "62d048c25a370c8ba13e7404ca93ec2e339830bcd64718d7bf191ed89c049a03",
     "apps/growth/build/pages/article-source.ts": "b4991d1af76a110555c4e23930f1d35262c62b70b3d69b8421ce0c84a363ea75",
     "apps/growth/build/pages/document-page.ts": "6ef6748758a928d517b1f8ee5702ce68736740e127fa0e97f2f42ba08d994bb4",
     "apps/growth/build/pages/document-pages.test.ts": "f3a886d73af783275d5437a829de3b581a9c79520c37b650186501f1b48c7278",
@@ -899,15 +899,15 @@
     "apps/growth/content/about/images/workspace-wide.png": "6509e24472c7f99d4eb17474ee4558b932b1d94c8a420b7fb92e3578c6ed0380",
     "apps/growth/content/application/index.ts": "7a8135c8314fc3e2af1512da81354156b170f528c2821a4ec895639107ae3f51",
     "apps/growth/content/articles/diagram.ts": "fcb034a0eac3e6724084f331fccce0679d00cda9095bc8a9b46446d9bac1f455",
-    "apps/growth/content/articles/es.ts": "10a632f805fbc16924aaeea3b17004b8c330b757920478a0050b907ce74d0abb",
+    "apps/growth/content/articles/es.ts": "0c56c3fd911124f11afe4e938db25c844e16ff5c56f8d721d88a8ce534aa314d",
     "apps/growth/content/articles/frontmatter.test.ts": "72632927f19c9c0c035954e4cf6448f477f820997c31f699935b134580eda282",
     "apps/growth/content/articles/frontmatter.ts": "06388f007e8f014fae74b183db97fcdfaf7233bee10c1d03a670856f5389c71d",
-    "apps/growth/content/articles/index.ts": "38cb25e06a4eaa53596f8031a347ecd967c2060317393d1235e5c283bfef5c87",
-    "apps/growth/content/articles/ja.ts": "b84553b4e60f816dbcddf59385df5662bfb50929e8ff0b108458f03ecc8d946b",
-    "apps/growth/content/articles/ko.ts": "42dc8aea00b20b05a332f37682efdfa1105cc1d129119ab0f9d9d6b5f3d1e9df",
-    "apps/growth/content/articles/pt-BR.ts": "823ec54aad067c361bc62c90f7337f096bee9b5407543e6fe7ec824302159ec2",
-    "apps/growth/content/articles/ru.ts": "e6393df5b718c24bd58ca00e71cf07c89ef2b2d8baef736da1d0ddc4d7a946e0",
-    "apps/growth/content/articles/zh-CN.ts": "9bebac94732844070fa296169ae5eaaeca937215d66774a32be858519a028898",
+    "apps/growth/content/articles/index.ts": "2fe97c3a34dce12dffe3ac9251c01fc73e77045ed8fd8c6ca286c3a2e9da0398",
+    "apps/growth/content/articles/ja.ts": "682f3dbc3cb23d942a5b2a08d77a3f9cf4bad9c3b2131a42ded2b089d3fbacff",
+    "apps/growth/content/articles/ko.ts": "a15671a1ef89fc6068f8e596a6bc48ea6c6876a6b200fa0065babe11a6971fdf",
+    "apps/growth/content/articles/pt-BR.ts": "5fc38f18324e189edc722486185c602b16076037c81e238d8cb5eb7622e87adc",
+    "apps/growth/content/articles/ru.ts": "c97b355c3188bc0944940dc235c0deaa4169a0555489fa07d73ce212b1fc4024",
+    "apps/growth/content/articles/zh-CN.ts": "c8539d98b3208d641a5cee04b86a996901124bc56fa3176a119699e7a7af4653",
     "apps/growth/content/compare/README.md": "32ee42c96c7e14aeb23aaff5536ce522f9523bddc9d2995f1315ebc5ec046649",
     "apps/growth/content/compare/articles/aseprite-on-ipad.es.md": "622c1389f8592e5f0333ef56d805b31adad1f36b305a8a7ed27d1e0ce782a6bd",
     "apps/growth/content/compare/articles/aseprite-on-ipad.ja.md": "9675a4742e05673c4592fdd009fa2f797974b1bd0170a52de30179393cb569e9",
@@ -932,14 +932,23 @@
     "apps/growth/content/compare/articles/fix-ai-pixel-art.zh-CN.md": "376a68de21f1d8b53ed48a3be4b1297b88a7c73b80f6d0986648957982a0bccb",
     "apps/growth/content/compare/articles/images/editor-with-aseprite-en.png": "d806755f80f27f33e4243975c74a0e3072b65979ce841b7b9da8a4ff195cc3c9",
     "apps/growth/content/compare/articles/images/editor-with-aseprite.png": "448ed558405ee880174c9bcade11082af7115530a50fb5aad1d86b6c5f61eb5d",
+    "apps/growth/content/compare/articles/images/phone-trackpad-cursor-en.png": "8330ae5e11d9762d3b9f40e3c82cc57e89096eeac71b415db46f82bbc50f86e9",
+    "apps/growth/content/compare/articles/images/phone-trackpad-cursor.png": "5fb35ca47784871b0bd983af90bb2c7f17283e404241df76460fa7882414a549",
     "apps/growth/content/compare/articles/images/save-as-browser-or-files-en.png": "81e544945fbb228a321faa35ee82cfee6bafa97ba4c842673d798110b541496f",
     "apps/growth/content/compare/articles/images/save-as-browser-or-files.png": "56d94252bfb0ae8b9e49cabceae6948a33fe4ee0b7a36c49349096eb051f6da9",
-    "apps/growth/content/compare/articles/images/shortcut-toolbar-en.png": "fb42de6c326918c1b2e3939bd0cafe15585a77fefc9c64fa85f35ba329511c36",
-    "apps/growth/content/compare/articles/images/shortcut-toolbar.png": "c92b1fab12cb7c02448fcaeb2ad8b8bcfdb81d643bf4799eb9c1a5798845d3ec",
-    "apps/growth/content/compare/articles/images/touch-settings-en.png": "b21dbbbc8331930a7ed5d47554e6cc5d21268f70a15e7cdbe8507c7b189fd868",
-    "apps/growth/content/compare/articles/images/touch-settings.png": "d6ca3e20450aec26a66faa177d88ab94efb1d98183190cd0a5b0f87c3f94be72",
+    "apps/growth/content/compare/articles/images/shortcut-toolbar-en.png": "848420900f41358b4719cc704848d9a660301a2880a963549e7a8de403308598",
+    "apps/growth/content/compare/articles/images/shortcut-toolbar.png": "bffa5d2790cf303ef896a83b0a18ef3835e01c84641800e419de7506c5aa6f6e",
+    "apps/growth/content/compare/articles/images/touch-settings-en.png": "2c1f9bccf31516cfe46683b71ee24bfe37c6047c8162485550a72bfb4f1eb91f",
+    "apps/growth/content/compare/articles/images/touch-settings.png": "7f12c45ba16e9c147cf769971adc4e8be37c57f776098d726dddd5bc13db11fb",
     "apps/growth/content/compare/articles/images/viewer-file-menu-en.png": "1401cd37306d26a9fc5d93a207adf8061904483ea2293c6f8ddc2dfd94847fb1",
     "apps/growth/content/compare/articles/images/viewer-file-menu.png": "c7a5d21ada54fd8fd1a19b5357864b87eae8249fdd31e16f9271cdd6b149d843",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.es.md": "f4be4c87f417c728794f21f07e54f7368aa9f6ca7bd75a76f0c56104ee8d899b",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.ja.md": "f3a0e2c455a8bc6f36aec46a14585d0a8c296902c8efecd65251c08e15bbb1c1",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.ko.md": "ccf709dbe74c1186a6c0c5ace02184b77095a042d8ee64b87a1fb8f5e0d43eda",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.md": "d717c7c7d0b6736eedc50b645268fbc569c62cb94155e0889af49bf14c1af447",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.pt-BR.md": "87297493cd0809132f90be0fee7310355d2c08c14b587eea441735cc434fa78e",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.ru.md": "8d688c8aef1b5c6de69ef6ca0561170d3956c3b6bb9bc084cc703e51a05f0a56",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.zh-CN.md": "1280d234e626d07de24c61bc3f7318cbf80e969f90837ae75170228f0faad74f",
     "apps/growth/content/compare/articles/piskel-alternatives.es.md": "2445c0c3166681669e8413179b252b2b2e2a1653654b4abcc0403fcbe70fd332",
     "apps/growth/content/compare/articles/piskel-alternatives.ja.md": "52bf6e31c064dba37f49aab01c2aa7e9f75f17f42b13b1a0f856f1d913ff6c53",
     "apps/growth/content/compare/articles/piskel-alternatives.ko.md": "2ae65bd247bd0adad78c71783a50700250e1411561fa300968e20e3f47b5d58c",
@@ -961,7 +970,6 @@
     "apps/growth/content/compare/articles/wplace-palette.pt-BR.md": "9b205179a7eddc2df47befc7a95f88321efbf23ccc0767976be012c888a3453f",
     "apps/growth/content/compare/articles/wplace-palette.ru.md": "a6b9d5809da0899d3e776d3ec588baea0ddb7e6581801a24530b05008316cd3c",
     "apps/growth/content/compare/articles/wplace-palette.zh-CN.md": "24511691c988e1cb744337623bc3352904046fc246b91dd4b825ede854050247",
-    "apps/growth/content/compare/drafts/phone-pixel-art-editors.md": "87ef3780ecd3dc98248c96420009250669595d3476b5bd816f1a450631ebc802",
     "apps/growth/content/compare/drafts/pixel-studio-vs-dotpict.md": "f985f03d0df42686ad9211e41ed390349f4cb72573d2d6578af9d889dbac3f18",
     "apps/growth/content/compare/research/browser.md": "24a958b4e3597961bfdc0072d1a6a0ab15833af9b2231f7179b763ad0a7b4e01",
     "apps/growth/content/compare/research/ipad.md": "34caed1c40ae7848612a35e6c450f1e514d184a1a9c4658e5ffcdef38a7148c2",
@@ -1048,14 +1056,14 @@
     "apps/growth/content/help/README.ru.md": "19e3788b76bd667ca5b55b9a6538db20fe1fb66e0273ee84021452b0f1499d02",
     "apps/growth/content/help/README.zh-CN.md": "4d4fd1896b33fbeb7197b079a86b76bf06f79dc767cf9ab00079a44886e22db9",
     "apps/growth/content/help/images/README.md": "3b3a3aafc70e5eaf36e4b455741515aad55f5687447a8632d9f7254efc501fe2",
-    "apps/growth/content/help/images/captures.json": "79c2d36569d35050e06b4503d960b2ed972807a54841be0741ea1333f67983dd",
-    "apps/growth/content/help/images/catalog.json": "5ed6814eab4f5f8592470668aff65bada857cbac0e5b518d84fee883d052708a",
+    "apps/growth/content/help/images/captures.json": "caf784db8afa46b6a6bdb2847b9e8a6dce09a349a6b87df174a7a071ad7b9cfa",
+    "apps/growth/content/help/images/catalog.json": "bb42e6081c49a80f474438be423013986e1b043cc226cd80757626b494d4313b",
     "apps/growth/content/help/images/en/browser-compatibility-check.webp": "e4ed06c7fae8fcafd00f87e48682eff5c6411bd7454f57e6d278bc9d2cfc3394",
     "apps/growth/content/help/images/en/chrome-install-button.webp": "f97ccf8552d9c25a5d2fc03734e679975dffb84fdaba55194a9b68a66c384a4f",
     "apps/growth/content/help/images/en/file-menu.webp": "56f0b9db05dcd6052b508941c3c7ba236a0707b517959f312379cfcee0440e38",
     "apps/growth/content/help/images/en/layout-menu.webp": "3e3e75db1576184865f7893534c7aa402f543bb458027ab2e67e78ecd59f840e",
     "apps/growth/content/help/images/en/save-as.webp": "efc07691bb060dc3f70d20d2625d52867756b204b0336d1bd62c8e11cdd807c5",
-    "apps/growth/content/help/images/en/touch-settings.webp": "4792180fc5e3833e12b342f834483b03bc17e4449302fff3c4224c56f7d82658",
+    "apps/growth/content/help/images/en/touch-settings.webp": "af502f4d5821a721409cc6b5af8632c0466f9bf90b5c4b9914cdd38a91f4ed75",
     "apps/growth/content/help/images/en/view-show.webp": "08f56383eba924501f79c4f162b8e140af2137d6130ca5719d31ef0697b9cd2b",
     "apps/growth/content/help/images/shared/color-buttons.webp": "045f8f1e525595915080f304af468ee0893e0ddf9216a01290658984d5bf8a79",
     "apps/growth/content/help/images/shared/layout-button.webp": "a3ffbccdd9a09eabb1f04e0dc0f50eae190d1e5257df992dd97e3828a6e21efa",
@@ -1065,7 +1073,7 @@
     "apps/growth/content/help/images/zh/file-menu.webp": "c722a9fcc8637581dd3278616a03cddd26ad49ff8c28b6ce447c843026727656",
     "apps/growth/content/help/images/zh/layout-menu.webp": "28b69fb3e0ebade05150d82e7a9040b218bbf7ec3ecf38d5df564d3ee7cb2a0a",
     "apps/growth/content/help/images/zh/save-as.webp": "647ca04ab59abd39ee5b027903f05045340ca9bc8a76d9d273009ec15da2177e",
-    "apps/growth/content/help/images/zh/touch-settings.webp": "0de5dbeaeb8d72d6fdb321f4d7e7b4e491d8096d8b6aa653e3a38862bd04720c",
+    "apps/growth/content/help/images/zh/touch-settings.webp": "2abd15fed126793d62f368c82647bb4369070cdb5cc413c13ccffe4eef625a36",
     "apps/growth/content/help/images/zh/view-show.webp": "2bf796a5ec8d5d5e23c92cbec42f5a53bbf0ddd36804ee675720787c5c2cd3c9",
     "apps/growth/content/help/index.ts": "85a12ae39d8fe8f9f07e992b671f3e58fecd81f860adfcb7ad4dc7aa4f460c8c",
     "apps/growth/content/help/pages.ts": "8f3d42c1f30381e7a4194a4a673063b2d281126767034e61454b826dada43dbb",
@@ -1090,7 +1098,7 @@
     "apps/growth/content/site/images.ts": "912c6a8688e284583abe194c5abb085b695a4d65f79763642982cb2cda93ac7b",
     "apps/growth/content/site/language.test.ts": "d95b72ed86e96b8f789d8427a455cd98d06b458272eb888e269d99a7e1f9bfc4",
     "apps/growth/content/site/language.ts": "e9c7c586552085b6be009c982b9e978db988dbc90420493700a22b029c108c91",
-    "apps/growth/content/site/last-modified.ts": "85bd33ccd7ac1098a6ce450259e571c08e291472bbda59496196d4cb5d5534ac",
+    "apps/growth/content/site/last-modified.ts": "8eba9338eeebeade7838ed498e09bfde1b19cd46bba63053f08d4f3db2d6e5d5",
     "apps/growth/content/site/navigation.ts": "ad300f1ce4e181303a78702dfdf59550f9a33751ff40091bf077e3718fb98241",
     "apps/growth/content/site/pages.ts": "7a4369493d481e25a247a0ace6526947bfeb27855fb2fd06bf62969a245491b7",
     "apps/growth/content/tools/animal-crossing-help.ts": "356c5f93acfa84a0a25118fe80ec2a8f4ed294147f9b5ed7ed24b47ffd945d6f",
@@ -1394,7 +1402,7 @@
     "apps/tools/src/managers/tools/tool-catalog.ts": "b42fe81123083c62251c478dd8e78aae11e8749eb9521c36226805ac27a05897",
     "apps/tools/src/managers/tools/tool-flow-text.test.ts": "a5f1c70b94e8293bd22b1676c0a0f023627f72f544474433a7b65293eb13787e",
     "apps/tools/src/managers/tools/tool-host-manager.ts": "74cd3c762a94617a35312d55ff8756148500071a94014ce079bfaac0988b6c41",
-    "apps/tools/src/managers/viewer/compare-attribution.ts": "54c096838df3a80c26804688d53c04dbd1b1d7bb7ca1d6c6ac5f902854110820",
+    "apps/tools/src/managers/viewer/compare-attribution.ts": "0353ebc34cd14a0e5ea99ea5cbb246eaf5a877de2dc874cf9af79cfc8fa83d4e",
     "apps/tools/src/managers/viewer/frame-cache.test.ts": "c68c19d22ff1312e398747f7c945f183a87df2b9388a6bdf2d83db387299d66f",
     "apps/tools/src/managers/viewer/frame-cache.ts": "05d2e3f845cbea23afa373272ab8d3fa076f177355d7daf13bda0f181920dbdc",
     "apps/tools/src/managers/viewer/viewer-manager.test.ts": "b8d88b526d6b7302819c75bd2834a8a6066a54bd15cbe33477f3df1bcebbeba2",
@@ -2556,7 +2564,7 @@
     "scripts/visual-audit/site/sources.mjs": "19e78a016dc040ea7ee423018fdab627b358eb07ca0be634355804deae975d59",
     "scripts/visual-audit/tools-startup/scenes.mjs": "e89349826077317c5bd49516bbc56a4d7d219eb554d06bb286580159e672775a"
   },
-  "sourceDigest": "48f18461648908a5edbaa7a813a6b249df779ae225f44e1463e1724a9a1b9d82",
+  "sourceDigest": "b40bdfeedac3edee358e918d0c4c72baf06a0141b3b8a7b25d1a43ee2ee500ce",
   "scenes": [
     "about-zh-CN-wide-light",
     "about-zh-CN-compact-light",
@@ -2566,21 +2574,22 @@
     "compare-aseprite-on-ipad-en-wide-light",
     "compare-aseprite-online-zh-CN-compact-dark",
     "compare-fix-ai-pixel-art-en-wide-light",
-    "compare-piskel-alternatives-zh-CN-compact-dark",
-    "compare-psd-to-aseprite-en-wide-light",
-    "compare-wplace-palette-zh-CN-compact-dark",
-    "features-aseprite-projects-en-wide-light",
-    "features-draw-pixel-art-zh-CN-compact-dark",
-    "features-drawing-process-en-wide-light",
-    "features-export-images-and-animation-zh-CN-compact-dark",
-    "features-frame-animation-en-wide-light",
-    "features-layers-and-colors-zh-CN-compact-dark",
-    "features-share-artwork-en-wide-light",
-    "features-tilemaps-zh-CN-compact-dark",
-    "features-touch-drawing-en-wide-light",
-    "features-workspace-layout-zh-CN-compact-dark",
-    "help-en-wide-light",
-    "privacy-zh-CN-compact-dark",
+    "compare-phone-pixel-art-editors-zh-CN-compact-dark",
+    "compare-piskel-alternatives-en-wide-light",
+    "compare-psd-to-aseprite-zh-CN-compact-dark",
+    "compare-wplace-palette-en-wide-light",
+    "features-aseprite-projects-zh-CN-compact-dark",
+    "features-draw-pixel-art-en-wide-light",
+    "features-drawing-process-zh-CN-compact-dark",
+    "features-export-images-and-animation-en-wide-light",
+    "features-frame-animation-zh-CN-compact-dark",
+    "features-layers-and-colors-en-wide-light",
+    "features-share-artwork-zh-CN-compact-dark",
+    "features-tilemaps-en-wide-light",
+    "features-touch-drawing-zh-CN-compact-dark",
+    "features-workspace-layout-en-wide-light",
+    "help-zh-CN-compact-dark",
+    "privacy-en-wide-light",
     "tools-viewer-empty-en-wide-light",
     "tools-viewer-loaded-en-wide-light",
     "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
@@ -2606,7 +2615,7 @@
   "cases": [
     {
       "id": "about-zh-CN-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "about-zh-CN-wide-light.png",
       "contract": {
         "id": "about-zh-CN-wide-light",
@@ -2642,7 +2651,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.028Z",
+        "capturedAt": "2027-01-01T04:44:45.240Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -2706,7 +2715,7 @@
     },
     {
       "id": "about-features-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "about-features-zh-CN-compact-dark.png",
       "contract": {
         "id": "about-features-zh-CN-compact-dark",
@@ -2742,7 +2751,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.264Z",
+        "capturedAt": "2027-01-01T04:44:45.435Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2806,7 +2815,7 @@
     },
     {
       "id": "compare-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "compare-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-zh-CN-compact-dark",
@@ -2842,7 +2851,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.444Z",
+        "capturedAt": "2027-01-01T04:44:45.633Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2870,7 +2879,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "169ad08a331f0f23105271bdf8f6545dd8003c7ed3b309cdd0ac71936a51a615",
+        "sha256": "ce0c87b6b359c69cdf4b9886d399f49c7ad272b702b6c2fd86368f469288f39f",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2906,7 +2915,7 @@
     },
     {
       "id": "compare-aseprite-online-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "compare-aseprite-online-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-aseprite-online-zh-CN-compact-dark",
@@ -2942,7 +2951,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.646Z",
+        "capturedAt": "2027-01-01T04:44:45.853Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3005,14 +3014,14 @@
       "path": "/zh-CN/compare/aseprite-online/"
     },
     {
-      "id": "compare-piskel-alternatives-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "compare-piskel-alternatives-zh-CN-compact-dark.png",
+      "id": "compare-phone-pixel-art-editors-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "compare-phone-pixel-art-editors-zh-CN-compact-dark.png",
       "contract": {
-        "id": "compare-piskel-alternatives-zh-CN-compact-dark",
+        "id": "compare-phone-pixel-art-editors-zh-CN-compact-dark",
         "page": {
-          "name": "compare-piskel-alternatives",
-          "path": "/zh-CN/compare/piskel-alternatives/",
+          "name": "compare-phone-pixel-art-editors",
+          "path": "/zh-CN/compare/phone-pixel-art-editors/",
           "language": "zh-CN",
           "phase": "ready",
           "ready": "html[data-public-controls-ready]",
@@ -3042,7 +3051,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.809Z",
+        "capturedAt": "2027-01-01T04:44:46.019Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3070,7 +3079,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "3eaccefa2dc4608e5d659ca96c91f7a6c772ab3452aa1c256dcca3fe11976c46",
+        "sha256": "0d2aff2e56ddff9f0f1b7bf23ecb59a9e7a09b172048ba3ad4f96769fe54c38e",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3102,2226 +3111,18 @@
         }
       ],
       "platform": "Linux x86_64",
-      "path": "/zh-CN/compare/piskel-alternatives/"
+      "path": "/zh-CN/compare/phone-pixel-art-editors/"
     },
     {
-      "id": "compare-wplace-palette-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "compare-wplace-palette-zh-CN-compact-dark.png",
+      "id": "compare-psd-to-aseprite-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "compare-psd-to-aseprite-zh-CN-compact-dark.png",
       "contract": {
-        "id": "compare-wplace-palette-zh-CN-compact-dark",
-        "page": {
-          "name": "compare-wplace-palette",
-          "path": "/zh-CN/compare/wplace-palette/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.012Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "b7563257cbdd160fb6468898049a2a65aa98825ecef1cace090d614ed6460467",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/zh-CN/compare/wplace-palette/"
-    },
-    {
-      "id": "features-draw-pixel-art-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-draw-pixel-art-zh-CN-compact-dark.png",
-      "contract": {
-        "id": "features-draw-pixel-art-zh-CN-compact-dark",
-        "page": {
-          "name": "features-draw-pixel-art",
-          "path": "/zh-CN/features/draw-pixel-art/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.208Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "cd9828ba15f6db55332fcdeaf7625515f2ed623b51d9d02797dce81cff0edeae",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/zh-CN/features/draw-pixel-art/"
-    },
-    {
-      "id": "features-export-images-and-animation-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-export-images-and-animation-zh-CN-compact-dark.png",
-      "contract": {
-        "id": "features-export-images-and-animation-zh-CN-compact-dark",
-        "page": {
-          "name": "features-export-images-and-animation",
-          "path": "/zh-CN/features/export-images-and-animation/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.440Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "0478627e0f555447e43c0c0c60383f5a9396319d99d8654e9839f36efdb5d17d",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/zh-CN/features/export-images-and-animation/"
-    },
-    {
-      "id": "features-layers-and-colors-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-layers-and-colors-zh-CN-compact-dark.png",
-      "contract": {
-        "id": "features-layers-and-colors-zh-CN-compact-dark",
-        "page": {
-          "name": "features-layers-and-colors",
-          "path": "/zh-CN/features/layers-and-colors/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.632Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "e4746bb3441278b4ab13c1f3628a2589b9d13c698ca46d37aa3e918d3e3ee6e7",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/zh-CN/features/layers-and-colors/"
-    },
-    {
-      "id": "features-tilemaps-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-tilemaps-zh-CN-compact-dark.png",
-      "contract": {
-        "id": "features-tilemaps-zh-CN-compact-dark",
-        "page": {
-          "name": "features-tilemaps",
-          "path": "/zh-CN/features/tilemaps/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.811Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "768961eabd41273449ba0889bb377511d1aff16cd9b23b0217be53e8d5c0de51",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/zh-CN/features/tilemaps/"
-    },
-    {
-      "id": "features-workspace-layout-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-workspace-layout-zh-CN-compact-dark.png",
-      "contract": {
-        "id": "features-workspace-layout-zh-CN-compact-dark",
-        "page": {
-          "name": "features-workspace-layout",
-          "path": "/zh-CN/features/workspace-layout/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:40.047Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "92776983eb870292be11b9d2282785237f260e595a154be32309e1500c7b52c8",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/zh-CN/features/workspace-layout/"
-    },
-    {
-      "id": "privacy-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "privacy-zh-CN-compact-dark.png",
-      "contract": {
-        "id": "privacy-zh-CN-compact-dark",
-        "page": {
-          "name": "privacy",
-          "path": "/zh-CN/privacy/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:40.232Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "7ae0c67efc6ef985f3d86e1539604e10afa516ebcd59b5d9fa266076cfc94489",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/zh-CN/privacy/"
-    },
-    {
-      "id": "tools-viewer-loaded-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "tools-viewer-loaded-en-wide-light.png",
-      "contract": {
-        "id": "tools-viewer-loaded-en-wide-light",
-        "page": {
-          "name": "tools-viewer-loaded",
-          "path": "/tools/viewer/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "#viewer-root[data-tool-ready]",
-          "rootId": "viewer-root",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            },
-            {
-              "name": "workspace",
-              "selector": "[data-tool-state=\"ready\"] main"
-            }
-          ],
-          "action": "example"
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:40.574Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "4aad444cf8ca7bede26f2153dadb1d61a4ef245eb6da47483483c838d10bd5d1",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 1424,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 32,
-          "y": 48,
-          "width": 1076,
-          "height": 812
-        },
-        {
-          "name": "workspace",
-          "x": 32,
-          "y": 48,
-          "width": 1076,
-          "height": 812
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/tools/viewer/"
-    },
-    {
-      "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark.png",
-      "contract": {
-        "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
-        "page": {
-          "name": "tools-gif-to-sprite-sheet-loaded",
-          "path": "/tools/gif-to-sprite-sheet/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "#gif-sheet-root[data-tool-ready]",
-          "rootId": "gif-sheet-root",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            },
-            {
-              "name": "workspace",
-              "selector": "[data-tool-state=\"ready\"] main"
-            }
-          ],
-          "action": "example"
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:41.034Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "96390a322d505b6669cc5dc4b45d06da362bc57c93807f0318a4ebce4785f089",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 98,
-          "width": 350,
-          "height": 711
-        },
-        {
-          "name": "workspace",
-          "x": 12,
-          "y": 98,
-          "width": 350,
-          "height": 711
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/tools/gif-to-sprite-sheet/"
-    },
-    {
-      "id": "tools-pixelate-loaded-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "tools-pixelate-loaded-en-wide-light.png",
-      "contract": {
-        "id": "tools-pixelate-loaded-en-wide-light",
-        "page": {
-          "name": "tools-pixelate-loaded",
-          "path": "/tools/pixelate/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "#pixelation-root[data-tool-ready]",
-          "rootId": "pixelation-root",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            },
-            {
-              "name": "workspace",
-              "selector": "[data-tool-state=\"ready\"] main"
-            }
-          ],
-          "action": "example"
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:42.100Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "b823ae4a01c7d8d6f494e6731de3985d997a49094c63924baaba69041cf03a1a",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 1424,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 32,
-          "y": 48,
-          "width": 1076,
-          "height": 812
-        },
-        {
-          "name": "workspace",
-          "x": 32,
-          "y": 48,
-          "width": 1076,
-          "height": 812
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/tools/pixelate/"
-    },
-    {
-      "id": "tools-normal-map-loaded-en-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "tools-normal-map-loaded-en-compact-dark.png",
-      "contract": {
-        "id": "tools-normal-map-loaded-en-compact-dark",
-        "page": {
-          "name": "tools-normal-map-loaded",
-          "path": "/tools/normal-map/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "#normal-map-root[data-tool-ready]",
-          "rootId": "normal-map-root",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            },
-            {
-              "name": "workspace",
-              "selector": "[data-tool-state=\"ready\"] main"
-            }
-          ],
-          "action": "example"
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:42.548Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "ff283a8b09164e16e1fbf30a68f7cdeae895eaa6470d56411bb26dab7f47db08",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 98,
-          "width": 350,
-          "height": 711
-        },
-        {
-          "name": "workspace",
-          "x": 12,
-          "y": 98,
-          "width": 350,
-          "height": 711
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/tools/normal-map/"
-    },
-    {
-      "id": "tools-animal-crossing-qr-loaded-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "tools-animal-crossing-qr-loaded-en-wide-light.png",
-      "contract": {
-        "id": "tools-animal-crossing-qr-loaded-en-wide-light",
-        "page": {
-          "name": "tools-animal-crossing-qr-loaded",
-          "path": "/tools/animal-crossing-qr/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "#animal-crossing-root[data-tool-ready]",
-          "rootId": "animal-crossing-root",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            },
-            {
-              "name": "workspace",
-              "selector": "[data-tool-state=\"ready\"] main"
-            }
-          ],
-          "action": "example"
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:42.877Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "2c0d63bc34413898814af307bc3c1021fff9faddb018be14b23730ed8a31bde5",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 1424,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 32,
-          "y": 48,
-          "width": 1076,
-          "height": 812
-        },
-        {
-          "name": "workspace",
-          "x": 32,
-          "y": 48,
-          "width": 1076,
-          "height": 812
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/tools/animal-crossing-qr/"
-    },
-    {
-      "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "tools-fuse-beads-loaded-zh-CN-compact-dark.png",
-      "contract": {
-        "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
-        "page": {
-          "name": "tools-fuse-beads-loaded",
-          "path": "/tools/fuse-beads/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "#beads-root[data-tool-ready]",
-          "rootId": "beads-root",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            },
-            {
-              "name": "workspace",
-              "selector": "[data-tool-state=\"ready\"] main"
-            }
-          ],
-          "action": "example"
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:43.388Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "5b7b0e352335e68528615fbe7ae2f5d5067a327b358ef99e0049e6c118cbe132",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 12,
-          "y": 98,
-          "width": 350,
-          "height": 711
-        },
-        {
-          "name": "workspace",
-          "x": 12,
-          "y": 98,
-          "width": 350,
-          "height": 711
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/tools/fuse-beads/"
-    },
-    {
-      "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "tools-fix-ai-pixel-art-loaded-en-wide-light.png",
-      "contract": {
-        "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
-        "page": {
-          "name": "tools-fix-ai-pixel-art-loaded",
-          "path": "/tools/fix-ai-pixel-art/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "#fix-ai-root[data-tool-ready]",
-          "rootId": "fix-ai-root",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            },
-            {
-              "name": "workspace",
-              "selector": "[data-tool-state=\"ready\"] main"
-            }
-          ],
-          "action": "example"
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:47.563Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "73de63112512e3d4afeade59cc4cac98b370df2c3d7affe99f4ecfad5e07a5e2",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 1424,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 32,
-          "y": 48,
-          "width": 1076,
-          "height": 812
-        },
-        {
-          "name": "workspace",
-          "x": 32,
-          "y": 48,
-          "width": 1076,
-          "height": 812
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/tools/fix-ai-pixel-art/"
-    },
-    {
-      "id": "files-window-tools-viewer-zh-CN-wide-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "files-window-tools-viewer-zh-CN-wide-dark.png",
-      "contract": {
-        "id": "files-window-tools-viewer-zh-CN-wide-dark",
-        "page": {
-          "name": "files-window-tools-viewer",
-          "path": "/tools/viewer/",
-          "language": "zh-CN",
-          "phase": "ready",
-          "ready": "#viewer-root[data-tool-ready]",
-          "rootId": "viewer-root",
-          "action": "files",
-          "files": 0,
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            },
-            {
-              "name": "window",
-              "selector": "[data-files-window]"
-            }
-          ]
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "dark",
-          "saved": "dark",
-          "system": "light",
-          "resolved": "dark"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:47.836Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "be7aef26ccd428fe43824c2bcb9a96a70c11cf68393c94748ffb9d3b77496652",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 1424,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 32,
-          "y": 48,
-          "width": 1076,
-          "height": 812
-        },
-        {
-          "name": "window",
-          "x": 393,
-          "y": 259,
-          "width": 638,
-          "height": 400
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/tools/viewer/"
-    },
-    {
-      "id": "feature-window-features-draw-pixel-art-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "feature-window-features-draw-pixel-art-en-wide-light.png",
-      "contract": {
-        "id": "feature-window-features-draw-pixel-art-en-wide-light",
-        "page": {
-          "name": "feature-window-features-draw-pixel-art",
-          "path": "/features/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "action": "feature",
-          "href": "/features/draw-pixel-art/",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            },
-            {
-              "name": "window",
-              "selector": "[role=\"dialog\"]"
-            }
-          ]
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:48.101Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "8da19d156c08ed372aca47c6a8f01bf73b9c151715c22740cbdb2b372359c4e5",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 1424,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
-        },
-        {
-          "name": "window",
-          "x": 392,
-          "y": 190,
-          "width": 640,
-          "height": 520
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/features/"
-    },
-    {
-      "id": "site-footer-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "site-footer-en-wide-light.png",
-      "contract": {
-        "id": "site-footer-en-wide-light",
-        "page": {
-          "name": "site-footer",
-          "path": "/features/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "action": "footer",
-          "regions": [
-            {
-              "name": "footer",
-              "selector": "[data-site-footer]"
-            }
-          ]
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:48.250Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "b5a7a23948df6088527d2cf1aeed534673924d612985b48a8c7cc9ec04f82039",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "footer",
-          "x": 0,
-          "y": 539,
-          "width": 1424,
-          "height": 361
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/features/"
-    },
-    {
-      "id": "about-zh-CN-compact-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "about-zh-CN-compact-light.png",
-      "contract": {
-        "id": "about-zh-CN-compact-light",
-        "page": {
-          "name": "about",
-          "path": "/zh-CN/about/",
-          "language": "zh-CN",
-          "phase": "ssg",
-          "ready": "[data-showcase-static-page]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "compact",
-          "width": 390,
-          "height": 844
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.021Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 390,
-          "height": 844,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        "pixels": {
-          "width": 390,
-          "height": 844
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "ba1af623c4d937dfc38b94173b3b1aca10d0fb39b012caf647b76a34135f3190",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 390,
-          "height": 844
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 374,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 0,
-          "y": 20,
-          "width": 374,
-          "height": 4704.046875
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/zh-CN/about/"
-    },
-    {
-      "id": "about-how-it-works-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "about-how-it-works-en-wide-light.png",
-      "contract": {
-        "id": "about-how-it-works-en-wide-light",
-        "page": {
-          "name": "about-how-it-works",
-          "path": "/about/how-it-works/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.256Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "e46f1d059175a7f1288d43ed0bd5a6a32a26e114770604ab2ac4ad2b944a79ee",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 1424,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/about/how-it-works/"
-    },
-    {
-      "id": "compare-aseprite-on-ipad-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "compare-aseprite-on-ipad-en-wide-light.png",
-      "contract": {
-        "id": "compare-aseprite-on-ipad-en-wide-light",
-        "page": {
-          "name": "compare-aseprite-on-ipad",
-          "path": "/compare/aseprite-on-ipad/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.427Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "c9819935e5c57dcd8d6ae943a3a2efaf094e8ba368879484e5fd9e12221b7196",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/compare/aseprite-on-ipad/"
-    },
-    {
-      "id": "compare-fix-ai-pixel-art-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "compare-fix-ai-pixel-art-en-wide-light.png",
-      "contract": {
-        "id": "compare-fix-ai-pixel-art-en-wide-light",
-        "page": {
-          "name": "compare-fix-ai-pixel-art",
-          "path": "/compare/fix-ai-pixel-art/",
-          "language": "en",
-          "phase": "ready",
-          "ready": "html[data-public-controls-ready]",
-          "regions": [
-            {
-              "name": "navigation",
-              "selector": "header"
-            },
-            {
-              "name": "main",
-              "selector": "main"
-            }
-          ]
-        },
-        "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
-        },
-        "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
-        },
-        "motion": "reduce"
-      },
-      "screenshot": {
-        "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.577Z",
-        "method": "Chromium CDP native PNG",
-        "viewport": {
-          "width": 1440,
-          "height": 900,
-          "dpr": 1
-        },
-        "captureClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        "pixels": {
-          "width": 1440,
-          "height": 900
-        },
-        "pixelScale": {
-          "x": 1,
-          "y": 1
-        },
-        "colorSpace": {
-          "iccSha256": null,
-          "srgbIntent": null,
-          "gamma": null,
-          "chromaticities": null,
-          "cicp": null
-        },
-        "sha256": "a9cd04d51815e254888edc3fe64ccc6e9242e83aa902c11ada1ac227510091ba",
-        "requestedClip": {
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        }
-      },
-      "regions": [
-        {
-          "name": "page",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 900
-        },
-        {
-          "name": "navigation",
-          "x": 0,
-          "y": 0,
-          "width": 1440,
-          "height": 20
-        },
-        {
-          "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
-        }
-      ],
-      "platform": "Linux x86_64",
-      "path": "/compare/fix-ai-pixel-art/"
-    },
-    {
-      "id": "compare-psd-to-aseprite-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "compare-psd-to-aseprite-en-wide-light.png",
-      "contract": {
-        "id": "compare-psd-to-aseprite-en-wide-light",
+        "id": "compare-psd-to-aseprite-zh-CN-compact-dark",
         "page": {
           "name": "compare-psd-to-aseprite",
-          "path": "/compare/psd-to-aseprite/",
-          "language": "en",
+          "path": "/zh-CN/compare/psd-to-aseprite/",
+          "language": "zh-CN",
           "phase": "ready",
           "ready": "html[data-public-controls-ready]",
           "regions": [
@@ -5336,36 +3137,36 @@
           ]
         },
         "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
+          "name": "compact",
+          "width": 390,
+          "height": 844
         },
         "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
         },
         "motion": "reduce"
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.783Z",
+        "capturedAt": "2027-01-01T04:44:46.214Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
-          "width": 1440,
-          "height": 900,
+          "width": 390,
+          "height": 844,
           "dpr": 1
         },
         "captureClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixels": {
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixelScale": {
           "x": 1,
@@ -5378,12 +3179,12 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "69b470622bf86c6c8088e2e808b4439368358cdb1715ce0d125938857e30e319",
+        "sha256": "87f74f27e510a28153013fbee08ba4a28ba7cc3a9ac686e622487e76733807f9",
         "requestedClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         }
       },
       "regions": [
@@ -5391,37 +3192,37 @@
           "name": "page",
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         {
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 1440,
+          "width": 390,
           "height": 20
         },
         {
           "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
+          "x": 12,
+          "y": 36,
+          "width": 350,
+          "height": 760
         }
       ],
       "platform": "Linux x86_64",
-      "path": "/compare/psd-to-aseprite/"
+      "path": "/zh-CN/compare/psd-to-aseprite/"
     },
     {
-      "id": "features-aseprite-projects-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-aseprite-projects-en-wide-light.png",
+      "id": "features-aseprite-projects-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-aseprite-projects-zh-CN-compact-dark.png",
       "contract": {
-        "id": "features-aseprite-projects-en-wide-light",
+        "id": "features-aseprite-projects-zh-CN-compact-dark",
         "page": {
           "name": "features-aseprite-projects",
-          "path": "/features/aseprite-projects/",
-          "language": "en",
+          "path": "/zh-CN/features/aseprite-projects/",
+          "language": "zh-CN",
           "phase": "ready",
           "ready": "html[data-public-controls-ready]",
           "regions": [
@@ -5436,36 +3237,36 @@
           ]
         },
         "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
+          "name": "compact",
+          "width": 390,
+          "height": 844
         },
         "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
         },
         "motion": "reduce"
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:38.958Z",
+        "capturedAt": "2027-01-01T04:44:46.404Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
-          "width": 1440,
-          "height": 900,
+          "width": 390,
+          "height": 844,
           "dpr": 1
         },
         "captureClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixels": {
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixelScale": {
           "x": 1,
@@ -5478,12 +3279,12 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "6b6b44f066bea062926f814248c2142a1a657892d5aa954b803108d6d77124d8",
+        "sha256": "3f00048a76a25303b63abd30109c8e44858d66522fdaf1c20edb2a91d5dcffb6",
         "requestedClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         }
       },
       "regions": [
@@ -5491,37 +3292,37 @@
           "name": "page",
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         {
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 1424,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
+          "x": 12,
+          "y": 36,
+          "width": 350,
+          "height": 760
         }
       ],
       "platform": "Linux x86_64",
-      "path": "/features/aseprite-projects/"
+      "path": "/zh-CN/features/aseprite-projects/"
     },
     {
-      "id": "features-drawing-process-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-drawing-process-en-wide-light.png",
+      "id": "features-drawing-process-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-drawing-process-zh-CN-compact-dark.png",
       "contract": {
-        "id": "features-drawing-process-en-wide-light",
+        "id": "features-drawing-process-zh-CN-compact-dark",
         "page": {
           "name": "features-drawing-process",
-          "path": "/features/drawing-process/",
-          "language": "en",
+          "path": "/zh-CN/features/drawing-process/",
+          "language": "zh-CN",
           "phase": "ready",
           "ready": "html[data-public-controls-ready]",
           "regions": [
@@ -5536,36 +3337,36 @@
           ]
         },
         "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
+          "name": "compact",
+          "width": 390,
+          "height": 844
         },
         "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
         },
         "motion": "reduce"
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.121Z",
+        "capturedAt": "2027-01-01T04:44:46.558Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
-          "width": 1440,
-          "height": 900,
+          "width": 390,
+          "height": 844,
           "dpr": 1
         },
         "captureClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixels": {
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixelScale": {
           "x": 1,
@@ -5578,12 +3379,12 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "ea95e5d563c9f02eeca0411dc227c310c4eadc30ae8b81d24275ea477458901a",
+        "sha256": "32602eb4173c44cc380bf5f3a574c7591f7359b1a6dab88aee42d8e05ddc64d9",
         "requestedClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         }
       },
       "regions": [
@@ -5591,37 +3392,37 @@
           "name": "page",
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         {
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 1424,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
+          "x": 12,
+          "y": 36,
+          "width": 350,
+          "height": 760
         }
       ],
       "platform": "Linux x86_64",
-      "path": "/features/drawing-process/"
+      "path": "/zh-CN/features/drawing-process/"
     },
     {
-      "id": "features-frame-animation-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-frame-animation-en-wide-light.png",
+      "id": "features-frame-animation-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-frame-animation-zh-CN-compact-dark.png",
       "contract": {
-        "id": "features-frame-animation-en-wide-light",
+        "id": "features-frame-animation-zh-CN-compact-dark",
         "page": {
           "name": "features-frame-animation",
-          "path": "/features/frame-animation/",
-          "language": "en",
+          "path": "/zh-CN/features/frame-animation/",
+          "language": "zh-CN",
           "phase": "ready",
           "ready": "html[data-public-controls-ready]",
           "regions": [
@@ -5636,36 +3437,36 @@
           ]
         },
         "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
+          "name": "compact",
+          "width": 390,
+          "height": 844
         },
         "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
         },
         "motion": "reduce"
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.278Z",
+        "capturedAt": "2027-01-01T04:44:46.734Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
-          "width": 1440,
-          "height": 900,
+          "width": 390,
+          "height": 844,
           "dpr": 1
         },
         "captureClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixels": {
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixelScale": {
           "x": 1,
@@ -5678,12 +3479,12 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "edcea0cd63ab542563923199aa7fe405341a468519e4b1a015b9e510f5cbbb30",
+        "sha256": "840fd8ae56f181ae22bab12a0228b74ff1f5f58384c97effe4f418962d40559f",
         "requestedClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         }
       },
       "regions": [
@@ -5691,37 +3492,37 @@
           "name": "page",
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         {
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 1424,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
+          "x": 12,
+          "y": 36,
+          "width": 350,
+          "height": 760
         }
       ],
       "platform": "Linux x86_64",
-      "path": "/features/frame-animation/"
+      "path": "/zh-CN/features/frame-animation/"
     },
     {
-      "id": "features-share-artwork-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-share-artwork-en-wide-light.png",
+      "id": "features-share-artwork-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-share-artwork-zh-CN-compact-dark.png",
       "contract": {
-        "id": "features-share-artwork-en-wide-light",
+        "id": "features-share-artwork-zh-CN-compact-dark",
         "page": {
           "name": "features-share-artwork",
-          "path": "/features/share-artwork/",
-          "language": "en",
+          "path": "/zh-CN/features/share-artwork/",
+          "language": "zh-CN",
           "phase": "ready",
           "ready": "html[data-public-controls-ready]",
           "regions": [
@@ -5736,36 +3537,36 @@
           ]
         },
         "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
+          "name": "compact",
+          "width": 390,
+          "height": 844
         },
         "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
         },
         "motion": "reduce"
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.455Z",
+        "capturedAt": "2027-01-01T04:44:46.915Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
-          "width": 1440,
-          "height": 900,
+          "width": 390,
+          "height": 844,
           "dpr": 1
         },
         "captureClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixels": {
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixelScale": {
           "x": 1,
@@ -5778,12 +3579,12 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "c2c918c6eea96bdd1a5ecafe80cea6422e6e3b99f639b4f1dc66efdb49b4a825",
+        "sha256": "17b361815f6edab8b302e5ff4cdba846b59be37e820919e1733c64b9be3f07d0",
         "requestedClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         }
       },
       "regions": [
@@ -5791,37 +3592,37 @@
           "name": "page",
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         {
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 1424,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
+          "x": 12,
+          "y": 36,
+          "width": 350,
+          "height": 760
         }
       ],
       "platform": "Linux x86_64",
-      "path": "/features/share-artwork/"
+      "path": "/zh-CN/features/share-artwork/"
     },
     {
-      "id": "features-touch-drawing-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "features-touch-drawing-en-wide-light.png",
+      "id": "features-touch-drawing-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-touch-drawing-zh-CN-compact-dark.png",
       "contract": {
-        "id": "features-touch-drawing-en-wide-light",
+        "id": "features-touch-drawing-zh-CN-compact-dark",
         "page": {
           "name": "features-touch-drawing",
-          "path": "/features/touch-drawing/",
-          "language": "en",
+          "path": "/zh-CN/features/touch-drawing/",
+          "language": "zh-CN",
           "phase": "ready",
           "ready": "html[data-public-controls-ready]",
           "regions": [
@@ -5836,36 +3637,36 @@
           ]
         },
         "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
+          "name": "compact",
+          "width": 390,
+          "height": 844
         },
         "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
         },
         "motion": "reduce"
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.699Z",
+        "capturedAt": "2027-01-01T04:44:47.086Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
-          "width": 1440,
-          "height": 900,
+          "width": 390,
+          "height": 844,
           "dpr": 1
         },
         "captureClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixels": {
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixelScale": {
           "x": 1,
@@ -5878,12 +3679,12 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "9a023e0284f513e411345a1e20552ec31b797e98859ce3eb549a593f695a399e",
+        "sha256": "63de78470e111076d52e9f3a69dd84e0d850b1ccb0a0bb732706fcbc8e916098",
         "requestedClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         }
       },
       "regions": [
@@ -5891,37 +3692,37 @@
           "name": "page",
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         {
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 1424,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
+          "x": 12,
+          "y": 36,
+          "width": 350,
+          "height": 760
         }
       ],
       "platform": "Linux x86_64",
-      "path": "/features/touch-drawing/"
+      "path": "/zh-CN/features/touch-drawing/"
     },
     {
-      "id": "help-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
-      "file": "help-en-wide-light.png",
+      "id": "help-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "help-zh-CN-compact-dark.png",
       "contract": {
-        "id": "help-en-wide-light",
+        "id": "help-zh-CN-compact-dark",
         "page": {
           "name": "help",
-          "path": "/help/",
-          "language": "en",
+          "path": "/zh-CN/help/",
+          "language": "zh-CN",
           "phase": "ready",
           "ready": "html[data-public-controls-ready]",
           "regions": [
@@ -5936,36 +3737,36 @@
           ]
         },
         "layout": {
-          "name": "wide",
-          "width": 1440,
-          "height": 900
+          "name": "compact",
+          "width": 390,
+          "height": 844
         },
         "appearance": {
-          "name": "light",
-          "saved": "light",
-          "system": "dark",
-          "resolved": "light"
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
         },
         "motion": "reduce"
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:39.872Z",
+        "capturedAt": "2027-01-01T04:44:47.294Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
-          "width": 1440,
-          "height": 900,
+          "width": 390,
+          "height": 844,
           "dpr": 1
         },
         "captureClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixels": {
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         "pixelScale": {
           "x": 1,
@@ -5978,12 +3779,12 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "cb24cad64fca5a990386f0cdb8bb414fab78603298a3d8163569b602f7286bcc",
+        "sha256": "f55e7dff9d913a5f85281f99b3f5254ab18ba81b0658dc706757bdd8d153f14a",
         "requestedClip": {
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         }
       },
       "regions": [
@@ -5991,30 +3792,30 @@
           "name": "page",
           "x": 0,
           "y": 0,
-          "width": 1440,
-          "height": 900
+          "width": 390,
+          "height": 844
         },
         {
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 1424,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 122,
-          "y": 48,
-          "width": 1180,
-          "height": 804
+          "x": 12,
+          "y": 36,
+          "width": 350,
+          "height": 760
         }
       ],
       "platform": "Linux x86_64",
-      "path": "/help/"
+      "path": "/zh-CN/help/"
     },
     {
       "id": "tools-viewer-empty-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "tools-viewer-empty-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-empty-en-wide-light",
@@ -6051,7 +3852,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:40.039Z",
+        "capturedAt": "2027-01-01T04:44:47.503Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6115,7 +3916,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
@@ -6152,7 +3953,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:40.234Z",
+        "capturedAt": "2027-01-01T04:44:47.717Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6216,7 +4017,7 @@
     },
     {
       "id": "tools-pixelate-empty-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "tools-pixelate-empty-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-empty-en-wide-light",
@@ -6253,7 +4054,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:40.431Z",
+        "capturedAt": "2027-01-01T04:44:47.865Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6317,7 +4118,7 @@
     },
     {
       "id": "tools-normal-map-empty-en-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "tools-normal-map-empty-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-empty-en-compact-dark",
@@ -6354,7 +4155,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:40.591Z",
+        "capturedAt": "2027-01-01T04:44:48.008Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6418,7 +4219,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-empty-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "tools-animal-crossing-qr-empty-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-empty-en-wide-light",
@@ -6455,7 +4256,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:40.790Z",
+        "capturedAt": "2027-01-01T04:44:48.211Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6519,7 +4320,7 @@
     },
     {
       "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "tools-fuse-beads-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
@@ -6556,7 +4357,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:40.948Z",
+        "capturedAt": "2027-01-01T04:44:48.376Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6620,7 +4421,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "tools-fix-ai-pixel-art-empty-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
@@ -6657,7 +4458,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:41.098Z",
+        "capturedAt": "2027-01-01T04:44:48.524Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6721,7 +4522,7 @@
     },
     {
       "id": "files-window-tools-pixelate-en-wide-light",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "files-window-tools-pixelate-en-wide-light.png",
       "contract": {
         "id": "files-window-tools-pixelate-en-wide-light",
@@ -6764,7 +4565,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:41.456Z",
+        "capturedAt": "2027-01-01T04:44:48.770Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6835,7 +4636,7 @@
     },
     {
       "id": "about-features-en-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "about-features-en-compact-dark.png",
       "contract": {
         "id": "about-features-en-compact-dark",
@@ -6871,7 +4672,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:41.614Z",
+        "capturedAt": "2027-01-01T04:44:48.911Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6935,7 +4736,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "feature-window-features-draw-pixel-art-zh-CN-compact-dark.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
@@ -6978,7 +4779,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:41.835Z",
+        "capturedAt": "2027-01-01T04:44:49.169Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -7049,7 +4850,7 @@
     },
     {
       "id": "site-footer-zh-CN-compact-dark",
-      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
       "file": "site-footer-zh-CN-compact-dark.png",
       "contract": {
         "id": "site-footer-zh-CN-compact-dark",
@@ -7082,7 +4883,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T04:06:42.019Z",
+        "capturedAt": "2027-01-01T04:44:49.354Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -7136,6 +4937,2314 @@
       ],
       "platform": "Linux x86_64",
       "path": "/zh-CN/features/"
+    },
+    {
+      "id": "about-zh-CN-compact-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "about-zh-CN-compact-light.png",
+      "contract": {
+        "id": "about-zh-CN-compact-light",
+        "page": {
+          "name": "about",
+          "path": "/zh-CN/about/",
+          "language": "zh-CN",
+          "phase": "ssg",
+          "ready": "[data-showcase-static-page]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "compact",
+          "width": 390,
+          "height": 844
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:45.216Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "pixels": {
+          "width": 390,
+          "height": 844
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "ba1af623c4d937dfc38b94173b3b1aca10d0fb39b012caf647b76a34135f3190",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 374,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 0,
+          "y": 20,
+          "width": 374,
+          "height": 4704.046875
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/zh-CN/about/"
+    },
+    {
+      "id": "about-how-it-works-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "about-how-it-works-en-wide-light.png",
+      "contract": {
+        "id": "about-how-it-works-en-wide-light",
+        "page": {
+          "name": "about-how-it-works",
+          "path": "/about/how-it-works/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:45.420Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "e46f1d059175a7f1288d43ed0bd5a6a32a26e114770604ab2ac4ad2b944a79ee",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/about/how-it-works/"
+    },
+    {
+      "id": "compare-aseprite-on-ipad-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "compare-aseprite-on-ipad-en-wide-light.png",
+      "contract": {
+        "id": "compare-aseprite-on-ipad-en-wide-light",
+        "page": {
+          "name": "compare-aseprite-on-ipad",
+          "path": "/compare/aseprite-on-ipad/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:45.657Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "c9819935e5c57dcd8d6ae943a3a2efaf094e8ba368879484e5fd9e12221b7196",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/compare/aseprite-on-ipad/"
+    },
+    {
+      "id": "compare-fix-ai-pixel-art-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "compare-fix-ai-pixel-art-en-wide-light.png",
+      "contract": {
+        "id": "compare-fix-ai-pixel-art-en-wide-light",
+        "page": {
+          "name": "compare-fix-ai-pixel-art",
+          "path": "/compare/fix-ai-pixel-art/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:45.869Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "329115474a027fda6b5dfb3768a3d67ae02ab1dffab90230bb3b15055329683b",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/compare/fix-ai-pixel-art/"
+    },
+    {
+      "id": "compare-piskel-alternatives-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "compare-piskel-alternatives-en-wide-light.png",
+      "contract": {
+        "id": "compare-piskel-alternatives-en-wide-light",
+        "page": {
+          "name": "compare-piskel-alternatives",
+          "path": "/compare/piskel-alternatives/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:46.040Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "106330587d689da26fac2b26c218fc7f15567b6597057cd2a34df65e88cf2a3e",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/compare/piskel-alternatives/"
+    },
+    {
+      "id": "compare-wplace-palette-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "compare-wplace-palette-en-wide-light.png",
+      "contract": {
+        "id": "compare-wplace-palette-en-wide-light",
+        "page": {
+          "name": "compare-wplace-palette",
+          "path": "/compare/wplace-palette/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:46.214Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "b69397c2cb681fbf9cb8f11196672cb514a1a560e9334acf106720e0d17c7f9e",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/compare/wplace-palette/"
+    },
+    {
+      "id": "features-draw-pixel-art-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-draw-pixel-art-en-wide-light.png",
+      "contract": {
+        "id": "features-draw-pixel-art-en-wide-light",
+        "page": {
+          "name": "features-draw-pixel-art",
+          "path": "/features/draw-pixel-art/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:46.397Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "b1c024814f7d33390c0ee383cccd1bc247a0cb44e872559f692d6c106c734a09",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/features/draw-pixel-art/"
+    },
+    {
+      "id": "features-export-images-and-animation-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-export-images-and-animation-en-wide-light.png",
+      "contract": {
+        "id": "features-export-images-and-animation-en-wide-light",
+        "page": {
+          "name": "features-export-images-and-animation",
+          "path": "/features/export-images-and-animation/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:46.580Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "5bb19bc194bb948244d9e07b049b7dc709d306eb86cc70dc40c0ca8a27ff8ec5",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/features/export-images-and-animation/"
+    },
+    {
+      "id": "features-layers-and-colors-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-layers-and-colors-en-wide-light.png",
+      "contract": {
+        "id": "features-layers-and-colors-en-wide-light",
+        "page": {
+          "name": "features-layers-and-colors",
+          "path": "/features/layers-and-colors/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:46.733Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "811648c626ab71e5b79117eaafde0f7298c37aae58a717fdd1a5805164de5d86",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/features/layers-and-colors/"
+    },
+    {
+      "id": "features-tilemaps-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-tilemaps-en-wide-light.png",
+      "contract": {
+        "id": "features-tilemaps-en-wide-light",
+        "page": {
+          "name": "features-tilemaps",
+          "path": "/features/tilemaps/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:46.884Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "5ebf8fc40b7626f518ef810e34f816bfb24e47fce35dfa843350e1bd937484c2",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/features/tilemaps/"
+    },
+    {
+      "id": "features-workspace-layout-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "features-workspace-layout-en-wide-light.png",
+      "contract": {
+        "id": "features-workspace-layout-en-wide-light",
+        "page": {
+          "name": "features-workspace-layout",
+          "path": "/features/workspace-layout/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:47.043Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "bfeb5146f98a13f1f947815ffc26cd0d031f73b8067740632e7303236ca8fbe0",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/features/workspace-layout/"
+    },
+    {
+      "id": "privacy-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "privacy-en-wide-light.png",
+      "contract": {
+        "id": "privacy-en-wide-light",
+        "page": {
+          "name": "privacy",
+          "path": "/privacy/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:47.208Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "951dbfe182b6c6cbfbdd9f736ea8e475ae1e89463fa1c8628c5c10e248dcda61",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/privacy/"
+    },
+    {
+      "id": "tools-viewer-loaded-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "tools-viewer-loaded-en-wide-light.png",
+      "contract": {
+        "id": "tools-viewer-loaded-en-wide-light",
+        "page": {
+          "name": "tools-viewer-loaded",
+          "path": "/tools/viewer/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "#viewer-root[data-tool-ready]",
+          "rootId": "viewer-root",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            },
+            {
+              "name": "workspace",
+              "selector": "[data-tool-state=\"ready\"] main"
+            }
+          ],
+          "action": "example"
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:47.495Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "4aad444cf8ca7bede26f2153dadb1d61a4ef245eb6da47483483c838d10bd5d1",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 32,
+          "y": 48,
+          "width": 1076,
+          "height": 812
+        },
+        {
+          "name": "workspace",
+          "x": 32,
+          "y": 48,
+          "width": 1076,
+          "height": 812
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/tools/viewer/"
+    },
+    {
+      "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark.png",
+      "contract": {
+        "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
+        "page": {
+          "name": "tools-gif-to-sprite-sheet-loaded",
+          "path": "/tools/gif-to-sprite-sheet/",
+          "language": "zh-CN",
+          "phase": "ready",
+          "ready": "#gif-sheet-root[data-tool-ready]",
+          "rootId": "gif-sheet-root",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            },
+            {
+              "name": "workspace",
+              "selector": "[data-tool-state=\"ready\"] main"
+            }
+          ],
+          "action": "example"
+        },
+        "layout": {
+          "name": "compact",
+          "width": 390,
+          "height": 844
+        },
+        "appearance": {
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:47.942Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "pixels": {
+          "width": 390,
+          "height": 844
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "96390a322d505b6669cc5dc4b45d06da362bc57c93807f0318a4ebce4785f089",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 374,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 12,
+          "y": 98,
+          "width": 350,
+          "height": 711
+        },
+        {
+          "name": "workspace",
+          "x": 12,
+          "y": 98,
+          "width": 350,
+          "height": 711
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/tools/gif-to-sprite-sheet/"
+    },
+    {
+      "id": "tools-pixelate-loaded-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "tools-pixelate-loaded-en-wide-light.png",
+      "contract": {
+        "id": "tools-pixelate-loaded-en-wide-light",
+        "page": {
+          "name": "tools-pixelate-loaded",
+          "path": "/tools/pixelate/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "#pixelation-root[data-tool-ready]",
+          "rootId": "pixelation-root",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            },
+            {
+              "name": "workspace",
+              "selector": "[data-tool-state=\"ready\"] main"
+            }
+          ],
+          "action": "example"
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:49.028Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "b823ae4a01c7d8d6f494e6731de3985d997a49094c63924baaba69041cf03a1a",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 32,
+          "y": 48,
+          "width": 1076,
+          "height": 812
+        },
+        {
+          "name": "workspace",
+          "x": 32,
+          "y": 48,
+          "width": 1076,
+          "height": 812
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/tools/pixelate/"
+    },
+    {
+      "id": "tools-normal-map-loaded-en-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "tools-normal-map-loaded-en-compact-dark.png",
+      "contract": {
+        "id": "tools-normal-map-loaded-en-compact-dark",
+        "page": {
+          "name": "tools-normal-map-loaded",
+          "path": "/tools/normal-map/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "#normal-map-root[data-tool-ready]",
+          "rootId": "normal-map-root",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            },
+            {
+              "name": "workspace",
+              "selector": "[data-tool-state=\"ready\"] main"
+            }
+          ],
+          "action": "example"
+        },
+        "layout": {
+          "name": "compact",
+          "width": 390,
+          "height": 844
+        },
+        "appearance": {
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:49.486Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "pixels": {
+          "width": 390,
+          "height": 844
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "ff283a8b09164e16e1fbf30a68f7cdeae895eaa6470d56411bb26dab7f47db08",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 374,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 12,
+          "y": 98,
+          "width": 350,
+          "height": 711
+        },
+        {
+          "name": "workspace",
+          "x": 12,
+          "y": 98,
+          "width": 350,
+          "height": 711
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/tools/normal-map/"
+    },
+    {
+      "id": "tools-animal-crossing-qr-loaded-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "tools-animal-crossing-qr-loaded-en-wide-light.png",
+      "contract": {
+        "id": "tools-animal-crossing-qr-loaded-en-wide-light",
+        "page": {
+          "name": "tools-animal-crossing-qr-loaded",
+          "path": "/tools/animal-crossing-qr/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "#animal-crossing-root[data-tool-ready]",
+          "rootId": "animal-crossing-root",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            },
+            {
+              "name": "workspace",
+              "selector": "[data-tool-state=\"ready\"] main"
+            }
+          ],
+          "action": "example"
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:49.827Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "2c0d63bc34413898814af307bc3c1021fff9faddb018be14b23730ed8a31bde5",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 32,
+          "y": 48,
+          "width": 1076,
+          "height": 812
+        },
+        {
+          "name": "workspace",
+          "x": 32,
+          "y": 48,
+          "width": 1076,
+          "height": 812
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/tools/animal-crossing-qr/"
+    },
+    {
+      "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "tools-fuse-beads-loaded-zh-CN-compact-dark.png",
+      "contract": {
+        "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
+        "page": {
+          "name": "tools-fuse-beads-loaded",
+          "path": "/tools/fuse-beads/",
+          "language": "zh-CN",
+          "phase": "ready",
+          "ready": "#beads-root[data-tool-ready]",
+          "rootId": "beads-root",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            },
+            {
+              "name": "workspace",
+              "selector": "[data-tool-state=\"ready\"] main"
+            }
+          ],
+          "action": "example"
+        },
+        "layout": {
+          "name": "compact",
+          "width": 390,
+          "height": 844
+        },
+        "appearance": {
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:50.321Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "pixels": {
+          "width": 390,
+          "height": 844
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "5b7b0e352335e68528615fbe7ae2f5d5067a327b358ef99e0049e6c118cbe132",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 374,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 12,
+          "y": 98,
+          "width": 350,
+          "height": 711
+        },
+        {
+          "name": "workspace",
+          "x": 12,
+          "y": 98,
+          "width": 350,
+          "height": 711
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/tools/fuse-beads/"
+    },
+    {
+      "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "tools-fix-ai-pixel-art-loaded-en-wide-light.png",
+      "contract": {
+        "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
+        "page": {
+          "name": "tools-fix-ai-pixel-art-loaded",
+          "path": "/tools/fix-ai-pixel-art/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "#fix-ai-root[data-tool-ready]",
+          "rootId": "fix-ai-root",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            },
+            {
+              "name": "workspace",
+              "selector": "[data-tool-state=\"ready\"] main"
+            }
+          ],
+          "action": "example"
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:54.489Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "73de63112512e3d4afeade59cc4cac98b370df2c3d7affe99f4ecfad5e07a5e2",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 32,
+          "y": 48,
+          "width": 1076,
+          "height": 812
+        },
+        {
+          "name": "workspace",
+          "x": 32,
+          "y": 48,
+          "width": 1076,
+          "height": 812
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/tools/fix-ai-pixel-art/"
+    },
+    {
+      "id": "files-window-tools-viewer-zh-CN-wide-dark",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "files-window-tools-viewer-zh-CN-wide-dark.png",
+      "contract": {
+        "id": "files-window-tools-viewer-zh-CN-wide-dark",
+        "page": {
+          "name": "files-window-tools-viewer",
+          "path": "/tools/viewer/",
+          "language": "zh-CN",
+          "phase": "ready",
+          "ready": "#viewer-root[data-tool-ready]",
+          "rootId": "viewer-root",
+          "action": "files",
+          "files": 0,
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            },
+            {
+              "name": "window",
+              "selector": "[data-files-window]"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "dark",
+          "saved": "dark",
+          "system": "light",
+          "resolved": "dark"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:54.766Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "be7aef26ccd428fe43824c2bcb9a96a70c11cf68393c94748ffb9d3b77496652",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 32,
+          "y": 48,
+          "width": 1076,
+          "height": 812
+        },
+        {
+          "name": "window",
+          "x": 393,
+          "y": 259,
+          "width": 638,
+          "height": 400
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/tools/viewer/"
+    },
+    {
+      "id": "feature-window-features-draw-pixel-art-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "feature-window-features-draw-pixel-art-en-wide-light.png",
+      "contract": {
+        "id": "feature-window-features-draw-pixel-art-en-wide-light",
+        "page": {
+          "name": "feature-window-features-draw-pixel-art",
+          "path": "/features/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "action": "feature",
+          "href": "/features/draw-pixel-art/",
+          "regions": [
+            {
+              "name": "navigation",
+              "selector": "header"
+            },
+            {
+              "name": "main",
+              "selector": "main"
+            },
+            {
+              "name": "window",
+              "selector": "[role=\"dialog\"]"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:54.996Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "8da19d156c08ed372aca47c6a8f01bf73b9c151715c22740cbdb2b372359c4e5",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "navigation",
+          "x": 0,
+          "y": 0,
+          "width": 1424,
+          "height": 20
+        },
+        {
+          "name": "main",
+          "x": 122,
+          "y": 48,
+          "width": 1180,
+          "height": 804
+        },
+        {
+          "name": "window",
+          "x": 392,
+          "y": 190,
+          "width": 640,
+          "height": 520
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/features/"
+    },
+    {
+      "id": "site-footer-en-wide-light",
+      "runId": "db347c8f-83ff-4226-94c8-73a9220eb2ab",
+      "file": "site-footer-en-wide-light.png",
+      "contract": {
+        "id": "site-footer-en-wide-light",
+        "page": {
+          "name": "site-footer",
+          "path": "/features/",
+          "language": "en",
+          "phase": "ready",
+          "ready": "html[data-public-controls-ready]",
+          "action": "footer",
+          "regions": [
+            {
+              "name": "footer",
+              "selector": "[data-site-footer]"
+            }
+          ]
+        },
+        "layout": {
+          "name": "wide",
+          "width": 1440,
+          "height": 900
+        },
+        "appearance": {
+          "name": "light",
+          "saved": "light",
+          "system": "dark",
+          "resolved": "light"
+        },
+        "motion": "reduce"
+      },
+      "screenshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2027-01-01T04:44:55.150Z",
+        "method": "Chromium CDP native PNG",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "dpr": 1
+        },
+        "captureClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "pixels": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelScale": {
+          "x": 1,
+          "y": 1
+        },
+        "colorSpace": {
+          "iccSha256": null,
+          "srgbIntent": null,
+          "gamma": null,
+          "chromaticities": null,
+          "cicp": null
+        },
+        "sha256": "b5a7a23948df6088527d2cf1aeed534673924d612985b48a8c7cc9ec04f82039",
+        "requestedClip": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "regions": [
+        {
+          "name": "page",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "footer",
+          "x": 0,
+          "y": 539,
+          "width": 1424,
+          "height": 361
+        }
+      ],
+      "platform": "Linux x86_64",
+      "path": "/features/"
     }
   ],
   "browser": {
