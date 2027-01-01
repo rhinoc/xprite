@@ -1,79 +1,57 @@
 ---
 published: 2026-10-29
-updated: 2026-10-29
+updated: 2027-01-01
 ---
 
-# Wplace Palette Converter: Image → Map Colors
+# Convert an image to the Wplace palette for a map overlay
 
-Wplace map only accepts its own paint colors. A photo or logo is useless as a guide until every pixel is snapped to that set. Match the image, export a PNG, upload it as a reference overlay, then paint by hand on [wplace.live](https://wplace.live/).
+A solid 32 × 32 square takes 1,024 pixels to paint on [Wplace](https://wplace.live/). Double both sides and it takes 4,096. Pick the area you want to cover first, then see which details still read at that size.
 
-Xprite's [Image to Pixel Art](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) tool does the match in your browser with the built-in **Wplace map** palette. Files stay on your device. Nothing uploads. Xprite is **not affiliated with, endorsed by, or partnered with** Wplace / wplace.live. This page is an unofficial guide.
+[Xprite’s Wplace palette converter](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) maps the image to the map colors and exports a PNG to use as a reference. Xprite is free and open source. The conversion runs on your device.
 
-- Deep link with the palette already selected: [Wplace map palette in Pixelate](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette).
-- Overlay upload: official [Overlays guide](https://wplace.live/guides/overlays) on wplace.live.
-- After you export: paint **by hand**. Xprite does not auto-paint and does not export `.wplace`.
+## Size the picture for the map
 
-## What “Wplace palette converter” means here
+1. Open a PNG, JPEG or WebP in [Image to Pixel Art with Wplace map selected](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) and choose **Pixelate**.
+2. Set the width and height and turn off **Keep original dimensions**. Check that the palette says **Wplace map**. Look at small lettering, eyes and outlines in the preview.
+3. If two shades collapse into one and the outline disappears, choose **Edit more**. Pick a darker outline color in the [Xprite editor](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) and export a PNG.
 
-Open an image in Xprite Pixelate, snap the pixels to the **Wplace map** colors on your device, and download a PNG you can use as a **reference overlay**.
+## Which 63 colors are in the palette?
 
-That is not:
+The [Wplace map preset](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) contains 63 paint colors recorded on October 25, 2026. Transparent is excluded. Red is `#ed1c24` and Blue is `#4093e4`.
 
-- A bot or userscript that paints the map for you
-- Auto-paint or any “Studio / alliance” pipeline
-- An official Wplace product, partner tool, or `.wplace` exporter
-- A promise that wplace.live will keep the same colors forever
+The **Palette** tab in the result window lists the colors used in your picture. Hover over a swatch to see its hex value. The preset is a snapshot, so check the colors against the map picker before painting.
 
-The PNG is for positioning and hand painting. It is not an official template pipeline.
+## Position the top-left pixel
 
-## Convert an image to Wplace map colors
+Sign in to Wplace, open [Overlays](https://wplace.live/guides/overlays) and add the PNG. The point you pick anchors the top-left pixel. If the file has three transparent columns on the left, the first painted column starts three pixels to the right of that point.
 
-1. Open [Image to Pixel Art with the Wplace map palette](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette). Nothing to install. PNG, JPEG, or WebP.
-2. Choose **Convert image** and drop or open your file. Processing stays on your device.
-3. Confirm the palette is **Wplace map** (the deep link selects it). Change size or other convert settings if you need to.
-4. Preview, then **Export** a PNG.
-5. On wplace.live, upload that PNG as an overlay per the official [Overlays guide](https://wplace.live/guides/overlays), place it, and paint the map **by hand**.
-
-Optional: **Edit more** opens the result in the [Xprite editor](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) for cleanup before you export again.
-
-## Colors and hex (open the preset)
-
-The **Wplace map** preset has **63 paint colors** (Transparent from the live picker is left out). Provenance lives in the repo: `LICENSES/wplace-map-palette.txt`, `ATTRIBUTION.md`, and the GPL at `packages/palette-assets/wplace/wplace-map.gpl` (unofficial capture dated 2026-10-25; those files have the source URL and method).
-
-Colors **may drift** when wplace.live updates its client. Open the tool and read the live preset instead of republishing a full hex table here. This is not an official palette dump.
-
-## Honest limits
-
-- Unofficial and unaffiliated: Xprite is not endorsed by or partnered with Wplace / wplace.live. No Wplace logos and no “official / powered by” claims on this page.
-- The export is a **PNG reference overlay** you upload yourself. It is not a guaranteed match to every tile, and it is not a permanent color list.
-- No auto-paint, no `.wplace` export, and no userscripts in Xprite for painting the map.
-- Overlay upload and hand-paint rules come from wplace.live. Follow their [Overlays guide](https://wplace.live/guides/overlays).
+Lower the overlay opacity to see what’s already on the map. Filter by color to find the gaps and fill them in by hand.
 
 ## FAQ
 
-### What is a Wplace palette converter?
+### What does a Wplace palette converter do?
 
-A way to match an image to **Wplace map** paint colors and export a PNG for a reference overlay. In Xprite that is Pixelate with the **Wplace map** preset: on-device convert, not a map bot.
+It replaces the colors in a picture with colors from the map palette so you can follow the result pixel by pixel.
 
-### Is this official / affiliated with wplace.live?
+### Is this an official Wplace tool?
 
-No. Xprite is not affiliated with, endorsed by, or partnered with Wplace / wplace.live. This guide and the palette preset are unofficial.
+No. Xprite is independent of Wplace. Wplace has no partnership with Xprite and hasn’t endorsed the preset.
 
-### Do I upload my image to Xprite?
+### Does Xprite upload the original image?
 
-No. Pixelate runs in your browser. The image never goes to Xprite servers.
+No. Conversion happens in the browser. You add the finished PNG to Wplace separately.
 
-### How do I convert an image to Wplace map colors?
+### How do you convert a photo to Wplace colors?
 
-Open [Pixelate with `?palette=wplace`](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette), convert your image, confirm **Wplace map**, preview, and export a PNG. Then follow the official [Overlays](https://wplace.live/guides/overlays) flow and paint by hand.
+Open the [Wplace map converter](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette), set the output size, check the preview and export a PNG.
 
-### Where do I use the PNG on wplace.live?
+### Where does the PNG go on wplace.live?
 
-Upload it as a **reference overlay**, place it, and paint by hand. See [wplace.live/guides/overlays](https://wplace.live/guides/overlays).
+Add it under [Overlays](https://wplace.live/guides/overlays), set its top-left position and open it in paint mode.
 
-### Can Xprite auto-paint the map or export `.wplace`?
+### Can Xprite paint the map automatically or export a `.wplace` file?
 
-No. Xprite exports a PNG reference. It does not auto-paint the map and does not export `.wplace` files.
+No. Xprite exports the PNG and you paint by hand. To share a `.wplace` file, export it from Wplace’s overlay tools.
 
 ---
 

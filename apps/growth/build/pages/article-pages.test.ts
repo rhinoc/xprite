@@ -10,8 +10,13 @@ import { readArticleDocument } from "./article-source.ts";
 
 vi.mock("../static-ui-renderer.ts", () => ({
   publicArticleClasses: () => ({}),
-  renderPublicUi: (kind: string, props: { content?: string; html?: string }) =>
-    `<div data-kind="${kind}">${props.content ?? props.html ?? ""}</div>`,
+  renderPublicUi: (
+    kind: string,
+    props: { content?: string; html?: string; items?: { label: string; href: string }[] },
+  ) =>
+    kind === "index" && props.items
+      ? `<nav data-kind="${kind}">${props.items.map((item) => `<a href="${item.href}">${item.label}</a>`).join("")}</nav>`
+      : `<div data-kind="${kind}">${props.content ?? props.html ?? ""}</div>`,
 }));
 
 const JSON_LD_PATTERN = /<script type="application\/ld\+json">(.*?)<\/script>/g;
@@ -94,5 +99,20 @@ describe("compare article FAQ schema", () => {
       jsonLd(html).map((block) => block["@type"]),
       ["CollectionPage", "BreadcrumbList"],
     );
+  });
+
+  it("strip inline code backticks from table of contents labels", () => {
+    const html = articleHtml("/zh-CN/compare/psd-to-aseprite/", true);
+    const tocMatch = html.match(/<nav data-kind="index">([\s\S]*?)<\/nav>/);
+    assert.ok(tocMatch, "expected table of contents navigation");
+    assert.ok(tocMatch[1].includes("在浏览器里另存为 .aseprite"));
+    assert.doesNotMatch(tocMatch[1], /`/);
+
+    for (const { article } of pages) {
+      const pageHtml = articleHtml(article.path, true);
+      const nav = pageHtml.match(/<nav data-kind="index">([\s\S]*?)<\/nav>/);
+      assert.ok(nav, article.path);
+      assert.doesNotMatch(nav[1], /`/, article.path);
+    }
   });
 });

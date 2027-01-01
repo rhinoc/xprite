@@ -1,6 +1,6 @@
 # Grabar el proceso de dibujo
 
-Graba tu trabajo desde el primer boceto hasta el sprite terminado. Reproduce la grabación o expórtala como GIF con los controles de proceso de dibujo.
+Graba tu trabajo desde el primer boceto hasta el sprite terminado, reproduce cada trazo y expórtalo como archivo `.xprite-replay` o GIF.
 
 ## Por dónde empezar
 

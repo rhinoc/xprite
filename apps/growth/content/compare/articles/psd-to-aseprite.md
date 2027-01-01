@@ -1,90 +1,75 @@
 ---
 published: 2026-12-25
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
-# PSD to Aseprite: Open & Import PSD Files Free Online
+# How to convert a layered PSD to an Aseprite project
 
-Aseprite cannot open or import `.psd` or `.psb` files natively—dropping a Photoshop document into desktop Aseprite usually fails or shows an unsupported-format error. To convert a layered PSD from Photoshop, Procreate, or Clip Studio Paint into Aseprite without installing plugins or exporting PNGs one layer at a time, open it free in [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite). Xprite decodes PSD and PSB files locally in your browser with no upload, preserves layers, groups, masks, styles, and frame animations, and saves straight to `.aseprite` for desktop Aseprite.
+Desktop Aseprite has no built-in PSD reader. Open a `.psd` or `.psb` in [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite), save it as `.aseprite`, then open that file in Aseprite. Xprite is free and open source. The editor code is licensed under GPL-2.0-only, and the conversion runs in your browser.
 
-Pick the route that fits your workflow:
+Take a character on one layer and a background on another. A single PNG combines them. Open the layered file in [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) and you can still move the character. Its drop shadow takes a little more care. You can paint over the shadow, but changing its angle takes the original Photoshop file.
 
-- **Convert PSD/PSB to `.aseprite` online with no plugins:** Open [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) free in your browser—no install, no sign-up, and files never leave your device.
-- **Stay inside desktop Aseprite or export `.aseprite` back to `.psd`:** Install the open-source [aseprite-psd](https://github.com/minerva-studio/aseprite-psd) extension, or use a tool with PSD export such as Novaboard or Resprite.
-- **Import a flat reference or static frames without layers:** Export PNG files or a numbered PNG sequence from your source app and drag them into Aseprite.
+## Four ways to bring artwork into Aseprite
 
-## Can Aseprite Open PSD Files? 4 Import Methods Compared
+| | Xprite | aseprite-psd | Lua scripts | PNG export |
+| --- | --- | --- | --- | --- |
+| Price | 🆓 Free and open source | 🆓 Free and open source | 🆓 Free and open source | 🆓 Free |
+| Setup | ✅ Browser | ⚠️ Install extension | ⚠️ Install scripts | ✅ Export in the source app |
+| Input | ✅ PSD and PSB | ✅ PSD and PSB | ⚠️ Some 8-bit PSDs | ⚠️ Convert to PNG first |
+| Layers | ✅ Nested groups | ✅ Groups | ⚠️ Basic groups | ❌ One flat image |
+| Animation | ✅ Frames and sampled video timelines | ✅ Frame animation | ❌ Single frame | ⚠️ Numbered sequence |
+| PSD export | ❌ No | ✅ PSD and PSB | ⚠️ Separate script | ❌ No |
 
-|                            | Xprite                     | aseprite-psd                 | Lua scripts                | PNG export               |
-| -------------------------- | -------------------------- | ---------------------------- | -------------------------- | ------------------------ |
-| Price                      | 🆓 Free                    | 🆓 Free and open source      | 🆓 Free and open source    | 🆓 Free                  |
-| Setup                      | ✅ Runs in the browser     | ⚠️ Needs desktop + extension | ⚠️ Copy into scripts dir   | ✅ No plugins            |
-| File formats               | ✅ PSD and PSB             | ✅ PSD and PSB               | ⚠️ Mostly 8-bit basic PSD  | ❌ Export PNG first      |
-| Layers and groups          | ✅ Groups and blend modes  | ✅ Groups and opacity        | ⚠️ Basic layers and groups | ❌ Layers flatten        |
-| Masks, styles, adjustments | ✅ Baked to match visually | ⚠️ Complex PS features drop  | ❌ Usually skipped         | ⚠️ Flatten by hand       |
-| Animation timeline         | ✅ Frame & video timelines | ✅ Photoshop frame animation | ❌ Mostly single frame     | ⚠️ Export frame sequence |
-| Save as `.aseprite`        | ✅ Direct Save As          | ✅ Save inside Aseprite      | ✅ Save inside Aseprite    | ✅ Save after import     |
-| Export back to `.psd`      | ❌ Not supported yet       | ✅ Exports PSD and PSB       | ⚠️ Needs export script     | ❌ No                    |
+If the file has to go back to Photoshop, [aseprite-psd](https://github.com/minerva-studio/aseprite-psd) converts in both directions. It also comes with a command-line tool for batch jobs. [Tin-01’s Lua importer](https://github.com/Tin-01/aseprite-psd-scripts) targets the 8-bit RGB and RGBA files written by its companion export script.
 
-If you prefer working inside desktop Aseprite: the `aseprite-psd` extension adds **File → Import → Import PSD/PSB…** and **File → Export → Export PSD/PSB…** rather than native double-click opening. Community Lua scripts such as `import from psd.lua` go into **File → Scripts → Open Scripts Folder** and typically parse only 8-bit RGB/RGBA pixel layers.
+## Save a layered .aseprite file in the browser
 
-## Convert PSD to .aseprite Online Without Plugins (3 Steps)
+1. In [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite), choose **File → Open…** and select the PSD or PSB.
+2. Expand the groups in the timeline. Toggle the character layer and check the shadow and outline. For animation, step through the frames and check their timing.
+3. Choose **File → Save As → File Manager** and save as `.aseprite`. The [Aseprite Viewer](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) can show the layers or export a PNG or GIF.
 
-You don't need Photoshop or any Aseprite extension to convert a layered PSD into `.aseprite`:
+## What stays editable
 
-1. Open the [Xprite editor](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite), choose **File → Open…**, or drag your `.psd` or `.psb` file into the window. Decoding runs locally in your browser—nothing uploads.
-2. Check your layers and timeline. Xprite preserves nested layer groups, visibility, locks, slices, and 19 standard blend modes. Pixel masks, vector masks, clipping masks, 15 common adjustment layers, layer styles (drop shadows, strokes, glows, bevels, overlays), and Photoshop's 8 extra blend modes are baked into the layer pixels so the visual result matches. Photoshop frame animations and video timelines become editable frames.
-3. Keep editing pixels and frames in Xprite, or choose **File → Save As → File Manager** to save a standard `.aseprite` file and open it in desktop Aseprite.
+Xprite keeps nested groups, visibility, locks and slices. You can still switch between 19 blend modes, including Multiply and Screen. For 8 other Photoshop modes, including Linear Burn, Xprite mixes the layer with the backdrop on import. Those pixels keep the resulting color even if you replace the background later.
 
-Two practical limits apply on import:
+Pixel masks, vector masks, clipping masks and supported layer styles affect the imported pixels. Xprite also applies 15 kinds of adjustment, including Curves and Levels. It skips hidden and unsupported adjustments. Keep the PSD if you still need to edit text, paths or curve points.
 
-- **Non-destructive features are rasterized:** Masks, clipping masks, layer styles, adjustment layers, vector shapes, and text layers become regular pixel layers instead of live Photoshop parameters.
-- **Canvas, layer, and frame caps:** Files larger than 32,768 pixels per side, or with more than 256 layers or 4,096 frames, cannot be opened. Video timelines sample up to 240 frames.
+Each side can be up to 32,768 pixels long, with a separate cap of 64 million pixels. A 10,000 × 10,000 canvas fits the first limit but has 100 million pixels. Groups count toward the 256-layer limit. File size and decoded memory use also matter.
 
-Once you have an `.aseprite` file, you can also inspect layers or export PNG and GIF quickly with the [Aseprite Viewer](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite).
+Photoshop frame animations can have up to 4,096 frames. For a video timeline, Xprite samples up to 240 frames evenly across the work area.
 
-## Import Layered PSDs from Photoshop, Procreate, and Clip Studio Paint
+## Getting the file out of the drawing app
 
-Many pixel artists sketch or block out art in another app and use `.psd` as the bridge into Aseprite:
+In Photoshop or Clip Studio Paint, save a layered PSD or PSB. For a Clip Studio Paint animation, export a numbered PNG sequence if you need each rendered frame.
 
-- **Photoshop:** Save as `.psd` or large-document `.psb` and drop it straight into Xprite to convert to `.aseprite`. If you previously used Photoshop's **File → Export → Layers to Files** to dump individual PNGs and re-stack them in Aseprite, this skips manual layer reassembly. For clean pixel art, resize down to your target pixel canvas before importing.
-- **Procreate (iPad):** Tap **Actions → Share → PSD**, save to the iPad Files app, and open it in Xprite via Safari. For ongoing `.aseprite` editing on iPad, see [Aseprite on iPad](/compare/aseprite-on-ipad/).
-- **Clip Studio Paint:** Choose **File → Save As** and pick `.psd` or `.psb` to carry over layers and folders. Because CSP does not write its animation timeline as Photoshop frame animation data in PSD files, export frame-by-frame animations as a PNG sequence instead.
-
-## When aseprite-psd, Novaboard, or Resprite Fit Better
-
-Xprite currently handles the **PSD/PSB → `.aseprite`** direction only. Another tool is a better fit in these cases:
-
-- **Exporting `.aseprite` to `.psd`:** Xprite doesn't export `.psd` files yet. If you hand layered files from Aseprite to Photoshop, Live2D, or Spine, install the open-source [aseprite-psd](https://github.com/minerva-studio/aseprite-psd) extension for two-way PSD/PSB import and export; in the browser, look at [Novaboard](https://marcel0ll.itch.io/novaboard), or Resprite for native apps.
-- **Batch conversion and automated pipelines:** If you convert dozens of PSD files at once, the standalone CLI bundled with `aseprite-psd` plus Aseprite scripts is much faster than converting files one by one.
-- **Live text and non-destructive grading:** While layouts, typography, or color grading are still changing, keep working in Photoshop, Photopea, or Clip Studio Paint until the art is ready for pixel work.
+In Procreate, tap **Actions → Share → PSD** and save to Files. Open it from Safari to [keep working on the iPad](/compare/aseprite-on-ipad/).
 
 ## FAQ
 
-### Can Aseprite open PSD files natively?
+### Can Aseprite open PSD files directly?
 
-No. Desktop Aseprite reads `.ase`, `.aseprite`, PNG, GIF, and similar formats, and has no built-in `.psd` reader. To bring layered PSDs in, convert them to `.aseprite` in a browser editor like Xprite or install the `aseprite-psd` extension.
+Desktop Aseprite needs a converter or an extension such as [aseprite-psd](https://github.com/minerva-studio/aseprite-psd).
 
-### How do I import PSD layers into Aseprite without plugins?
+### How do you import a layered PSD without plugins?
 
-Open [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) in your browser, drag in a `.psd` or `.psb` file, and use **File → Save As → File Manager** to save an `.aseprite` file. Desktop Aseprite opens that file with all layers intact.
+Open the PSD in [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite), save as `.aseprite` and open the result in desktop Aseprite.
 
-### Are layer groups, masks, styles, and frame animations kept?
+### Do groups, masks, styles and frame animations survive conversion?
 
-Yes. Xprite preserves nested layer groups, visibility, slices, 19 standard blend modes, and Photoshop frame or video timelines. Pixel masks, vector masks, clipping masks, 15 adjustment layers, and common layer styles are baked into pixel layers rather than dropped.
+Groups and animation frames stay editable. Supported masks and styles become part of the pixels.
 
-### Can I export `.aseprite` to PSD in Aseprite or Xprite?
+### Can Xprite or Aseprite export a PSD?
 
-Xprite does not export `.psd` yet—it imports `.psd`/`.psb` and exports `.aseprite`, PNG, GIF, APNG, WebP, and sprite sheets. To export `.aseprite` back to `.psd`, install the `aseprite-psd` extension in desktop Aseprite, or use Novaboard or Resprite.
+Xprite only imports PSD and PSB. For export, use the aseprite-psd extension in desktop Aseprite.
 
-### Why won't Photoshop `.ase` files open in Aseprite (or vice versa)?
+### Why won’t Aseprite open a Photoshop `.ase` file?
 
-They share the `.ase` extension by coincidence. Photoshop `.ase` files are Adobe Swatch Exchange color palettes, not layered artwork, while Aseprite `.ase` and `.aseprite` files are full sprite projects. Save layered Photoshop artwork as `.psd` or `.psb` instead.
+Adobe Swatch Exchange uses `.ase` for color swatches. Aseprite uses the same extension for a sprite project. Save layered artwork as PSD or PSB.
 
-### Are PSD files uploaded when converted online in Xprite?
+### Does conversion upload the PSD?
 
-No. Xprite decodes your PSD and builds the `.aseprite` file locally in your browser. Your artwork is never uploaded to a server.
+No. Your browser reads the original and writes the new file locally.
 
 ---
 
-Ready to convert a file? [Open PSD free in Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) or inspect `.aseprite` exports in the [Aseprite Viewer](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite). Compare more browser editors in [Aseprite online](/compare/aseprite-online/), or read format details in [Edit Aseprite projects](/features/aseprite-projects/).
+[Open a PSD in Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) · [Aseprite Viewer](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) · [Aseprite online](/compare/aseprite-online/) · [Aseprite project support](/features/aseprite-projects/)

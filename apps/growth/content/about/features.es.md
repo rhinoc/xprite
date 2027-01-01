@@ -1,21 +1,21 @@
 # Funciones
 
-Dibuja pixel art y anima sprites, revisa archivos de Aseprite o convierte ilustraciones con las herramientas de navegador de Xprite.
+Editor de pixel art gratuito y de código abierto en el navegador: dibuja, anima sprites, revisa archivos Aseprite y convierte imágenes.
 
 ## Dibujo y animación
 
-- [Dibujar pixel art](/features/draw-pixel-art/): Dibuja con lápices, relleno, degradados y formas. Afina los detalles con selecciones y pinceles personalizados, añade texto y usa simetría o el modo mosaico.
+- [Dibujar pixel art](/features/draw-pixel-art/): Dibuja con lápices, relleno, degradados, formas, selecciones, pinceles personalizados, texto, simetría y modo mosaico. Incluye Limpiar píxeles, contorno selectivo, vista previa de iluminación con mapa normal y efectos de entorno.
 - [Capas y colores](/features/layers-and-colors/): Organiza tu arte en capas con color RGB, escala de grises o indexado. Importa paletas, sácalas de una imagen y ajusta tono, brillo o curvas de color.
-- [Animación cuadro a cuadro](/features/frame-animation/): Agrega y ordena cuadros en la línea de tiempo con papel cebolla. Las etiquetas dividen la animación y los cels vinculados comparten una imagen entre cuadros.
+- [Animación cuadro a cuadro](/features/frame-animation/): Agrega y ordena cuadros en la línea de tiempo con papel cebolla, etiquetas y cels vinculados. Importa videos y secuencias de imágenes directamente como cuadros.
 - [Crear tilemaps](/features/tilemaps/ "tiles > escenas"): Monta escenas con capas de mapa de tiles y exporta tilesets como PNG. Reutiliza tiles para crear mapas de juegos y fondos repetidos.
-- [Editar proyectos de Aseprite](/features/aseprite-projects/ ".aseprite > .aseprite"): Abre proyectos de Aseprite online con capas, cuadros y etiquetas. Guarda como `.aseprite` para seguir en Aseprite. Xprite no ejecuta scripts ni extensiones.
-- [Exportar imágenes y animaciones](/features/export-images-and-animation/ "obra > PNG · GIF"): Exporta imágenes PNG y hojas de sprites, o animaciones GIF, APNG y WebP. Importa imágenes o animaciones existentes para seguir editándolas.
+- [Editar proyectos de Aseprite](/features/aseprite-projects/ ".aseprite > .aseprite"): Abre `.ase` y `.aseprite` conservando capas, cuadros y etiquetas, o importa `.psd` y `.psb` en local, y guarda de vuelta en `.aseprite`. No ejecuta scripts ni extensiones.
+- [Exportar imágenes y animaciones](/features/export-images-and-animation/ "obra > PNG · GIF"): Exporta imágenes PNG, JPEG o WebP, hojas de sprites PNG o animaciones GIF, APNG y WebP. Importa imágenes o animaciones existentes para seguir editándolas.
 
 ## Espacio de trabajo y compartir
 
-- [Dibujar en tabletas y móviles](/features/touch-drawing/): Dibuja con el dedo o un lápiz óptico. Mueve el lienzo con dos dedos, pellizca para hacer zoom y toca con dos dedos para deshacer. La barra de accesos rápidos ofrece los modificadores más comunes para editar con el tacto.
+- [Dibujar en tabletas y móviles](/features/touch-drawing/): Dibuja con el dedo, lápiz óptico o cursor táctil sin tapar los píxeles. Mantén pulsada otra herramienta para cambiar temporalmente y usa gestos con dos dedos y la barra de accesos rápidos.
 - [Organizar tu espacio de trabajo](/features/workspace-layout/): Mueve, redimensiona y acopla paneles y guarda el diseño. Guarda proyectos en el navegador o en archivos y añade Xprite a tu pantalla de inicio para usarlo offline.
-- [Grabar el proceso de dibujo](/features/drawing-process/ "dibujo > GIF"): Graba tu trabajo desde el primer boceto hasta el sprite terminado. Reproduce la grabación o expórtala como GIF con los controles de proceso de dibujo.
+- [Grabar el proceso de dibujo](/features/drawing-process/ "dibujo > GIF"): Graba tu trabajo desde el primer boceto hasta el sprite terminado, reproduce cada trazo y expórtalo como archivo `.xprite-replay` o GIF.
 - [Compartir tu arte](/features/share-artwork/ "proyecto > enlace"): Crea un enlace o un código QR que abre tu sprite para verlo y editarlo. Los enlaces se generan en tu dispositivo sin subir el archivo del proyecto.
 
 ## Herramientas online

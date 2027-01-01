@@ -3,75 +3,60 @@ published: 2026-10-10
 updated: 2027-01-01
 ---
 
-# Piskel 대안: 도트 애니메이션 에디터 3종 비교
+# Piskel 대신 어떤 편집기로 애니메이션을 이어 그릴까?
 
-[Piskel](https://www.piskelapp.com/)은 브라우저에서 실행되는 무료 오픈 소스 스프라이트 에디터입니다. 짧은 반복 애니메이션에 잘 맞고 GIF와 스프라이트 시트를 간편하게 내보냅니다. 하지만 작업이 커지면 여러 애니메이션을 정리하거나, Aseprite 사용자와 프로젝트를 주고받거나, 태블릿에서 펜으로 그리거나, 커뮤니티에 작품을 공유하고 싶어집니다. 필요한 것에 맞춰 도구를 고르세요.
+`.piskel` 파일을 그대로 열려면 [Pixelorama](https://pixelorama.org/user_manual/Import)로 가져오세요. 휴대폰이나 아이패드에서 이어 그리려면 [Piskel](https://www.piskelapp.com/)에서 GIF나 PNG 스프라이트 시트를 내보내고 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives)에서 엽니다. Xprite는 `.piskel` 파일을 직접 읽지 못합니다.
 
-- 계속 편집할 `.piskel` 프로젝트가 많다면: `.piskel`을 바로 여는 Pixelorama를 쓰세요.
-- 브라우저에서 `.aseprite`를 편집하거나 아이패드에서 펜과 손가락으로 그리고 싶다면: Xprite를 쓰세요.
-- 그리면서 바로 올리고 커뮤니티 이벤트에 참여하고 싶다면: Pixilart를 쓰세요.
+Piskel, Xprite, Pixelorama는 모두 무료 오픈 소스 편집기입니다.
 
-|                      | Piskel                           | Xprite                                 | Pixelorama                       | Pixilart                           |
-| -------------------- | -------------------------------- | -------------------------------------- | -------------------------------- | ---------------------------------- |
-| 가격                 | 🆓 무료, 광고 있음               | 🆓 무료                                | 🆓 무료, Steam 버전 💰           | 🆓 무료, PRO 💰                    |
-| `.piskel` 열기       | ✅ 기본 형식                     | ❌ 먼저 GIF나 스프라이트 시트로 변환   | ✅ 지원                          | —                                  |
-| `.aseprite` 프로젝트 | ❌ 미지원                        | ✅ 열기와 저장                         | ✅ 가져오기, v1.2.2부터 내보내기 | —                                  |
-| 애니메이션           | ✅ 레이어, 어니언 스킨           | ✅ 태그, 프레임 지속 시간, 어니언 스킨 | ✅ 태그, 오디오 레이어           | ✅ 프레임별 지속 시간, 어니언 스킨 |
-| 터치                 | —                                | ✅ 펜으로 그리고 손가락으로 이동       | ⚠️ Android 버전은 실험 단계      | ✅ 모바일 앱                       |
-| 오프라인과 데스크톱  | ⚠️ 데스크톱 버전은 관리가 제한적 | ⚠️ 처음 한 번은 온라인에서 열기        | ✅ 무료 데스크톱 앱              | —                                  |
+| 편집기 | 가격 | `.piskel` 열기 | `.aseprite` 읽기와 쓰기 | 애니메이션 |
+| --- | --- | --- | --- | --- |
+| Piskel | 🆓 무료 오픈 소스 | ✅ 기본 형식 | ❌ 미지원 | ✅ 재생 속도 조절 |
+| Xprite | 🆓 무료 오픈 소스 | ❌ 먼저 이미지로 내보내기 | ✅ 지원 | ✅ 프레임별 시간 조절 |
+| Pixelorama | 🆓 무료 오픈 소스 | ✅ 직접 가져오기 | ✅ 지원 | ✅ 오디오 레이어 |
 
-## Piskel을 계속 써도 되는 경우
+Piskel 코드는 Apache-2.0, Xprite 편집기 코드는 GPL-2.0-only 라이선스를 따릅니다.
 
-짧은 걷기 사이클, 애니메이션 아이콘, 수업 과제라면 Piskel로 충분합니다. 레이어, 어니언 스킨, 재생 속도를 언제든 바꿀 수 있는 실시간 미리 보기가 있고, GIF, PNG 스프라이트 시트, ZIP으로 내보낼 수 있습니다.
+## 걷는 속도만 바꾸려면 Piskel에서
 
-Piskel에는 Windows, macOS, Linux용 오프라인 버전도 있지만 [테스트가 제한적](https://www.piskelapp.com/download)이고 정기 릴리스가 없어서 웹 버전을 권장합니다. 어린이와 교사를 위한 [Piskel for Kids](https://www.piskelapp.com/faq)에는 광고가 없고 갤러리 같은 소셜 기능도 없습니다.
+8프레임짜리 걷기 동작을 10fps로 재생하면 한 바퀴에 0.8초가 걸립니다. Piskel 미리보기를 보면서 슬라이더를 8fps로 내리면 딱 1초가 됩니다.
 
-## Pixelorama: `.piskel`을 바로 열기
+발이 땅에 닿은 순간만 길게 보여 주려면 Xprite에서 그 프레임의 시간만 늘리세요. 대기와 걷기에 태그를 붙이면 한 파일 안에서 따로 재생할 수 있습니다.
 
-[Pixelorama](https://pixelorama.org/user_manual/Import)는 `.piskel`뿐 아니라 `.aseprite`, PSD, Krita 파일도 가져올 수 있어 예전 프로젝트를 옮기기에 가장 간단합니다.
+수업용 [Piskel for Kids](https://www.piskelapp.com/faq)에는 광고와 소셜 기능이 없습니다. [오프라인 버전](https://www.piskelapp.com/download)은 업데이트 일정이 정해져 있지 않아 최신 수정 사항은 웹에서 먼저 확인할 수 있습니다.
 
-- **애니메이션**: 프레임 태그로 한 프로젝트를 여러 애니메이션으로 나누고, 오디오 레이어로 애니메이션을 소리에 맞출 수 있습니다.
-- **플랫폼**: Windows, macOS, Linux용 데스크톱 앱과 웹 버전은 무료입니다. [Steam 버전](https://pixelorama.org/user_manual/installation)은 유료이며 기능은 같지만 자동 업데이트 같은 Steam 기능이 더해집니다. Android 버전은 아직 실험 단계입니다.
-- **파일**: 프로젝트는 `.pxo`로 저장됩니다. [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.2)부터 `.aseprite`로도 내보낼 수 있습니다.
+## GIF와 PNG 스프라이트 시트 중 무엇을 쓸까?
 
-## Xprite: 브라우저에서 Aseprite 프로젝트 편집
+먼저 Piskel에서 `.piskel` 원본을 다운로드해 두세요. 그다음 남겨야 할 내용에 맞춰 내보냅니다.
 
-Xprite는 `.aseprite`를 원본 형식 그대로 읽고 쓰며 레이어, 태그, 프레임 지속 시간을 유지하므로 Aseprite 사용자와 파일을 주고받기에 좋습니다.
+- **재생 시간**을 유지하려면 GIF로 내보내세요. Xprite의 「파일 → 열기...」로 열면 프레임이 타임라인에 나타납니다.
+- **반투명 그림자**를 유지하려면 PNG 스프라이트 시트를 쓰세요. **파일 → 스프라이트 시트 가져오기**에서 한 프레임의 범위를 지정합니다. 16 × 16픽셀 그림 8장을 한 줄로 놓으면 128 × 16픽셀입니다. 프레임 시간은 가져온 뒤 다시 정합니다.
+- **그림자와 캐릭터를 따로 수정**하려면 ZIP 내보내기에서 **Split by layers**를 선택하고 Xprite에서 레이어를 다시 쌓으세요. GIF나 시트 한 장으로 내보내면 보이는 레이어가 합쳐집니다.
 
-- **터치**: 펜을 쓰면 펜으로 그리고 손가락으로 화면을 이동합니다. 두 손가락 탭으로 실행 취소, 세 손가락 탭으로 다시 실행하며, 펜 없이도 **트랙패드 커서**로 손가락에 가리지 않고 픽셀을 찍고 다른 도구를 길게 눌러 임시 전환(스프링 도구)할 수 있습니다. 제스처는 **편집 → 환경설정 → 터치**에서 바꿀 수 있습니다.
-- **가져오기와 고급 효과**: `.aseprite` 외에도 **PSD/PSB** 로컬 가져오기와 **MP4·MOV·WebM 영상 프레임 변환**을 지원하며, 노멀 맵·실시간 조명 미리보기와 환경 페이즈 같은 고급 효과도 내장되어 있습니다.
-- **저장**: **파일 → 다른 이름으로 저장**으로 **브라우저**나 **파일 관리자**에 저장합니다. 브라우저에 저장한 프로젝트는 같은 기기의 같은 브라우저에서만 열리므로, 다른 곳으로 가져갈 파일은 **파일 관리자**에 저장하세요.
-- **오프라인**: 온라인에서 에디터를 한 번 열면 그 뒤로는 오프라인에서도 동작합니다.
+게임용 시트만 필요하다면 [GIF를 스프라이트 시트로 변환](/ko/tools/gif-to-sprite-sheet/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives)해서 PNG와 프레임 위치 및 시간이 담긴 JSON을 받을 수 있습니다.
 
-Xprite는 `.piskel`을 바로 열 수 없습니다. 작품을 옮기는 방법은 아래를 참고하세요.
+## 휴대폰으로 한 픽셀만 수정하기
 
-## Pixilart: 완성하자마자 작품 올리기
+Xprite에서 **손가락 트랙패드 커서**를 고르세요. 그림 옆에서 손가락을 밀어 십자선을 옮기고 탭하면 점이 찍힙니다. 도구 모음에서 지우개를 누른 채로 지우고 손을 떼면 원래 도구로 돌아갑니다.
 
-[Pixilart](https://www.pixilart.com/features)는 에디터와 아트 커뮤니티를 한곳에 모았고, 웹이나 모바일 앱에서 그릴 수 있습니다. 애니메이션은 프레임마다 지속 시간을 따로 정할 수 있고 어니언 스킨도 있습니다. 캔버스는 한 변 최대 700픽셀입니다.
+Xprite는 기기에서 PSD와 PSB를 읽습니다. 동작을 참고하려면 브라우저에서 재생되는 영상의 일부를 프레임으로 가져오세요. 노멀 맵을 만들면 조명 미리보기에서 빛의 방향도 바꿔 볼 수 있습니다.
 
-무료 버전으로도 충분히 쓸 수 있습니다. [PRO](https://www.pixilart.com/subscribe)는 월 $4.99로, 광고를 없애고 편집 가능한 `.pixil` 파일을 컴퓨터와 휴대폰 사이에서 동기화합니다.
-
-## Piskel 작품을 Xprite로 옮기기
-
-Xprite는 `.piskel`을 읽을 수 없으므로 먼저 Piskel에서 이미지로 내보내세요.
-
-1. **원본 보관**: 백업용으로 Piskel에서 `.piskel` 사본을 내려받습니다.
-2. **애니메이션 내보내기**: GIF로 내보냅니다. 프레임을 자르는 방식을 직접 정하고 싶다면 PNG 스프라이트 시트로 내보냅니다.
-3. **GIF 열기**: Xprite에서 **파일 → 열기**로 GIF를 엽니다. 모든 프레임과 지속 시간이 함께 들어옵니다.
-4. **스프라이트 시트 가져오기**: PNG 스프라이트 시트라면 **파일 → 스프라이트 시트 가져오기**를 사용하고, 캔버스에서 프레임 하나의 가장자리를 표시해 나눕니다. 스프라이트 시트에는 프레임 지속 시간이 저장되지 않으므로 가져온 뒤 타임라인에서 다시 설정하세요.
-
-GIF와 스프라이트 시트에는 합쳐진 픽셀만 담기므로 Piskel의 레이어와 레이어 이름은 사라집니다. 레이어가 필요하면 Piskel에서 레이어마다 따로 내보낸 뒤 Xprite에서 다시 구성하세요. GIF는 256색까지만 쓰고 반투명 픽셀을 불투명하게 바꾸므로, 색이 중요하다면 PNG 스프라이트 시트를 쓰세요.
+[Pixelorama](https://pixelorama.org/user_manual/installation)에서 계속 작업할 때는 `.pxo`로 저장합니다. [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.2)부터는 `.aseprite`로 내보낼 수도 있습니다. 작품을 갤러리에 올리려면 [Pixilart](https://www.pixilart.com/features)에서 어니언 스킨으로 이전 프레임을 보며 그리고 바로 게시할 수 있습니다.
 
 ## 자주 묻는 질문
 
 ### Piskel에서 `.aseprite` 파일을 열 수 있나요?
 
-없습니다. Piskel은 `.piskel`, GIF, PNG만 가져올 수 있습니다.
+열 수 없습니다. Aseprite에서 GIF나 PNG로 내보낸 뒤 가져오세요.
 
 ### Piskel과 가장 비슷한 도구는 무엇인가요?
 
-Pixelorama입니다. 마찬가지로 무료 오픈 소스이며 `.piskel`을 바로 엽니다.
+기존 `.piskel` 프로젝트를 이어 그리려면 Pixelorama가 가깝습니다. 이미지로 변환할 필요 없이 바로 열립니다.
+
+### Xprite에서 `.piskel` 파일을 열 수 있나요?
+
+직접 열 수 없습니다. Piskel에서 GIF나 PNG 스프라이트 시트로 내보내세요.
 
 ---
 
-브라우저에서 써 보려면 [Xprite를 열고](/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives) GIF를 가져와 보세요. Aseprite 프로젝트를 다룬다면 [에이스프라이트 온라인 편집](/ko/compare/aseprite-online/)을 참고하세요.
+[Xprite에서 애니메이션 열기](/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives) · [브라우저에서 Aseprite 파일 편집하기](/ko/compare/aseprite-online/)

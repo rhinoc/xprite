@@ -6,7 +6,7 @@ Monte cenários com camadas de tilemap e exporte tilesets em PNG. Reaproveite ti
 
 - Escolha **Camada → Novo... → Nova camada de tilemap**.
 - Coloque tiles na camada de tilemap para montar um cenário com peças reutilizáveis.
-- Com a camada de tilemap selecionada, use **Arquivo → Exportar → Exportar tileset** para exportar um PNG.
+- Com a camada de tilemap selecionada, use **Arquivo → Exportar... → Formato → Sprite sheet → Tileset** para exportar um PNG.
 
 ## Uso e salvamento
 

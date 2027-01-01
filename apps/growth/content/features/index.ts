@@ -176,9 +176,9 @@ export const FEATURE_DETAILS = [
       es: "Pixel art en iPad y móvil: tacto y lápiz óptico | Xprite",
     },
     searchDescription: {
-      en: "Draw pixel art on iPad and phones with touch, Apple Pencil, trackpad cursor mode, spring tools, two-finger undo, and the shortcut toolbar.",
+      en: "Free, open-source pixel art on iPad and phones: touch, Apple Pencil, trackpad cursor mode, spring tools, two-finger undo and shortcut toolbar.",
       "zh-CN":
-        "在 iPad 和手机浏览器里免费画像素画：支持 Apple Pencil、手指触控板光标、长按弹簧工具、双指撤销与快捷工具栏。",
+        "用免费开源的 Xprite 在 iPad 和手机浏览器里画像素画：支持 Apple Pencil、触控板光标、弹簧工具、双指撤销与快捷工具栏。",
       ja: "iPad やスマホのブラウザでドット絵を無料描画。Apple Pencil、トラックパッドカーソル、長押し一時切替、2 本指で元に戻すに対応。",
       ko: "아이패드·휴대폰 브라우저에서 무료 도트 그리기. Apple Pencil, 트랙패드 커서, 길게 눌러 임시 도구 전환, 두 손가락 실행 취소 지원.",
       ru: "Рисуйте пиксель-арт на iPad и телефоне пальцем или пером: курсор тачпада, пружинные инструменты, отмена двумя пальцами и панель быстрых действий.",

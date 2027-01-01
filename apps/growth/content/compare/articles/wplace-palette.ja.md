@@ -1,79 +1,57 @@
 ---
 published: 2026-10-29
-updated: 2026-10-29
+updated: 2027-01-01
 ---
 
-# Wplace パレット変換：画像 → マップの色
+# Wplace のパレットで地図用の下絵を作る
 
-Wplace map は独自の塗色しか受け付けません。写真やロゴは、すべてのピクセルをその色セットに合わせるまでガイドとして使えません。画像を合わせ、PNG を書き出し、参照オーバーレイとしてアップロードし、[wplace.live](https://wplace.live/) で手塗りします。
+[Wplace](https://wplace.live/) で 32 × 32 の正方形を塗りつぶすと 1,024 マス。縦横を倍にすると 4,096 マスです。先に描く範囲を決めて、縮小しても残したい線が見えるか確かめてください。
 
-Xprite の [画像をドット絵に](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) は、組み込みの **Wplace map** パレットでブラウザ内で色合わせします。ファイルは端末に残ります。アップロードはありません。Xprite は Wplace / wplace.live と**提携・後援・パートナー関係はありません**。このページは非公式ガイドです。
+[Xprite の Wplace 用変換ツール](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)で地図の色に合わせると、下絵用の PNG を書き出せます。Xprite は無料のオープンソースエディターで、変換は端末内で行います。
 
-- パレット選択済みのディープリンク：[Pixelate の Wplace map パレット](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)。
-- オーバーレイアップロード：wplace.live 公式の [Overlays ガイド](https://wplace.live/guides/overlays)。
-- 書き出し後：**手塗り**。Xprite は自動塗装せず、`.wplace` も書き出しません。
+## 地図に描く大きさに縮める
 
-## ここでの「Wplace パレット変換」の意味
+1. [Wplace map を選択済みの変換ツール](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)で PNG、JPEG、WebP のいずれかを開き、「ピクセル化」を選びます。
+2. 幅と高さを指定し、「元のサイズを維持」をオフにします。パレットが **Wplace map** になっていることを確認し、プレビューで小さな文字や目の輪郭を見ます。
+3. 近い色が同じ色に変わって輪郭が消えたら、「さらに編集」で [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) を開きます。輪郭を一段暗い色で描き直して PNG に書き出します。
 
-Xprite Pixelate で画像を開き、端末上でピクセルを **Wplace map** の色に合わせ、**参照オーバーレイ**として使える PNG をダウンロードすることです。
+## パレットの 63 色とカラーコード
 
-次にはあたりません：
+[Wplace map](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) には 2026 年 10 月 25 日時点の描画色が 63 色入っています。透明は含みません。赤は `#ed1c24`、青は `#4093e4` です。
 
-- マップを代わりに塗るボットや userscript
-- 自動塗装や「Studio / alliance」系のパイプライン
-- 公式 Wplace 製品・提携ツール、または `.wplace` エクスポート
-- wplace.live が同じ色をずっと保つという約束
+結果の「パレット」タブには、画像で使った色だけが並びます。色見本にマウスを重ねると 16 進数の値が表示されます。地図の変更は自動で反映されないため、描く前に地図側の色も確認してください。
 
-PNG は位置合わせと手塗り用です。公式テンプレート工程ではありません。
+## 左上の 1 マスを基準に置く
 
-## 画像を Wplace map の色へ変換する
+Wplace にログインし、[Overlays](https://wplace.live/guides/overlays) から PNG を追加します。指定した位置に画像の左上が来ます。左端に透明な列が 3 列あれば、色のついた部分は指定位置の 3 マス右から始まります。
 
-1. [Wplace map パレット付きの画像をドット絵に](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) を開く。インストール不要。PNG、JPEG、WebP。
-2. **画像を変換**を選び、ファイルをドロップまたは開く。処理は端末内。
-3. パレットが **Wplace map** であることを確認（ディープリンクで選択済み）。必要ならサイズなど変換設定を変える。
-4. プレビューしてから PNG を**書き出し**。
-5. wplace.live で公式 [Overlays ガイド](https://wplace.live/guides/overlays) に従いその PNG をオーバーレイとしてアップロードし、位置を合わせてマップを**手塗り**する。
-
-任意：**続けて編集**は結果を [Xprite エディター](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) で開き、整えてから再度書き出せます。
-
-## 色と十六進数（プリセットを開く）
-
-**Wplace map** プリセットは塗色 **63 色**（ライブピッカーの Transparent は除く）。出典はリポジトリ：`LICENSES/wplace-map-palette.txt`、`ATTRIBUTION.md`、および `packages/palette-assets/wplace/wplace-map.gpl`（非公式キャプチャ、2026-10-25。ソース URL と方法は上記ファイル）。
-
-wplace.live がクライアントを更新すると色は**ずれる可能性**があります。ここに全十六進表を再掲するより、ツールを開いて現在のプリセットを読んでください。公式のパレットダンプではありません。
-
-## 正直な限界
-
-- 非公式・無関係：Xprite は Wplace / wplace.live の後援・パートナーではありません。このページに Wplace ロゴや「公式 / powered by」はありません。
-- 書き出すのは自分でアップロードする **PNG 参照オーバーレイ**です。全タイル一致や色リストの永続を保証しません。
-- 自動塗装なし、`.wplace` 書き出しなし、マップ塗装用 userscript も Xprite にはありません。
-- オーバーレイと手塗りのルールは wplace.live 側です。[Overlays ガイド](https://wplace.live/guides/overlays) に従ってください。
+下絵の不透明度を下げると、すでに描かれたマスが見えます。色で絞り込み、空いたマスを手で塗っていきます。
 
 ## よくある質問
 
-### Wplace パレット変換とは何ですか？
+### Wplace 用のパレット変換ツールで何ができますか？
 
-画像を **Wplace map** の塗色に合わせ、参照オーバーレイ用 PNG を書き出す方法です。Xprite では **Wplace map** プリセット付き Pixelate：端末内変換であり、マップボットではありません。
+画像の色を地図の描画色に置き換えて、見ながら描ける下絵を作れます。
 
-### 公式ですか？wplace.live と提携していますか？
+### Wplace 公式のツールですか？
 
-いいえ。Xprite は Wplace / wplace.live と提携・後援・パートナー関係はありません。このガイドとパレットプリセットは非公式です。
+いいえ。Xprite は Wplace と提携していません。パレットも非公式です。
 
-### 画像を Xprite にアップロードしますか？
+### 元画像を Xprite にアップロードしますか？
 
-しません。Pixelate はブラウザで動きます。画像は Xprite サーバーへ行きません。
+いいえ。変換はブラウザー内で済みます。完成した PNG だけを後で Wplace に追加します。
 
-### 画像を Wplace map の色に変換するには？
+### 写真を地図の色に合わせるには？
 
-[`?palette=wplace` の Pixelate](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) を開き、画像を変換し、**Wplace map** を確認してプレビューし、PNG を書き出します。その後公式 [Overlays](https://wplace.live/guides/overlays) の流れに従い、手塗りします。
+[Wplace 用変換ツール](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)でサイズを決め、プレビューを確認して PNG を書き出します。
 
-### PNG は wplace.live のどこで使いますか？
+### PNG はどこで使いますか？
 
-**参照オーバーレイ**としてアップロードし、位置を合わせて手塗りします。[wplace.live/guides/overlays](https://wplace.live/guides/overlays) を参照。
+Wplace の [Overlays](https://wplace.live/guides/overlays) で追加し、左上の位置を決めて描画モードで使います。
 
-### Xprite は自動塗装や `.wplace` 書き出しができますか？
+### 自動で塗ったり `.wplace` を書き出したりできますか？
 
-できません。Xprite は PNG 参照を書き出すだけです。マップの自動塗装も `.wplace` 書き出しもありません。
+Xprite からは PNG を書き出し、地図は手で塗ります。共有用の `.wplace` は Wplace 側で書き出せます。
 
 ---
 

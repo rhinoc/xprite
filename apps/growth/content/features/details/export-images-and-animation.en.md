@@ -4,9 +4,9 @@ Export PNG images and sprite sheets, or animated GIF, APNG and WebP. Import exis
 
 ## Where to start
 
-- Choose **File → Export → Export As...** for an image or animation.
-- Choose **Export Sprite Sheet** for a PNG sheet, with optional JSON data.
-- Use **Export Tileset** to export the tiles from a tilemap layer as PNG.
+- Choose **File → Export… → Format** for still images (PNG, JPEG, WebP) or animations (GIF, APNG, WebP).
+- Choose **Format → Sprite Sheet → Sprite Sheet** for a PNG sheet, with optional JSON data.
+- Use **Format → Sprite Sheet → Tileset** to export a tilemap layer's tiles as PNG, or open **Format → Crafts → Animal Crossing / Fuse beads** for Animal Crossing QR designs and fuse bead patterns.
 
 ## Using and saving
 

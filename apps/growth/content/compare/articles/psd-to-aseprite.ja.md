@@ -1,90 +1,73 @@
 ---
 published: 2026-12-25
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
-# Aseprite で PSD が開けない？無料でオンライン変換して .aseprite に
+# レイヤーを残して PSD を Aseprite で開く方法
 
-デスクトップ版 Aseprite は `.psd`・`.psb` の直接読み込みに非対応で、そのままドロップしてもエラーになるか認識されません。Photoshop、Procreate、CLIP STUDIO PAINT のレイヤー付きデータをプラグインなし・手動 PNG 書き出しなしで Aseprite に移すなら、ブラウザの [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) が手軽です。登録不要・無料で PSD/PSB を端末内で読み込み、レイヤー・フォルダ・マスク・スタイル・アニメを保ったまま `.aseprite` で保存できます。サーバーへのアップロードはありません。
+Aseprite は標準では PSD を開けません。[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) に `.psd` か `.psb` を読み込み、`.aseprite` で保存すると、デスクトップ版の Aseprite で続きを描けます。Xprite は無料のオープンソースエディターです。コードのライセンスは GPL-2.0-only で、変換はブラウザー内で完結します。
 
-用途に合う方法を選びましょう。
+たとえば背景と人物を別々に描いた絵を PNG 1 枚に書き出すと、人物だけを動かすには切り抜く手間がかかります。元の PSD を [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) で開けば、人物のレイヤーをそのまま動かせます。
 
-- **プラグインなしで PSD/PSB を `.aseprite` に無料変換する：**ブラウザで [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) を開きます。インストール・登録不要で、ファイルは端末外に出ません。
-- **デスクトップ版 Aseprite で作業し、`.aseprite` から `.psd` への書き出しも必要：**オープンソース拡張機能 [aseprite-psd](https://github.com/minerva-studio/aseprite-psd) を入れるか、PSD 書き出し対応の Novaboard・Resprite を使います。
-- **レイヤー不要で 1 枚絵や数フレームだけ使いたい：**元のアプリで PNG または連番 PNG を書き出し、Aseprite に読み込みます。
+## Aseprite に絵を取り込む 4 つの方法
 
-## Aseprite に PSD を読み込む 4 つの方法を比較
+| | Xprite | aseprite-psd | Lua スクリプト | PNG 書き出し |
+| --- | --- | --- | --- | --- |
+| 料金 | 🆓 無料・オープンソース | 🆓 無料・オープンソース | 🆓 無料・オープンソース | 🆓 無料 |
+| 準備 | ✅ ブラウザーで開く | ⚠️ 拡張機能を追加 | ⚠️ スクリプトを追加 | ✅ 元のアプリで書き出す |
+| 入力 | ✅ PSD・PSB | ✅ PSD・PSB | ⚠️ 一部の 8 ビット PSD | ⚠️ PNG に変換 |
+| レイヤー | ✅ 入れ子のグループ | ✅ グループ | ⚠️ 基本的なグループ | ❌ 1 枚に統合 |
+| アニメーション | ✅ フレームと動画のサンプリング | ✅ フレーム | ❌ 1 フレームのみ | ⚠️ 連番画像 |
+| PSD 書き出し | ❌ 不可 | ✅ PSD・PSB | ⚠️ 別のスクリプトが必要 | ❌ 不可 |
 
-|                            | Xprite                    | aseprite-psd                  | Lua スクリプト          | 手動 PNG              |
-| -------------------------- | ------------------------- | ----------------------------- | ----------------------- | --------------------- |
-| 価格                       | 🆓 無料                   | 🆓 無料・オープンソース       | 🆓 無料・オープンソース | 🆓 無料               |
-| 導入の手間                 | ✅ ブラウザですぐ使える   | ⚠️ デスクトップ版と拡張が必要 | ⚠️ スクリプト配置が必要 | ✅ プラグイン不要     |
-| 対応形式                   | ✅ PSD・PSB               | ✅ PSD・PSB                   | ⚠️ 主に 8 bit 基本 PSD  | ❌ 先に PNG 変換が必要 |
-| レイヤーとフォルダ         | ✅ フォルダ・描画モード保持 | ✅ フォルダ・不透明度保持     | ⚠️ 基本レイヤーとフォルダ | ❌ 統合される         |
-| マスク・効果・調整レイヤー | ✅ 見た目を焼き込んで保持 | ⚠️ 複雑な PS 機能は欠落       | ❌ 多くは無視           | ⚠️ 手動で統合が必要   |
-| アニメーション             | ✅ フレーム・ビデオ対応   | ✅ PS フレームアニメ対応      | ❌ 主に静止画           | ⚠️ 連番書き出しが必要 |
-| `.aseprite` 保存           | ✅ そのまま保存可能       | ✅ Aseprite 内で保存          | ✅ Aseprite 内で保存    | ✅ 読み込み後に保存   |
-| `.psd` への書き出し        | ❌ 未対応                 | ✅ PSD・PSB 書き出し対応      | ⚠️ 別スクリプトが必要   | ❌ 非対応             |
+Photoshop に戻す予定があれば、双方向に変換できる [aseprite-psd](https://github.com/minerva-studio/aseprite-psd) が便利です。複数のファイルをまとめて処理するコマンドラインツールもあります。[Tin-01 の Lua スクリプト](https://github.com/Tin-01/aseprite-psd-scripts) は、対になるスクリプトが書き出した 8 ビットの RGB・RGBA 画像を読み込むためのものです。
 
-デスクトップ版 Aseprite で拡張を使う場合、`aseprite-psd` は通常のダブルクリックではなく `File → Import → Import PSD/PSB...` と `File → Export → Export PSD/PSB...` から操作します。`import from psd.lua` などの Lua スクリプトは `File → Scripts → Open Scripts Folder` に配置して実行し、主に 8 bit RGB/RGBA の基本レイヤーのみに対応します。
+## ブラウザーで .aseprite に変換する
 
-## プラグイン不要：3 ステップで PSD を .aseprite にオンライン変換
+1. [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) の「ファイル」から PSD か PSB を開きます。
+2. タイムラインでグループを展開し、人物の表示を切り替えて影や輪郭を確認します。アニメーションならコマごとの表示時間も確認します。
+3. 「ファイル」→「名前を付けて保存」→「ファイルマネージャー」で `.aseprite` を保存します。[Aseprite ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) でレイヤーの確認や PNG・GIF の書き出しができます。
 
-Photoshop や Aseprite 拡張を入れなくても、ブラウザだけでレイヤー付き `.aseprite` に変換できます。
+## 変換後に編集できる範囲
 
-1. [Xprite エディター](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite)を開き、「ファイル」→「開く…」を選ぶか、`.psd`・`.psb` をウィンドウへドラッグ＆ドロップします。解析は端末ローカルで完結し、アップロードは行われません。
-2. レイヤーパネルとタイムラインを確認します。入れ子フォルダ、表示設定、ロック、スライス、19 種類の標準描画モードを保持します。ピクセルマスク、ベクトルマスク、クリッピングマスク、15 種類の主な調整レイヤー、ドロップシャドウや境界線などのレイヤースタイル、Photoshop 独自の 8 描画モードは見た目を保ってピクセルへ焼き込まれ、フレームアニメやビデオタイムラインもフレームへ展開されます。
-3. そのまま Xprite でドット絵やアニメを編集するか、「ファイル」→「別名で保存」→「ファイルマネージャー」で標準 `.aseprite` として保存し、デスクトップ版 Aseprite で開きます。
+グループの階層、表示状態、ロック、スライスは残ります。乗算やスクリーンなど 19 種類の描画モードは後から変更できます。焼き込み（リニア）など残りの 8 種類は、読み込み時に下の絵と合成した色が残ります。背景を差し替えても色は再計算されません。
 
-読み込み時の制限は次の 2 点です。
+レイヤーマスク、ベクトルマスク、クリッピングマスク、対応するレイヤースタイルは画素に反映されます。トーンカーブやレベル補正など 15 種類の調整に対応し、非表示の調整や未対応の調整は読み飛ばします。文字やパス、影の角度を直すには元の PSD が必要です。
 
-- **非破壊機能はラスタライズされます：**マスク、クリッピング、レイヤースタイル、調整レイヤー、シェイプ、テキストは通常のピクセルレイヤーに変換され、Photoshop の編集可能パラメーターは残りません。
-- **サイズとフレームの上限：**1 辺 32,768 ピクセル超、256 レイヤー超、4,096 フレーム超のファイルは開けません。ビデオタイムラインは最大 240 フレームまでサンプリングされます。
+キャンバスは一辺 32,768 ピクセル、総画素数 6,400 万までです。グループを含めて最大 256 レイヤーで、ファイル容量と展開後のメモリ使用量にも上限があります。フレームアニメーションは最大 4,096 フレームです。ビデオタイムラインは作業範囲から等間隔に最大 240 フレームを取り出します。
 
-書き出した `.aseprite` を手早く確認したり PNG・GIF を出したりするなら、[Aseprite ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite)も便利です。
+## 作画アプリからの書き出し
 
-## Photoshop・Procreate・CLIP STUDIO PAINT からレイヤーを Aseprite へ移す
+Photoshop と CLIP STUDIO PAINT ではレイヤーを残して PSD か PSB で保存します。CLIP STUDIO PAINT のアニメーションをコマごとに渡すなら連番 PNG を使います。
 
-他アプリで下描きやパーツ分けをして `.psd` 経由で Aseprite に持っていく流れにも対応します。
-
-- **Photoshop：**`.psd` または `.psb` で保存して Xprite にドロップするだけで `.aseprite` に変換できます。これまで「ファイル → 書き出し → レイヤーをファイルへ書き出し」で PNG を 1 枚ずつ並べていた手間を省けます。ドット絵として清書するなら、先に目標サイズへ縮小しておくと整理しやすくなります。
-- **Procreate（iPad）：**「アクション」→「共有」→「PSD」で iPad の「ファイル」に保存し、Safari で Xprite を開いて読み込みます。iPad で継続的に `.aseprite` を編集する比較は [iPad で Aseprite](/compare/aseprite-on-ipad/) をご覧ください。
-- **CLIP STUDIO PAINT：**「ファイル」→「別名で保存」で `.psd`・`.psb` を選ぶとレイヤーとフォルダを保てます。ただし CSP のアニメタイムラインは Photoshop のフレームアニメ形式としては書き出されないため、コマ撮りアニメは連番 PNG 書き出しが確実です。
-
-## aseprite-psd・Novaboard・Resprite のほうが向いている場面
-
-Xprite は「PSD/PSB → `.aseprite`」の片道に特化しています。次の用途では別ツールが適しています。
-
-- **`.aseprite` を `.psd` に書き出したい：**Xprite は `.psd` 書き出しに未対応です。Photoshop・Live2D・Spine 向けにレイヤー付き PSD を渡す場合は、双方向対応の [aseprite-psd](https://github.com/minerva-studio/aseprite-psd) 拡張機能、ブラウザ版の [Novaboard](https://marcel0ll.itch.io/novaboard)、またはネイティブアプリの Resprite を使ってください。
-- **大量ファイルを一括変換・自動化したい：**数十件の PSD をまとめて処理するパイプラインでは、`aseprite-psd` 付属の CLI と Aseprite スクリプトの組み合わせが高速です。
-- **文字や色調補正を何度も作り直したい：**レイアウトやテキストが固まるまでは、Photoshop・Photopea・CLIP STUDIO PAINT 側で仕上げてからドット絵ツールへ移すほうが効率的です。
+Procreate では「アクション」→「共有」→「PSD」から「ファイル」に保存し、Safari で読み込みます。[iPad での編集方法](/ja/compare/aseprite-on-ipad/)も参照してください。
 
 ## よくある質問
 
-### Aseprite は PSD ファイルにネイティブ対応していますか？
+### Aseprite だけで PSD を開けますか？
 
-いいえ。デスクトップ版 Aseprite は `.ase`・`.aseprite` や PNG・GIF のみ対応しており、内蔵の `.psd` リーダーはありません。Xprite のような PSD 対応ブラウザエディターで `.aseprite` に変換するか、`aseprite-psd` 拡張機能を使います。
+標準機能では開けません。[aseprite-psd](https://github.com/minerva-studio/aseprite-psd) を追加するか、先に変換します。
 
-### プラグインなしで PSD のレイヤーを Aseprite に読み込めますか？
+### 拡張機能なしでレイヤーを取り込めますか？
 
-はい。ブラウザで [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) を開いて `.psd`・`.psb` をドロップし、「ファイル」→「別名で保存」→「ファイルマネージャー」で `.aseprite` を保存すれば、デスクトップ版 Aseprite でレイヤーを保ったまま開けます。
+[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) でレイヤーを残した PSD を開き、`.aseprite` で保存します。
 
-### PSD を読み込むとフォルダ・マスク・スタイル・アニメは残りますか？
+### グループ、マスク、スタイル、アニメーションは残りますか？
 
-はい。入れ子フォルダ、表示状態、スライス、19 種類の標準描画モード、Photoshop のフレームアニメとビデオタイムラインに対応します。マスク、クリッピング、15 種類の調整レイヤー、主なレイヤースタイルは見た目を維持したままピクセルに焼き込まれます。
+グループと各フレームは編集できます。対応するマスクやスタイルは画素に反映されます。
 
-### Aseprite や Xprite で `.aseprite` を PSD に書き出せますか？
+### Aseprite や Xprite から PSD に書き出せますか？
 
-Xprite は現時点で `.psd` 書き出しに未対応です（読み込みは PSD/PSB、書き出しは `.aseprite`・PNG・GIF・APNG・WebP・スプライトシート）。PSD へ書き出す場合はデスクトップ版に `aseprite-psd` 拡張を入れるか、Novaboard・Resprite を使ってください。
+Xprite は読み込み専用です。書き出しにはデスクトップ版 Aseprite の aseprite-psd を使います。
 
-### Photoshop の `.ase` ファイルと Aseprite の `.ase` が互換しないのはなぜですか？
+### Photoshop の `.ase` を開けないのはなぜですか？
 
-拡張子が偶然同じなだけで別形式です。Photoshop の `.ase` は Adobe Swatch Exchange（カラーパレット専用）であり、レイヤー付き画像ではありません。レイヤーごと渡すには `.psd` または `.psb` で保存してください。
+Adobe Swatch Exchange の `.ase` にはスウォッチが入っています。Aseprite のプロジェクトと拡張子が同じでも、中身が違います。
 
-### ブラウザで PSD をオンライン変換するとファイルはアップロードされますか？
+### 変換時に PSD はアップロードされますか？
 
-いいえ。Xprite は PSD の解析と `.aseprite` の生成をすべてブラウザ内の端末ローカルで行い、サーバーには送信しません。
+いいえ。読み込みも保存も端末内で行います。
 
 ---
 
-今すぐ試すなら [Xprite で PSD を無料変換](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite)、書き出した `.aseprite` の確認は [Aseprite ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite)へ。ブラウザ版の比較は [Aseprite をオンラインで](/compare/aseprite-online/)、互換性の詳細は [Aseprite プロジェクトを編集](/features/aseprite-projects/)をご覧ください。
+[Xprite で PSD を開く](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) · [Aseprite ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) · [ブラウザーで使えるエディター](/ja/compare/aseprite-online/) · [Aseprite プロジェクトの編集](/ja/features/aseprite-projects/)

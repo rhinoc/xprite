@@ -36,9 +36,9 @@ export const SPANISH_ARTICLES = {
   "fix-ai-pixel-art": {
     title: "Corregir pixel art de IA: recuperar la cuadrícula | Xprite",
     description:
-      "Arregla pixel art de IA fuera de cuadrícula. Recupera la rejilla real de píxeles gratis en el navegador y edita en Xprite. No es magia de IA.",
+      "Arregla pixel art de IA fuera de cuadrícula: recupera la rejilla real de píxeles en local desde el navegador, sin subir archivos, y edita en Xprite.",
     summary:
-      'Recover Grid reconstruye una rejilla de píxeles real a partir de "pixel art" blando o de IA; no es un arreglo generativo. Luego edita en Xprite o descarga PNG.',
+      "Recover Grid detecta y reconstruye la rejilla real de píxeles en local a partir de imágenes de IA fuera de cuadrícula; luego edita en Xprite o baja PNG.",
     topic: "Convertidores y recuperación de cuadrícula",
   },
   "wplace-palette": {
@@ -52,9 +52,17 @@ export const SPANISH_ARTICLES = {
   "psd-to-aseprite": {
     title: "PSD a Aseprite: abrir e importar PSD gratis | Xprite",
     description:
-      "¿Aseprite no abre PSD? Convierte PSD/PSB a .aseprite gratis en tu navegador con Xprite — capas, máscaras, estilos y cuadros conservados, sin plugins.",
+      "¿Aseprite no abre PSD? Convierte PSD/PSB a .aseprite en tu navegador: conserva capas, grupos y cuadros, y combina máscaras y estilos en los píxeles.",
     summary:
-      "Xprite convierte PSD/PSB a .aseprite en local desde el navegador con capas, máscaras, estilos y cuadros; compara aseprite-psd, scripts Lua y PNG.",
+      "Xprite convierte PSD/PSB a .aseprite en local: conserva capas, grupos y cuadros y combina máscaras y estilos compatibles en los píxeles; compara aseprite-psd y Lua.",
     topic: "Formatos y conversión",
+  },
+  "phone-pixel-art-editors": {
+    title: "Pixel art en el móvil: Pixel Studio y dotpict | Xprite",
+    description:
+      "Compara editores de pixel art para móvil: Xprite funciona gratis en el navegador con cursor táctil y .aseprite; Pixel Studio y dotpict son apps nativas.",
+    summary:
+      "Xprite funciona gratis en el navegador móvil con cursor táctil y lectura/guardado de .aseprite; Pixel Studio es app nativa; dotpict destaca por retos diarios.",
+    topic: "Móvil y tacto",
   },
 } as const;

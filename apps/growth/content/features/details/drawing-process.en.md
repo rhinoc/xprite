@@ -1,6 +1,6 @@
 # Record your drawing process
 
-Record work from the first sketch to the finished sprite. Replay the recording or export it as a GIF using the editor's drawing process controls.
+Record work from the first sketch to the finished sprite, replay every stroke, and export a `.xprite-replay` file or canvas GIF.
 
 ## Where to start
 

@@ -3,99 +3,54 @@ published: 2026-10-23
 updated: 2027-01-01
 ---
 
-# Corregir pixel art de IA: recuperar la cuadrícula real (no es magia de IA)
+# Cómo corregir la cuadrícula del pixel art generado con IA
 
-La mayor parte del “pixel art” de IA solo se ve bien de lejos. Amplía y las celdas salen irregulares, los bordes blandos y aparecen cientos de colores casi iguales. Eso no es un sprite que puedas soltar en un juego o un editor.
+Amplía el ojo de un personaje. La pupila ocupa un cuadrado de 8 × 8 píxeles, la celda contigua mide 7 píxeles de ancho y la siguiente, 9. Al reducir la imagen a una octava parte, la línea del párpado puede quedar cortada.
 
-La herramienta [Corregir pixel art de IA](/tools/fix-ai-pixel-art/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) de Xprite ejecuta **Recover Grid**: busca la rejilla de celdas ampliada en tu imagen y reconstruye una cuadrícula verdadera de 1×1 píxel en tu dispositivo. No es un modelo generativo y no inventa el detalle que falta.
+Si aún se distinguen filas de bloques, [Corregir pixel art de IA](/tools/fix-ai-pixel-art/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) localiza las celdas y convierte cada una en un píxel. Para una foto o ilustración, elige el tamaño final en [Imagen a pixel art](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art). Ambas herramientas funcionan en el navegador y forman parte de Xprite, un editor gratuito y de código abierto.
 
-- Pixel art de IA fuera de cuadrícula o borroso / “pixel art” blando: empieza por [Corregir pixel art de IA](/tools/fix-ai-pixel-art/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art).
-- Una foto o un dibujo normal que quieres *convertir* en pixel art: usa [Imagen a pixel art](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) (Convertir) y luego edita.
-- Con la cuadrícula bien: [Editar más](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) en el editor de Xprite (capas, paleta, animación).
+## Por qué desaparecen las líneas finas al reducir
 
-## Qué entiende la gente por pixel art de IA “roto”
+Al ampliar un sprite de 32 × 32 a 256 × 256 con el método del vecino más próximo, cada píxel se convierte en un cuadrado de 8 × 8. Es fácil volver al tamaño original porque todos los puntos de cada cuadrado tienen el mismo color.
 
-En charlas recientes de artistas y gamedevs (Reddit, X, V2EX, HN) se repiten las mismas quejas:
+Si recortas algunas columnas del borde o cambia el ancho de los bloques, una muestra tomada a intervalos fijos puede caer en el fondo junto al trazo. La [recuperación de la cuadrícula](/tools/fix-ai-pixel-art/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) calcula primero la separación y el punto de partida de las celdas. Luego elige el color de cada una.
 
-- **Celdas rotas / fuera de cuadrícula** — “píxeles” de distintos tamaños; líneas que no caen en la rejilla.
-- **Bordes borrosos o pastosos** — una imagen blanda reducida, no píxeles duros.
-- **Demasiados colores** — docenas de casi-negros o “mil tonos de azul”.
-- **Solo nearest-neighbor falla** — reducir sin recuperar la cuadrícula ignora forma y contraste.
+## Cómo medir las celdas en el original
 
-El pixel art a mano se dibuja sobre una cuadrícula. El “estilo pixel” ampliado o hecho por un modelo suele no estarlo. Arreglarlo es primero un problema de cuadrícula y luego de paleta.
+1. Abre un PNG, JPEG o WebP en [Corregir pixel art de IA](/tools/fix-ai-pixel-art/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art). Selecciona **Reparar pixel art**, deja activada **Cuadrícula automática** y compara los ojos y las puntas del pelo con el original.
+2. Si la cuadrícula se desvía, mide varias celdas seguidas. Cinco celdas en 40 píxeles dan 8 píxeles de ancho por celda. Repite la medición en vertical. Desactiva **Cuadrícula automática** y rellena **Ancho de celda** y **Alto de celda**.
+3. Cuando el contorno quede continuo, prueba **Limitar colores** o elige una paleta. Desactiva **Mantener dimensiones originales** para exportar un PNG con un píxel por celda.
+4. Pulsa **Editar más** para abrir el [editor de Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art). Usa **Editar → Efectos → Limpiar píxeles...** para eliminar puntos sueltos. Comprueba que los pequeños reflejos de los ojos sigan ahí.
 
-## Qué hace Recover Grid (y qué no)
+## Si la imagen no tiene cuadrícula
 
-| | Recover Grid (esta herramienta) | Redimensionar nearest-neighbor | Generadores de “pixel art de IA” |
-| --- | --- | --- | --- |
-| Trabajo | Hallar tamaño/fase de celda y reconstruir píxeles nativos | Muestrear cada N píxeles | Sintetizar un look nuevo |
-| Necesita | Algo cercano a una rejilla regular | Un tamaño de salida elegido | Un prompt / modelo |
-| ¿Inventa detalle? | No | No | Sí |
-| ¿Dónde corre? | En el navegador; el archivo se queda en el dispositivo | En cualquier sitio | Suele ser un servidor |
-
-Límites honestos:
-
-- Si la imagen es demasiado blanda o la rejilla se desplaza, la detección automática puede fallar. Apaga **Cuadrícula automática** y pon tú el **Ancho de celda** / **Alto de celda**.
-- Recuperar no sustituye redibujar caras, manos o siluetas listas para juego. La limpieza sigue pudiendo ser trabajo humano.
-- El número de colores es aparte: con la cuadrícula bien, limita colores o elige una paleta en la herramienta, o termina en el editor.
-
-## Arregla un sprite de IA en unos pasos
-
-1. Abre [Corregir pixel art de IA](/tools/fix-ai-pixel-art/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art). Nada que instalar; PNG, JPEG o WebP.
-2. Suelta tu imagen, o usa **Abrir ejemplo** para probar el guerrero de muestra.
-3. Deja **Cuadrícula automática** activada cuando se encuentre una cuadrícula. Si no, introduce el tamaño de celda en píxeles del origen.
-4. Compara el original con **Corregido** en la vista previa. Ajusta la toma de color de celda si los bordes se ven mal.
-5. Opcionalmente **Limita colores** o elige una paleta para no exportar 300 casi-duplicados.
-6. **Exportar…** un PNG (`-fixed`), o **Editar más** para abrir el resultado como proyecto nuevo en Xprite.
-
-Privacidad: el procesamiento se queda en tu dispositivo. El archivo de origen nunca se sobrescribe.
-
-## Cuándo usar Pixelate en su lugar
-
-| Tienes… | Usa |
-| --- | --- |
-| Imagen blanda / de IA que aún muestra una rejilla de celdas | [Corregir pixel art de IA](/tools/fix-ai-pixel-art/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) (Recover) |
-| Foto, pintura o captura de UI para estilizar como píxeles | [Imagen a pixel art](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) → **Convertir imagen** |
-| Pixel art ya nativo que solo se amplió | La ruta Recover de cualquiera de las dos herramientas; Fix AI está etiquetado para el caso de IA/blando |
-
-Ambas herramientas comparten el mismo motor. La página Fix AI prioriza el texto y el ejemplo de recuperación; Pixelate es el conversor general y ahora admite **PixelOE**, **Kuwahara 2-Means** e **IA local con WebGPU (XPixel-v5)** en tu propio dispositivo, sin subir archivos.
-
-## Después de la cuadrícula: editar en Xprite
-
-Un PNG recuperado es un punto de partida. En el [editor](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) puedes:
-
-- Usar **Editar → Efectos → Limpiar píxeles...** (Clean Pixels) para quitar píxeles aislados, limpiar dobles, ajustar a la paleta y definir el alfa, y luego afinar los contornos a mano.
-- Ajustar a una paleta (incluido color indexado) para assets de juego.
-- Añadir cuadros, papel cebolla y etiquetas para animación.
-- Abrir y guardar `.ase` / `.aseprite` si ya trabajas en ese formato.
-
-Sin cuenta. Funciona en el navegador en ordenadores, tabletas y móviles.
+El [conversor de imágenes](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) ofrece PixelOE y Kuwahara 2-Means. En dispositivos con WebGPU, **Redibujo IA (Local)** ejecuta el modelo XPixel-v5 en el dispositivo. El redibujo puede cambiar las facciones o la silueta.
 
 ## Preguntas frecuentes
 
-### ¿Corregir pixel art de IA es un modelo de IA?
+### ¿La corrección utiliza IA generativa?
 
-No. Recupera la cuadrícula de píxeles de la imagen que aportas. No genera un sprite nuevo a partir de un prompt.
+La [recuperación de la cuadrícula](/tools/fix-ai-pixel-art/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) toma los colores del original. El redibujo con IA se activa en el conversor de imágenes.
 
-### ¿Arregla cualquier imagen de pixel art de IA?
+### ¿Se puede corregir cualquier imagen generada con IA?
 
-No. Funciona mejor cuando aún se puede detectar una rejilla regular de celdas. Las imágenes muy blandas o irregulares pueden necesitar tamaño de celda manual o un redibujo.
+No. Si las celdas de un ojo miden el doble que las del otro, tendrás que retocar algunas líneas a mano.
 
-### ¿Es lo mismo que reducir con nearest-neighbor?
+### ¿En qué se diferencia de reducir con el vecino más próximo?
 
-No. Nearest-neighbor elige muestras con un paso fijo. Recover Grid estima la rejilla (incluida la fase) y reconstruye las celdas a partir de ese análisis.
+El vecino más próximo elige puntos según el tamaño de salida. La recuperación localiza primero las celdas del original.
 
-### ¿Se sube mi imagen?
+### ¿Se sube la imagen a un servidor?
 
-No. La herramienta procesa el archivo en tu dispositivo.
+No. El navegador procesa el archivo en el dispositivo.
 
-### ¿Puedo abrir el resultado en Aseprite?
+### ¿Se puede abrir el resultado en Aseprite?
 
-Exporta PNG y ábrelo en otro sitio, o usa **Editar más** en Xprite y guarda `.aseprite` desde el editor cuando necesites ese formato.
+Sí. Abre el PNG o guarda un proyecto `.aseprite` desde [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art).
 
-### ¿Y el “convertidor de imagen a pixel art”?
+### ¿Qué herramienta convierte fotos en pixel art?
 
-Esa búsqueda suele significar foto → estilo pixel. Usa [Imagen a pixel art](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art). Usa Corregir pixel art de IA cuando la entrada ya finge ser píxeles pero la cuadrícula está mal.
+En [Imagen a pixel art](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) puedes elegir el tamaño y la paleta para una foto o ilustración.
 
 ---
 

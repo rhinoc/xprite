@@ -3,75 +3,60 @@ published: 2026-10-10
 updated: 2027-01-01
 ---
 
-# Alternativas ao Piskel: 3 editores de animação em pixel art comparados
+# Alternativas ao Piskel para continuar editando uma animação
 
-O [Piskel](https://www.piskelapp.com/) é um editor de sprites grátis e de código aberto que roda no navegador. Ele é ótimo para pequenas animações em loop e exporta GIFs e sprite sheets sem complicação. Conforme os projetos crescem, a gente costuma querer organizar várias animações, trocar projetos com quem usa o Aseprite, desenhar com caneta no tablet ou compartilhar o trabalho com uma comunidade. Escolha a ferramenta pelo que você precisa:
+Se você tem um arquivo `.piskel`, o [Pixelorama](https://pixelorama.org/user_manual/Import) abre o projeto diretamente. Para desenhar no celular ou no iPad, exporte a animação do [Piskel](https://www.piskelapp.com/) em GIF ou como uma sprite sheet em PNG e abra no [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives). O Xprite não lê arquivos `.piskel`.
 
-- Você tem uma pilha de projetos `.piskel` para continuar editando: use o Pixelorama, que abre `.piskel` diretamente.
-- Você quer editar `.aseprite` no navegador ou desenhar no iPad com caneta e dedos: use o Xprite.
-- Você quer postar enquanto desenha e participar de eventos da comunidade: use o Pixilart.
+Piskel, Xprite e Pixelorama são gratuitos e de código aberto.
 
-|                      | Piskel                                         | Xprite                                       | Pixelorama                              | Pixilart                              |
-| -------------------- | ---------------------------------------------- | -------------------------------------------- | --------------------------------------- | ------------------------------------- |
-| Preço                | 🆓 Grátis, com anúncios                        | 🆓 Grátis                                    | 🆓 Grátis, versão Steam 💰              | 🆓 Grátis, PRO 💰                     |
-| Abrir `.piskel`      | ✅ Formato nativo                              | ❌ Converter antes em GIF ou sprite sheet    | ✅ Sim                                  | —                                     |
-| Projetos `.aseprite` | ❌ Não                                         | ✅ Abre e salva                              | ✅ Importa; exporta desde a v1.2.2      | —                                     |
-| Animação             | ✅ Camadas, pele de cebola                     | ✅ Tags, duração dos quadros, pele de cebola | ✅ Tags, camadas de áudio               | ✅ Duração por quadro, pele de cebola |
-| Toque                | —                                              | ✅ A caneta desenha, os dedos navegam        | ⚠️ A versão para Android é experimental | ✅ App para celular                   |
-| Offline e desktop    | ⚠️ A versão de desktop recebe pouca manutenção | ⚠️ Abrir uma vez on-line antes               | ✅ App de desktop grátis                | —                                     |
+| Editor | Preço | Abre `.piskel` | Lê e grava `.aseprite` | Animação |
+| --- | --- | --- | --- | --- |
+| Piskel | 🆓 Gratuito e de código aberto | ✅ Formato próprio | ❌ Não | ✅ Controle de velocidade |
+| Xprite | 🆓 Gratuito e de código aberto | ❌ Exporte imagens antes | ✅ Sim | ✅ Duração por quadro |
+| Pixelorama | 🆓 Gratuito e de código aberto | ✅ Importação direta | ✅ Sim | ✅ Camadas de áudio |
 
-## Quando continuar com o Piskel
+O código do Piskel usa a licença Apache-2.0. O do editor Xprite usa GPL-2.0-only.
 
-Para ciclos curtos de caminhada, ícones animados ou exercícios em sala de aula, o Piskel basta. Ele tem camadas, pele de cebola e uma pré-visualização ao vivo cuja velocidade pode ser mudada a qualquer momento. Exporta GIF, sprite sheets PNG e ZIP.
+## Quando continuar no Piskel
 
-O Piskel também tem versões offline para Windows, macOS e Linux, mas elas [recebem testes limitados](https://www.piskelapp.com/download) e não têm calendário regular de lançamentos, por isso a versão web é a recomendada. O [Piskel for Kids](https://www.piskelapp.com/faq), voltado a crianças e professores, não tem anúncios nem recursos sociais como a galeria.
+Um ciclo de caminhada com oito quadros a 10 fps dura 0,8 segundo. Baixe a velocidade no Piskel para 8 fps e o ciclo vai durar um segundo. Dá para acompanhar a mudança na prévia enquanto desenha.
 
-## Pixelorama: abre `.piskel` diretamente
+Para prolongar só o instante em que o pé encosta no chão, mude a duração daquele quadro no Xprite. Com as tags, dá para reproduzir a caminhada e a pausa do personagem separadamente.
 
-O [Pixelorama](https://pixelorama.org/user_manual/Import) importa `.piskel`, além de `.aseprite`, PSD e arquivos do Krita, o que faz dele o caminho mais direto para migrar projetos antigos.
+O [Piskel for Kids](https://www.piskelapp.com/faq) não tem anúncios nem recursos sociais. Os [aplicativos de desktop](https://www.piskelapp.com/download) não têm calendário de atualizações. O Piskel recomenda a versão web para receber as correções mais recentes.
 
-- **Animação**: tags de quadro dividem um projeto em várias animações, e camadas de áudio sincronizam a animação com o som.
-- **Plataformas**: os apps de desktop para Windows, macOS e Linux e a versão web são grátis. A [versão Steam](https://pixelorama.org/user_manual/installation) é paga, tem os mesmos recursos e acrescenta extras da Steam, como atualizações automáticas. A versão para Android ainda é experimental.
-- **Arquivos**: os projetos são salvos como `.pxo`. Desde a [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.2), também exporta `.aseprite`.
+## O que preservar na hora de exportar
 
-## Xprite: edite projetos do Aseprite no navegador
+Primeiro, baixe uma cópia do arquivo `.piskel`. Depois, escolha o formato conforme o que precisa manter.
 
-O Xprite lê e grava `.aseprite` no formato original, mantendo camadas, tags e duração dos quadros, então funciona bem para trocar arquivos com quem usa o Aseprite.
+- **Ritmo da animação.** Exporte um GIF. No Xprite, escolha **Arquivo → Abrir...** para ver os quadros na linha do tempo.
+- **Sombra semitransparente.** Exporte uma sprite sheet em PNG. Em **Arquivo → Importar sprite sheet**, marque os limites de um quadro. Oito quadros de 16 × 16 em uma linha ocupam 128 × 16 pixels. O PNG não guarda a duração dos quadros. Ajuste os tempos depois de importar.
+- **Camadas separadas.** Marque **Split by layers** ao exportar o ZIP e monte as camadas de novo no Xprite. Um GIF ou uma única folha juntaria o personagem e a sombra.
 
-- **Toque**: assim que você usa uma caneta, a caneta desenha e os dedos movem a tela. Toque com dois dedos para desfazer e com três para refazer. Sem caneta, o **Cursor touchpad** guia a mira com um dedo sem tampar os pixels, e segurar outra ferramenta na barra alterna temporariamente (ferramentas de mola). Os gestos podem ser alterados em **Editar → Preferências → Toque**.
-- **Importação e efeitos avançados**: além de `.aseprite`, o Xprite importa arquivos **PSD/PSB** localmente e converte vídeos **MP4/MOV/WebM** em quadros de animação, com recursos como mapa de normais com prévia de iluminação e efeitos de fase ambiental.
-- **Salvamento**: **Arquivo → Salvar como** salva em **Navegador** ou **Arquivos locais**. Um projeto salvo no navegador só abre no mesmo navegador, no mesmo dispositivo, então salve em **Arquivos locais** os arquivos que você quer levar para outro lugar.
-- **Offline**: abra o editor uma vez com internet e, depois disso, ele funciona offline.
+Para usar a animação em um jogo, o [conversor de GIF para sprite sheet](/pt-BR/tools/gif-to-sprite-sheet/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives) gera um PNG e um JSON com a posição e a duração de cada quadro.
 
-O Xprite não abre `.piskel` diretamente; veja abaixo como migrar seu trabalho.
+## Corrigir um pixel no celular
 
-## Pixilart: publique seu trabalho assim que terminar
+No Xprite, escolha **Cursor touchpad com os dedos**. Deslize o dedo ao lado do desenho para mover a mira e toque para pintar ali. Segure a borracha na barra para apagar. Ao soltar, a ferramenta anterior volta.
 
-O [Pixilart](https://www.pixilart.com/features) junta um editor e uma comunidade de arte no mesmo lugar, e dá para desenhar na web ou no app para celular. As animações podem ter uma duração diferente para cada quadro, e há pele de cebola. A tela pode ter até 700 pixels de lado.
+O Xprite lê PSD e PSB no aparelho. Para estudar um movimento, importe um trecho de vídeo que o navegador consiga decodificar e avance quadro a quadro. Para testar a luz de outro ângulo, gere um mapa de normais e mova a luz na prévia.
 
-A versão grátis é totalmente usável. O [PRO](https://www.pixilart.com/subscribe) custa US$ 4,99 por mês, remove os anúncios e sincroniza arquivos `.pixil` editáveis entre computador e celular.
-
-## Leve seu trabalho do Piskel para o Xprite
-
-O Xprite não lê `.piskel`, então exporte primeiro seu trabalho do Piskel como imagens:
-
-1. **Guarde o original**: baixe uma cópia `.piskel` do Piskel como backup.
-2. **Exporte a animação**: exporte um GIF. Se quiser controlar como os quadros são cortados, exporte uma sprite sheet PNG.
-3. **Abra o GIF**: no Xprite, abra o GIF com **Arquivo → Abrir...**. Todos os quadros e suas durações são importados.
-4. **Importe uma sprite sheet**: para uma sprite sheet PNG, use **Arquivo → Importar sprite sheet** e marque na tela as bordas de um quadro para dividi-la. Sprite sheets não guardam a duração dos quadros, então defina de novo na linha do tempo depois de importar.
-
-GIFs e sprite sheets só carregam os pixels mesclados, então as camadas do Piskel e seus nomes se perdem. Se você precisa das camadas, exporte cada camada separadamente no Piskel e monte de novo no Xprite. O GIF é limitado a 256 cores e deixa pixels semitransparentes opacos, então use uma sprite sheet PNG quando as cores importarem.
+O [Pixelorama](https://pixelorama.org/user_manual/installation) salva em `.pxo` e exporta `.aseprite` desde a [versão 1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.2). Para publicar na galeria, o [Pixilart](https://www.pixilart.com/features) permite desenhar com a pele de cebola e compartilhar a animação no mesmo site.
 
 ## Perguntas frequentes
 
 ### O Piskel abre arquivos `.aseprite`?
 
-Não. O Piskel só importa `.piskel`, GIF e PNG.
+Não. Exporte um GIF ou PNG no Aseprite antes de abrir no Piskel.
 
 ### Qual ferramenta é mais parecida com o Piskel?
 
-O Pixelorama. Ele também é grátis e de código aberto, e abre `.piskel` diretamente.
+Para continuar editando um arquivo `.piskel`, o Pixelorama é a opção mais próxima. Ele abre o projeto sem precisar converter em imagens.
+
+### O Xprite abre arquivos `.piskel`?
+
+Não. Exporte um GIF ou uma sprite sheet em PNG no Piskel.
 
 ---
 
-Para testar no navegador, [abra o Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives) e importe um GIF. Se você trabalha com projetos do Aseprite, veja [Aseprite online](/pt-BR/compare/aseprite-online/).
+[Abra a animação no Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives) ou veja como [editar arquivos do Aseprite no navegador](/pt-BR/compare/aseprite-online/).

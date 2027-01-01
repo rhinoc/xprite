@@ -7,6 +7,7 @@ Organize a arte em camadas e use cor RGB, tons de cinza ou indexada. Importe pal
 - Selecione uma camada na lista de camadas para trabalhar naquela parte da imagem.
 - Escolha RGB, tons de cinza ou cor indexada em **Sprite → Modo de cor**. Importe uma paleta ou gere uma a partir de uma imagem.
 - Use **Editar → Ajustes** para brilho, matiz ou curvas de cor, e **Selecionar → Intervalo de cores** para selecionar uma cor.
+- Selecione várias imagens em **Arquivo → Abrir...** e escolha **Abrir como camadas** para importá-las direto como uma pilha de camadas.
 
 ## Uso e salvamento
 

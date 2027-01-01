@@ -3,81 +3,69 @@ published: 2026-10-10
 updated: 2027-01-01
 ---
 
-# Aseprite online: 4 editores de pixel art no navegador comparados
+# Como editar arquivos do Aseprite no navegador
 
-O Aseprite é um programa de computador. Os downloads [oficiais](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) são para Windows, macOS e Ubuntu, então abrir um projeto `.aseprite` no navegador significa usar outra ferramenta que leia esse formato. Xprite, Novaboard, Manabit e Pixelorama importam `.aseprite`. A diferença está em quanto do projeto sobrevive à importação, se dá para salvar de volta em `.aseprite` e se é preciso fazer login:
+O [Aseprite](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) não tem versão web oficial. Xprite e Pixelorama são gratuitos e de código aberto. Os dois abrem, editam e exportam arquivos `.aseprite`. Para assistir à animação ou extrair um quadro, arraste o arquivo até o [visualizador do Xprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
 
-- Para ver um arquivo ou exportar um PNG ou GIF dele: use o [visualizador do Xprite](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
-- Para editar o arquivo e devolvê-lo para alguém que usa o Aseprite: use o Xprite ou o Pixelorama. Os dois salvam `.aseprite`.
-- Para desenhar animações novas no navegador para GIFs, vídeos ou jogos: vale conhecer também o Novaboard e o Manabit.
+| Editor | Preço | Ao abrir `.aseprite` | Exemplos de exportação |
+| --- | --- | --- | --- |
+| Xprite | 🆓 Gratuito e de código aberto | ✅ Camadas, tags e mapas de tiles | ✅ `.aseprite`, GIF, APNG |
+| Pixelorama | 🆓 Gratuito e de código aberto | ⚠️ Converte tons de cinza para RGBA | ✅ `.aseprite`, GIF, folhas de sprites |
+| Novaboard | 🆓 Gratuito | ✅ Compatível | ✅ MP4, GIF, atlas com JSON |
+| Manabit | 🆓 Plano gratuito | ✅ Compatível | ✅ PNG, GIF, tiras de animação |
 
-|                      | Xprite                           | Novaboard                        | Manabit                                         | Pixelorama                         |
-| -------------------- | -------------------------------- | -------------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Preço                | 🆓 Grátis                        | 🆓 Grátis                        | 🆓 Plano grátis com limites                     | 🆓 Grátis                          |
-| Conta                | ✅ Não precisa                   | ✅ Não precisa                   | ⚠️ Login para salvar                            | —                                  |
-| Importar `.aseprite` | ✅ Abre o formato original       | ✅ Sim                           | ⚠️ Convertido em animação de camadas            | ⚠️ Sem fatias e máscaras           |
-| Salvar `.aseprite`   | ✅ Sim                           | —                                | —                                               | ✅ Desde a v1.2.2                  |
-| Outras exportações   | ✅ PNG, GIF, APNG, sprite sheet  | ✅ GIF, MP4, sprite sheet        | ✅ PNG, JPG, GIF, tira de animação              | ✅ PNG, GIF, APNG, sprite sheet    |
-| Animação             | ✅ Quadros, tags, pele de cebola | ✅ Quadros, tags, pele de cebola | ✅ Animação de camadas, reprodução sincronizada | ✅ Quadros, tags, camadas de áudio |
-| Tilemaps             | ✅ Editáveis                     | ⚠️ Modo de repetição contínua    | ✅ Editor de mapas                              | ✅ Camadas de tilemap              |
-| Offline e desktop    | ⚠️ Abrir uma vez on-line antes   | ✅ Funciona offline              | 💰 App para Windows com licença                 | ✅ App de desktop grátis           |
+Para [salvar um projeto](https://manabit.app/docs/features/available-for-free/) no Manabit, é preciso fazer login. No Xprite, você pode salvar o arquivo no dispositivo sem criar uma conta.
 
-## Confira o arquivo no visualizador primeiro
+## Exportar só o trecho em que o personagem anda
 
-Quando alguém manda um arquivo `.aseprite`, muitas vezes você só precisa ver o que tem nele ou pegar um quadro para repassar. O visualizador do Xprite dá conta disso:
+Um arquivo pode ter três tags, Parado, Andando e Pulando. Para mostrar só a caminhada, dá para deixar os outros dois movimentos no arquivo.
 
-1. Abra o [visualizador](/tools/viewer/) e escolha **Arquivo → Abrir arquivo…**, ou arraste um arquivo `.ase` ou `.aseprite`.
-2. Reproduza a animação. Em **Intervalo da animação**, escolha uma tag ou **Todos os quadros**.
-3. Escolha **Arquivo → Exportar animação (.gif)** para um GIF, ou **Exportar quadro atual (.png)** para um único PNG.
+1. Abra o arquivo `.ase` ou `.aseprite` no [visualizador](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
+2. Em **Intervalo da animação**, escolha Andando. Dê play e observe a passagem do último quadro para o primeiro.
+3. Escolha **Exportar… → Exportar animação (.gif)**. Para uma imagem estática, pause e escolha **Exportar quadro atual (.png)**.
 
-![O menu Arquivo do visualizador, com Editar no Xprite, Exportar animação (.gif) e Exportar quadro atual (.png)](images/viewer-file-menu-en.png)
+![Menu Arquivo de uma versão anterior do visualizador com as opções de GIF e PNG](images/viewer-file-menu-en.png)
 
-Ocultar camadas no visualizador só afeta a pré-visualização e a exportação; o arquivo não muda. Para fazer alterações, escolha **Editar no Xprite**, que abre o arquivo original no editor.
+Se você ocultar o fundo no visualizador, ele também sai da imagem exportada. **Editar este arquivo no Xprite** abre o arquivo original, com a camada de fundo.
 
-## Edite no navegador e salve de volta em `.aseprite`
+## Salvar uma cópia para editar no Aseprite
 
-O editor do Xprite lê `.ase` e `.aseprite` no formato original. Camadas, grupos de camadas, tilemaps, tags e durações de quadro em milissegundos são mantidos. Além de `.aseprite`, o Xprite também importa arquivos `.psd`/`.psb` localmente e converte vídeos MP4, MOV ou WebM em quadros de animação, inclui mapa de normais com prévia de iluminação em tempo real e fase ambiental, e oferece modo cursor touchpad para celulares e tablets. Quando terminar, escolha **Arquivo → Salvar como → Arquivos locais** para salvar o arquivo `.aseprite` no seu dispositivo e depois abra no Aseprite para continuar.
+O Xprite abre grupos de camadas, mapas de tiles e tags sem pedir cadastro. Se o pé sai do chão cedo demais, aumente de 80 para 120 ms a duração do quadro em que ele toca o chão. Os outros quadros mantêm a duração.
 
 ![Xprite com example.aseprite aberto: camadas e quadros na linha do tempo embaixo, com o pele de cebola ativado](images/editor-with-aseprite-en.png)
 
-O Xprite não abre estes arquivos, e o projeto que está aberto não é alterado:
-
-- Profundidade de cor diferente de 8, 16 ou 32 bits
-- Lado da tela maior que 32.768 pixels
-- Mais de 4.096 quadros ou 256 camadas
-
-O outro local em **Salvar como** é **Navegador**. Um projeto salvo ali só abre no mesmo navegador, no mesmo dispositivo, e é apagado quando você limpa os dados do site. Para um arquivo que você vai passar para outra pessoa, **Arquivos locais** é a opção mais segura.
+Escolha **Arquivo → Salvar como → Arquivos locais** e salve em `.aseprite`. Quem receber o arquivo poderá editar cada camada separadamente.
 
 ![A janela Salvar como, com Navegador e Arquivos locais lado a lado em Destino do salvamento](images/save-as-browser-or-files-en.png)
 
-O Pixelorama também exporta `.aseprite` desde a [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.2) (9 de setembro de 2026). A [importação](https://pixelorama.org/user_manual/Import) dele deixa de fora fatias, dados de usuário dos cels, perfis de cor, arquivos externos e máscaras, e converte projetos em escala de cinza para RGBA. O que não é lido na importação não volta na exportação.
+A opção **Navegador** mantém o projeto no aparelho. O Xprite pode restaurar automaticamente várias abas no mesmo navegador. Limpar os dados do site apaga os projetos e as cópias de recuperação. Salve um arquivo antes de trocar de computador.
 
-## No que o Novaboard, o Manabit e o Pixelorama se saem melhor
+O Xprite aceita até 32.768 pixels de cada lado, 4.096 quadros e 256 camadas. Para usar [scripts, extensões ou a linha de comando](https://www.aseprite.org/docs/) do Aseprite, abra o aplicativo de desktop.
 
-Esses três são mais voltados a desenhar do zero no navegador, e cada um tem recursos que o Xprite não tem:
+## O que muda ao trocar de editor
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard): sem instalação e sem cadastro. Embora o Xprite agora importe `.psd`/`.psb` localmente e salve em `.aseprite`, o Novaboard se destaca por abrir também ORA, GAL e PIXIL, exportar PSD, MP4 e atlas JSON, e oferecer ajustes não destrutivos de camada como matiz, curvas e contraste.
-- [Manabit](https://manabit.app/docs/features/import-export/): um projeto pode reunir personagens, tilesets, mapas e interface, e o Map Builder pinta fases direto a partir de um tileset. Exporta animações como uma tira PNG com uma animação por linha, em escalas de 1× a 8×. O plano grátis, depois do login, inclui 1 projeto local e 1 projeto na nuvem com 25 MB de armazenamento. Uma licença única remove o limite de projetos locais e adiciona o app de desktop para Windows.
-- [Pixelorama](https://pixelorama.org/user_manual/installation): grátis e de código aberto, com apps de desktop para Windows, macOS e Linux e uma versão web; a versão para Android é experimental. A linha do tempo aceita camadas de áudio, e os tilemaps podem ser retangulares, isométricos ou hexagonais.
+O [Pixelorama](https://pixelorama.org/user_manual/installation) exporta `.aseprite` desde a [versão 1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.2). A [importação](https://pixelorama.org/user_manual/Import) ignora os recortes e converte tons de cinza para RGBA. Para acertar o ritmo da caminhada, dá para colocar a gravação dos passos em uma camada de áudio.
 
-## Quando você ainda precisa do Aseprite no computador
+O [Novaboard](https://marcel0ll.itch.io/novaboard) abre ORA e GAL e exporta MP4. O [Manabit](https://manabit.app/docs/features/advanced-exports/) organiza os quadros em uma única imagem PNG.
 
-Se o seu fluxo depende de [extensões, scripts ou exportação por linha de comando](https://www.aseprite.org/docs/) do Aseprite, continue com o app de desktop. Ferramentas no navegador são melhores para conferir arquivos, fazer ajustes rápidos e entregar imagens prontas.
+O Xprite lê PSD e PSB no próprio aparelho. Para importar um vídeo MP4, MOV ou WebM que o navegador consiga decodificar, escolha o trecho, as dimensões e a taxa de quadros. Só as imagens entram na linha do tempo, sem o áudio.
+
+Para testar a luz do lado oposto, gere um mapa de normais. Selecione a camada do desenho e a do mapa na prévia de iluminação e mova o ponteiro para mudar a posição da luz.
 
 ## Perguntas frequentes
 
 ### Existe uma versão web oficial do Aseprite?
 
-Não. O Aseprite só está disponível para Windows, macOS e Ubuntu.
+Não. O Aseprite distribui aplicativos para Windows, macOS e Ubuntu.
 
 ### Existe diferença entre `.ase` e `.aseprite`?
 
-Não, é o mesmo formato. O Xprite abre as duas extensões.
+São duas extensões do mesmo formato. O Xprite abre as duas.
 
-### Os arquivos que abro no navegador são enviados para algum lugar?
+### Os arquivos abertos no navegador são enviados a um servidor?
 
-O visualizador do Xprite processa os arquivos no seu dispositivo e não os envia. Projetos que o editor salva em **Navegador** também ficam no dispositivo atual.
+O visualizador do Xprite processa os arquivos no aparelho sem enviá-los. Projetos salvos em **Navegador** também ficam nesse aparelho.
 
 ---
 
-Para começar, [abra um arquivo no visualizador](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) ou [edite no Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online). Se você só precisa de uma imagem animada, veja [Aseprite para GIF](/tools/viewer/#export-gif). Para converter arquivos do Photoshop, veja [PSD para Aseprite](/pt-BR/compare/psd-to-aseprite/); para editar no iPad, veja [Aseprite no iPad](/pt-BR/compare/aseprite-on-ipad/).
+Abra o [visualizador](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) para [exportar um GIF](/tools/viewer/#export-gif) ou o [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) para editar camadas. Veja também como [converter PSD para Aseprite](/pt-BR/compare/psd-to-aseprite/) e [editar no iPad](/pt-BR/compare/aseprite-on-ipad/).
