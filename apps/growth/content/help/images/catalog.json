@@ -18,10 +18,10 @@
     "displayHeight": 336
   },
   "images/en/touch-settings.webp": {
-    "width": 698,
-    "height": 458,
-    "displayWidth": 698,
-    "displayHeight": 458
+    "width": 684,
+    "height": 560,
+    "displayWidth": 684,
+    "displayHeight": 560
   },
   "images/en/view-show.webp": {
     "width": 250,
@@ -54,10 +54,10 @@
     "displayHeight": 336
   },
   "images/zh/touch-settings.webp": {
-    "width": 698,
-    "height": 458,
-    "displayWidth": 698,
-    "displayHeight": 458
+    "width": 684,
+    "height": 560,
+    "displayWidth": 684,
+    "displayHeight": 560
   },
   "images/zh/view-show.webp": {
     "width": 226,

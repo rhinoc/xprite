@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-08
+updated: 2027-01-01
 ---
 
 # Aseprite on iPad: Free Browser Editor & 3 Apps
@@ -42,17 +42,19 @@ All three also export PSD and video, which Xprite doesn't. Pixaki is also good f
 
 ## When to use Xprite
 
-If you move the same `.aseprite` file back and forth between a computer and an iPad and don't want to buy another editor, Xprite does the job. It runs in the browser, is free, and has no in-app purchases. When you open an 8-bit indexed or 16-bit grayscale project, the color mode stays the same, so you can keep drawing straight away. It exports `.aseprite`, PNG, GIF, APNG and sprite sheets; JPEG and WebP depend on the browser.
+If you move the same `.aseprite` file back and forth between a computer and an iPad and don't want to buy another editor, Xprite does the job. It runs in the browser, is free, and has no in-app purchases. When you open an 8-bit indexed or 16-bit grayscale project, the color mode stays the same, so you can keep drawing straight away. You can also import layered `.psd` files exported from Procreate directly in Safari, keep editing on iPad, and save as `.aseprite` (see [PSD to Aseprite](/compare/psd-to-aseprite/); Xprite still doesn't export PSD or video). It exports `.aseprite`, PNG, GIF, APNG and sprite sheets; JPEG and WebP depend on the browser.
 
 ![Xprite with example.aseprite open: layers and frames in the timeline at the bottom, and onion skin turned on](images/editor-with-aseprite-en.png)
 
-In Xprite, Apple Pencil and fingers split the work: once it detects a pencil, the pencil draws and your finger pans. After you reload the page, use the pencil once more for it to switch again. This is the **Automatic: draw with fingers until a pen is used** setting under **Single-finger action** in **Edit → Preferences → Touch**, and you can pick a fixed option there instead.
+In Xprite, Apple Pencil and fingers split the work: once it detects a pencil, the pencil draws and your finger pans. After you reload the page, use the pencil once more for it to switch again. This is the **Automatic: draw with fingers until a pen is used** setting under **Single-finger action** in **Edit → Preferences → Touch**, and you can pick a fixed option there instead. With **Pixel-perfect** turned on, Xprite also applies boundary hysteresis to stylus input so high-rate Apple Pencil strokes stay clean along pixel edges without accidental double pixels.
 
 ![The Touch page in Preferences, with Single-finger action set to Automatic: draw with fingers until a pen is used](images/touch-settings-en.png)
 
 Without a keyboard, these help:
 
-- Gestures: tap with two fingers to undo and with three fingers to redo; keep your fingers down to repeat. Pan, zoom and touch-and-hold to pick a color are also supported. You can turn these on and off as described in [Fingers and a pen](/help/#fingers-and-a-pen).
+- Trackpad cursor mode: if you're drawing with a finger on iPhone or iPad without an Apple Pencil, toggle **Trackpad cursor** in the shortcut toolbar (or under **Single-finger action**). Drag to move the crosshair without blocking pixels, tap to place a pixel, or pause briefly before dragging to draw continuously.
+- Spring tools: press and hold another tool on the tool rail to use it temporarily while drawing, then release to return to your previous tool.
+- Gestures and haptic feedback: tap with two fingers to undo and with three fingers to redo; keep your fingers down to repeat. Pan, zoom, touch-and-hold color picking and optional **Haptic feedback for touch gestures** can all be configured in **Touch** preferences. See [Fingers and a pen](/help/#fingers-and-a-pen).
 - Shortcut toolbar: turn it on in **View → Show → Shortcut Toolbar**. With a selection, the arrow buttons move it 1 pixel at a time, and **Constrain**, **From Center** and **Duplicate Drag** stand in for modifier keys. See [Shortcut toolbar](/help/#shortcut-toolbar).
 - Add to Home Screen: in Safari, tap the Share button, then **Add to Home Screen**. After opening it once while online, you can draw offline. If it doesn't open offline, open it once more while online. See [Add to desktop and use offline](/help/#add-to-desktop-and-use-offline).
 - Sharing: **File → Share...** packs the project into a link or QR code on your device, without uploading it anywhere. The other person opens a copy, so you can't edit together. If the project is too big, export a file instead.

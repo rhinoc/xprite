@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 # Alternativas a Piskel gratis: 3 editores de pixel art y animación
@@ -38,7 +38,8 @@ Piskel también tiene versiones sin conexión para Windows, macOS y Linux, pero 
 
 Xprite lee y escribe `.aseprite` en su formato original y conserva capas, etiquetas y duración de los cuadros, así que funciona bien para pasar archivos de un lado a otro con quienes usan Aseprite.
 
-- **Táctil**: en cuanto usas un lápiz, el lápiz dibuja y los dedos desplazan el lienzo. Toca con dos dedos para deshacer y con tres para rehacer. Puedes cambiar los gestos en **Editar → Preferencias → Táctil**.
+- **Táctil**: en cuanto usas un lápiz, el lápiz dibuja y los dedos desplazan el lienzo. Toca con dos dedos para deshacer y con tres para rehacer. Sin lápiz óptico, **Cursor táctil** permite guiar la mira con un dedo sin tapar los píxeles, y mantener pulsada otra herramienta en la barra cambia de forma temporal (herramientas de resorte). Puedes cambiar los gestos en **Editar → Preferencias → Táctil**.
+- **Importación y efectos avanzados**: además de `.aseprite`, Xprite importa **PSD/PSB** de forma local y convierte videos **MP4/MOV/WebM** en cuadros de animación, e incluye mapas de normales con vista previa de iluminación y efectos de fase ambiental.
 - **Guardado**: **Archivo → Guardar como** guarda en **Navegador** o en **Gestor de archivos**. Un proyecto guardado en el navegador solo se abre en el mismo navegador y en el mismo dispositivo, así que guarda en **Gestor de archivos** los archivos que quieras llevar a otro sitio.
 - **Sin conexión**: abre el editor una vez con conexión y, a partir de ahí, funciona sin conexión.
 

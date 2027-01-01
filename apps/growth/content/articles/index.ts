@@ -6,7 +6,7 @@ import { PORTUGUESE_ARTICLES, PORTUGUESE_COLLECTIONS } from "./pt-BR.ts";
 import { RUSSIAN_ARTICLES, RUSSIAN_COLLECTIONS } from "./ru.ts";
 import { CHINESE_ARTICLES, CHINESE_COLLECTIONS } from "./zh-CN.ts";
 
-const ARTICLE_UPDATE_DATE = "2026-10-10";
+const ARTICLE_UPDATE_DATE = "2027-01-01";
 
 export interface PublicArticle {
   collection: keyof typeof ARTICLE_COLLECTIONS;
@@ -53,7 +53,7 @@ export const ARTICLES: readonly PublicArticle[] = [
     summary:
       "Xprite edits and saves .aseprite free in the browser with no install or account; compare Pixelorama, Novaboard and Manabit.",
     topic: "Browser editing",
-    dateModified: "2026-12-25",
+    dateModified: ARTICLE_UPDATE_DATE,
   },
   {
     collection: "compare",
@@ -74,7 +74,7 @@ export const ARTICLES: readonly PublicArticle[] = [
     summary:
       "Xprite opens and saves .aseprite free in Safari with Apple Pencil and touch—no download; for Pencil double-tap, squeeze and iCloud sync, compare Pixquare, Resprite and Pixaki Pro.",
     topic: "iPad and touch",
-    dateModified: "2026-12-08",
+    dateModified: ARTICLE_UPDATE_DATE,
   },
   {
     collection: "compare",
@@ -116,7 +116,7 @@ export const ARTICLES: readonly PublicArticle[] = [
     summary:
       'Recover Grid rebuilds a true pixel lattice from soft or AI "pixel art"; it is not a generative fixer. Then edit in Xprite or download PNG.',
     topic: "Converters and grid recovery",
-    dateModified: "2026-10-26",
+    dateModified: ARTICLE_UPDATE_DATE,
   },
   {
     collection: "compare",

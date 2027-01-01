@@ -4,13 +4,13 @@ Abre proyectos de Aseprite online con capas, cuadros y etiquetas. Guarda como `.
 
 ## Por dónde empezar
 
-- Usa **Archivo → Abrir...** para elegir un proyecto `.ase` o `.aseprite`.
+- Usa **Archivo → Abrir...** para elegir un proyecto `.ase` o `.aseprite`, o importar localmente un archivo `.psd`/`.psb` (con capas, máscaras, estilos y animaciones de cuadros).
 - Revisa las capas, los cuadros y las etiquetas importados y sigue editando.
 - Usa **Archivo → Guardar como** para guardar un archivo `.aseprite` en tu dispositivo y volver a abrirlo en Aseprite.
 
 ## Uso y guardado
 
-Xprite no ejecuta scripts ni extensiones de Aseprite, y algunos proyectos pueden no ser totalmente compatibles. Para previsualizar y exportar PNG o GIF, abre el [Visor de Aseprite](/tools/viewer/).
+Xprite no ejecuta scripts ni extensiones de Aseprite, no exporta `.psd` y algunos proyectos pueden no ser totalmente compatibles. Para previsualizar y exportar PNG o GIF, abre el [Visor de Aseprite](/tools/viewer/); para convertir archivos de Photoshop o Procreate, consulta [PSD a Aseprite](/compare/psd-to-aseprite/).
 
 ## Sigue trabajando
 

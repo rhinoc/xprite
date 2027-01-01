@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-10-10
+updated: 2027-01-01
 ---
 
 # Alternativas ao Piskel: 3 editores de animação em pixel art comparados
@@ -38,7 +38,8 @@ O [Pixelorama](https://pixelorama.org/user_manual/Import) importa `.piskel`, al�
 
 O Xprite lê e grava `.aseprite` no formato original, mantendo camadas, tags e duração dos quadros, então funciona bem para trocar arquivos com quem usa o Aseprite.
 
-- **Toque**: assim que você usa uma caneta, a caneta desenha e os dedos movem a tela. Toque com dois dedos para desfazer e com três para refazer. Os gestos podem ser alterados em **Editar → Preferências → Toque**.
+- **Toque**: assim que você usa uma caneta, a caneta desenha e os dedos movem a tela. Toque com dois dedos para desfazer e com três para refazer. Sem caneta, o **Cursor touchpad** guia a mira com um dedo sem tampar os pixels, e segurar outra ferramenta na barra alterna temporariamente (ferramentas de mola). Os gestos podem ser alterados em **Editar → Preferências → Toque**.
+- **Importação e efeitos avançados**: além de `.aseprite`, o Xprite importa arquivos **PSD/PSB** localmente e converte vídeos **MP4/MOV/WebM** em quadros de animação, com recursos como mapa de normais com prévia de iluminação e efeitos de fase ambiental.
 - **Salvamento**: **Arquivo → Salvar como** salva em **Navegador** ou **Arquivos locais**. Um projeto salvo no navegador só abre no mesmo navegador, no mesmo dispositivo, então salve em **Arquivos locais** os arquivos que você quer levar para outro lugar.
 - **Offline**: abra o editor uma vez com internet e, depois disso, ele funciona offline.
 

@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 # 在线编辑 Aseprite：4 个浏览器工具对比
@@ -36,7 +36,7 @@ Aseprite 只有桌面版，[官方](https://www.aseprite.org/faq/#what-do-i-get-
 
 ## 在浏览器里改完再存回 `.aseprite`
 
-Xprite 编辑器按原格式读入 `.ase` 和 `.aseprite`，图层、图层组、瓦片地图、标签和以毫秒计的帧时长都会保留。改完以后，用「文件」→「另存为」→「资源管理器」把 `.aseprite` 存到设备上，再用 Aseprite 打开就能接着改。
+Xprite 编辑器按原格式读入 `.ase` 和 `.aseprite`，图层、图层组、瓦片地图、标签和以毫秒计的帧时长都会保留。除了 `.aseprite`，Xprite 现已支持在本地导入 `.psd`/`.psb`（保留分层与动画）以及把 MP4、MOV、WebM 视频导入为动画帧，内置法线贴图与实时光照预览、环境效果，还为手机和平板提供触控板光标模式。改完以后，用「文件」→「另存为」→「资源管理器」把 `.aseprite` 存到设备上，再用 Aseprite 打开就能接着改。
 
 ![打开 example.aseprite 后的 Xprite，左侧是图层，下方是帧，画布上开着洋葱皮](images/editor-with-aseprite.png)
 
@@ -56,7 +56,7 @@ Pixelorama 从 [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases
 
 这三个工具更偏向在浏览器里从头画，各有 Xprite 没有的功能：
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard)：不用安装也不用注册。除了 `.aseprite` 和 PSD，还能打开 ORA、GAL、PIXIL 和动态 GIF；支持导出 PSD、MP4 和 JSON 图集，图层支持色相、曲线、对比度等非破坏性调整。
+- [Novaboard](https://marcel0ll.itch.io/novaboard)：不用安装也不用注册。Xprite 现已支持本地导入 `.psd`/`.psb` 并另存为 `.aseprite`，Novaboard 的优势在于还能打开 ORA、GAL、PIXIL 文件，支持导出 PSD、MP4 和 JSON 图集，并具备色相、曲线、对比度等非破坏性图层调整。
 - [Manabit](https://manabit.app/docs/features/import-export/)：同一个工程里可以放角色、瓦片集、地图和界面，地图编辑器（Map Builder）直接用瓦片集铺关卡。导出时可以把动画存成每行一个动画的 PNG 动画条，缩放倍数 1× 到 8×。免费版登录后有 1 个本地工程，以及 1 个云端工程和 25 MB 云存储；买断 License 后本地工程不限数量，并且可以用 Windows 桌面版。
 - [Pixelorama](https://pixelorama.org/user_manual/installation)：开源免费，有 Windows、macOS、Linux 桌面版和网页版，Android 版还在实验阶段。时间轴支持音频图层，瓦片地图有矩形、等距和六边形三种。
 

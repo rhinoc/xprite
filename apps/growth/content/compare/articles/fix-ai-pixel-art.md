@@ -1,6 +1,6 @@
 ---
 published: 2026-10-23
-updated: 2026-10-26
+updated: 2027-01-01
 ---
 
 # Fix AI Pixel Art: Recover the Real Grid (Not Magic AI)
@@ -58,13 +58,13 @@ Privacy: processing stays on your device. The source file is never overwritten.
 | Photo, painting, or UI shot to stylise as pixels | [Image to Pixel Art](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) → **Convert image** |
 | Already-native pixel art that was only enlarged  | Either tool's Recover path; Fix AI is labelled for the AI/soft case                                                             |
 
-Both tools share the same engine. The Fix AI page defaults the copy and example toward recovery; Pixelate is the general converter.
+Both tools share the same engine. The Fix AI page defaults the copy and example toward recovery; Pixelate is the general converter, now supporting **PixelOE**, **Kuwahara 2-Means**, and **local WebGPU AI (XPixel-v5)** (runs on your device with no upload when WebGPU is available).
 
 ## After the grid: edit in Xprite
 
 A recovered PNG is a starting point. In the [editor](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) you can:
 
-- Clean outlines and fix mis-detected cells by hand.
+- Run **Edit → FX → Clean Pixels...** to remove orphan pixels, clean doubles, snap colors to the palette and crisp semi-transparent edges, then refine outlines by hand.
 - Snap to a palette (including indexed colour) for game assets.
 - Add frames, onion skin and tags for animation.
 - Open and save `.ase` / `.aseprite` if you already work in that format.

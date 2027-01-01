@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-23
+updated: 2027-01-01
 ---
 
 # Xprite vs Piskel: A Free Piskel Alternative That Opens Aseprite Files
@@ -41,8 +41,8 @@ Xprite is a free, open-source browser pixel art editor that, unlike Piskel, open
 ## Where Xprite is better
 
 - **Aseprite files.** Xprite reads and writes `.ase` and `.aseprite`, keeping layers, frames and tags. You can hand the file back to someone who uses Aseprite. Some projects may not be fully compatible, and Aseprite scripts and extensions don't run.
-- **Phones and tablets.** Piskel's own [README](https://github.com/piskelapp/piskel#mobiletablets) says there is no support for mobile. In Xprite, once you use a pen, the pen draws and your fingers pan; pinch to zoom, tap with two fingers to undo and three to redo. See [fingers and a pen](/help/#fingers-and-a-pen).
-- **Timing and structure.** Each frame can have its own duration, and tags split one file into several animations. Tilemap layers and indexed color are there when a game project needs them.
+- **Phones and tablets.** Piskel's own [README](https://github.com/piskelapp/piskel#mobiletablets) says there is no support for mobile. In Xprite, once you use a pen, the pen draws and your fingers pan; pinch to zoom, tap with two fingers to undo and three to redo. Without a stylus, **Trackpad cursor** mode lets you steer a crosshair with one finger without covering pixels, and **spring tools** let you hold another tool on the rail to switch temporarily and snap back on release. See [fingers and a pen](/help/#fingers-and-a-pen).
+- **Timing, structure and extra imports.** Each frame can have its own duration, and tags split one file into several animations. Tilemap layers, indexed color, local **PSD/PSB** import (layers, masks and styles) and **MP4/MOV/WebM video-to-frames** import are built in, along with advanced effects like normal map generation with live lighting preview and environment phase effects.
 - **More export formats.** Animated GIF, APNG and WebP, and PNG sprite sheets with optional JSON data.
 
 Things to know before switching: Xprite is maintained by one person and is still being improved, so some features may have bugs. Projects saved to **Browser** stay in that browser on that device, so save files you want to keep to **File Manager**.

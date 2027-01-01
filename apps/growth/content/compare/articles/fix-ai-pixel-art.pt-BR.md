@@ -1,6 +1,6 @@
 ---
 published: 2026-10-23
-updated: 2026-10-23
+updated: 2027-01-01
 ---
 
 # Corrigir pixel art de IA: recuperar a grade real (não é mágica de IA)
@@ -58,13 +58,13 @@ Privacidade: o processamento fica no seu dispositivo. O arquivo de origem nunca 
 | Foto, pintura ou captura de UI para estilizar como pixels | [Imagem para pixel art](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) → **Converter imagem** |
 | Pixel art já nativo que só foi ampliado | O caminho Recover de qualquer ferramenta; o Fix AI é rotulado para o caso de IA/mole |
 
-As duas ferramentas compartilham o mesmo motor. A página Fix AI prioriza o texto e o exemplo de recuperação; o Pixelate é o conversor geral.
+As duas ferramentas compartilham o mesmo motor. A página Fix AI prioriza o texto e o exemplo de recuperação; o Pixelate é o conversor geral e agora oferece **PixelOE**, **Kuwahara 2-Means** e **IA local em WebGPU (XPixel-v5)**, rodando no seu dispositivo sem envio a servidores.
 
 ## Depois da grade: editar no Xprite
 
 Um PNG recuperado é um ponto de partida. No [editor](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) você pode:
 
-- Limpar contornos e corrigir células mal detectadas à mão.
+- Usar **Editar → Efeitos → Limpar pixels...** (Clean Pixels) para remover pixels isolados, limpar cantos duplos, ajustar à paleta e deixar o alfa nítido, depois refinar os contornos à mão.
 - Encaixar numa paleta (incluindo cor indexada) para assets de jogo.
 - Adicionar quadros, pele de cebola e tags para animação.
 - Abrir e salvar `.ase` / `.aseprite` se você já trabalha nesse formato.

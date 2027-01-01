@@ -1,6 +1,6 @@
 ---
 published: 2026-10-10
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 # Aseprite Online: Edit .aseprite Files in Your Browser
@@ -36,7 +36,7 @@ Hiding layers in the viewer only affects the preview and the export; the file is
 
 ## Edit in the browser and save back to `.aseprite`
 
-The Xprite editor reads `.ase` and `.aseprite` in their original format. Layers, layer groups, tilemaps, tags and frame durations in milliseconds are all kept. When you're done, choose **File → Save As → File Manager** to save the `.aseprite` file to your device, then open it in Aseprite to keep working.
+The Xprite editor reads `.ase` and `.aseprite` in their original format. Layers, layer groups, tilemaps, tags and frame durations in milliseconds are all kept. Beyond `.aseprite`, Xprite also imports `.psd`/`.psb` files locally (layers, masks, styles and frames) and converts MP4, MOV or WebM videos into animation frames, includes normal map generation with live lighting preview and environment phase effects, and adds a trackpad cursor mode for precise single-finger editing on phones and tablets. When you're done, choose **File → Save As → File Manager** to save the `.aseprite` file to your device, then open it in Aseprite to keep working.
 
 ![Xprite with example.aseprite open: layers and frames in the timeline at the bottom, and onion skin turned on](images/editor-with-aseprite-en.png)
 
@@ -56,7 +56,7 @@ Pixelorama can also export `.aseprite` since [v1.2.2](https://github.com/Orama-I
 
 These three lean towards drawing from scratch in the browser, and each has features Xprite doesn't:
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard): no install and no sign-up. Besides `.aseprite` and PSD, it opens ORA, GAL, PIXIL and animated GIF files, exports PSD, MP4 and JSON atlases, and supports non-destructive layer adjustments such as hue, curves and contrast.
+- [Novaboard](https://marcel0ll.itch.io/novaboard): no install and no sign-up. While Xprite imports `.psd`/`.psb` locally and saves `.aseprite`, Novaboard also opens ORA, GAL and PIXIL files, exports PSD, MP4 and JSON atlases, and supports non-destructive layer adjustments such as hue, curves and contrast.
 - [Manabit](https://manabit.app/docs/features/import-export/): one project can hold characters, tilesets, maps and UI, and the Map Builder paints levels straight from a tileset. It can export animations as a PNG strip with one animation per row, scaled from 1× to 8×. The free plan, once you sign in, includes 1 local project plus 1 cloud project with 25 MB of cloud storage. A one-time license removes the local project limit and adds the Windows desktop app.
 - [Pixelorama](https://pixelorama.org/user_manual/installation): free and open source, with desktop apps for Windows, macOS and Linux and a web version; the Android version is experimental. The timeline supports audio layers, and tilemaps can be rectangular, isometric or hexagonal.
 

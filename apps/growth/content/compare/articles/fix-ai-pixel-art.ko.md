@@ -1,6 +1,6 @@
 ---
 published: 2026-10-23
-updated: 2026-10-23
+updated: 2027-01-01
 ---
 
 # AI 픽셀 아트 고치기: 진짜 격자 복원 (마법 AI가 아님)
@@ -58,13 +58,13 @@ Xprite의 [AI 픽셀 아트 수정](/tools/fix-ai-pixel-art/?utm_source=compare&
 | 사진·그림·UI 캡처를 픽셀 스타일로 | [이미지를 픽셀 아트로](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art) → **이미지 변환** |
 | 원래 네이티브 픽셀 아트인데 확대만 된 경우 | 두 도구의 Recover 경로 모두 가능; 수정 AI는 AI/부드러운 경우에 맞춰 표기 |
 
-두 도구는 같은 엔진을 씁니다. 수정 AI 페이지는 복원 쪽 문구와 예제가 기본이고, Pixelate는 일반 변환기입니다.
+두 도구는 같은 엔진을 씁니다. 수정 AI 페이지는 복원 쪽 문구와 예제가 기본이고, Pixelate는 일반 변환기로 **PixelOE**, **Kuwahara 2-Means**, 그리고 WebGPU 브라우저에서 기기 내 실행되는 **로컬 WebGPU AI(XPixel-v5)**를 지원합니다(업로드 없음).
 
 ## 격자 이후: Xprite에서 편집
 
 복원한 PNG는 시작점입니다. [에디터](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art)에서는 다음을 할 수 있습니다.
 
-- 외곽선을 손보고 잘못 잡힌 칸을 고칩니다.
+- 에디터 내장 **편집 → 효과 → 픽셀 정리…**(Clean Pixels)로 고립 픽셀, 겹친 모서리, 팔레트 벗어남과 반투명 가장자리를 정리한 뒤 외곽선과 잘못 잡힌 칸을 손봅니다.
 - 팔레트에 맞추고(인덱스 색 포함) 게임 에셋으로 만듭니다.
 - 프레임, 어니언 스킨, 태그로 애니메이션을 만듭니다.
 - 이미 그 형식을 쓰면 `.ase` / `.aseprite`를 열고 저장합니다.

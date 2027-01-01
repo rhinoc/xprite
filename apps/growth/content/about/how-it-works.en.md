@@ -208,7 +208,7 @@ Automatic recovery uses the same storage path as saving to the browser. While yo
   "kind": "flow",
   "label": "Creating a share link",
   "steps": [
-    { "label": "Build candidates", "detail": "Pack pixels several ways: per-channel planes, frame differences, indexed color, tiles" },
+    { "label": "Build candidates", "detail": "Pack pixels several ways: 2D context coding, per-channel planes, frame differences, indexed color, tiles" },
     { "label": "Keep the smallest", "detail": "Try each candidate uncompressed, with DEFLATE and with Zstd, and keep the smallest" },
     { "label": "Encode as text", "detail": "Links use Base64url; QR codes try Base32 and Base43 and keep the shortest" },
     { "label": "Assemble the link", "detail": "Editor address + #share= + encoding marker + data" }
@@ -216,7 +216,7 @@ Automatic recovery uses the same storage path as saving to the browser. While yo
 }
 ```
 
-- Packing, compression and decoding all run in a Worker. Zstd runs as WebAssembly: data is first compressed at level 19, and results under 1 MiB are compressed again at a higher level. If WebAssembly fails to load, only DEFLATE is used, and the link still opens.
+- Packing, compression and decoding all run in a Worker. Alongside general-purpose DEFLATE and WebAssembly Zstd (compressed at level 19, and re-compressed higher when under 1 MiB), a dedicated 2D context range coder predicts pixels from spatial neighbors and prior frames so the shortest candidate wins. If WebAssembly fails to load, DEFLATE and the 2D context codec still work and the link opens normally.
 - A QR code's alphanumeric mode takes only 5.5 bits per character, which is more compact than byte mode, so QR codes use a Base43 encoding made only of characters from that mode.
 - When a link opens, the editor reads the data after `#share=`, removes it from the address bar right away with `history.replaceState`, and then hands it to a Worker to decode.
 - Links over 1,800 characters come with a warning that some chat apps may cut them off. Links over 65,536 characters aren't created.
@@ -250,9 +250,11 @@ A mouse has one pointer, but a touch screen can have a pen and several fingers o
 
 The drag threshold also depends on the pointer type: a finger has to move more than 8 CSS pixels to count as a drag, while a mouse or pen only needs 1 pixel.
 
+For single-finger drawing without a stylus, **Trackpad cursor** mode turns the canvas into a relative trackpad so your finger never blocks the target pixel: dragging steers a crosshair, a quick tap clicks, and pausing briefly (~160 ms) before dragging draws continuously. On the tool rail, holding another tool (~220 ms) activates it temporarily as a **spring tool** and snaps back to the previous tool on release; dragging past the move tolerance cancels activation so rail scrolling still works.
+
 ### Finer strokes
 
-To save work, browsers merge several `pointermove` events within one frame into a single event. When you draw with a pen, we take all the merged samples from `getCoalescedEvents()`, each with its pressure value. Browsers also offer predicted samples, which we don't use: a predicted point may not match the real stroke, and it must never end up in the undo history.
+To save work, browsers merge several `pointermove` events within one frame into a single event. When you draw with a pen, we take all the merged samples from `getCoalescedEvents()`, each with its pressure value. Browsers also offer predicted samples, which we don't use: a predicted point may not match the real stroke, and it must never end up in the undo history. When **Pixel-perfect** is on for stylus input, a 0.25-pixel boundary hysteresis filter holds the active cell until the pen clearly crosses its edge, suppressing high-rate 240 Hz seam jitter without blocking deliberate 1-pixel pullbacks.
 
 ```ts
 /** Real samples only: predicted input must never reach document history. */

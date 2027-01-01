@@ -4,13 +4,13 @@
 
 ## 始め方
 
-- **ファイル → 開く...** で `.ase` または `.aseprite` プロジェクトを選びます。
+- **ファイル → 開く...** で `.ase`・`.aseprite` のほか、`.psd`/`.psb` ファイルをローカルで読み込みます（レイヤー・マスク・スタイル・フレームアニメーションを保持）。
 - 読み込まれたレイヤー、フレーム、タグを確認して、ブラウザ上でそのまま編集を続けます。
 - **ファイル → 名前を付けて保存** で `.aseprite` ファイルを端末に保存すれば、Aseprite で開き直せます。
 
 ## 使い方と保存
 
-Xprite は Aseprite のスクリプトや拡張機能を実行できず、完全には互換性のないプロジェクトもあります。すばやいプレビューや PNG・GIF の書き出しには [Aseprite ビューアー](/tools/viewer/) を使えます。ブラウザ対応ツールの比較は [Aseprite をオンラインで編集する比較](/compare/aseprite-online/) や [iPad で Aseprite を使う比較](/compare/aseprite-on-ipad/) をご覧ください。
+Xprite は Aseprite のスクリプトや拡張機能を実行できず、`.psd` の書き出しには非対応で、完全には互換性のないプロジェクトもあります。すばやいプレビューや PNG・GIF の書き出しには [Aseprite ビューアー](/tools/viewer/) を使えます。詳しくは [Aseprite をオンラインで編集する比較](/compare/aseprite-online/)、[iPad で Aseprite を使う比較](/compare/aseprite-on-ipad/)、[PSD を Aseprite で開く](/compare/psd-to-aseprite/) をご覧ください。
 
 ## 続けて使う
 

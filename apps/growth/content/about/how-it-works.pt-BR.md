@@ -208,7 +208,7 @@ A recuperação automática usa o mesmo caminho de armazenamento do salvamento n
   "kind": "flow",
   "label": "Criar um link de compartilhamento",
   "steps": [
-    { "label": "Montar candidatos", "detail": "Empacotar os pixels de vários jeitos: planos por canal, diferenças entre quadros, cor indexada, tiles" },
+    { "label": "Montar candidatos", "detail": "Empacotar os pixels de vários jeitos: codificação por contexto 2D, planos por canal, diferenças entre quadros, cor indexada, tiles" },
     { "label": "Ficar com o menor", "detail": "Testar cada candidato sem compactação, com DEFLATE e com Zstd, e ficar com o menor" },
     { "label": "Codificar como texto", "detail": "Links usam Base64url; QR codes testam Base32 e Base43 e ficam com o mais curto" },
     { "label": "Montar o link", "detail": "Endereço do editor + #share= + marcador de codificação + dados" }
@@ -216,7 +216,7 @@ A recuperação automática usa o mesmo caminho de armazenamento do salvamento n
 }
 ```
 
-- Empacotamento, compactação e decodificação rodam em um Worker. O Zstd roda como WebAssembly: os dados são compactados primeiro no nível 19, e resultados abaixo de 1 MiB são compactados de novo em um nível mais alto. Se o WebAssembly não carregar, só o DEFLATE é usado, e o link continua abrindo.
+- Empacotamento, compactação e decodificação rodam em um Worker. Junto com DEFLATE e Zstd em WebAssembly (compactado primeiro no nível 19 e recompactado em nível maior abaixo de 1 MiB), um codificador aritmético por contexto 2D prevê pixels a partir de vizinhos espaciais e quadros anteriores para que vença o menor candidato. Se o WebAssembly não carregar, DEFLATE e o codec de contexto 2D continuam funcionando e o link abre normalmente.
 - O modo alfanumérico do QR code usa só 5,5 bits por caractere, o que é mais compacto que o modo byte, então os QR codes usam uma codificação Base43 feita só com caracteres desse modo.
 - Quando um link é aberto, o editor lê os dados depois de `#share=`, remove-os da barra de endereço na hora com `history.replaceState` e os entrega a um Worker para decodificar.
 - Links com mais de 1.800 caracteres vêm com um aviso de que alguns apps de mensagem podem cortá-los. Links com mais de 65.536 caracteres não são criados.
@@ -250,9 +250,11 @@ Um mouse tem um ponteiro, mas uma tela sensível ao toque pode ter uma caneta e 
 
 O limite de arraste também depende do tipo de ponteiro: um dedo precisa se mover mais de 8 pixels CSS para contar como arraste, enquanto um mouse ou uma caneta só precisa de 1 pixel.
 
+Para desenhar com um dedo sem caneta, o modo **Cursor touchpad** transforma a tela em um touchpad relativo para o dedo nunca tampar o pixel alvo: arrastar move a mira, um toque rápido marca um pixel e pausar brevemente (~160 ms) antes de arrastar desenha continuamente. Na barra de ferramentas, segurar outra ferramenta (~220 ms) a ativa temporariamente como **ferramenta de mola** e volta à ferramenta anterior ao soltar; arrastar além da tolerância cancela a ativação para preservar a rolagem da barra.
+
 ### Traços mais finos
 
-Para economizar trabalho, os navegadores juntam vários eventos `pointermove` de um mesmo quadro em um só. Quando você desenha com caneta, pegamos todas as amostras agrupadas de `getCoalescedEvents()`, cada uma com seu valor de pressão. Os navegadores também oferecem amostras previstas, que não usamos: um ponto previsto pode não bater com o traço real e nunca deve parar no histórico de desfazer.
+Para economizar trabalho, os navegadores juntam vários eventos `pointermove` de um mesmo quadro em um só. Quando você desenha com caneta, pegamos todas as amostras agrupadas de `getCoalescedEvents()`, cada uma com seu valor de pressão. Os navegadores também oferecem amostras previstas, que não usamos: um ponto previsto pode não bater com o traço real e nunca deve parar no histórico de desfazer. Com **Pixel perfeito** ativado para caneta, um filtro de histerese de borda de 0,25 pixel segura a célula ativa até a ponta cruzar claramente o limite, suprimindo tremores de 240 Hz do Apple Pencil sem impedir recuos intencionais de 1 pixel.
 
 ```ts
 /** Real samples only: predicted input must never reach document history. */
