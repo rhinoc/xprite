@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
-  "capturedAt": "2026-12-25T12:14:00.995Z",
+  "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
+  "capturedAt": "2027-01-01T04:06:37.769Z",
   "captureComplete": true,
   "sourceHashes": {
     ".husky/pre-push": "1657bd0a3d7f3378dddf3d2b9ffbab957f5b2322be5734fde6255944bfd1f7f6",
@@ -25,6 +25,7 @@
     "apps/editor/assets/icons/xprite/file-manager.webp": "38ed506ea428c429f74da91ef84b872d05fc5eb360fa8c815f1b7d0aa719f092",
     "apps/editor/assets/icons/xprite/github-star.svg": "6e88b1ce367e3143156c69dff11e31b50ba8f1e6b76c02ed7e59d29b203d77ee",
     "apps/editor/assets/icons/xprite/new-file.webp": "86df699a0f0c1021e685398b05eb1e907a6adbdf31c97fd1714078fe9edc9246",
+    "apps/editor/assets/icons/xprite/touch-cursor.svg": "2d077b5bc037bb14e046b1779eb20f50074142df36123f34d6c09a95f7e12245",
     "apps/editor/assets/icons/xprite/touch-cut.webp": "b1cd9caa3956bc6445584f67e0c33b33cbf48cfbf132bf6ac55b40646e2d53d4",
     "apps/editor/assets/icons/xprite/touch-export.webp": "d1709e5dfa260e21e88b09ed931daff57372632af7966a7cdcf8593eb3fe1a5f",
     "apps/editor/assets/icons/xprite/touch-grid.webp": "77db32b59ffe503098765b28befcd28b6b6bc9b5e118ecf79f891c51db3ae69f",
@@ -39,14 +40,13 @@
     "apps/editor/assets/public/favicon-16.png": "d053bb69bf89d38ddd0133f33a0a716de715309878a0698bf5de8953accc42b2",
     "apps/editor/assets/public/icon-192.png": "89599b930700e933c3f68501361d74671e722ce40804c479f1d96a5d7ec8212d",
     "apps/editor/assets/public/icon-512.png": "4464e6246f4c2d7e17a078b44465fa7e4c9e933990c0bd8de29aae656601b37f",
-    "apps/editor/assets/public/startup-loading.webp": "e2be18ff84b4ff52b7a8dad3eac90c780e834958e03eba8091e3a7a86d82c4e0",
     "apps/editor/assets/public/startup-pixel.woff2": "c93e472833bde08744e863a4839432a5a6be639256fb171ea85aa55e912520c8",
     "apps/editor/assets/public/sw.js": "b11ae3ade6fab157011260487b3225086ac419492707be03746fcbaaa6096012",
     "apps/editor/assets/public/sw.test.ts": "d819ba46acde51ff45d8621bbbcbb9b4fcfa28c392a44e602fa9c4b0b325c83d",
     "apps/editor/assets/support/wechat-qr.webp": "ce1ac0a85e621e476efe9374bfbc49909573444c7d0c0db51819bdd6bc59ea78",
-    "apps/editor/index.html": "4657be1a27eb8976dfbac9a274947e1fac9eab6c3b532baa54a0bd59cf031156",
+    "apps/editor/index.html": "dccf24b81b9d0856d8beac3950cd234019cfa0db9f98cb3867009e1f83c7a862",
     "apps/editor/package.json": "d1adc423a38e4c063803e50dfa720b0143ad42b4c9d7cf54f7265b4dfc80d665",
-    "apps/editor/src/App.tsx": "1da291d7ae5006db3db834f5e57c3428b4f67db4ce62097dceb3a58cae38f55f",
+    "apps/editor/src/App.tsx": "7291285790e9cfee97188f3dfad836d05d84384db5ac07b1590541d7f9f9a955",
     "apps/editor/src/adapters/agent/browser-agent-tools.ts": "d9331f13fda8d96c1c00c815f2b4f96be8b9b1832eeaf7437c38c4b9d07a4d4e",
     "apps/editor/src/adapters/agent/preview-directory.ts": "e9258789867ab6b3e557211ab1d6b5a4f079d8daffe98559a076d0240c113c0c",
     "apps/editor/src/adapters/colors/browser-color-sampling.ts": "f64a6412afa97bd505acd5de9723fabb0f4ec945b3740e107196dcebf65279a6",
@@ -57,10 +57,10 @@
     "apps/editor/src/adapters/files/animated-images.test.ts": "dfe015991a0a987be7c4abac773c94728d34e64b656ee36c32cb4b8eee095f00",
     "apps/editor/src/adapters/files/animated-images.ts": "3affc7ad685b18e53d6e006961c49393906648f37deac30594e2f9affba30458",
     "apps/editor/src/adapters/files/animation-limits.ts": "5ab61666bbc3fe00f5f1f3b312da23e49fba65226d382999e26c113b8b2f973e",
-    "apps/editor/src/adapters/files/aseprite-errors.test.ts": "39e2af0fcea53676979ffbac21846976afd606597eb77de04d5d333fef8ce03f",
+    "apps/editor/src/adapters/files/aseprite-errors.test.ts": "53140aa869ba80f02bfe067a04cb787165cd0837712b9c9b63c5af2e6b0d7190",
     "apps/editor/src/adapters/files/aseprite-errors.ts": "f3847ebfafc3f005075c266e1ff454bc443b40dca49ca5a2bf2dc8c533b18398",
     "apps/editor/src/adapters/files/aseprite-files.test.ts": "4e761a8dbfff6db13f6d9f51e0d57c4f87e5552e17ee8f4c6a354257c5ca3ddb",
-    "apps/editor/src/adapters/files/aseprite-files.ts": "85bb852b9616d1cdbf8103f604e5cf2a0ad7594299dbaf854ca384be1c5307c1",
+    "apps/editor/src/adapters/files/aseprite-files.ts": "1ff160c6e57b508e0d600e937a4f46f04b04bcbaea4814e48c73120f4ad767c9",
     "apps/editor/src/adapters/files/browser-animal-crossing-export.ts": "86c0d1df06b27fab487dff72dc1962e8900d07500b111c4950127c14eec95494",
     "apps/editor/src/adapters/files/browser-export-output.ts": "0b81039a966b6e7a0c5610571fc7607bb52e8519cd766778c3b2a27d3cc20ffc",
     "apps/editor/src/adapters/files/file-write-download.ts": "2683a4b5cd2510cd8ecb1bc84af642cc96726c29c917e188717052070cf960d9",
@@ -79,6 +79,8 @@
     "apps/editor/src/adapters/files/video-source.ts": "493a97851b894f7f29c0939c03ff20056ea7ce5d281fa67e7e6c20f03e334903",
     "apps/editor/src/adapters/files/webp-export.test.ts": "86f6625bdd2545562b3f31370e0596cef5d1747782901a285a7a838ed3c770bd",
     "apps/editor/src/adapters/files/webp-export.ts": "9110d1e2ed28f4444e23fd5f32872be4e9918377d7c2988a4919f86d22b1864e",
+    "apps/editor/src/adapters/input/browser-haptics.test.ts": "8d8fc11bc27833d578023aebd0018f70eff860ce07d9ad14a2ce7e250b3f96d6",
+    "apps/editor/src/adapters/input/browser-haptics.ts": "2082d636326d29366b1a2beb6741d4a373b3cad2bf76d1b49bf075353b49e7fb",
     "apps/editor/src/adapters/input/browser-pointer-samples.ts": "21605ea4b90dfc3144a42b93f69f6f1a5db856f02ec11ab50198f6060b4cc9bf",
     "apps/editor/src/adapters/input/browser-stylus-touch.test.ts": "8368013f0d321387ebb2a00ead88f2f6421e75d67a9b3fddebb008c6847f8acd",
     "apps/editor/src/adapters/input/browser-stylus-touch.ts": "5885f0ffa53c94e845a9753773ef5703a903b8ca485b9db8d70b2b2f6f727dea",
@@ -110,9 +112,9 @@
     "apps/editor/src/adapters/minitool/storage.ts": "5141c9a717037dbbcb3bfab6a154d05e22b53810f141660266d388246c263b84",
     "apps/editor/src/adapters/minitool/welcome.ts": "dc9a3f9be64719f67d715d78925da1f5d7b818c9607b6a030c80ac3dcd654019",
     "apps/editor/src/adapters/pixelation/browser-ai-pixelation.ts": "5dae3e7e101b143c91543309b96523875b7cdcb18b248fc964fdf21672be52e3",
-    "apps/editor/src/adapters/platform/browser-editor-host.ts": "333508ec29d057a340153631825d558384a089982efa38166da013d5625c1288",
+    "apps/editor/src/adapters/platform/browser-editor-host.ts": "e9a57b785944874317d88d19ea3131f3b65edbedd3884935c233d19baf7d3d51",
     "apps/editor/src/adapters/platform/browser-editor-location.ts": "518b185b8dfe0772a75878ea075a9f195ab02070328e9dca61dba6d4970a0062",
-    "apps/editor/src/adapters/platform/browser-editor-platform.ts": "8d5ab41f7dcae949dda24f51d946be1ddbe949cf26388c8b605fc8d53dd9104a",
+    "apps/editor/src/adapters/platform/browser-editor-platform.ts": "3f01fb9621509e797c59ae9fcba94826d87bf95c6dcad9a75d796a131e0aa255",
     "apps/editor/src/adapters/platform/browser-startup-screen.ts": "0ba7593441ab6bf4564e9b694088ea3ef58869959fe66ee311aa2dba9afc866e",
     "apps/editor/src/adapters/platform/structured-clone-compat.ts": "2f256665e4b7b32d9eddcdb0ac2ff9488f7001d554b8a2e69f3c385d0251c0e5",
     "apps/editor/src/adapters/pwa/browser-pwa.test.ts": "279791a9e0f79fbbacf54dd29ea719b92575536c54190a03cf7f0385a9c2f608",
@@ -130,10 +132,10 @@
     "apps/editor/src/adapters/replay/browser-replay.ts": "760996fb43b4883f5f1d3284cf856e3c31ddd6237ed5f56b61769d22687b5c85",
     "apps/editor/src/adapters/session/browser-file-import.test.ts": "c9dfe9cc3f3883c121c5c776eeed3c75b5e2752b67458a5db01c2ac7fa2638aa",
     "apps/editor/src/adapters/session/browser-session-ports.test.ts": "063a54730fa42b341c5bc4a3fd98cf01f4a1f08ccd1130c77d29a2eed5979a2c",
-    "apps/editor/src/adapters/session/browser-session-ports.ts": "6fb60e7add4e5ba7a12ac62aeae053fb6b91356f66b9668387d0fc8c2d97f7fd",
+    "apps/editor/src/adapters/session/browser-session-ports.ts": "f2d06525544f6788e299def5592784b7b8f144ebf9cd933f9bad5d29ddc4e6ae",
     "apps/editor/src/adapters/session/browser-source-identity.test.ts": "e7ddfad46c25a08053de0525e66c8481ccc008123c8da86371939ad4f8b185bf",
     "apps/editor/src/adapters/sharing/browser-project-sharing.ts": "63128cf41bd6be5113b91211dad46e67a356c57ca3cb3f5f63c1f6bbc01df56d",
-    "apps/editor/src/adapters/sharing/share-compression.ts": "bd07fc1ea7cc41956e6cd807b6448861580780e7719bb2ddc5b254ceba9d4dee",
+    "apps/editor/src/adapters/sharing/share-compression.ts": "71ae8cc19367e7e55b201bf71fef73938d5235e00b07c75d94e91370e0c6e02e",
     "apps/editor/src/adapters/sharing/share-protocol.ts": "a4a745aef7f6f7c61456b23705698933ad37d5dc0d93037099a9a8f18ca6744c",
     "apps/editor/src/adapters/sharing/share-worker.ts": "eb6a88edc3c984cf9ded56bc0e7ddc82675eadf47c4dccad5ea4293086a1dc93",
     "apps/editor/src/adapters/shortcuts/browser-shortcut-files.ts": "9e390efd8244b701ae8dba9c0bad1e09448a3bf61d7183167d0be018282f7337",
@@ -142,13 +144,13 @@
     "apps/editor/src/adapters/storage/indexeddb/file-identities.test.ts": "a9ac7518ee77688adc652c4da9b3aebd40ff6caff735e85745f341fe1c8c344a",
     "apps/editor/src/adapters/storage/indexeddb/file-identities.ts": "49bf842a01fb814b20db8adee7203a4ab5afd3556b861dcf5a90929a26f5ad46",
     "apps/editor/src/adapters/storage/indexeddb/recents.test.ts": "f17855d679bf4614adf0826b508b278abab81cdda1b83cf0816261fc38bc6b79",
-    "apps/editor/src/adapters/storage/indexeddb/recents.ts": "4050ea4b45cd0444aa2bcb1942345bf478d26784225647c9d20fbed138742f3b",
+    "apps/editor/src/adapters/storage/indexeddb/recents.ts": "39bf56830706ddf9e1f05921446ec8dc0700cc3cceb5b7f30dcc8d1e0e6d4b8e",
     "apps/editor/src/adapters/storage/indexeddb/user-presets.test.ts": "41ddf9bbf6bcfe3c4f61d57384d77a429c70687269db49c3909f5dcd39a63088",
     "apps/editor/src/adapters/storage/indexeddb/user-presets.ts": "b292cc2e822a9a0a2279694c9ecb15f29109b61a53eb69afb4510c0ff276c459",
     "apps/editor/src/adapters/storage/project-storage/index.test.ts": "b80f1e2250bba22f997041873bc9a044c0e87907348f6e24bf59521f0f6ff96d",
     "apps/editor/src/adapters/storage/project-storage/index.ts": "a759cdb4722a53dec5ef9ac600d7f5fac8b95a2fb05f05bc0cd4e9dc49fd7f6b",
     "apps/editor/src/adapters/storage/project-storage/indexeddb.ts": "e51a1ae2166fcc6a39b717cfb676ec2976bd7f75539a1d2d64b872c89b9b5397",
-    "apps/editor/src/adapters/storage/project-storage/opfs.ts": "1a5de610cf1e3a4324cc3a4f40523ed95de7e27afddcecb9cc673eaa297f4055",
+    "apps/editor/src/adapters/storage/project-storage/opfs.ts": "ee257f94893f9e001eb905ab1d41e8de98b52ad205e84092506ee04d76186b5d",
     "apps/editor/src/adapters/storage/project-storage/snapshot-parts.test.ts": "e2036b535f5c1a7c69023b0387b100efb0d735af9955d96b73242c15430d9a32",
     "apps/editor/src/adapters/storage/recovery-settings-store.ts": "5427aef421320084d9a63eb227836204901371a6581c7a98a651327e5c61e9ea",
     "apps/editor/src/adapters/telemetry/browser-attribution.ts": "569df94337537b15e5171f2809db5207e3bf8d06eb0d46c64fbcc887f883011f",
@@ -156,9 +158,9 @@
     "apps/editor/src/adapters/telemetry/posthog-telemetry.ts": "536929b38b08e7ccda23679f94d9a9bb50085e3ed557ef76a1fae0c4302b7c43",
     "apps/editor/src/adapters/viewer/editor-transfer.test.ts": "552b09bba6905ba75f09e81abb8e8da6e1c0861e330b682303d07e642645a8e0",
     "apps/editor/src/adapters/viewer/editor-transfer.ts": "e3b1595dc7c195b369f6cf553463a56203ed7f9e1d1798df82e4c115b7fe2406",
-    "apps/editor/src/adapters/workers/aseprite-import-client.ts": "1092ac99b724513f64ee1d06d5a523919a243a975923db7d2fe964468aa762ec",
+    "apps/editor/src/adapters/workers/aseprite-import-client.ts": "3577a25bca7eae3aafb51ad86ddec296d007b8f430039bf0bc1299f338183b60",
     "apps/editor/src/adapters/workers/aseprite-import-protocol.ts": "eca3346b99eb4074c48517fe2fc25714c920c397ca28e8fe83f38b19ba6fe0bc",
-    "apps/editor/src/adapters/workers/aseprite-import-worker.ts": "b220daebaf0db29b335e2d28410dd36f5d1af6d1d8880a8fcabb91521d4cdebd",
+    "apps/editor/src/adapters/workers/aseprite-import-worker.ts": "a8b8d21d2132debd20e236b78a607dfd6c03fae7ea439e29b732332ef35daac3",
     "apps/editor/src/adapters/workers/import-client.ts": "fc0a6b1e879dd7a4537de836d058f29861418eac3844d4dc70b0ee50ca6e47d6",
     "apps/editor/src/adapters/workers/import-worker-types.ts": "f481c35bcdc1e38f1641aebbe092eb00724426e22405dbc363d92c6057ed5efc",
     "apps/editor/src/adapters/workers/import-worker.ts": "9a4b3229efed1585034b5e5bd24418e94db49d629c7d1d5b89d7935dd45dc491",
@@ -173,10 +175,10 @@
     "apps/editor/src/adapters/workers/raster-export-worker.ts": "343d8858217ca86ef578e8e32cfa63b14599dd10d84045841e90e3e061f7c2fd",
     "apps/editor/src/adapters/workers/recent-snapshot.test.ts": "a2a2ab994640f5fff8d73e62fae261fac57e86b1b5973d0c26282d473055e423",
     "apps/editor/src/adapters/workers/recent-snapshot.ts": "72b542db51b3010d87032edf773eee43875ded73943b7fb034706ff697f5de8a",
-    "apps/editor/src/adapters/workers/recovery-codec-client.ts": "87ea1e0518aa0ebdf4cf4907f4a74cee0f40fbf2b7f9f3434ceaee9556078a4f",
+    "apps/editor/src/adapters/workers/recovery-codec-client.ts": "6c9f63db9ffccea554f2daef70c8057c02e6c1b52bc96675725f5e3f7ccdae91",
     "apps/editor/src/adapters/workers/recovery-codec-worker.ts": "d897946b9d50a673b522c678154196f62bd6063dae4ef10f6c329856b7cdb1fc",
     "apps/editor/src/adapters/workers/recovery-codec.test.ts": "a6084f19e8985f204c1026d0402aec123aaca86f4a4edf04a60aed2da1b237e3",
-    "apps/editor/src/adapters/workers/recovery-codec.ts": "affcd50cba1a3c6e879c7e78cb63521a298b65e471269913fadf5350a21953f3",
+    "apps/editor/src/adapters/workers/recovery-codec.ts": "3bf91464a1b57720a279dab170ac8c622ffab325b2cb09992b13d13b90bdf4ff",
     "apps/editor/src/adapters/workers/recovery-compression.test.ts": "925dff3e2b1864584d84c538df2af6c4177d1037e86e81fd53a9086dd315e1e4",
     "apps/editor/src/adapters/workers/recovery-compression.ts": "1ce4824d4a9c1ef0842fc7a5a8d12f41b157f593ce8c69f1c2059e78d121b774",
     "apps/editor/src/adapters/workers/recovery-snapshot-delta.test.ts": "a6b9cc99dcdad72286f5a10479e9b8012c69af6c251142a466c8b2be8d076262",
@@ -194,12 +196,12 @@
     "apps/editor/src/components/canvas/create-canvas-command-context.ts": "a9f6dbe216e17271aef466b712029aea8d5407d9eb2649b3787bdf86433f45fb",
     "apps/editor/src/components/canvas/editor-canvas-projection.ts": "b1a8316102e635cf5987093a9c907425ef1b9862b1c288f1305827ae28756956",
     "apps/editor/src/components/canvas/editor-canvas.module.css": "076fb641ba4d155724723d4b860e58a07d5be8da8d0fc8580334eb8b1542643c",
-    "apps/editor/src/components/canvas/editor-canvas.tsx": "9dc1e6aa68c8c279d3e554c75c3b659f75c64134c6ca56d1df37efa1492bb130",
+    "apps/editor/src/components/canvas/editor-canvas.tsx": "3a883e8726d9c91afd00aa2e404f7848870163cafc697689fcb1a8bf32ce90a2",
     "apps/editor/src/components/canvas/editor-frame/index.tsx": "9edaf8d1f65473c6e3216d0dc5097fbb9a8317caee434935512a0ae1be53475f",
-    "apps/editor/src/components/canvas/editor-surface/editor-surface.module.css": "84f8b9b30365363ec89928de5b91c43ca4443e2ba97e5224e0965cddb3048b70",
-    "apps/editor/src/components/canvas/editor-surface/index.tsx": "4faefa949d018d6b4aedcd6d1a46767d67910e6e733226f4e7ba4a603037af42",
+    "apps/editor/src/components/canvas/editor-surface/editor-surface.module.css": "aa70d8bd73300e3147c4ee31ae50e106486d95e001a90b5205d3e0b1b9295be9",
+    "apps/editor/src/components/canvas/editor-surface/index.tsx": "33ee9379c194805b0f3771b02d2fbcc3aeb8320372990b320facd5d83cac2c15",
     "apps/editor/src/components/canvas/editor-viewport/editor-viewport.module.css": "338360d42ba6d9377266f084a3d195427704773632d3bfc162759be0e4883abd",
-    "apps/editor/src/components/canvas/editor-viewport/index.tsx": "ccc6a2f7c2d63da71be9247970d1423466cbc1c4a27096ce301b41c61eea2a5f",
+    "apps/editor/src/components/canvas/editor-viewport/index.tsx": "9dd10abbd2cf5109ab41eb53385f70841909cecb3e9898665a4e0a1b12c136af",
     "apps/editor/src/components/canvas/inline-text-editor/InlineTextEditor.tsx": "e786888f7501ee7197763c13d4b4dd88d4c9b41e16c706f84b65e2b6c9fa99e3",
     "apps/editor/src/components/canvas/inline-text-editor/index.tsx": "5eb66fbfdc7e5a090fe74859b7484039e76040caa80892f676a9419467084153",
     "apps/editor/src/components/canvas/inline-text-editor/inline-text-editor.module.css": "808d37e3d39f674f6370aba8a8cd5bbc723c92bc9f81f2d853e980c3092d81aa",
@@ -229,10 +231,10 @@
     "apps/editor/src/components/dialogs/export-dialog/export-dialog.test.ts": "6d49268ea06363134cf5b762d4a983b3a8848966451fb71cf44872c948eefb8e",
     "apps/editor/src/components/dialogs/export-dialog/exporters/animal-crossing.tsx": "b8a9d8676dd6f132c8805ea25a4ee1abf889b827338fc8c8e2149537ff86dfc2",
     "apps/editor/src/components/dialogs/export-dialog/exporters/beads.tsx": "541aae0479e5b08df54aab758834a748c2e8fc4a3c4d17c2818d67d754dfc36b",
-    "apps/editor/src/components/dialogs/export-dialog/exporters/image.tsx": "9bafd34be76cf6103ab2b9529b19ee73a2aeda7e82f530811e9a81f6e6079ae3",
-    "apps/editor/src/components/dialogs/export-dialog/exporters/index.ts": "fc0163aeaa1b94c19100cc8057275f777d19e187085a6c9394f924a4c3eb06ca",
+    "apps/editor/src/components/dialogs/export-dialog/exporters/image.tsx": "86a67cb19783666bed1688c273d32c1b316a432eb8d4a042120a073629902968",
+    "apps/editor/src/components/dialogs/export-dialog/exporters/index.ts": "bfe8d089d7f5593f6763023ce6303ea3acdb6b3c162a51945d264810ee39d469",
     "apps/editor/src/components/dialogs/export-dialog/exporters/sheet.tsx": "e9d525ffa0a9f0a3af5a0c922ce927b8f8ca3e53524a7266c45111bc0b3c7bca",
-    "apps/editor/src/components/dialogs/export-dialog/index.tsx": "8951a254720e2387b75ab2cc76cf2eafdfba6d9ad9399124ef612bdfa8e8fdc1",
+    "apps/editor/src/components/dialogs/export-dialog/index.tsx": "0e47d86858eecf6d4789c787412b7496c2e2bfee8fa0e0203ed6730ebb600aab",
     "apps/editor/src/components/dialogs/export-file-dialog/export-file-dialog.test.ts": "2242290dbba1693d47b16028da63658d6cfce488cc48d30045c12ebbf3a290cb",
     "apps/editor/src/components/dialogs/export-file-dialog/index.tsx": "d8d5c13747ebf4fa48785552e8f2286c87f935a05191179f2aa12e05869abc8b",
     "apps/editor/src/components/dialogs/feedback/feedback.module.css": "532d7bd30342801fb1c740b06ded260a832fdf8dae19bebdc612422ec2ddf58e",
@@ -263,10 +265,10 @@
     "apps/editor/src/components/dialogs/pixelation-dialog/pixelation-dialog-layout.ts": "bbc794c61f841a6b8b0a582aa098956a0b93ecf9fa032f311a2b785d2f7703aa",
     "apps/editor/src/components/dialogs/pixelation-dialog/pixelation-dialog.module.css": "568c9dc557d569e3120d1107b4655135d1319eb7114aad4bdd3ada5f02ddc46c",
     "apps/editor/src/components/dialogs/pixelation-dialog/pixelation-dialog.test.ts": "9f88a3c2992c5e7fec391a9a66feb0a7f492bb41f6f35475dc4d1a33eec60844",
-    "apps/editor/src/components/dialogs/preferences-dialog/index.tsx": "429be3a417981273940e681564637de693aaef238c743644e0d9373b937e1949",
+    "apps/editor/src/components/dialogs/preferences-dialog/index.tsx": "649a609663157ccc17af5e0acdd840ed626873f295fce54fbf08264a0690789c",
     "apps/editor/src/components/dialogs/preferences-dialog/preferences-dialog-layout.tsx": "ef56787c3dbb7677901a2bdc29b47d78574a3daea3d4a6ce287aa93e31b968f3",
     "apps/editor/src/components/dialogs/preferences-dialog/preferences-dialog.module.css": "baafd204a8ffad7b3195e949d4c90abf653150edd90657fa09dd674ec9f9e707",
-    "apps/editor/src/components/dialogs/preferences-dialog/preferences-search-catalog.ts": "a6d0ea9b7cc3c35864c313c9499e6dcecbf6825106363e0089c04403fdad7443",
+    "apps/editor/src/components/dialogs/preferences-dialog/preferences-search-catalog.ts": "25697169cc9beb23b1821cd5971fa02701e687a6c8a3449af9e3c730a1531b67",
     "apps/editor/src/components/dialogs/preferences/use-appearance-preferences.ts": "4b002f67f1a58c3a69570fa5900246c7884ea0d93b4c0a3d79cbc8027dfed8d0",
     "apps/editor/src/components/dialogs/reset-preferences/index.tsx": "f1ed15855ed4a4ef872896dbe643333ace95bd34fbcc1685e387c2fea93505ae",
     "apps/editor/src/components/dialogs/save-as/index.tsx": "e3b62dc0dc52cbad4c084d11df3372ce0785fbd0704b4b76fcd0af1413d5284e",
@@ -285,7 +287,7 @@
     "apps/editor/src/components/dialogs/support/support-links.ts": "f50c5696e49f8c2eb677744b0490b57f47a6472f18fc29df1ac1552a2be41b40",
     "apps/editor/src/components/dialogs/support/support.module.css": "5a88f4dfce5de4b847c5dad4c5c6371e0ad61ef863c988f4e80af71b5ff2bae0",
     "apps/editor/src/components/dialogs/text-dialog/index.tsx": "476e1d41120ff42f56cfbbf7b3ce5094a1f048c78e7af51be32c86889c411959",
-    "apps/editor/src/components/dialogs/touch-input-preferences/index.tsx": "c94b71771b9bc89b54ee546f28614c7855fe0d9713897870a9f464ccf9184ec1",
+    "apps/editor/src/components/dialogs/touch-input-preferences/index.tsx": "0bbce33bf8b9c2b5c052af7ce9656adc617ffdac8b7c07a7bb23ea1eb1208870",
     "apps/editor/src/components/dialogs/undo-history-window.module.css": "b386c1622c5d7203e4c2309461e40c183abff0c25a2a52228d6be9fc17648990",
     "apps/editor/src/components/dialogs/undo-history-window.tsx": "bf2d3467d9134e1664a0489820a917b1c4f6399a8f465f495d54fb820ce62efd",
     "apps/editor/src/components/dialogs/video-import/index.tsx": "6c4c37f8cdfac957322db843a2257f0d0f8edc75b93daf31b29e6b83520fa79c",
@@ -343,36 +345,38 @@
     "apps/editor/src/components/shared/editor-workflow-boundary.tsx": "6cd1869b9a99507bf97be5c1b013c0bf23481d422d01fdd8aae8d61c6900d659",
     "apps/editor/src/components/shared/icon-control/index.tsx": "46160160bb574dc6f96518d3db22f7a91fff5404d1bbda4a20f5cd54a8b6b8af",
     "apps/editor/src/components/shared/lazy-chunk/index.tsx": "eed3822a37daf8a1941fec0f67cb5c656cd6868adf7fe52d0ffc20618c32f70a",
-    "apps/editor/src/components/shared/pixel-art-icon/index.tsx": "bee4e468d1543675517c4372015eab26b235ea9f7ef51d315a256f505dd3a0d8",
-    "apps/editor/src/components/shared/pixel-art-icon/pixel-art-icon.module.css": "943b102471798d2fca726b2b2ccdc357ab34d8901112a27d4f1f0d493c848d35",
+    "apps/editor/src/components/shared/pixel-art-icon/index.tsx": "59947f58aaa83e084f659073edd70ac739c3330ad8da4f5cd9e664590a714d73",
+    "apps/editor/src/components/shared/pixel-art-icon/pixel-art-icon.module.css": "47ff141c320d9d0f5c0050fdefd676d25e06f5019b4c16db06ea3f7b4bd1cb35",
     "apps/editor/src/components/shared/preloadable-lazy/index.tsx": "1c0e777702746a0850455547f360e34d132f2b8bdb0712bf19574fc6e358f06b",
     "apps/editor/src/components/shared/profile-color-preview/index.tsx": "d3ae4166bd2cb12b46d605876a974b64ee8d5bbe1991b70b9cef806d74860eb4",
     "apps/editor/src/components/shell/backup-indicator/backup-indicator.module.css": "c7b88b89bb7e1bc08bfcc958d60a3a60ad8005bac494b14f18c6aa1dcc9bd11c",
     "apps/editor/src/components/shell/backup-indicator/index.tsx": "13440724980d3eea58bb23239d8179841433ce6b81aa65311575de84bd9d72b2",
-    "apps/editor/src/components/shell/editor-actions.tsx": "19752c5d15955b07ddb31333967a4509082f90f39321e8a6aa0f1e55484066a4",
+    "apps/editor/src/components/shell/document-loading-state/document-loading-state.module.css": "acd013dcdbdc2e6929aef475bfe4d66b12d6d4cb398e97d8f18c942584ca26e3",
+    "apps/editor/src/components/shell/document-loading-state/index.tsx": "a2f86bdb1b2ebf6d72ec4f34a1d1220394fbc80471879bf3e3784672eda65d6d",
+    "apps/editor/src/components/shell/editor-actions.tsx": "294b607e7d45853eb08a587489a037af60f2a00a46cd2cee028df83dcb5b1808",
     "apps/editor/src/components/shell/editor-menubar.module.css": "843c5d13a0c1730f638b99c80809317d198aeb77f33536bd2efa372c889175a5",
-    "apps/editor/src/components/shell/editor-menubar.tsx": "4da378b8d263a05dd4814ab77e60f2657282bfb9760e015ead0f3e5ff6141bce",
+    "apps/editor/src/components/shell/editor-menubar.tsx": "7ee9300ae3c437505ca24ab93cbbe850cf628cea9f0420cbe6635c37131d066a",
     "apps/editor/src/components/shell/editor-startup.tsx": "168a95b077ff436307bf475a723164fcf38e2df70b0bc33030253169a7f052e3",
-    "apps/editor/src/components/shell/editor-statusbar-host/index.tsx": "526141740498bb88e29695388a7a2af7538f227422bb7df76b392c51299833cc",
-    "apps/editor/src/components/shell/editor-view/document-stage.tsx": "99b99ce3ca9bfcf5244c66932b0103d398e12aacc148b7004a2ce9996e8fc1a6",
-    "apps/editor/src/components/shell/editor-view/index.tsx": "3608dedc47ec5a3d18f3361c3366a1507b5a4c85349660280ef189c8dddde57c",
+    "apps/editor/src/components/shell/editor-statusbar-host/index.tsx": "4e043bf64c9efd9a1ce000a081588422240447490c6be4b7d2d64ea1783a4659",
+    "apps/editor/src/components/shell/editor-view/document-stage.tsx": "484316b32caa3f4a50ba3e753639815d8d397f2f3af58bda2a7fdfcf1e32ade3",
+    "apps/editor/src/components/shell/editor-view/index.tsx": "1e886609f4b5b598ef575e1235924ceed0887ffab2cc64b2ee67dd4d96bec0cd",
     "apps/editor/src/components/shell/editor-view/workspace-docking.module.css": "915ba5198554a55d3bb4598f2b08cebaed4e63f7ba84d56c0a354b9db6201edf",
     "apps/editor/src/components/shell/editor-workflows.module.css": "af1ecefc4d15f6678a020a9f2cf4b1842cfbb36f1c386266b07f751dc8315a7e",
-    "apps/editor/src/components/shell/editor-workflows.tsx": "6cea627d620fb09346b4753f0aa1debaeefd58c7f82884cfb941298bfa278f0f",
-    "apps/editor/src/components/shell/input-mode-notice/index.tsx": "1a9244e4f82062f50e312b5b28bbc18986c6091c7314f49ee92a7d63411fa654",
+    "apps/editor/src/components/shell/editor-workflows.tsx": "39d63ecfbe51e04ed3304b08c30e358ac6ec3bd1b4d1baab83a20d3a1e0d9d13",
+    "apps/editor/src/components/shell/input-mode-notice/index.tsx": "f57c19036782ef4bca87328c575017c55af6be0b83df5e3431fb1ad8f5e3c6ad",
     "apps/editor/src/components/shell/live-status-text.ts": "59bae66469f9af23beaeedb8acdca0a2d3d79ab2c9a69c17b98883f8736c259a",
     "apps/editor/src/components/shell/live-status.module.css": "8f4c21612cb6e066231db71edd4b8b634f772c2565a3075e37c940f4836b312c",
     "apps/editor/src/components/shell/live-status.test.ts": "e6395f30cc2699f745ce45257680a68dbd8207b9c1075b8dcdf90996d64a5880",
-    "apps/editor/src/components/shell/live-status.tsx": "067d3fa34ef862f2f6fef5016fccedb2faed6639695ddec243b959dda1e8cf6b",
+    "apps/editor/src/components/shell/live-status.tsx": "45992a0d9dd38e934d1567ac4b221b29820a1fd83f10f79a7c6d03c64f2d5484",
     "apps/editor/src/components/shell/menu-catalog.ts": "89ad5e4b05e87b5fa6b5b9215c79af8a5bfba1f3eefe9494236196144d3e7f92",
     "apps/editor/src/components/shell/open-from-clipboard-menu.test.ts": "7ab1eea3e5581063ec6a0da5d67ef27aaa888b412c376597ab8f6060f5ca6529",
     "apps/editor/src/components/shell/pwa/index.tsx": "ca048bc2df4f83d3989bd0bbbe05ede9a511e7cefc71232f30715b8f9888751c",
     "apps/editor/src/components/shell/pwa/pwa-update-prompt.module.css": "5388968a06cc963ca7f10b597531d014d04926849de7cd4bfca80801d6e360c3",
     "apps/editor/src/components/shell/startup-animation-bootstrap.ts": "eefb860e5be1ca207c468004a30c50e92db213c399c07fcaa62812dded0677db",
-    "apps/editor/src/components/shell/startup-animation.ts": "3473596c2b0ca547395c71dccb2184bcf35566badadd6ba4a5634d33689ee76f",
-    "apps/editor/src/components/shell/startup-sprite-sheet-url.ts": "2701c459794bf3c2a0ce2ac4a9fb0b3e35fc0b097925d1225d0a1dfdaadbdd48",
-    "apps/editor/src/components/shell/status-bar/index.tsx": "60b6b9a337a31844a61a743b0780dd3825edccc217a740ad86e9e9996518d26c",
-    "apps/editor/src/components/shell/status-bar/status-bar.module.css": "5e4232d56fefa29bfcc360ed05e48114742c91cbf397f8d167939e99cc29f700",
+    "apps/editor/src/components/shell/startup-animation.test.ts": "b2bc8a4bb02206adff1b084bd1f36e00a65b1dd5aca103eae35db23b69e36300",
+    "apps/editor/src/components/shell/startup-animation.ts": "71424301f7c8db1284d1615c1d8698fff2ceca2c7e8e4bf7ddb1e855be2610d4",
+    "apps/editor/src/components/shell/status-bar/index.tsx": "894812a484166c4f672cc643e00a418f431a8f852fa5ce5cdd889fe7fb62cc7b",
+    "apps/editor/src/components/shell/status-bar/status-bar.module.css": "34a6eac3932b804515a1b39a5e129f8b332004485706d14064491957f3f60a94",
     "apps/editor/src/components/timeline/animation-actions/index.tsx": "0438c17fa0d72ece0e6ff28185ed3829a414cab39b32ae7b5ee5e2cec1c9ba12",
     "apps/editor/src/components/timeline/animation-preview/index.tsx": "0732dc02e01afb0aa0b970e0a72df5290bb0c5a6a4485d0019f736bee065d220",
     "apps/editor/src/components/timeline/animation-settings/animation-settings.test.ts": "d662ed4bbe7404e6562d67467e83521fc3b273d2954fe0515a4e74ac6b3ca6fd",
@@ -380,7 +384,7 @@
     "apps/editor/src/components/timeline/editor-timeline/editor-timeline.module.css": "d87cf883fddb4a2305b342c309bc25b8b72ca010152233307c73ca004b3693a6",
     "apps/editor/src/components/timeline/editor-timeline/index.tsx": "7920e55025489218a0211d627cc05f6ecb373d8d55a5e81a4b6027a31067fdd2",
     "apps/editor/src/components/timeline/editor-timeline/timeline-copy-outline.tsx": "77db8bd07ae823d708695bde7cf3148caaaca8ddad4029a4ab1742d1ec35d14b",
-    "apps/editor/src/components/timeline/editor-timeline/use-timeline-interactions.test.ts": "4817d2311da7352146d8afc45248508977791d318b5593edb997fcfbe1913c48",
+    "apps/editor/src/components/timeline/editor-timeline/use-timeline-interactions.test.ts": "5a904bc8fe8aadcff34e2330e5beda67ea8fba656e84ba603f84efc4b32b1bba",
     "apps/editor/src/components/timeline/editor-timeline/use-timeline-interactions.ts": "23fe55c9346b02001b33ca150a63012ec0b330c32a27ffd17cae816cd68f9557",
     "apps/editor/src/components/timeline/fullscreen-preview/fullscreen-preview.module.css": "c9565d3980071ee11d31eb110f8b7fd8d95465e9514db2f5c9961f0e618039fc",
     "apps/editor/src/components/timeline/fullscreen-preview/index.tsx": "ac1d5a2a6f60f743bd1338cffc23ebcc30055d2e7f5048ec7a9ce944b1ecfb61",
@@ -395,7 +399,7 @@
     "apps/editor/src/components/timeline/timeline-tags/index.tsx": "e729408710bf0881bf9d9129ff7d0524205387c315639bd6c9db75d30f1d00b1",
     "apps/editor/src/components/tools/brush-picker/index.tsx": "26f05492bc5eec7033caece26e75e58989496b5714dff2638a62636818e84291",
     "apps/editor/src/components/tools/color-controls/color-controls.module.css": "d41eaad0d55923defe09384a4e9a4d01f3edad7a9a171ba984634fd919a653b4",
-    "apps/editor/src/components/tools/color-controls/index.tsx": "73612b967e4fe2bf119d3dfdfe94eb5106d4058f91c4e27db17e35e59227be62",
+    "apps/editor/src/components/tools/color-controls/index.tsx": "c2c161f7d51fcef5c138d49ced48bdffbbeb347214ab98dfddafe4e82081d380",
     "apps/editor/src/components/tools/color-picker/color-picker.module.css": "bc4e3aa2768f29e3cd3d02309884b6827e3a63a3270681711b52a0abfa3f12bd",
     "apps/editor/src/components/tools/color-picker/index.tsx": "f869966e8cbb5aeb49c7e165d0312d307bcd220425fd15bae6b8c54416f02e53",
     "apps/editor/src/components/tools/color-profile/index.tsx": "9f747197cded552ed2e2da3a79c2c69d464f5a77764d1223d4c8271a31a7625d",
@@ -423,18 +427,19 @@
     "apps/editor/src/components/tools/symmetry-controls/index.tsx": "d4af2c24e57e987b55890c2f42ab819653c4db7d2901d1fbf595ec7bf06f2330",
     "apps/editor/src/components/tools/symmetry-controls/symmetry-controls.module.css": "8537d35abf82266e05b421156585b20ebfb470aa25a875d1c47bbeca6e08f5f5",
     "apps/editor/src/components/tools/tilemap-controls/index.tsx": "8714e586018ce0ed68c79820145b38b0d8dfd7d5924ec85fec2247f7bfce6424",
-    "apps/editor/src/components/tools/tool-group-rail/index.tsx": "6a17d488c0c10d41e38188a477e0e6ca5d18a889eec3b69858d2fad494a8bc73",
+    "apps/editor/src/components/tools/tool-group-rail/index.tsx": "a49b2eb3274b653b475c8fac086410b6a4f307fd9e3eedbb5c4cc43d2e7f3763",
     "apps/editor/src/components/tools/tool-group-rail/tool-group-rail.module.css": "e420e3c1cd5af5b6c7cdee72552bb8611ba850d0544cb4dab813297e4e547276",
     "apps/editor/src/components/tools/tool-group-rail/tool-group-state.test.ts": "efa026433cef6e018c60de83b5d19adf1093ca7cd1d80f19e715f3e8e8b83ece",
     "apps/editor/src/components/tools/tool-group-rail/tool-group-state.ts": "f2e74c6b5c34c9926e568c4dca47b2ac9eaf671ec6a8be2f5d0481a5c7d0a51a",
-    "apps/editor/src/components/tools/tool-rail/index.tsx": "b9772b75c258dc1989e3556a11414d413ad68392db4bd1fdfe955961f290fa94",
+    "apps/editor/src/components/tools/tool-group-rail/tool-icon-swatch.tsx": "fc2dcddfa1644cf621060d4636387daa6580f86f82cce5dd4675d06bad1f5d9e",
+    "apps/editor/src/components/tools/tool-rail/index.tsx": "58259f2658410546d12e7fa0b4df4de8abadb0e60494b5c9dd65480720d86357",
     "apps/editor/src/components/tools/tool-rail/tool-rail.module.css": "7e4cfc2547e7c913d31be85d07592b1d9166487a0a9adf5d0261a9e8c7d4ce63",
     "apps/editor/src/components/tools/touch-editor-controls/TouchShortcutButton.tsx": "9d9a5dc8fc0b57df089ed7abeb99661a17c583ffa1245dc2f6bd78135d4f5bb0",
-    "apps/editor/src/components/tools/touch-editor-controls/index.tsx": "2f0162c09f6f98a745295291de9e40d0533ae80d9cbef1fb3078ae646f871a2d",
+    "apps/editor/src/components/tools/touch-editor-controls/index.tsx": "0f76b966a0c89aff23f7b8929821c1df691ecec5d74a18426fe17e0c3c348adb",
     "apps/editor/src/components/tools/touch-editor-controls/touch-editor-controls.module.css": "11553c0c53adcf366219b4b4349d6c234ce1df3518514f0d728292262b11ef2f",
     "apps/editor/src/components/workspace/document-tabs/document-tabs.module.css": "48d1ce754d632ad01c4ebe5a1ad615773a9a0431f5e38342ecd146644dff520d",
-    "apps/editor/src/components/workspace/document-tabs/index.tsx": "905793e21a8d9ddeeec5d79147d8c3dde019dc994c71b2db584d1988d9ec3ca7",
-    "apps/editor/src/components/workspace/editor-document-tabs-host/index.tsx": "07aab63f495b26565ec15164b9094765a99ff7a555bd41f8fa15fc71e3ee19b8",
+    "apps/editor/src/components/workspace/document-tabs/index.tsx": "10d10f034a7ef0be1ff7f42393120613eb84c16c407aa83f479f19b99220019e",
+    "apps/editor/src/components/workspace/editor-document-tabs-host/index.tsx": "e68ebc83b16e87bf5643bdef7292b897b141894804fac472c36192444107b81c",
     "apps/editor/src/components/workspace/home-view-base/home-identity.tsx": "89971646ab17b9665bf8e9da3aae41275e834e0d1dbbffab51dc13349a16351a",
     "apps/editor/src/components/workspace/home-view-base/home-view-base.module.css": "85f708577e7bf42bcd188d5ec799d0c598f33f0b2393230a51bf433d082c8d66",
     "apps/editor/src/components/workspace/home-view-base/index.tsx": "537e714848287bdadfe353246836390a767d7b8fff092958c14063d2dc2d453a",
@@ -447,7 +452,7 @@
     "apps/editor/src/components/workspace/home-view/news/index.ts": "d2846b64ff3342003dd8e187f57fea6e6887195c7abf419cbac3e40169fce31a",
     "apps/editor/src/components/workspace/home-view/news/normal-map-lighting/preview.webp": "c8e60ef73150f811f1559b3167abd3664be6afbbe32cb25b49b13dec82484339",
     "apps/editor/src/components/workspace/home-view/news/pixelate/preview.webp": "9135dff681cded40669519d1cf9145f95f72be5ab21c491fa8f403db6a914127",
-    "apps/editor/src/components/workspace/recovery-view-base/index.tsx": "0c509772033141892aac27f8bbefe324ac3fca2a9ec226ed35c40e852bfc27ff",
+    "apps/editor/src/components/workspace/recovery-view-base/index.tsx": "bb1e0fd9409ac8703f7aed57ba89fd5b44b1eb76350d797d6206289fd1ae8014",
     "apps/editor/src/components/workspace/recovery-view-base/recovery-view-base.module.css": "1e6aaee3046390d9961c1a8c4199cde73ab3270f0dac044190c4a29021c117aa",
     "apps/editor/src/components/workspace/recovery-view/index.tsx": "68f577a09342e24db2291b0067b07ab1ddfb3a39cb699396e7450b942021c513",
     "apps/editor/src/components/workspace/user-guide-view/index.tsx": "f93a8d553c97fbf356c5d0ec8120230fcb92c3949fcf51ef0043f81f4fad8e33",
@@ -458,20 +463,20 @@
     "apps/editor/src/components/workspace/workspace-layout-selector/workspace-layout-selector.module.css": "360975b4349d9184d3f0ea4034edbd16fbf73bb791322bc1dbf49565266574b4",
     "apps/editor/src/components/workspace/workspace-link/index.tsx": "a258befe863b81b6f4fc06b0f17308bffc2c8790b3b83f1290a182790653f92b",
     "apps/editor/src/components/workspace/workspace-link/workspace-link.module.css": "60cf1837711bc2b6f053bf10e273a688391f97c97e25feac35c127e1ef6d2546",
-    "apps/editor/src/components/workspace/workspace-panel-dock/index.tsx": "4f4eba3d01326735bf8b367c25d2389171048c886999e0615ccc10fd2c917c1e",
-    "apps/editor/src/components/workspace/workspace-panel-dock/workspace-panel-dock.module.css": "dd81fa7dbd44be822a5e3a19a9bd23e1e36ff2a452388d06fc2cb4a4f92cb2ec",
+    "apps/editor/src/components/workspace/workspace-panel-dock/index.tsx": "bf5030b5d110b161846fe5dface1643422efa812af6226ddfd8ee389054cb6df",
+    "apps/editor/src/components/workspace/workspace-panel-dock/workspace-panel-dock.module.css": "e98f14b923467a4fb094701b0f7db27b4094f444586f79571e0204320cdcf4f1",
     "apps/editor/src/config/external-links.ts": "3a4460ec8cedbc4275805426872dbbf31e4f5e3a79c60001d322e9056b50d559",
     "apps/editor/src/embedded-runtime.ts": "11308453ec703eff62709432e4a4e5856e21156cbdab502cfe89e1a201bfd38a",
     "apps/editor/src/host-contracts.ts": "081f9b1f40a289f9f24570c6eeeda8e0608d48d85ed09339a67e814c112218e1",
     "apps/editor/src/i18n/index.test.ts": "c81ee3ef21a74841ad8567dd6a25ab0a58a60dbe6ef2b1ee8d1d9f6fa7e10def",
     "apps/editor/src/i18n/index.ts": "ef510c0bd0b02b39f0248252a02803c288c7b5c8d16af92a365c22036196f9a0",
-    "apps/editor/src/i18n/locales/en.json": "93391c3f37e3f52ecb5f31ae3d6e255f9aa98cd760fcbb4c0629a6080e2014e5",
-    "apps/editor/src/i18n/locales/es.json": "022b46fc6c34b9f137c41901ffb45c91d984b79d811c0a3185bf1a7a8caf2484",
-    "apps/editor/src/i18n/locales/ja.json": "3a87263e68ef1e287d578004892495be9a66dc288d1b8dd3c61c8884fa628fc1",
-    "apps/editor/src/i18n/locales/ko.json": "0e1463e85db06fe9e560d18c360a3b70416e402c3430753f6192d658484f1762",
-    "apps/editor/src/i18n/locales/pt-BR.json": "a67a093cc48d8f006f11c27e2dd30d4ab5cdf6b4f80216d5de8a5dc7c24bfb4a",
-    "apps/editor/src/i18n/locales/ru.json": "10facdd54dbfe3671dba5ee14f1405492389f21d77a37f80a8bd0de3b2cfff8f",
-    "apps/editor/src/i18n/locales/zh-CN.json": "b930d24ea120bdf3c6c8d1f1a0736e454af0d4dfeedef5f8b0481336f77d8e09",
+    "apps/editor/src/i18n/locales/en.json": "74d67f666dcfb1f5f8724b85a7addb4000abcf41b7840d4c3c120442ac0da3e5",
+    "apps/editor/src/i18n/locales/es.json": "6d8676541bd3b5c8dcba5935e89bfa79e8c0afa54603271bf3070fc8192e8511",
+    "apps/editor/src/i18n/locales/ja.json": "fe4dd6213a2c358898b297c98c3d20a5d6f3462580584c9dec060a6d519efef9",
+    "apps/editor/src/i18n/locales/ko.json": "4535802b33f1b282e5703dd8d0f2ed91cc0643dd65c68fc2c9589de654692629",
+    "apps/editor/src/i18n/locales/pt-BR.json": "688a0e3e5702cdde63c90111bc58919c3e5c917175a0610b441a2035f3be3895",
+    "apps/editor/src/i18n/locales/ru.json": "eb0efdabf3ccf33b5b4dbd1c950b1608238502c089a7d3d72cca82e687e0657a",
+    "apps/editor/src/i18n/locales/zh-CN.json": "5799659a5742f031d4717cd308fb337823b266d6c7c9f91632125b226236a9ce",
     "apps/editor/src/main.tsx": "27188a8403b7ea882219dd4d40b16483a107bb8b115621bc2908acbada31e805",
     "apps/editor/src/managers/agent/agent-aseprite-export.test.ts": "f5d79538616873def82971a03766df6ecacc2bb5801f08c1a5253171427ceaac",
     "apps/editor/src/managers/agent/agent-batch-and-diagnostics.test.ts": "0437a93c16311e415513ecb0f24d2a7b0fe6b1a294f4d6031f1fb0beb0f05a09",
@@ -480,8 +485,8 @@
     "apps/editor/src/managers/agent/agent-preview.ts": "b40d9e2ab8cc7382a5913dea651da744a95c6c575effefb35097e700a9fdcb88",
     "apps/editor/src/managers/agent/agent-session-parity.test.ts": "afcffed31690bb6bef946afae60fd155cbffa25ddb27ddd16d3494fe49af1634",
     "apps/editor/src/managers/agent/agent-tool-definitions.ts": "555f6e77aab0283a8e0c30ba4cfd47ad0853da7d09d1763e21d262d82eef2865",
-    "apps/editor/src/managers/agent/agent-tools-manager.ts": "156046066ad01692bbdaefe444a006bf526cace61d1fec7713e6c29cd3e663e1",
-    "apps/editor/src/managers/canvas/canvas-manager.ts": "fb457b0fbee755095ab5648ade092eabee2487d68ba84efe67dbf7ce51f0feb3",
+    "apps/editor/src/managers/agent/agent-tools-manager.ts": "497645e07ad02a174ddbb1d959b7f69dada44119864a9902764705c2d3bb6224",
+    "apps/editor/src/managers/canvas/canvas-manager.ts": "9e42020aae1ae354a07292dda770be9217af4384358a515de092d454eee6b76e",
     "apps/editor/src/managers/canvas/canvas-presentation.ts": "f658c23768fde3e535f456b5ada488d1467833f14984026925b4ee744671fab5",
     "apps/editor/src/managers/canvas/cursor-preview.test.ts": "9941bf25e0247c74af64b80b2cac8617857fb3c2b4713f8658ab43f504e21203",
     "apps/editor/src/managers/canvas/cursor-preview.ts": "af8591571e2ca2c86c79f2b69f0531318f329bd50b423509e50deaa4d310163b",
@@ -492,13 +497,13 @@
     "apps/editor/src/managers/canvas/raster-upload-layout.ts": "eecbd35c005bfabe858b6e216e4cb36f2adf3eae65334464f335a0ebe430ef18",
     "apps/editor/src/managers/clipboard/clipboard-open-file.test.ts": "57fcfa4f75f47aae6b8a7b4a913b6fa360a32dae804970d6eafb7f0e60e8c4b1",
     "apps/editor/src/managers/clipboard/clipboard-open-file.ts": "dc2f0041b685c160611d0e083d168519863f3a1763d4c97dabfde3e6cb0d8874",
-    "apps/editor/src/managers/clipboard/index.ts": "a1ac8f2139c870530493b2b291e18290a2322a83992b7763bf924756f35bfd48",
+    "apps/editor/src/managers/clipboard/index.ts": "9e388ab9ea2acd53234a25ea932f7079c3b95bae175018b9b2611d664067521b",
     "apps/editor/src/managers/clipboard/paste-new-sprite-enablement.test.ts": "7770fbcfa75618d0eccfa30b84a869df3eafc64bec416534352b3a0fea5ba221",
     "apps/editor/src/managers/clipboard/paste-source.test.ts": "65ab0db56f52e5519a39c7abc8d269d7dcc3b75937c7b5b131886e8f67f023e1",
     "apps/editor/src/managers/clipboard/paste-source.ts": "0c6f47877709599aa0f741e804a2f0340732084464d080750165f6451f19f7e7",
     "apps/editor/src/managers/colors/color-hover-store.ts": "d6cea2d14309b6ee58cd21ec030995e210a1c8905ffeb76762d4e8268360c87f",
     "apps/editor/src/managers/colors/color-picker-preferences.ts": "cce8f66117068f9fe8a20665964d4a295bb314edc60d3b068d9d9c40bd17e73b",
-    "apps/editor/src/managers/colors/color-selector-model.ts": "94ef78b826d3af3c82e52c34f355768d5f324abf30a0177cb501be2c9a74b8fc",
+    "apps/editor/src/managers/colors/color-selector-model.ts": "d27572020a51922b20d27199394a54fa782b92c807fe40be450350243d050d41",
     "apps/editor/src/managers/colors/color-sources.tsx": "3fafdcd9d2b962fc8d980e0db27a041853860f487662b2becbd355d3d6eb97c5",
     "apps/editor/src/managers/colors/screen-color-picker.ts": "bb6943e775c037334942f21801f1e3024fe1f45931dbd5a20a0b2a2ad5c3583e",
     "apps/editor/src/managers/colors/use-color-picker-preferences.ts": "2498ec02e57821c0fc026f93622e7b76c3223b9c5534bd19458b23cde693b4ed",
@@ -521,13 +526,13 @@
     "apps/editor/src/managers/dialogs/slice-properties-model.ts": "64904262226b19c9008d958351710268ef56e0f71eb14cd950d8b76aa2869670",
     "apps/editor/src/managers/dialogs/sprite-sheet-dialog-model.ts": "ba260b05e4da4e0998fac468f947afd875419e3536f7b71f570721e4f313e1d4",
     "apps/editor/src/managers/dialogs/undo-history-manager.ts": "a8d336899ddfd134e735f61c368bfd4505d516f61de5f2bfa97b64cd358dfb54",
-    "apps/editor/src/managers/editor/editor-state-manager.tsx": "28643e7bb5ef1bc6cc27df9b31dc56dd49399025f4aafc55065fe7454c3f3647",
+    "apps/editor/src/managers/editor/editor-state-manager.tsx": "1246cbea4fb17fd35917c09002832f17c08184874b48483a8b1feacd6feec360",
     "apps/editor/src/managers/editor/editor-state-source.test.ts": "0521c4c868548b2097d39fdd21f18dbb309bed67ba8a5bb0741c44f37284ec3b",
     "apps/editor/src/managers/editor/editor-state-source.ts": "7be82143c74987948a0838bdad7b0eb122975531066e1e0edf1e04fd01b3d8c2",
     "apps/editor/src/managers/editor/editor-ui-store.test.ts": "2d9550e4552c19f6ed3fad46e458243c15a851554dd2c1a4705f5cc8f907a02a",
-    "apps/editor/src/managers/editor/editor-ui-store.ts": "49cdc3266252a7e32f2f1a7e9964526a0b48a2636a62a8c43487ed9fcf82bb07",
+    "apps/editor/src/managers/editor/editor-ui-store.ts": "18a3afca1cb8faea91fbca96470688f41586890bf3055a176ceb5d24f74ad2ae",
     "apps/editor/src/managers/editor/editor-view-transition.ts": "a9f19916b023bbb3b0e7ac7c42e7edbf011c433dc21605a382781710b071b4a7",
-    "apps/editor/src/managers/editor/use-editor-snapshot.ts": "527830dc801cd253f44efe08d74262bb2bbbd4a5eb99c7e9a63097148392b069",
+    "apps/editor/src/managers/editor/use-editor-snapshot.ts": "7adfc6cd70ea87ef746673313567d4988f125f6cc04b025726f2dc0ab57a09c2",
     "apps/editor/src/managers/editor/use-ink-settings.ts": "1d0d720ab609257dedb31bda930160f72fc2cc4d5342ac4bef9d27014f06f3c1",
     "apps/editor/src/managers/feedback/use-feedback.ts": "ee8abe65761a7c3e532a83fb14b01f60874c593de94e4ef5919311aa9a920954",
     "apps/editor/src/managers/files/animal-crossing-export-options.ts": "640e83e6a8cafd9a5be14647aa326daccc16ad54abe15d7aa909a0c2a1babbdf",
@@ -552,7 +557,7 @@
     "apps/editor/src/managers/files/image-encoding-capabilities.ts": "6e985acd914fa0792dd7d629a31a95db7c3f48ddaae9db392dbbd2676a18087b",
     "apps/editor/src/managers/files/image-export-validation.test.ts": "a88385d16b8f2a1771d818a2f3a5f0e1f57462a3d99b2d3bdf81c3f486194481",
     "apps/editor/src/managers/files/image-export-validation.ts": "7b04bb62f2891715e2c514d0e34a52f3707e383c5ea648564c0d96d0e4977317",
-    "apps/editor/src/managers/files/lazy-video-import.ts": "693093ad6ed73b335f1fca464cf95043ffb0980ac37baf59932df67d2bb5613b",
+    "apps/editor/src/managers/files/lazy-video-import.ts": "0b3c1f0ffe5a39299afb337b7d7582a21335493813f427d2b54bb3a4227d3248",
     "apps/editor/src/managers/files/policies/animal-crossing-export-geometry.ts": "b9e3f0c21827db869bbec151f1dd08aef70ba4c257cfa513559e8f7f15c4bdb2",
     "apps/editor/src/managers/files/project-sharing.ts": "2248616cfe03b1f408bc4c66736e01737e152f494746d3a51213ec8c63c635b2",
     "apps/editor/src/managers/files/sharing-policy.ts": "93728fa555ccff821a0f89097c381d23828fe896b6caded43cb216aee192f807",
@@ -560,21 +565,26 @@
     "apps/editor/src/managers/files/video-import-manager.ts": "4b86aa4b76a56b3e7f6f84281d2a74567031da85a3787b38312c931e91005914",
     "apps/editor/src/managers/files/video-import-plan.ts": "4d347b3217883a179216e9841b30052d9a94f2bb8236b16e4f6e1b58be366190",
     "apps/editor/src/managers/files/video-import-state.ts": "4d34154219b7115010de729087b55de669fbb29b59e717a9809b18acb8f1d072",
-    "apps/editor/src/managers/import/ai-pixelation-context.tsx": "2bf98b8d13094c84f037ce1aae61b3b9db8421138d8a0ace03f1113a699dd49e",
+    "apps/editor/src/managers/import/ai-pixelation-context.tsx": "51dba746e8acd888bb96dfadb91cffe3daf39ac114cd494c6e6bf53313242c6f",
+    "apps/editor/src/managers/import/ai-pixelation-provider.tsx": "7b0b6a45af191a61f0bd390eabdf1d9e163987b838177666abd5b211a5421dc6",
     "apps/editor/src/managers/import/postprocess-ai.ts": "4a60d674c6b0e794bcd72c8de1eaf0d245603c4201cf335ed5848497f5bed83b",
     "apps/editor/src/managers/import/remove-background.ts": "1b92247f73cf7a3756a5fbbc9bea5d7bdfd631a4d1cef7851dfed1b8c3fe38ce",
     "apps/editor/src/managers/input/canvas-input-context.tsx": "931e537d12e9b4babc9223269105ce33bc73e1a850badcdb61c1e0caa7907692",
     "apps/editor/src/managers/input/controllers/brush-size-drag.test.ts": "964304d8a766d292ce4fb5fe9b67fd812d4c01f743e960fbbefcb99a1fd912dd",
     "apps/editor/src/managers/input/controllers/brush-size-drag.ts": "f61f9549d5a4ac818b1410b8295017da19c200346cb7a67a95c51265c6111f9d",
-    "apps/editor/src/managers/input/controllers/history-gesture.test.ts": "0e828c6aad3be71c5429303507986e9b5990146122c0da8c5c427bd50583ab9f",
-    "apps/editor/src/managers/input/controllers/history-gesture.ts": "b3ed3b6605ba0a454314244675aaaf314480d9c6d953de5890e1e441be828d92",
-    "apps/editor/src/managers/input/controllers/pinch-zoom.test.ts": "f79a068feb7d10518df06ddc76d98bda9a32fcb918eef15f146bdc594e8570dd",
-    "apps/editor/src/managers/input/controllers/pinch-zoom.ts": "b768d4cc9e21b910cd8c47d0ca997a7bbd8dabb3d248ca8d64123082a635bbda",
-    "apps/editor/src/managers/input/controllers/pointer-controller.test.ts": "a6d769d4de31e312712aa50f0df0ac08f20ae6506ec20d36469072e27e9e3679",
-    "apps/editor/src/managers/input/controllers/pointer-controller.ts": "0e8e90de81d4661563e1e1d4b89600ae89804e1936402a1fb72c63985098a0dd",
+    "apps/editor/src/managers/input/controllers/history-gesture.test.ts": "0a146998148c0453087a3381f4ed8780f38878a57fc142fc794f75c753839dca",
+    "apps/editor/src/managers/input/controllers/history-gesture.ts": "71f8a477dca7868ec73fbd5ad67efc887b9ad6160c727947e8bd78fbae197d9d",
+    "apps/editor/src/managers/input/controllers/pinch-zoom.test.ts": "3f601b94f3bc2f5da8edfca2ae17efc40082243aaf2f9b20b80bc50f6b7d8e7b",
+    "apps/editor/src/managers/input/controllers/pinch-zoom.ts": "df70d1916f3fed2635230ba43da29fe42803e4961646f9b53115a6cce5890f57",
+    "apps/editor/src/managers/input/controllers/pointer-controller.test.ts": "1f899500718c18bd6b1e9e16ad40b5f6f80e7b05b121aa5f8fea863d10b8bbdc",
+    "apps/editor/src/managers/input/controllers/pointer-controller.ts": "1a1ae8b850d5cb7c94b5e89590f78c146234aa7c108e507d6512f8b969f92246",
+    "apps/editor/src/managers/input/controllers/spring-tool.test.ts": "d0f7364a3039112018784da8a30de27f93296449013d2c4e864356cc34857292",
+    "apps/editor/src/managers/input/controllers/spring-tool.ts": "fb65c8afe16016dcaa2df788b8f18a30c3fb955c4a2aee44fac684128fdb8775",
     "apps/editor/src/managers/input/controllers/staged-touch.ts": "1c716bf68a74c7807294044c569f82f76768cd1c52474d704d5b847388b96fb4",
     "apps/editor/src/managers/input/controllers/touch-contact.test.ts": "e6a36eb59c792de3bb516d1abb1e3695b5957eed9c3f8a84e42a72ac17562d09",
     "apps/editor/src/managers/input/controllers/touch-contact.ts": "0d54fc325cd0ed175705a02c1991d84cd996e45865e6fcb2c70e3683097ba63a",
+    "apps/editor/src/managers/input/controllers/touch-cursor.test.ts": "06a620d8584cea41671b302e44fb7fe838e38f5a37a5701d182b773998c10bcf",
+    "apps/editor/src/managers/input/controllers/touch-cursor.ts": "d05f0997a9ad89edf06bcec1dcaa343146f86dfd39e093d5ee3dc7f27f931029",
     "apps/editor/src/managers/input/controllers/zoom-gesture.test.ts": "865fbfbd0056920225f3b5cc6aaa426fc5e39d15215daf6edf517fc997ce5a78",
     "apps/editor/src/managers/input/controllers/zoom-gesture.ts": "dc77c9ea71b02cff884211ec0887dc07418b944934c258faee1ebdd0fa4487b7",
     "apps/editor/src/managers/input/input-interaction-context.tsx": "db4a716c8ed59a4e51422e8f81af94c22e23a0d302c7110ba69f9b5ca2636515",
@@ -588,7 +598,7 @@
     "apps/editor/src/managers/input/policies/quick-tool.ts": "8a550ecea404f0fad81d82ff1decf4aa926ec8c2dfa397543a60dbbe1d7868a4",
     "apps/editor/src/managers/input/policies/wheel.test.ts": "629618e4242b4d3d94c9f1f9ff8a229e59233711edd49f10a13bc03dc0259dce",
     "apps/editor/src/managers/input/policies/wheel.ts": "7ff2f73d08df3c1f2786ca666a97c2c2e10db665e0574dc952cf0c54eef433b3",
-    "apps/editor/src/managers/input/use-input-mode-notice.ts": "d25098b6cfcb9e30c8554394e6b9d4a412f236ae12b80998e5bb30c3cf77d175",
+    "apps/editor/src/managers/input/use-input-mode-notice.ts": "75edec2a88d48116782a1adb157b8be65dfaed58330d30e9c9f9deefcc37b553",
     "apps/editor/src/managers/input/use-wheel-device-preferences.ts": "4f939f23b204f8c1e2b4c8508882d89bd9b7c5e005a0b13a8f1873d697be7e9c",
     "apps/editor/src/managers/input/use-wheel-input.ts": "8e7149992e9ad3ced8143b82d4f2f2f46bce156979eff3097e608bc9f264ed54",
     "apps/editor/src/managers/input/wheel-device-context.tsx": "efbcba2d9f2a8d3e1d35cac416c9a7aef06daada926de86d2b6a7d097bcce1bc",
@@ -602,17 +612,17 @@
     "apps/editor/src/managers/normal-maps/normal-map-batch.test.ts": "47e17b0897c2e8890723cdd72c54e21a6e24d521a8c1c3c0121712d293dc728c",
     "apps/editor/src/managers/normal-maps/normal-map-batch.ts": "b42df4fa9900f43690f2d79d3e90705d0a4471e4ecbbe60d5bbec4edcab469a3",
     "apps/editor/src/managers/normal-maps/normal-map-draft.ts": "f23fecf0ff980d43d700de638571bf9ec9459ab80605b9f469b3c3df1895f4c4",
-    "apps/editor/src/managers/normal-maps/normal-map-manager.ts": "a33d10b2423c8226fb63c65c284008864df9a4a7e884cdb37f771338f9581239",
+    "apps/editor/src/managers/normal-maps/normal-map-manager.ts": "85404555b0af05e0ac60f0a4bfeae461f2b5720fd3c32cecbec57d59166f498b",
     "apps/editor/src/managers/normal-maps/normal-map-preferences.ts": "a4d6e1b6fc935ca908e708d236fc63da7ae3574f4434ad67b526a48042bbdf73",
     "apps/editor/src/managers/normal-maps/normal-map-source.test.ts": "45e2de495ab48b8be7f266db3c597239f75840b95c9e702ef0cd4fe1e13213d3",
     "apps/editor/src/managers/normal-maps/normal-map-source.ts": "ffeb30ee86a8c43d8b874c132a75e28d52942db27a3924b3ec546f13f52463dd",
     "apps/editor/src/managers/normal-maps/processing-context.tsx": "e1094f04224510a5356a03d50e2cda1bce7ec3b0d2400c2aabf07765c6ff9896",
     "apps/editor/src/managers/normal-maps/use-normal-map-light-surface.ts": "06b9767e17320078171d6ff42325305dcc9705172591a19eef5a52f5f69726d1",
     "apps/editor/src/managers/normal-maps/use-processed-pixels.ts": "004729e2f4980c57dd503adce6e520953700ddd0a183df344177319117ab31bc",
-    "apps/editor/src/managers/palette/colorbar-model.ts": "0447e0c3705c4e5aaa0028fbd70ac1077f78a04e5b9daaf17c248560a978d99a",
-    "apps/editor/src/managers/palette/editor-palette-model.ts": "d34bf972c1de5d605b299465eea2ce21b7cd71f96b99ac89b03e7ca8f286261f",
+    "apps/editor/src/managers/palette/colorbar-model.ts": "b4c3da6519bb0497e54f792219c649af3534bd7e7bb972227609219077217dd3",
+    "apps/editor/src/managers/palette/editor-palette-model.ts": "3e72ce277002e832931a09ea4f05ee719e4221769ffbd49e863d1531bede1776",
     "apps/editor/src/managers/palette/interaction-cursors.ts": "e378d11c95c87191ab2ab2c868587815ad988b231d5bdb62fe3a51db3becf2af",
-    "apps/editor/src/managers/palette/palette-actions-model.ts": "93e2a636623d2a05668c14c074ac799cd50c0bfbcfaf0b856dd8b91b4f4764a4",
+    "apps/editor/src/managers/palette/palette-actions-model.ts": "9a7ce639adf495fa3590477e581f11b54ed249c0c729d4011cefad6017e13bde",
     "apps/editor/src/managers/palette/palette-operations.ts": "a8fdbac47ea4d771b80fa5500a28e34b7f676a50dd4ee64d22dbe8d927fcc760",
     "apps/editor/src/managers/palette/palette-toolbar-model.ts": "9206c6048f2fa748110ccedbc1f5db4bd4586ffb0a2a257c7fd6626dc076dd70",
     "apps/editor/src/managers/palette/palette-view.ts": "27ff87e0ad550fa02e5ac6e3c0ff3f67efc080dcf35b4cb8299472df90eb602e",
@@ -625,7 +635,7 @@
     "apps/editor/src/managers/phase/phase-batch.test.ts": "cef165a79abd8aae2b0172d4782cc7ba27750bfe290c0fce686d895229e73bc9",
     "apps/editor/src/managers/phase/phase-batch.ts": "e62346a2eaa1966bfb00d5cec3d6f2aa768f378ff5accac4c942a363157c1712",
     "apps/editor/src/managers/phase/phase-draft.ts": "0f9e39c287a78ea79625c77e38a8a4be2c6981ca111f32280d31e1df3c80aad5",
-    "apps/editor/src/managers/phase/phase-manager.ts": "5c724f8cbef3d4ceb8e510153e4a73e8ee04247466f0171b0034e76f976bdf58",
+    "apps/editor/src/managers/phase/phase-manager.ts": "25d772e32fc66b07205f2c9da823cd2e5ec45ee53cdc4d07da6b994e31b613be",
     "apps/editor/src/managers/phase/phase-preferences.ts": "e0ec49e9f1a51ad59c6f5f07a93e1dcccc3e494881b6f4f26c10d6baba7ca911",
     "apps/editor/src/managers/phase/processing-context.tsx": "2d36cf1e9621f064fe660080858c89fb7f9f62669c7ab143a4458e6edbda894d",
     "apps/editor/src/managers/phase/use-phase-preview-surface.ts": "f8db98d4e92be24f488bd51cbde406c4c52d5e3c5afadf69b21cfbba16cb4271",
@@ -636,16 +646,17 @@
     "apps/editor/src/managers/ports/chunk-load.ts": "33144c56c4373485c35d933d117fd3e216f57ca2353949391ad66353a8bd6230",
     "apps/editor/src/managers/ports/color-sampling.ts": "94235c9f4c49fec12e6c8847d8538c76ff03ccb8353e6e339306e748b2a2a8ea",
     "apps/editor/src/managers/ports/diagnostics.ts": "a8a6229c2567ec7da413ba16f1c2d8efdb5933e33d00dd53892d65cd5c9cd3af",
-    "apps/editor/src/managers/ports/editor-host.ts": "9952c5b6697646e84cd472d81cc7a5412b498f640d5c45880f5d267dbd6c82f7",
+    "apps/editor/src/managers/ports/editor-host.ts": "0e868225fad209ccb4e692f298439179325b22c3cd75c10b5118b9b07d90dcf2",
     "apps/editor/src/managers/ports/export-output.ts": "20af552b8bc99cf39dc2884ac10304b861f5709f92181c3861fd857bd73a6038",
+    "apps/editor/src/managers/ports/haptics.ts": "e3fdc5d2af255733a87344e299ce2adbbd89af5bff68277f8b76701f67ab1a1b",
     "apps/editor/src/managers/ports/local-fonts.ts": "5b337c6fc2387695a96f36e4307b6fb4358fb8b2ec49695e326a49d819062f39",
     "apps/editor/src/managers/ports/minitool/welcome.ts": "aca0fb049b12166b66920f5ba626c99005b1a07790ff75dd2edbf9888a61e66e",
     "apps/editor/src/managers/ports/normal-map-processing.ts": "f5877a1d39169e2d3966b67820da2f60e3100a87bd164aa2314214e42bc43eb4",
     "apps/editor/src/managers/ports/normal-map-rendering.ts": "d4e2dc4c5438d1fc1234c04b18b993a668eedb1356c927474e9bb52a781d46f9",
     "apps/editor/src/managers/ports/phase-processing.ts": "78fa661958cca1aece63b1f1b69d136cb2543aa19ede019093493e780f85c3a7",
     "apps/editor/src/managers/ports/phase-rendering.ts": "13013d5a43d3fd0edeaeff58b9d315944b3e0f53174b8ee78354040a787b7018",
-    "apps/editor/src/managers/ports/platform.ts": "cbc58f64492f014db658d7ff756578a1cc2716a1eb7d992584cbf0908643724c",
-    "apps/editor/src/managers/ports/project-storage.ts": "20ef28621be8137decda854e50ddc2a0d6c2cc8f14b112082cc8e6e5144c2535",
+    "apps/editor/src/managers/ports/platform.ts": "0f556dff9c7771904504ebeb2459165df72d872a4338a6984fad78de36ae73a3",
+    "apps/editor/src/managers/ports/project-storage.ts": "bd71055a0cdf51c15e89cb3dba2104828aca3520c288b7ac6d3955f43c3ba607",
     "apps/editor/src/managers/ports/pwa.ts": "4d944ac92066be8cc3bce278fa6e574573afdcd920b702f3885e69837fa14019",
     "apps/editor/src/managers/ports/raster-export.ts": "f5a8accff33d0c3522ff8159bd52193e88d0c0fad1e9cd311a68f9556c0de021",
     "apps/editor/src/managers/ports/recovery-settings.ts": "b4a4537a319fed94d3e520b4c2a027ed87b8c3f6b733fa429b00aac4c24a150e",
@@ -658,7 +669,7 @@
     "apps/editor/src/managers/ports/video-import.ts": "40db2e7648970f269221e04fe0b56fa1fa0aac80cf54cf173881b9db6612349a",
     "apps/editor/src/managers/ports/webp-export.ts": "b2049cc75aa6f2c46df9b38ee130e3016016224d5da87576fe38992f301daa30",
     "apps/editor/src/managers/ports/wheel-device.ts": "c7b572d4dddd920f48516d0f322b9efc954aa5d4e898bf30c0ec2eb73f032833",
-    "apps/editor/src/managers/ports/workspace-recovery.ts": "332849cdb67147b0adce6978f06d522441d717157967e14533bb7c4a4360dbd4",
+    "apps/editor/src/managers/ports/workspace-recovery.ts": "a3a1a05d810982050f0a859c84651aba4328cedd2a4125ca5caf35b595710409",
     "apps/editor/src/managers/ports/workspace-session.ts": "02ce327f3c5f83ceb33b0282c3f7f17473991abe4b2b713ff74fde07d3c51b3a",
     "apps/editor/src/managers/preferences/appearance-preferences.test.ts": "b5da0c665e42ed7edb7513df8383660e4a8621c7d9bd99631013fce91336d577",
     "apps/editor/src/managers/preferences/appearance-preferences.ts": "e0afcff3347fc345d9f25464b5a7a3046e610c481463a364b06126f22ec6a28a",
@@ -683,13 +694,14 @@
     "apps/editor/src/managers/preferences/timeline-interaction-preferences.ts": "91b8435319fa44add816a7f90596a77de06ac761be5d1b04dc5cb7d1b1f61e9c",
     "apps/editor/src/managers/preferences/timeline-panel-preferences.ts": "e1f40461caae8297eae5388c2219e5b73b44bd1db11aecb314f6382fca2bdc4b",
     "apps/editor/src/managers/preferences/tool-ink-settings.ts": "3ce9be14ed6107ab66f8fb0eed273aa2163bee1cd78c0a4c8dd1637d9eb693f4",
-    "apps/editor/src/managers/preferences/touch-input-preferences.ts": "298c7a69fc7bd83a261fa1353c11887b21f44a6b3e5457a6d7efa04ee5bfd7e1",
+    "apps/editor/src/managers/preferences/touch-input-preferences.test.ts": "a56f301a7a86b3a4b36228c4bfb02494d8b4dc75f5456d694c0217cd0d550329",
+    "apps/editor/src/managers/preferences/touch-input-preferences.ts": "e3b654941f842a4ea910b02b811edbb1a4433faf90e442d93e5e8c7cd5d7f3d6",
     "apps/editor/src/managers/preferences/ui-element-scale.ts": "87811678d1172d3b951868a6222f928d9f08e3dd27093ea9a441724789dfdc78",
-    "apps/editor/src/managers/preferences/use-color-selector-preferences.ts": "2da2349a6922dd0d2e911f8b3ee49c51f191be80e90e008955980cdf80bc0c8f",
+    "apps/editor/src/managers/preferences/use-color-selector-preferences.ts": "8b06d33d865197c2794231faa94b639f253ff216d969e48d82d1f72d624ec508",
     "apps/editor/src/managers/preferences/use-editor-preferences.ts": "4e9eae7972c47a2b7c465c66cdbde0cd0fd2a4ba7c6717a5052f01ed7ebd9919",
     "apps/editor/src/managers/preferences/use-effect-dialog-preferences.ts": "194f19a9febca2faaf9012a671f25ce63a627161d3a691fa5e496496b540c5e3",
     "apps/editor/src/managers/preferences/use-panel-layout-preferences.ts": "7a07f2ff18777643ac48ef689a9efca510506ee1918f697710945ed7ff4c6422",
-    "apps/editor/src/managers/preferences/use-touch-input-preferences.ts": "10c185284458ff4edf19b34c4f38555c2655ecfc61576c0610bfabce21989c74",
+    "apps/editor/src/managers/preferences/use-touch-input-preferences.ts": "9a66b2e31a79ecde89f8406b142795e3e33f15fd20b29a4a3762a85d14997233",
     "apps/editor/src/managers/preferences/use-ui-element-scale-preview.ts": "7af8c5057bd56b1338e67a37e3c4848357357f91484a37de2855394d1942f842",
     "apps/editor/src/managers/preferences/use-user-presets.ts": "569acd89b78352882bc50e44de894353571ee1c366e8e29e17e0f0085919533a",
     "apps/editor/src/managers/preferences/user-data-preferences.ts": "679a19ac9bc00e259c875eec2200af35c092820ee9bc0a52816fe8d6c90f3889",
@@ -712,13 +724,14 @@
     "apps/editor/src/managers/replay/replay-timing.ts": "bd2c44a00905f466238477da0fdc2f4871ad3ea3b57ec4ff2f8c4031449a71b4",
     "apps/editor/src/managers/selection/selection-dialog-owner.test.ts": "27a6031f0b5cc7b6635aed37681027de5ff5e08bda7ee098ff381b5dbb3be845",
     "apps/editor/src/managers/selection/selection-dialog-owner.ts": "18cf3b692252e554358c4f9e8439e458e9a9b4f7fcd28b1d56912a6379dc28db",
-    "apps/editor/src/managers/shell/browser-fullscreen.ts": "8c00a20c5f097029f7380d8944d0dd834b54339d600e38b953da86e6a56fa92c",
+    "apps/editor/src/managers/shell/browser-fullscreen.test.ts": "c062bc82de680f888b33bf689fcd32f8cfdce3c55ec79f88561e66be6a14a6c9",
+    "apps/editor/src/managers/shell/browser-fullscreen.ts": "54eb0fd11ffba01bab10a05ffed7ec910ead3e15d19394550c9e5b2ce89e5c51",
     "apps/editor/src/managers/shell/editor-chrome-preferences-context.tsx": "11b38f3418c5edec8558caf36d2dc2703bb4bf52a7e0a8a121ced458fdde19c8",
     "apps/editor/src/managers/shell/editor-chrome-preferences.test.ts": "45d658558858c995684f2d76a95306b4699400084147d60b4de0caa879ef3362",
     "apps/editor/src/managers/shell/editor-chrome-preferences.ts": "861671a7e38d285660400d9f525dffa379530b5194d8e37571e71988945e2ffe",
     "apps/editor/src/managers/shell/editor-document-view.ts": "3603dc4894a7f2115478e2f99de1568826ce4a8ebd11edf2f0a8fe4bf7799481",
-    "apps/editor/src/managers/shell/editor-menu-model.test.ts": "51aa6983eb1714167540d776ea14ca4be15196236d380dca1b08af9a1bb7fb43",
-    "apps/editor/src/managers/shell/editor-menu-model.ts": "d7440bc343daaa64d3102bbc66fc35858cad9ee8d7a951afeb1cb9f4c9b65adc",
+    "apps/editor/src/managers/shell/editor-menu-model.test.ts": "6e6bb837b961b9da2db4088080b2fe90b3768058911211f0d87311d8e6df7717",
+    "apps/editor/src/managers/shell/editor-menu-model.ts": "96d5d8f53d8f16e1b7dd349dfec286d837ede3a1af6b3b4d37fbb492a4b3b3cd",
     "apps/editor/src/managers/shell/help.ts": "eaf07605ac7443bab2e0c3dcc93b8c954c6914ba28be1d5a4a048d18a9045309",
     "apps/editor/src/managers/shell/layout-preferences.ts": "75eca878f79c0b43899ab4e29457288a70b1151a3dfe2e5700acbfec1bf8bbe9",
     "apps/editor/src/managers/shell/live-status-manager.ts": "2cd3556174c7699bbb3f8b11921935756b2f2a1cea76fea468360b65c1b2e18b",
@@ -732,17 +745,17 @@
     "apps/editor/src/managers/shortcuts/shortcut-catalog.ts": "f21af8a47c46478d68d6f94ee1563959b9d02d9b370e366bf069e64e9f428f7f",
     "apps/editor/src/managers/shortcuts/shortcut-contexts.ts": "be88cda7e9cad7b63d4c234bb52ad3b4e9fb05cee4e0a71a8141449115e7e0c6",
     "apps/editor/src/managers/shortcuts/shortcut-input.ts": "37a60f5b2bb4fb92e70f0e13c29306df474050ca060a9c0a43dbe2157c96020e",
-    "apps/editor/src/managers/shortcuts/shortcut-manager.ts": "50afb6367f3e46715184d61ae71bd5d8570c8fd4c02792bb42ad2fe0fd9732ae",
+    "apps/editor/src/managers/shortcuts/shortcut-manager.ts": "b093210558b076863558630831d08e340674e7705e25685c1f04822375ab81ad",
     "apps/editor/src/managers/shortcuts/shortcut-platform.ts": "b567dfa30f7440d60022ffbe9bf1f0fd0bacdbf6045b9e70b680d08091180c3c",
     "apps/editor/src/managers/shortcuts/use-shortcut-editor.ts": "a1add51b678aac6626e299cd83722f24b50e89b366109338b93450a57b5158e1",
     "apps/editor/src/managers/shortcuts/use-shortcut-manager.ts": "307c3c6e08c426392383dab3d76aeb961dce4088a9bdfee7c255dfc9aac19ada",
     "apps/editor/src/managers/sprites/duplicate-sprite-geometry.ts": "96db4af13239efbe0acb8d07d5bfc27a659969786df6a99e013f998060857901",
-    "apps/editor/src/managers/storage/project-repository.ts": "9cb007b0b5ed2d6d9a02f1989f89ef688d0c6afcd91584845ae11c4ea8ff49f5",
+    "apps/editor/src/managers/storage/project-repository.ts": "0c831191c2f30ab85c886e50c19008df17799d8d744f52720587a345d115cd45",
     "apps/editor/src/managers/storage/snapshot-parts.ts": "dfb03622312c858f3c3a610e31a8be011377cc64bcfae8263855a0c57dbc9065",
     "apps/editor/src/managers/telemetry/compare-attribution.ts": "7b77bdb2b564e369ad317681ced6a1fae42952148a23633c54e4753108a119cb",
     "apps/editor/src/managers/telemetry/diagnostic-telemetry.test.ts": "a0254ea6628ec69619dd49431ed80c3f551f4cdf45895ad9e9049b52992dc2f3",
     "apps/editor/src/managers/telemetry/diagnostic-telemetry.ts": "c40ac9508db45f4a210c00866c784db4328c4f7b3173e3b846262320f851383c",
-    "apps/editor/src/managers/telemetry/document-context.ts": "2c9ea5b35188140db9788a3195e34610101e3b8030319fd62bd2919e47d4ba3b",
+    "apps/editor/src/managers/telemetry/document-context.ts": "a2886cf7a1189e475e4c16d1f43aa7c1e733be9dde227d012d209b11fe194932",
     "apps/editor/src/managers/telemetry/exception-privacy.test.ts": "53ba5f39b7982b843b9631cc3a37fdf44e183c8975d91b66b4518e5a77080cd5",
     "apps/editor/src/managers/telemetry/exception-privacy.ts": "2e9e10b0a1692df9d101558840ad7d0e709177ecdbdd5f68e304862c37b911ce",
     "apps/editor/src/managers/telemetry/reporting-export.test.ts": "8c4e5c12dad9f47efbe2446fdbd26c5a187b147aee520adf277b18a072ea2f91",
@@ -750,7 +763,7 @@
     "apps/editor/src/managers/telemetry/reporting-session-ports.ts": "496651f86bf743e5c628c57225f55575ab08b25f48b0e0b76cf42bb96ca4abca",
     "apps/editor/src/managers/telemetry/telemetry-context.tsx": "7c370d8e981b0ac9a274e5ecd23844fe398009abfe8265b79b411f38d68791ad",
     "apps/editor/src/managers/telemetry/telemetry-manager.test.ts": "dec97f3688c85dab22c895f2ed72165e400260f872907843b37249ef2861910c",
-    "apps/editor/src/managers/telemetry/telemetry-manager.ts": "5ab3d137e345ed2fd7bfc7f910331a6f9a21af3e62219505f8c6a574036c1231",
+    "apps/editor/src/managers/telemetry/telemetry-manager.ts": "bbb3a23570f417e99a6b20a960ef80f8122d6123e76c4d322ee30bfa89cd32b5",
     "apps/editor/src/managers/telemetry/use-telemetry-features.ts": "79d5ae0dc6fbe018423e9a9e229b475411558f3a7878cebb0b3803ffa310bdda",
     "apps/editor/src/managers/telemetry/use-telemetry-view.ts": "7fff52907440f1417ffc43c82c7e77556601a64f8054af1ff8f8a9e8af340dd9",
     "apps/editor/src/managers/timeline/animation-preview-manager.ts": "6c2f8909e2817a65abe0d01a73db96314625ec03dde31aada479921e366d8848",
@@ -774,15 +787,15 @@
     "apps/editor/src/managers/tools/tilemap-dialog-model.ts": "30902bdf1bc12b5dc39113430adcc59594797a86ba80813319f963a1731c3bd7",
     "apps/editor/src/managers/tools/tilemap-dialog-preferences.ts": "861ad3c1d5066de282f1a6f246805f4e635eb0351fb640c5eb773fcc0ad3de84",
     "apps/editor/src/managers/tools/tool-options.ts": "f3d8ede67660da532927a4998ca053199b85e90678a5e03330400f98ced90ca6",
-    "apps/editor/src/managers/tools/tool-rail-model.ts": "4f1b7b8bc5a6bac231884eb1be0448adddfb10c26dfa547c2b510e508c3426a4",
+    "apps/editor/src/managers/tools/tool-rail-model.ts": "7b9b3b069d4a169b90dfb1c304e4209bdf80d32590c04713a384f194e8ca9280",
     "apps/editor/src/managers/tools/touch-control-model.ts": "9255a783eae7f6060165d208f744664d8745bc5ca03e172ca3c2afef9dabae00",
     "apps/editor/src/managers/user-data/user-data-manager.ts": "991aa2444979676d78ee50adb0fd6742c7fec42692ec2bc806dbda6fb478c6ec",
     "apps/editor/src/managers/workspace/adjacent-workspace-tab.ts": "7eb4e4cf9b8beb6cdab2eacc91248c6c345e071ede8c7e6adfcfe820c37bad09",
     "apps/editor/src/managers/workspace/dock-edge.ts": "2f9e6a4face4cb19d543bc01b909e5c05102d39d8d060b811383aec891c4ca99",
     "apps/editor/src/managers/workspace/document-checkpoint.test.ts": "0c27ca7d72bb4e858c22df1432680ff0347a03c0b0c82096a4ac326487fc592b",
     "apps/editor/src/managers/workspace/document-workspace-lifecycle.test.ts": "b3fcf5be2f5973931fbc11ec3b19bfd6463515c0500b56c138f1745027494218",
-    "apps/editor/src/managers/workspace/document-workspace.test.ts": "9773d5b99115e049b9888343e16b5523619f56825c86faef6988237fc2ac308c",
-    "apps/editor/src/managers/workspace/document-workspace.ts": "59aa6cbfe93297aa9f7252310b225b8e1f893783d426b228d7b6394bd516fee6",
+    "apps/editor/src/managers/workspace/document-workspace.test.ts": "f6080235947d45a9b399b38148f862aa382610395e8e89823e0b165e9e796202",
+    "apps/editor/src/managers/workspace/document-workspace.ts": "a43d6317f5b14c70a987bfdfcf1708d583786d09bb4c76a4d197ed6f46609496",
     "apps/editor/src/managers/workspace/editor-document-pane.tsx": "826b1ee8bbaccc412d523fb2825f0b11887a54bdacbb6355ad3d0e6491434dc3",
     "apps/editor/src/managers/workspace/editor-layout.test.ts": "3928d0f4f21ac865961726901032d3e68d16e64521fb256c7ebeb8c99ea687ff",
     "apps/editor/src/managers/workspace/editor-layout.ts": "e397636f04abef74b966211792abc0d5d15011ef481169f9bf09d2e3f03e4f41",
@@ -790,14 +803,15 @@
     "apps/editor/src/managers/workspace/file-checkpoint.test.ts": "7add2a634093659aa41b8817bbe02c2c354296e66b1842d2c5fb9699eb51e420",
     "apps/editor/src/managers/workspace/file-import-plan.test.ts": "7cf9c9be0ad25d921024d0db036484d80cdcfd2a46af8b1461c2399c01382e06",
     "apps/editor/src/managers/workspace/file-import-plan.ts": "36bb491ea5ca0b4142ebe0ab258202f479c32e5ce6c3b6f6eb461203027aff48",
-    "apps/editor/src/managers/workspace/recent-files-catalog.ts": "f28ad58c67e674671f85b4c3e9b4ca57367b4017de37f6dea6d79953a5e2b19f",
+    "apps/editor/src/managers/workspace/recent-files-catalog.test.ts": "f98eed8583657544c8c11932638b8c450ff2ba9b4e82bd7ea1444480515f2806",
+    "apps/editor/src/managers/workspace/recent-files-catalog.ts": "10247f15ceee4b8727829ea91f1984abcbb7de361f1e6d29b519199f53996235",
     "apps/editor/src/managers/workspace/recovery-presentation.ts": "755e0ca96f55ff379fcc41f86e449b3000eb199bd4d9e824947ba6ba91c94116",
     "apps/editor/src/managers/workspace/recovery-settings.ts": "360ea1a51ad0450fc64b7fcb2e64bb778201b8dde2098c2e4bc88331ccd6e5ae",
     "apps/editor/src/managers/workspace/save-target.test.ts": "4f7602585b3276849001f1fd01ea088eb5629b47aeb76ac5e0c9343bcf2771dd",
     "apps/editor/src/managers/workspace/save-target.ts": "bfa5c401261cb86666337068b3d4acbb2f3b58609e718954dace8f8a728eefb1",
     "apps/editor/src/managers/workspace/sprite-names.ts": "483cd92113e7180d6b2de5db71e1baa19702f41e7330e2986398a79e438ad44d",
     "apps/editor/src/managers/workspace/use-editor-runtime.ts": "352443cbb7501fb3d3f93dd1897a1ff4f0908042ce19aec8050e6938211c9182",
-    "apps/editor/src/managers/workspace/use-editor-workflows.ts": "c8c2258cc86bc60682095f534ccae1bfcc887408f7cc16712774e2934142b69e",
+    "apps/editor/src/managers/workspace/use-editor-workflows.ts": "42c3319f1686be7a406e4490e316c9dfb04a1024481653cb7cd50919cb264f05",
     "apps/editor/src/managers/workspace/use-workspace-panel-layout.ts": "a0dfb39adae67d13cf0b866b265ec08607082044c0a93822bfce30df2d2a987e",
     "apps/editor/src/managers/workspace/workflow-action-snapshot.ts": "86c0680b45542698003d0dec968424527e39a2f8730770b4e95d0b8fbac6ee85",
     "apps/editor/src/managers/workspace/workflows/document-output-export-operation.test.ts": "a9f7ea29981b2e0b5b3df2aecc9172262069c457f01d467fe9824469b583c495",
@@ -809,15 +823,15 @@
     "apps/editor/src/managers/workspace/workflows/present-recovery-problem.ts": "dfe6441b5e8c38bc5cf989b23705278502a4b8cdc3b5a7153b4818ceb9cb2d4c",
     "apps/editor/src/managers/workspace/workflows/save-file-and-checkpoint.test.ts": "4b7a7f85ae56f510398cfc98021a65d42a89aed9250b4ba941da8660924bd88a",
     "apps/editor/src/managers/workspace/workflows/save-file-and-checkpoint.ts": "1bec7385475af5671c7855eb28e2afa68aec6be70b8fd3f3bb1bcd313c09f55b",
-    "apps/editor/src/managers/workspace/workflows/use-clipboard-workflows.ts": "15682ca56e8fc5f94f23aa0fe49390d6f6150e01eb15cea6e8ddd9d3e1fda9cc",
-    "apps/editor/src/managers/workspace/workflows/use-command-and-shortcut-workflows.ts": "5e3ad84fd003b8ed81f887e9c9b2f36cb630a458dde1232fba7c92c1bb2e2b05",
-    "apps/editor/src/managers/workspace/workflows/use-document-navigation-workflows.ts": "dfc8e28e3ee522c088e6487bf452bf9accda3e2c562b9afc718d51354977a5df",
-    "apps/editor/src/managers/workspace/workflows/use-document-output-workflows.ts": "b9584b18ea663a730ffdce997de2e7863bf29e27d3d719934598ff5d0bac3fdb",
+    "apps/editor/src/managers/workspace/workflows/use-clipboard-workflows.ts": "5fe43fe82d1e0334473eeb03be3b984123d753d74e3b7aa828cfd70678cf010c",
+    "apps/editor/src/managers/workspace/workflows/use-command-and-shortcut-workflows.ts": "6994eec0fcaf38ec1646ebd09be1ec3a2c026ca0b8b69a26cdd84ffa4601f0f2",
+    "apps/editor/src/managers/workspace/workflows/use-document-navigation-workflows.ts": "31650900404c123e04a0e4d60cb35dae305a5d3b5f00c5f89267c73d04227a9a",
+    "apps/editor/src/managers/workspace/workflows/use-document-output-workflows.ts": "e22f87fbfafcd2e634e5b302cfb9d341a8db9a36e1281c68b2f05e58b3a2864c",
     "apps/editor/src/managers/workspace/workflows/use-document-save-workflows.ts": "b889bc084ad5a1a708850a19b2754fce63bcd7cc30f760d8822f65deab068105",
-    "apps/editor/src/managers/workspace/workflows/use-file-import-workflows.ts": "390cd0a9aba93c7b9404d7af9774bae2c1621be9cc158d0f8a30f65c2369e6ab",
-    "apps/editor/src/managers/workspace/workflows/use-preferences-and-text-workflows.ts": "3b854009392834c558b2446dfc7c2c35db2c9b3ba03bab58f8faad33293abe54",
-    "apps/editor/src/managers/workspace/workflows/use-recovery-workflows.ts": "589721a345970ee13a4cdbf95a7307de111a8c401aa891f6763804b9f5f425f2",
-    "apps/editor/src/managers/workspace/workflows/workflow-helpers.test.ts": "5f8106543553810e748dfd295d68cb9f2d161a7cbf7f6e474e9c95430d45da85",
+    "apps/editor/src/managers/workspace/workflows/use-file-import-workflows.ts": "db898d8636d0c95832a5870ff07fcc81642c3af826ae686dd951106ab7248f73",
+    "apps/editor/src/managers/workspace/workflows/use-preferences-and-text-workflows.ts": "5b7b769197c3a30f2ae2345cc489906bce7d123274c011689805efae02c38c58",
+    "apps/editor/src/managers/workspace/workflows/use-recovery-workflows.ts": "95ed82ae5e7298ad669c608f26f95b8041d1bef8087acf9da6dee5d1c9a2cf07",
+    "apps/editor/src/managers/workspace/workflows/workflow-helpers.test.ts": "77e28cd13552878ef3bb2758e25de6a95c14b148b0de2003059474ca2fff550e",
     "apps/editor/src/managers/workspace/workspace-lifetime.test.ts": "6ffd928a1dad92fcace13e714b8b5e0514575d531ea47c2bc1ba173d869f307f",
     "apps/editor/src/managers/workspace/workspace-lifetime.ts": "b877e28529a58a83ea2907f342d9e30b8442b7f90da97fe3181208f17089a594",
     "apps/editor/src/managers/workspace/workspace-panel-drop-guides.test.ts": "9cae23f435e19b88dceebcd05dd9800507307275b37679f504a7b3c16232e378",
@@ -829,20 +843,20 @@
     "apps/editor/src/managers/workspace/workspace-panel-layout.test.ts": "f2d09dc8a91f2f50ac17a74724846db5be4303ab310c38be4eb26507360bcb9c",
     "apps/editor/src/managers/workspace/workspace-panel-layout.ts": "1e44decbe021f20c2104beb00af170e923bd39c5be2be9050c23be3d71c699af",
     "apps/editor/src/managers/workspace/workspace-recovery-retry.test.ts": "92f2090db4b4e48d24ed924703f8e7894ceefa73a6f18d8c6ef3865ac7430cda",
-    "apps/editor/src/managers/workspace/workspace-recovery.test.ts": "fa3a1eee7c6db0b1c9b51c2d561db2209205526678dee3a6770729a125b29ce0",
-    "apps/editor/src/managers/workspace/workspace-recovery.ts": "aee59c83069143bd475f18f35cda7f341e1a5ca8adc5edaaeaa4bbf57d1b3e6a",
+    "apps/editor/src/managers/workspace/workspace-recovery.test.ts": "825292c3d147f9485e29e4b56c63148d9c747f2d424ea3a5fab30fc52eeafd9f",
+    "apps/editor/src/managers/workspace/workspace-recovery.ts": "5231193550622d56a854042e5a11b95a5a6d59c8c209b672cb5ebdb3415fc634",
     "apps/editor/src/managers/workspace/workspace-resize-scheduler.test.ts": "55ada7fbd91a96395dc67090d55db002de717621a963c45e6b166c16ffc6260b",
     "apps/editor/src/managers/workspace/workspace-resize-scheduler.ts": "e68aacc45bcbacc83e7b119652cc872914a3dc49fe9eedf8923a343025333f84",
     "apps/editor/src/styles.css": "5619e694f7c82663e5093c496520ed97afa167cecd79e10ee917c7ffe27b175c",
     "apps/editor/src/vite-env.d.ts": "b30f36e66784e9f443bbe79c3008cc9b67d58d9167b74a17fd8c612fede85fb1",
     "apps/editor/tsconfig.json": "c5879361e729ad9a1c38ae1a8b454078078fd4827904c1ea6f7ed314010a3f94",
     "apps/editor/tsconfig.node.json": "285cdbd9e55a38d0fc4f9f94a8217931355e031be3514af2700505be78a8fde6",
-    "apps/editor/vite.config.ts": "b9c6af0ec526b30e87f2c9a6e61081001c996b925f5aef40bf5de56f55bbed80",
+    "apps/editor/vite.config.ts": "67f1e4a145d85a582f866e16b6782a8e06b6e4515b8a84a71c9d952b2b0f0ab1",
     "apps/growth/build/font-faces.test.ts": "046637396bb36f031a83d9f7fda484646b49014bad0364da5d83c8ced00911f7",
     "apps/growth/build/font-faces.ts": "b50dc82b6cce7641205a0002538c25e537ac57c6083910efd394feab7c3be8f8",
     "apps/growth/build/pages/article-pages.test.ts": "eac8e07ffba77ee80fe8bf5b342c81a05f6269d7fe69d67489792d779aadf5b6",
     "apps/growth/build/pages/article-pages.ts": "290cdc03effd24c8a74c26ef3257a0b6497daa05b9260d37fd975bcf2e9ea8f9",
-    "apps/growth/build/pages/article-source.test.ts": "73e2ea572241bdfbf67b27e0bdbc0e6ecdd66a5c2ac207cbd5e7eea0d34d2917",
+    "apps/growth/build/pages/article-source.test.ts": "3763174fee7feff12802ff7d9fa6ec22d8db54e87a803f7e6af1a7867260c6e8",
     "apps/growth/build/pages/article-source.ts": "b4991d1af76a110555c4e23930f1d35262c62b70b3d69b8421ce0c84a363ea75",
     "apps/growth/build/pages/document-page.ts": "6ef6748758a928d517b1f8ee5702ce68736740e127fa0e97f2f42ba08d994bb4",
     "apps/growth/build/pages/document-pages.test.ts": "f3a886d73af783275d5437a829de3b581a9c79520c37b650186501f1b48c7278",
@@ -868,13 +882,13 @@
     "apps/growth/content/about/features.pt-BR.md": "740f50c85e87a46e469ea6e47f190ce3333ebc4205af9015fadbc0115faae68c",
     "apps/growth/content/about/features.ru.md": "556608039a625ff20a69a7359a3f08863252b3a0dd90db7b2137ce7bc874a67f",
     "apps/growth/content/about/features.zh-CN.md": "26d7279426c2e0d72576a10463f24ffc4b175f8f1f56ccf8ff8b7936f7f0b465",
-    "apps/growth/content/about/how-it-works.en.md": "f0bfb0c4e5d323aaad2bc9e2f033ae6b23f3de9b0bacb763f4771d4c3b6b3ccb",
-    "apps/growth/content/about/how-it-works.es.md": "96d1b85d2b73c9367bba12375f3e78d8b1c59cb3019834358863972dce380d74",
-    "apps/growth/content/about/how-it-works.ja.md": "e4f7a205f2006d762ccf27c1fbb130872e32b9f72ec21a118d1b9847e5192786",
-    "apps/growth/content/about/how-it-works.ko.md": "0e2a61c20a88951ea9971880bf0ee184f9eddadfc66b407f55d8292389b6023b",
-    "apps/growth/content/about/how-it-works.pt-BR.md": "b664a0b02f6229e994cc9ca1dc49d412be66c47b2b653cbc5f961497db256fed",
-    "apps/growth/content/about/how-it-works.ru.md": "af7139d6105195bd961cc1d79c596388678f9e14c8aa492755fca9586ebb5747",
-    "apps/growth/content/about/how-it-works.zh-CN.md": "cff8fec8d9105c4c22517ecd3e2730f6d3fefeb816b80daeba8fae90f8ad3168",
+    "apps/growth/content/about/how-it-works.en.md": "1b0ec014d9e038fc73f596ee3ba97380835b39dcec7cb7063eb955a6dcfff869",
+    "apps/growth/content/about/how-it-works.es.md": "a9464a9a7c03a7d8ffa295154aff6125623070348034d2f96c53bec31aeb784a",
+    "apps/growth/content/about/how-it-works.ja.md": "35de95303e817020515157f1634d24ada2a4e0decaf40bfe44104666d5388a01",
+    "apps/growth/content/about/how-it-works.ko.md": "35202ca2c9b78a82866a585e1f297ca1f69556c0b71a15515a0699b79b45d957",
+    "apps/growth/content/about/how-it-works.pt-BR.md": "6d4cbc60f586b702dffaf687094699558b50781fb854a57e60918b97166f4805",
+    "apps/growth/content/about/how-it-works.ru.md": "0a3e173ba1c8898e1000fd680bea42f011e0f6e1eb91200c0209cbbe65a25dde",
+    "apps/growth/content/about/how-it-works.zh-CN.md": "eb8085e257bbf8db55783359fb6aa646c49869033160f9aaa14ea9325a6b5964",
     "apps/growth/content/about/images/save-as-location-en.png": "81e544945fbb228a321faa35ee82cfee6bafa97ba4c842673d798110b541496f",
     "apps/growth/content/about/images/save-as-location.png": "19733aaccba898c345852c1fa30f4dc46aa6bee0ba9e3c8ad8b9d7aa27431df3",
     "apps/growth/content/about/images/share-dialog-en.png": "0384e8fb2d5f326a94c59c5f0e7ffd4541d5616fd276f6324c9a5098c546a593",
@@ -888,34 +902,34 @@
     "apps/growth/content/articles/es.ts": "10a632f805fbc16924aaeea3b17004b8c330b757920478a0050b907ce74d0abb",
     "apps/growth/content/articles/frontmatter.test.ts": "72632927f19c9c0c035954e4cf6448f477f820997c31f699935b134580eda282",
     "apps/growth/content/articles/frontmatter.ts": "06388f007e8f014fae74b183db97fcdfaf7233bee10c1d03a670856f5389c71d",
-    "apps/growth/content/articles/index.ts": "ba35e567fb3b291f2eef1994bbdb0f5c986a73b121810e94d14aed511a7eb7d1",
+    "apps/growth/content/articles/index.ts": "38cb25e06a4eaa53596f8031a347ecd967c2060317393d1235e5c283bfef5c87",
     "apps/growth/content/articles/ja.ts": "b84553b4e60f816dbcddf59385df5662bfb50929e8ff0b108458f03ecc8d946b",
-    "apps/growth/content/articles/ko.ts": "05905bb5c5cdbe40df48542aa7175484206edcdbebbdfdf079acc2add1283e2d",
+    "apps/growth/content/articles/ko.ts": "42dc8aea00b20b05a332f37682efdfa1105cc1d129119ab0f9d9d6b5f3d1e9df",
     "apps/growth/content/articles/pt-BR.ts": "823ec54aad067c361bc62c90f7337f096bee9b5407543e6fe7ec824302159ec2",
     "apps/growth/content/articles/ru.ts": "e6393df5b718c24bd58ca00e71cf07c89ef2b2d8baef736da1d0ddc4d7a946e0",
     "apps/growth/content/articles/zh-CN.ts": "9bebac94732844070fa296169ae5eaaeca937215d66774a32be858519a028898",
     "apps/growth/content/compare/README.md": "32ee42c96c7e14aeb23aaff5536ce522f9523bddc9d2995f1315ebc5ec046649",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.es.md": "c08cd6a1a1e338b441d6b1db0d69ffc7ba785223a10703b7958067c43a06c862",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.ja.md": "966cc03c851dc5820a73cbe53c002e68ef7906a9c14809e4d3e0e53f70c8b170",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.ko.md": "6bfe0f8a5429bd81bc964ecd6329f31656f89c1bf8f45d4447e6630c0080a2ae",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.md": "be8a4306fb56001f9c06d37b38fb7eb2a214121d667f7fd045a41ab24f6a2488",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.pt-BR.md": "b19800c574eae64020c113940525b466902f346f16dcc62535639734c1bbd27a",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.ru.md": "b5189a17d195baa9dbccfd7717ea1b1bb6cd7314f9cfab299709e5cf03f9b681",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.zh-CN.md": "b4152e3ef9fca9fcc86d1a68a43aebeea12c315df6037ae58e916edc8eb091f0",
-    "apps/growth/content/compare/articles/aseprite-online.es.md": "5f38428473b87cc6b3d7487f093659cf5ab79f2ecd285d6ae9e826a72b3c8f15",
-    "apps/growth/content/compare/articles/aseprite-online.ja.md": "446db03b040d9d188233f5291d8dbbc9a6c5194e093365acd5462c78e2848a3f",
-    "apps/growth/content/compare/articles/aseprite-online.ko.md": "80f2d5e7b8bb3e85dd29978ba052da10cefe44644bb0b05cbf6a2541ee43783a",
-    "apps/growth/content/compare/articles/aseprite-online.md": "a57c777e0995f7c15fee91b30cd38f45dba4a13d33c940bc7d02bbf692f4bd78",
-    "apps/growth/content/compare/articles/aseprite-online.pt-BR.md": "8ebb735a5b2d5e3f93687a80fba72131e89baedd9a318af374ceb6256ab267d6",
-    "apps/growth/content/compare/articles/aseprite-online.ru.md": "99af4bf9d06b4ecaea2143f30b6ae4f73265f423e7e50792d058bf5e36a46f62",
-    "apps/growth/content/compare/articles/aseprite-online.zh-CN.md": "44474ceef0068e9353f415d3c4d93166ccfe616782e6679a522130bafe6e420a",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.es.md": "79a09477814fd83c21758b792c50fec69b0ebc2f558cc5b5a422bb91eb5edec0",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.ja.md": "d673b4549e0e185c4983416d38de1673c40e60a1ce6fcdf4ae718c423cd6fecc",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.ko.md": "3d3f063fbb2b5a6bb0bb61698557c48859a4d713756245a7d415c60254de02a8",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.md": "d7f25d47113673ffacd8f502bbda77cb7abfc4340c7a51819f3ebab5f608d9b5",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.pt-BR.md": "7bb7d10355814a0a4eafb9192a29a4fc955a1b06bf9082dbb683778b87d5fdcf",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.ru.md": "7e276fa92a78da48eb58b2c8221a34e7303e43edcaffc812402f22d9d567cc21",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.zh-CN.md": "205576b9d210267d2eafd2c03fffe80d864956098c72723f87883efeea7c8c0c",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.es.md": "622c1389f8592e5f0333ef56d805b31adad1f36b305a8a7ed27d1e0ce782a6bd",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.ja.md": "9675a4742e05673c4592fdd009fa2f797974b1bd0170a52de30179393cb569e9",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.ko.md": "1425fe63ffe95054c32fc1271d0f6eeb274b1fe6eb2ed3d6287d7023614e7973",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.md": "be4ed0280c3df4ec18225cf42d9d727e96ce36b12b8686b54b61c5e9f5ce394b",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.pt-BR.md": "bad9a0c59dbfa127cf23ae17bbf0dfb96aedee8985427f8b850cb07a37f2ccfb",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.ru.md": "155ef8ce94e07122e55ed25a31409335d0f0e019c0516462741a137e8a2db436",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.zh-CN.md": "0694a2e23d4fc70eb0053e9e7885169be15e0883463b6a0824a9a860b81c9069",
+    "apps/growth/content/compare/articles/aseprite-online.es.md": "a131d46e6793c8619a7b059e9ba4870932a28384282f02c945558479455dfa48",
+    "apps/growth/content/compare/articles/aseprite-online.ja.md": "35a701d7a961ea59dd9434dc616a5c8c47e3b8d4bc6ffa8f88e574602e71cbd4",
+    "apps/growth/content/compare/articles/aseprite-online.ko.md": "f28b213dc9eccf68a4e9be627b2fd9dd551681a6f52d65231ccd152a1d5af7c5",
+    "apps/growth/content/compare/articles/aseprite-online.md": "1697f5d814b7226e5c8a20206f73a3817ba5793eef87753da6bf2e9f25584a51",
+    "apps/growth/content/compare/articles/aseprite-online.pt-BR.md": "1a8ef2b90375a50405c52e229e16c975160cc85ef15cc70f0b0737b0891439fb",
+    "apps/growth/content/compare/articles/aseprite-online.ru.md": "0b9d8a4c92ffd356a2d0931c0282499665fb6e81dc365156daed4d2866b6a50b",
+    "apps/growth/content/compare/articles/aseprite-online.zh-CN.md": "83e00df9134c9f79cdaa73934996e9efc85d5ef6114d591879faaee516bd1de5",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.es.md": "deaa35f9464dd1da5bacc22367ea10f6fc5b5a6ef32e724f3b2142156d2b40d0",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.ja.md": "7fe2ef3284b1b83d2db7ff64202495f62ddfcf12bbe1010f03ecfa39a453ed75",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.ko.md": "86d2f01b8e74580aa55f0f6775f52c4882a27df8c4ebac928c4bff4a35fb437d",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.md": "b6d9eb684509dffd1e2389bb1462df34bd8d11c9ff580747562c66e24dec825e",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.pt-BR.md": "3f0dcb0f634e6b3ef485c394c56a2a5a5827b5b05659ba1787dc6240362aeeef",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.ru.md": "03f1db40bc402937d7e22f17c538984960511bd912c62d4391b0344d35a379f6",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.zh-CN.md": "376a68de21f1d8b53ed48a3be4b1297b88a7c73b80f6d0986648957982a0bccb",
     "apps/growth/content/compare/articles/images/editor-with-aseprite-en.png": "d806755f80f27f33e4243975c74a0e3072b65979ce841b7b9da8a4ff195cc3c9",
     "apps/growth/content/compare/articles/images/editor-with-aseprite.png": "448ed558405ee880174c9bcade11082af7115530a50fb5aad1d86b6c5f61eb5d",
     "apps/growth/content/compare/articles/images/save-as-browser-or-files-en.png": "81e544945fbb228a321faa35ee82cfee6bafa97ba4c842673d798110b541496f",
@@ -926,13 +940,13 @@
     "apps/growth/content/compare/articles/images/touch-settings.png": "d6ca3e20450aec26a66faa177d88ab94efb1d98183190cd0a5b0f87c3f94be72",
     "apps/growth/content/compare/articles/images/viewer-file-menu-en.png": "1401cd37306d26a9fc5d93a207adf8061904483ea2293c6f8ddc2dfd94847fb1",
     "apps/growth/content/compare/articles/images/viewer-file-menu.png": "c7a5d21ada54fd8fd1a19b5357864b87eae8249fdd31e16f9271cdd6b149d843",
-    "apps/growth/content/compare/articles/piskel-alternatives.es.md": "6a5feed94a7a84529fc7ece8de20a315feeb05faf16b97122cd4d3c755eb0b8c",
-    "apps/growth/content/compare/articles/piskel-alternatives.ja.md": "844e0b2c398856b0d5d4956d46d3ab41a2b24cca9ecbc31f7ed16dff9ad5b148",
-    "apps/growth/content/compare/articles/piskel-alternatives.ko.md": "2dacf0d8a2d2060ebcacd264dfb969bebc0d76820606b89638732d72bc4e2c60",
-    "apps/growth/content/compare/articles/piskel-alternatives.md": "9c8b54cc6bfd168266ea2dd470512b1b7258f1d1918f5755a0b3544981a8c5bc",
-    "apps/growth/content/compare/articles/piskel-alternatives.pt-BR.md": "7ddfe64deeafa9f62d105f2b5c2c75b8b896ba5fa597152c51e7440b4fed2828",
-    "apps/growth/content/compare/articles/piskel-alternatives.ru.md": "bad7904b2615c9ffbf0022ce834463ac4bb3a4d6170be80db6e54a9bf8e9d80f",
-    "apps/growth/content/compare/articles/piskel-alternatives.zh-CN.md": "1a630fa264bc72c686f7c709f86da73c3fa296b29fdf49bfe7c1cc633cc53b04",
+    "apps/growth/content/compare/articles/piskel-alternatives.es.md": "2445c0c3166681669e8413179b252b2b2e2a1653654b4abcc0403fcbe70fd332",
+    "apps/growth/content/compare/articles/piskel-alternatives.ja.md": "52bf6e31c064dba37f49aab01c2aa7e9f75f17f42b13b1a0f856f1d913ff6c53",
+    "apps/growth/content/compare/articles/piskel-alternatives.ko.md": "2ae65bd247bd0adad78c71783a50700250e1411561fa300968e20e3f47b5d58c",
+    "apps/growth/content/compare/articles/piskel-alternatives.md": "ed808af4d0e8f13db3895bf9b6a8900daaf1f1a39a039497e08d0f83f02a5fdf",
+    "apps/growth/content/compare/articles/piskel-alternatives.pt-BR.md": "65f769c1f3283a6a00d7c8d69217ac4e53c095ef7d2d1b21efba6af4d488377b",
+    "apps/growth/content/compare/articles/piskel-alternatives.ru.md": "d673a43fbe5e50c8f18fa784bc0f8e1fdbddf799d2d04819e77755cda219c822",
+    "apps/growth/content/compare/articles/piskel-alternatives.zh-CN.md": "46dd0aaca48b72a9b73f63f175c267644954f082eb5153a3d0e354446ad3b6e5",
     "apps/growth/content/compare/articles/psd-to-aseprite.es.md": "7936a7fa223980b2b84c170c42a556c87155ab1d0121e58bfa8878ac8260cfee",
     "apps/growth/content/compare/articles/psd-to-aseprite.ja.md": "8b65005f6687df47cb3a04fcc008ba01fdfbb2855a683f81639265cb29c577b8",
     "apps/growth/content/compare/articles/psd-to-aseprite.ko.md": "97c5787535403364360632d957b6c41550a65e621700a6788aa29e2e4c1eabe9",
@@ -954,20 +968,20 @@
     "apps/growth/content/compare/research/mobile.md": "b59ab9f99bdb36308d170301a307e3bee03611b5cbbb1e0cbcbef69b673a9dfc",
     "apps/growth/content/compare/research/piskel.md": "e438e1d87bcb0cb0fb1afc796f0bbfc2a5a6e636290995b295093e2f65c14eb8",
     "apps/growth/content/features/capture-media.ts": "dbbdcd885ba873aafc83c8e2d9a023aa97886085856b10820cd3bdd7e2b20242",
-    "apps/growth/content/features/details/aseprite-projects.en.md": "045302fc8b814a39050d0bff4f2750a9b8f5ace753684324bd816526ec281b6c",
-    "apps/growth/content/features/details/aseprite-projects.es.md": "dbb16f13b278bf2c6a8431b82114b01dae37a531869ecd0a732314b7761b7f88",
-    "apps/growth/content/features/details/aseprite-projects.ja.md": "1944298e78cecff751160d186dc0eec12f1c323939e1c5b9dafe9bb4b72a3236",
-    "apps/growth/content/features/details/aseprite-projects.ko.md": "ca2cf5fcad33fb164095616ee6b4ddc5271e0d383c8963ddf02dd6d98ed90e91",
-    "apps/growth/content/features/details/aseprite-projects.pt-BR.md": "ac242ef6f19d29112d66aa4ba51325325eb99a225e337db2673b2ba92bd43059",
-    "apps/growth/content/features/details/aseprite-projects.ru.md": "5e734ff0115edb43c0df39f406cf542cd63ac8a58b5222159a7f1a3018be70d6",
-    "apps/growth/content/features/details/aseprite-projects.zh-CN.md": "509338425c0575050062b52c4de78c5b481e4902c327d2a90e8563a850ec597c",
-    "apps/growth/content/features/details/draw-pixel-art.en.md": "057df78e990810b4575f71c14b7219fed03074f91ff1b248c0a857d2161a53ac",
-    "apps/growth/content/features/details/draw-pixel-art.es.md": "f487d29b117bcaf2d18a852dfe56d479ed727b6ebc2723aaec5c1231174fc3ab",
-    "apps/growth/content/features/details/draw-pixel-art.ja.md": "461a01568a77d2b1dbbae775614570cc046d4ed3e37b129d800671f27084a950",
-    "apps/growth/content/features/details/draw-pixel-art.ko.md": "84e275ad70f8f10f14065d7f6962c19997d1ab084080287b4a9170320bd4f004",
-    "apps/growth/content/features/details/draw-pixel-art.pt-BR.md": "ec764889068169c30ea90f44732822e63bb6f5be99a696dadbc4b8ceac72343a",
-    "apps/growth/content/features/details/draw-pixel-art.ru.md": "4a7f9d0243a8d8ac9961eaffaeb6caa43aba937991b7f92e8f6f708f623e31d2",
-    "apps/growth/content/features/details/draw-pixel-art.zh-CN.md": "1862848298868a9fda1a1f4ea1330cb6ad0be31a78592c22b5231fb0628dcea7",
+    "apps/growth/content/features/details/aseprite-projects.en.md": "0ebd1430ddc74da61a3a5b58a4fbd44d301cde7cb30af90596ae517d9005d8cf",
+    "apps/growth/content/features/details/aseprite-projects.es.md": "a85d6c4b1afd559ffc42301e67e055c56d6e5c9d315453726a87cb8b72586fe2",
+    "apps/growth/content/features/details/aseprite-projects.ja.md": "678ddb244f1508bd1a7755c70e0090c54162c6985bc3ea1947debd74105820f5",
+    "apps/growth/content/features/details/aseprite-projects.ko.md": "4adb3c985cd6d0e0ccf026e043cf59cafa1a03210081530e1300c401d5238654",
+    "apps/growth/content/features/details/aseprite-projects.pt-BR.md": "b2b4e1f66b53b1a24db2a676084a4d1e181ec0f8179c9046183934dbee9f4189",
+    "apps/growth/content/features/details/aseprite-projects.ru.md": "c31e52739d1c506a6c21b145d3c38f3b33802654acf46f3093a00878b209b98e",
+    "apps/growth/content/features/details/aseprite-projects.zh-CN.md": "7a669e8af0b34d0d8036919425c2c23b7ac3ec527fcc82121a6314a8ece673b2",
+    "apps/growth/content/features/details/draw-pixel-art.en.md": "131f699c1916ec8a152568e7d697919d58ac578ee3707395ff9d62253f623469",
+    "apps/growth/content/features/details/draw-pixel-art.es.md": "6b1db74c79904980912fe2da5fb8b65fc80b2d4adc5d0b17144d002494354687",
+    "apps/growth/content/features/details/draw-pixel-art.ja.md": "2e1bc47bcd13a0b8bea18aa5fa2e0ac4d512fcdc3ce7d31153eb54484d200eb1",
+    "apps/growth/content/features/details/draw-pixel-art.ko.md": "d87632afeec66cc4313961bca0c68d14e3552718f755df9ab6d0c3585ed42770",
+    "apps/growth/content/features/details/draw-pixel-art.pt-BR.md": "408ba4b7b888a0ca46be25b52c6bd1a407052823adce10c921df62f7f36ba250",
+    "apps/growth/content/features/details/draw-pixel-art.ru.md": "3c049ccd0b57e6218c8e57c372e7f560df60f1672f84d355bb2c3c8cb40ae49f",
+    "apps/growth/content/features/details/draw-pixel-art.zh-CN.md": "402d9db57b5dbf199782f0c5d1efdc8f677fc9a992f60389cf56584b9e0a74b7",
     "apps/growth/content/features/details/drawing-process.en.md": "63063b430de8dd1638fde4821f2242b0be068f0113c9586eb949d81b58ffa2a4",
     "apps/growth/content/features/details/drawing-process.es.md": "725a757891cbdf5f3ab7d9ef75e45e25d18576866959e3e71baa52542143ff02",
     "apps/growth/content/features/details/drawing-process.ja.md": "ec206ec72424778998bcf45b28380f0fda9d0c2e2fe8f729710095773e1288c1",
@@ -982,13 +996,13 @@
     "apps/growth/content/features/details/export-images-and-animation.pt-BR.md": "faf47a76a2db0fe8d8af49508a1d47811c6f056be5b552c7c23b22a5d52ddfdf",
     "apps/growth/content/features/details/export-images-and-animation.ru.md": "5418ad7e39d69cc2660ab1e9cd47ffdff1a4c8d3894f9fe7fe14c88ce767c3c1",
     "apps/growth/content/features/details/export-images-and-animation.zh-CN.md": "59209105ba196ce12be8c1d59a63ba8fa5e82ad1a9ba70741ad5fa4b4a21fa8c",
-    "apps/growth/content/features/details/frame-animation.en.md": "0b5c698bae9fb9cd2ea7b8d47cdff9a921543840e8a54b31c362de0b967a2aad",
-    "apps/growth/content/features/details/frame-animation.es.md": "ed8bd863dfca4cf3d682b3fd72275752b1d81784ef05eba11e4dc041096a7d30",
-    "apps/growth/content/features/details/frame-animation.ja.md": "bc52cd5a49ac5002ba01d0f543fee4b26af47e2b798778821e19113a51e2371b",
-    "apps/growth/content/features/details/frame-animation.ko.md": "a7d9e4d8bc619551c86450605645611ef24b91839d51ed679fa2270aade1f904",
-    "apps/growth/content/features/details/frame-animation.pt-BR.md": "04fdb37ff2c8fb33c7c4691c4ac9eb9b3ca0c1d3ea81a1b656d17dbbccb1b685",
-    "apps/growth/content/features/details/frame-animation.ru.md": "0d68fbbcec84ec891eb58b484d77d8f16b6bc185d3829e5868fa2b7d71130762",
-    "apps/growth/content/features/details/frame-animation.zh-CN.md": "2499a812f97134416f3dfddc8869e4931e908f3c3eb8ac0357aa0f331ebb1270",
+    "apps/growth/content/features/details/frame-animation.en.md": "c8e8a7b6473183c6975494c5687dbcddce4fa6bc9d18f5289ee0d7812fd60c84",
+    "apps/growth/content/features/details/frame-animation.es.md": "4afc2201827297d97cf07d55a4f3bd9a1e3820de1dd6c4f5c53e014bbdeeb9a0",
+    "apps/growth/content/features/details/frame-animation.ja.md": "d9870ef8ec0fcd3b8f1651c1497d17788179ff94080a4261fe143e11d6ab38ad",
+    "apps/growth/content/features/details/frame-animation.ko.md": "5947deaf7de73bc1dd9bce3d4d3726c05a1e5317d76576e471eb1971eb515515",
+    "apps/growth/content/features/details/frame-animation.pt-BR.md": "9b75eca5cf5dd8f86ce2d47ca56c4bae980374b085a3d9fa7f66b6c0ecefce17",
+    "apps/growth/content/features/details/frame-animation.ru.md": "2ee91032e45f715ebf7b589e952e3bb80ca518d470189455197c8a7694398a7b",
+    "apps/growth/content/features/details/frame-animation.zh-CN.md": "b550375ddd35979cf03740ddaf82305be381a06bc61df672fe5fc796328d40ca",
     "apps/growth/content/features/details/layers-and-colors.en.md": "d77ec06deeadcf5257b7ab35c6f39f534f6ed650141861073353c040eb275cf1",
     "apps/growth/content/features/details/layers-and-colors.es.md": "3f3ac8de4601edba72ce4d096a4090517be9fcc4093c3abb13b09bffa1f24085",
     "apps/growth/content/features/details/layers-and-colors.ja.md": "eb2f41d4723ed3ee98ae4ccc06f0369054d0ae0d842a9a4f9b4eb8dde81aa4ac",
@@ -1010,13 +1024,13 @@
     "apps/growth/content/features/details/tilemaps.pt-BR.md": "4b80f30eaff427069941eeec1f82f08d0068832ac8a967f1c80c71b805d1113a",
     "apps/growth/content/features/details/tilemaps.ru.md": "9a77858c74a2234ef89d0aeb94fac28882df17a7eb85251862d076e4d299e88e",
     "apps/growth/content/features/details/tilemaps.zh-CN.md": "dc55e667bffc688b2bd901debe8fa225a0c0126913688ad171c93a5f1c18e5d5",
-    "apps/growth/content/features/details/touch-drawing.en.md": "39f695d1d1b4cace17b080e505eed15dd52edb77241e0b1ab4f83295852b2404",
-    "apps/growth/content/features/details/touch-drawing.es.md": "9b9bf7ccccfeea67a020ee8a8a9ee4a068d7b12fb4e8d063c2acc850266d742a",
-    "apps/growth/content/features/details/touch-drawing.ja.md": "7f45a82459a821291895a75b8b65db9f48590c302e735dae50a087b4155d5045",
-    "apps/growth/content/features/details/touch-drawing.ko.md": "b2bea33c559a0c6c383970fef6e423a73d4070aa3ba66914777965fcf3fea79b",
-    "apps/growth/content/features/details/touch-drawing.pt-BR.md": "31fec2669993bee8e97a03955d9aa7b7fe941b4967d845cfa98953c576dcf7e5",
-    "apps/growth/content/features/details/touch-drawing.ru.md": "4b355cb4b32096087932ac79d7a83ceea46597e6cd5327ace88333623d467395",
-    "apps/growth/content/features/details/touch-drawing.zh-CN.md": "0898a7862cbc4f2c331d2a0cf70829d9044695e4593cefa65331f903dbf320e0",
+    "apps/growth/content/features/details/touch-drawing.en.md": "5dc8d6bef40387a20880b6f01a983e8c5ed21db58f0efecd04437a32220cb9cb",
+    "apps/growth/content/features/details/touch-drawing.es.md": "84b8ef965b669b078da38f4bbb7035a3438aebcc579a038a3d7b0aa680feb584",
+    "apps/growth/content/features/details/touch-drawing.ja.md": "746e74bc7348e7738a83cafdeb7b403e183a34e4e4acdb1cdc824a1ccf4c5c12",
+    "apps/growth/content/features/details/touch-drawing.ko.md": "b4ee1451b65d5961db2c4e11bd648c304c44a9c447c9286bcb76be41782afaa9",
+    "apps/growth/content/features/details/touch-drawing.pt-BR.md": "f714dc174102fd11dffa08ae58e506089c4be116b34efe0752560f1da7d8cd61",
+    "apps/growth/content/features/details/touch-drawing.ru.md": "8a72c1c0e349c2c67ed36cec10bc64641f38247d23b7e14386ca4c04e5e1ac3e",
+    "apps/growth/content/features/details/touch-drawing.zh-CN.md": "30e336840b34e221d37e774eb9ae9ef9ad4e3aea0ae1fe66dddc9d5b2bca2e71",
     "apps/growth/content/features/details/workspace-layout.en.md": "7b6dc5788c70fc2ba7629747e3f2d9b208b8b55e5966aaa4fc1153e8d63f4a51",
     "apps/growth/content/features/details/workspace-layout.es.md": "d9f486053aa67301e168b0c245df2fe8a56145fc5e848a2f0a3a7e0bc321b16c",
     "apps/growth/content/features/details/workspace-layout.ja.md": "1eac2e1360018c8fcc2c836a87b542ce82236ba762698933f4083b77a55ccea8",
@@ -1024,15 +1038,15 @@
     "apps/growth/content/features/details/workspace-layout.pt-BR.md": "73412f43a59f0c57a9d61444dd81f7d50a0a0ea59cc8aa0b73df288842856ce4",
     "apps/growth/content/features/details/workspace-layout.ru.md": "e4686b6cc352491192060479a444648b02e38a5c9274d898597f3ec58d05f261",
     "apps/growth/content/features/details/workspace-layout.zh-CN.md": "4b55560274cfaddb410115ea8db61c715ca39d3838a5dc4221ec888932bd8b0e",
-    "apps/growth/content/features/index.ts": "bdb537ebd85902a54247308e94d39d6d2fc6581a313949c29592950833ec7bbc",
+    "apps/growth/content/features/index.ts": "483463edb6015c51e6b889b2d61cd6c4d36f46a7763534d75bf07a6729dda988",
     "apps/growth/content/features/media.ts": "72b38b4ab29daafedbac4715021018046442aeba10fe3ed38b8c5282f5482827",
-    "apps/growth/content/help/README.en.md": "66cc3cf97f65201e90af90d01de2bf9b7566ac075c062332d2a71574229dcd11",
+    "apps/growth/content/help/README.en.md": "0d9a0a7e5739e09695d6a7c236b111849fae138def09e54a83005e1787fa920b",
     "apps/growth/content/help/README.es.md": "248e5a43b88e0c7284a3f40ad404cd0a5697177594c41ce6636e64a31529cbd2",
     "apps/growth/content/help/README.ja.md": "b3896b108eaf9db276708646582c71dde7905065cc73cf1d04ed4c55521b745c",
     "apps/growth/content/help/README.ko.md": "dd9181818fe78563909f4930db0f66adf3652d7084373da0448599d9ad7b6794",
     "apps/growth/content/help/README.pt-BR.md": "1a664af8839e51818ac1df86f22c25ff69f2f0dc3a97cce8db0b397fcd8dcdbe",
     "apps/growth/content/help/README.ru.md": "19e3788b76bd667ca5b55b9a6538db20fe1fb66e0273ee84021452b0f1499d02",
-    "apps/growth/content/help/README.zh-CN.md": "e6330c02a775a358a18fc7f4e175e4cf88ce3cf9381d991612aa69ab22542ab8",
+    "apps/growth/content/help/README.zh-CN.md": "4d4fd1896b33fbeb7197b079a86b76bf06f79dc767cf9ab00079a44886e22db9",
     "apps/growth/content/help/images/README.md": "3b3a3aafc70e5eaf36e4b455741515aad55f5687447a8632d9f7254efc501fe2",
     "apps/growth/content/help/images/captures.json": "79c2d36569d35050e06b4503d960b2ed972807a54841be0741ea1333f67983dd",
     "apps/growth/content/help/images/catalog.json": "5ed6814eab4f5f8592470668aff65bada857cbac0e5b518d84fee883d052708a",
@@ -1076,7 +1090,7 @@
     "apps/growth/content/site/images.ts": "912c6a8688e284583abe194c5abb085b695a4d65f79763642982cb2cda93ac7b",
     "apps/growth/content/site/language.test.ts": "d95b72ed86e96b8f789d8427a455cd98d06b458272eb888e269d99a7e1f9bfc4",
     "apps/growth/content/site/language.ts": "e9c7c586552085b6be009c982b9e978db988dbc90420493700a22b029c108c91",
-    "apps/growth/content/site/last-modified.ts": "dc03220842efc6a7e2304f6d2287a80a2db3043198fb4f6d513c97b85e177a11",
+    "apps/growth/content/site/last-modified.ts": "85bd33ccd7ac1098a6ce450259e571c08e291472bbda59496196d4cb5d5534ac",
     "apps/growth/content/site/navigation.ts": "ad300f1ce4e181303a78702dfdf59550f9a33751ff40091bf077e3718fb98241",
     "apps/growth/content/site/pages.ts": "7a4369493d481e25a247a0ace6526947bfeb27855fb2fd06bf62969a245491b7",
     "apps/growth/content/tools/animal-crossing-help.ts": "356c5f93acfa84a0a25118fe80ec2a8f4ed294147f9b5ed7ed24b47ffd945d6f",
@@ -1400,7 +1414,8 @@
     "infra/dependency-cruiser.cjs": "c537f84571398314b7c381ec624191d4c7314f8f87d48c28bf137f4648a90fed",
     "infra/dependency-cruiser.webpack.cjs": "ea1ea97a1ebd5cfd19c03293c47f283bc2abf2221db1e5c6adcaa4a15898e25a",
     "infra/dev-dependencies.ts": "f4804365042776fc58c6eaa61de4a52b207c64c5175320b858c15837b5eb1091",
-    "infra/dev-site.json": "6d87f8102f70aa7e91c8bf73bec65360ceb78e44af0a9be06e00f715c9265b46",
+    "infra/dev-http2-proxy.mjs": "98dd557a07d3f4fec79a2860e6f143d7954297cbf878ec7ceb22ca6203cddf36",
+    "infra/dev-site.json": "7a99f9b3ddbaae5c243cc91dd69c60f89f0cab8eea89f114357524a9e40ebbe1",
     "infra/dev-site.ts": "9be7af323a71d8da48bdecf8d3e059e4c1ce375e035196ac4552f1290a55e412",
     "infra/edgeone-response-headers.test.ts": "ae20007e2d472df6db70892312a8fbc8824b8def56f2cc349d14b5e86f2d5b66",
     "infra/edgeone-serving-rules.test.ts": "db857f9cd5399814e5f6c141a945e92307e822f1823472e0a6311d587640173a",
@@ -1409,7 +1424,7 @@
     "infra/import-meta-package-url.ts": "0056b94d7714cb18cffc92e798cd59983c87ad6fd09ef801f696ea831d82d3e4",
     "infra/indexnow.test.ts": "4562cf54bdd929e05bd839d47cc6f26fae94152d06bce811108bec80cf1bbeb9",
     "infra/indexnow.ts": "fa43f58941683775233833dae9b130c7bcc897b422c175a3e05d8b00cdfc093c",
-    "infra/knip.json": "9c71e973ec6defef77f3b6327e5b66238260bb60bb50ada51c22b8522247d481",
+    "infra/knip.json": "c12044e5c19b669e3c42d3d94012792c8bb741e86cb1332d68bbac0ddce2b88f",
     "infra/lint-staged.json": "3959024acfca22d77b273504fa3593375f6049bdd869970721adb742f83149b8",
     "infra/oxfmt.json": "ae51aa8cda3f2a830a644719c891234c6bb7e5f20c476cc00e975a07752faf6b",
     "infra/oxlint.json": "c4d192f146c73f1e2a16e2037debf14633a5dd5f7b3591606a1f11702a694c21",
@@ -1455,10 +1470,10 @@
     "packages/bedrock/browser/localstorage.ts": "e32798a67fb031ff732daddd8b5817180c640b63a593bc9017bb02d82ba9233c",
     "packages/bedrock/browser/managed-worker.test.ts": "02d4c79c0534adc1d3e3d46fd188d5d8c40e8c0bd00ddff99d6fd3c90cbe1d6b",
     "packages/bedrock/browser/managed-worker.ts": "1cfb26d8152f0e20c0621e1f6c9e02ac81e7968208f219716c48494d816f0a80",
-    "packages/bedrock/browser/opfs-worker.test.ts": "95b7556983ab576306b5f68a43053875cf0ecca9de053a9295494e53db724cec",
-    "packages/bedrock/browser/opfs-worker.ts": "ce6feb9a1d5a62a855751aeff2032791171ae965c3407799ba605cfb627c4170",
-    "packages/bedrock/browser/opfs.test.ts": "cb42dcb31050964a5e1dd0517cd99847d6f47556a174f6368cf16beebfaf5282",
-    "packages/bedrock/browser/opfs.ts": "53002b5103723860f828a37cb6871507f95005de9152be0ed23faf2f811f9ad1",
+    "packages/bedrock/browser/opfs-worker.test.ts": "fdf7dd5de3ef8a97f8a8a27e3126fe3d3e19594ba48558cdb9d507ca5c5e9e0e",
+    "packages/bedrock/browser/opfs-worker.ts": "28f2e2177a0a4b5d21931caa0164730d074e65465e9dc3b1c2545c7588dd1785",
+    "packages/bedrock/browser/opfs.test.ts": "3662e9e916836b80805a4193e40ac9b5ef53bd4df01f22b730ad0773551da8d0",
+    "packages/bedrock/browser/opfs.ts": "d05a593ddb3f22e9571e4fca557d1a3e5af4b532ca53e3d67cb3819ccac8b526",
     "packages/bedrock/browser/playback-scheduler.ts": "ba4fb53b5f91e304a102a9131794246860cb54fab951155c74a1805971881b29",
     "packages/bedrock/browser/runtime-crypto.ts": "13cb82b338de2c3d3a08d58cf0b93936071effcbe9fc9f7f04a8c7f8d7b3c1af",
     "packages/bedrock/browser/storage-error.ts": "c50a60f4e3b4338ed72459293c36ec2df8f0277230d99ef6a3919f3319bc62b9",
@@ -1468,7 +1483,7 @@
     "packages/bedrock/browser/worker-request-channel.test.ts": "5fab8116c5d1d935d4818d5462d11b8f1ac1d0d457724e20a2901f65eb09ac3f",
     "packages/bedrock/browser/worker-request-channel.ts": "fa42d07f34a63c4b23d50403d15a20e0518e0063a9f17fccb760c49cdda43247",
     "packages/bedrock/package.json": "3ebaaf7f410dfce62460724153ceab6098eeedd1ee5fc7420ea026de59dbbdae",
-    "packages/editor-core/package.json": "fc9b4a700a160f019c1e502b82b7b53e23bcb0f1b047eaf38912634c1d160d38",
+    "packages/editor-core/package.json": "300ae9ba8949de21268cde0ee35d32b24ff4eb01ce3f00f4c8b526657b9ae7d6",
     "packages/editor-core/src/base/clone.ts": "517873c7c4124130b9f20ba9a1b360fa099efe5aec1870cea0bd8324f61b4a8b",
     "packages/editor-core/src/base/errors.ts": "3378fe077cba633e48bd4dffd62ec86860fcd71b58da8bb5700359f16eb4307e",
     "packages/editor-core/src/base/image-limits.ts": "5806c0e1f8a63c3ca269d363b7db8dd1c6b786b300ad0da2a0c8ff7e7f4ae2bd",
@@ -1520,15 +1535,16 @@
     "packages/editor-core/src/canvas/view.ts": "e698ff8bd74af94523ce652bb80a897a3219eb55a734757692b242a7e8eb7ce0",
     "packages/editor-core/src/canvas/zoom.test.ts": "a9cacefed458faa35c47d8cf3acf819f9cb619a00d64ec125e291b61e7d75a6a",
     "packages/editor-core/src/canvas/zoom.ts": "4099f501e747ac489083f151381c608f3d6d2c92d8e7001bfb4e46e48f67a677",
-    "packages/editor-core/src/clipboard/controller.ts": "a5c2b35085ffcd694c56d424ece52e345a34c2e49845f4f92bb2cfd363936a61",
-    "packages/editor-core/src/clipboard/image.test.ts": "2ccc03117b50a5c6260937b75dcf87aece55be27456800d4422134b17a9d5eac",
+    "packages/editor-core/src/clipboard/controller.ts": "d4d6b9dc76c336852454dc3c217e9e9ebdd92cb8f8739d2cc52b7e1813df998f",
+    "packages/editor-core/src/clipboard/image.test.ts": "67c053106a60a9079a82287f41d36cb283ce61d8d83a816108b0f969e726c95a",
     "packages/editor-core/src/clipboard/image.ts": "89597a45794dd27590e01d9bdaf138361de5ee6522fefae73e646194bcde4e00",
     "packages/editor-core/src/clipboard/index.ts": "928b2874252ee5a7ac340443c3a62e06085c3e87fa1b01ea449731f95fb0051f",
     "packages/editor-core/src/clipboard/palette.ts": "9879c9bab00e9fec885e6929c0ef337ab7010e091bdb5c462ba0c20f6a44e6d3",
+    "packages/editor-core/src/clipboard/tile-paste-rejection.test.ts": "87332b8f69fb7ac04a6d2fa44b762875f4123dc02ddcd785ac42a884e34a6666",
     "packages/editor-core/src/clipboard/tile.test.ts": "57790f19f1376205dec13a1afab67cd68b83f408f0069e92e487500e4cbea552",
     "packages/editor-core/src/clipboard/tile.ts": "520d6e7dcf16ab56038b9e3bf78ffaa315a561577abeac396d382e9495160252",
-    "packages/editor-core/src/clipboard/timeline.ts": "fca949a8ceb6d37d6f9fb3ed6a1f803711025267675de5f62a4b14d606779984",
-    "packages/editor-core/src/clipboard/types.ts": "40d6045ab403cdddacbea86e6c6d7ed24de7329e4dfce6692c166bfc14b84f8f",
+    "packages/editor-core/src/clipboard/timeline.ts": "dfc92c6b5002b625019851d46ce51f8132a7b444ed36ac86c7c95a05da671597",
+    "packages/editor-core/src/clipboard/types.ts": "4021a21395afe2e7ddec1a81e0f32cd2df2e4470969d8b4a021c6dfdb024cc4a",
     "packages/editor-core/src/color/cielab.ts": "87cdc3bb8158f74cfd516e134266c2f85957223a8edd0d0e2c081806958806eb",
     "packages/editor-core/src/color/color.test.ts": "82a6dabfc25a08b6885b75a9fb8a5aef5dde9f11101795a65864652f5a34fa27",
     "packages/editor-core/src/color/color.ts": "6a961cec0eba71b7685e47974375865e47cc86bd71c7cc629a2512d803aee45b",
@@ -1613,11 +1629,11 @@
     "packages/editor-core/src/drawing/tool-preferences.ts": "141ef215ea0f877e2fb1681b2352732df5fd49799093bad29f72ffdcf70e4c53",
     "packages/editor-core/src/drawing/tool-settings.ts": "d128aa43493705c77d0838e9dd81bf91e0e1e57af24ceaf6c5a65bc703ae0a91",
     "packages/editor-core/src/drawing/types.ts": "30fc36bed4da25bfb94886f018a601247ee639bab17c07599fb22c79a8df72a4",
-    "packages/editor-core/src/editor/RasterEditor.test.ts": "f7b352112e91f6918a9edab804da7e36872542e36c1eb50ede172717736b9134",
+    "packages/editor-core/src/editor/RasterEditor.test.ts": "4428bf59c4ec9a0dd3a1114cb68918d447f5dea84299d41397f0cae2d2fbf31a",
     "packages/editor-core/src/editor/RasterEditor.ts": "763c65f16a7b27757b69066e5a2d8c456f6f49e42cc480c88490fbd0ccca0d44",
     "packages/editor-core/src/editor/batch-edit-types.ts": "d43e996ed2101e62554a82beb0d28e28882900ab32bad02f39f891acca5a3c77",
     "packages/editor-core/src/editor/batch-edit.test.ts": "0888f03c35d8607ad971d8c61e06f2565b775d490a46001f5b3571fe18f1c219",
-    "packages/editor-core/src/editor/batch-edit.ts": "96b507a62303da99e3cbd7cc50d49de045beff8f6e6f14c801e99b38ce63f87a",
+    "packages/editor-core/src/editor/batch-edit.ts": "95469f8a8f6fc226fcd8c3147f6f3c0956ae0721c43c2fd5a6886decb4a69086",
     "packages/editor-core/src/editor/commands/editor-commands.test.ts": "201466222802091da0b10b2bdd99fb45a594bf65f05742f810ee6626638f3564",
     "packages/editor-core/src/editor/commands/editor-commands.ts": "e28e6581dbd879c85a62a0f8f82d9754d0d2f78fc5410190ac3146bc439e9f0a",
     "packages/editor-core/src/editor/commands/index.ts": "4f04592780dff19143bcb52de8c923906119a54b9be8ac35203851934e9d0d12",
@@ -1660,14 +1676,14 @@
     "packages/editor-core/src/history/raster-retention.test.ts": "ba97eed22b85352ff81709e8c35d279d738d1db97fbdef8cc2474c143b87c427",
     "packages/editor-core/src/image-editing/advanced-filters.test.ts": "fcb942c9207ae9421c336f6cb6309c1927a502552bdf4813509ae136dfc21c52",
     "packages/editor-core/src/image-editing/advanced-filters.ts": "7bf1d4994fc2d1c34bb5079131c73734e6356e156fee64e975e58fb1808aba60",
-    "packages/editor-core/src/image-editing/controller.ts": "2d28010d12cae2b9399890e92214aba16ff03db00fefdce3bb825fd9941830b7",
+    "packages/editor-core/src/image-editing/controller.ts": "d0838d4fc97076bececa95e79bb4e8392b24873a8af2746e07d2e92c9ecb022f",
     "packages/editor-core/src/image-editing/effects.test.ts": "fb7e97f3ff0715bfc847d7e1daf49386d6b728e7073877a4652cea44e55e7687",
     "packages/editor-core/src/image-editing/effects.ts": "e04a3ec6812b70db7122c9cf62ae242dccc29fb0d24c3eef690319eb6a0bb785",
     "packages/editor-core/src/image-editing/index.ts": "764b6a11df9cdc132c2ff890cafbc22460c15dff12bce33f8ddd8a1131aa4525",
     "packages/editor-core/src/image-editing/normal-map-document.test.ts": "4b7565b01d0db99751a37c7adec05feac3393cab9aca5170191cb58e813fa085",
     "packages/editor-core/src/image-editing/normal-map-document.ts": "0f40d9eef5136b29b3b57573ad192ae3d04eb32c7b8cd90b589f5e974acdb48b",
     "packages/editor-core/src/image-editing/phase-document.test.ts": "60ca1f48f9d8c5351908b1574570c824ab0980b8c9b6c42f72dd14dd6a79e725",
-    "packages/editor-core/src/image-editing/phase-document.ts": "2e1f97bbbb018ab0543d52ee9830a60a8f6f942eb039ce2af786feb63018c8fd",
+    "packages/editor-core/src/image-editing/phase-document.ts": "cf9ad7eaa42f9d6924c47dd39c0a115c20ddb9bdffcd71e1f43345660093d6ca",
     "packages/editor-core/src/image-editing/pixel-cleanup.test.ts": "81e5e93d808222a15cb1ab80e9e9e75343b3c378a8b6c8f1be522c7daccbd3c3",
     "packages/editor-core/src/image-editing/pixel-cleanup.ts": "5393d1558ec7dee8da1beed86dd4daf00e01d6202cbfb73627267fab0b828750",
     "packages/editor-core/src/image-editing/selective-outline.test.ts": "7268c47854ced0d733bc5d674a5136ebffdc24311cfca14440155d80855abd22",
@@ -1677,7 +1693,7 @@
     "packages/editor-core/src/image-editing/transform.test.ts": "7fc027c93c0cd4599e50c1a8bbb161747e4173c534c4ffdee584624297bdc401",
     "packages/editor-core/src/image-editing/transform.ts": "4b8b228bf5b3e9bd4c833c3502e1444f7c6122f309e4ca0a7ff71062f92f7f6e",
     "packages/editor-core/src/image-editing/types.ts": "ce66202b49fa25236ad56df6bcf633f131905ee0a2f46eee26d3150fc8d5fe47",
-    "packages/editor-core/src/image-editing/ux-audit-fixes.test.ts": "5ea2246845b0353f89e763e2c24787f24f8ab52afc474b130bb1b9fee70b1159",
+    "packages/editor-core/src/image-editing/ux-audit-fixes.test.ts": "c3585d38b98408ddbb3e40dca5e72ef757ce27ed3abd64c3d7ac0ca59697c80e",
     "packages/editor-core/src/import-export/animal-crossing/codec.ts": "cced5114d2810cffd2970704230851362ea37a9e1e8976a014d5e75fd8310a11",
     "packages/editor-core/src/import-export/animal-crossing/conversion.test.ts": "061f32837e7cc2e623886bf083e2d588d36cef8d28121daf3ec7a6023021893a",
     "packages/editor-core/src/import-export/animal-crossing/conversion.ts": "48be21cc862d8b4c71d6094d6e98c1dc0752816548b81bf5b82eca9db6776ea0",
@@ -1787,7 +1803,7 @@
     "packages/editor-core/src/import-export/sharing/share-project.test.ts": "396c4eecb1df76bd92a55650ad31d6a4f7a94b8460e3261576689face3413a14",
     "packages/editor-core/src/import-export/sharing/share-project.ts": "a10d3f50200b3e500373390302649cea1e3faf0279eb569b1a22ddb3cbaadee3",
     "packages/editor-core/src/import-export/sharing/share-scope.ts": "9f6f6371a78d84745ee0db83845541bdd8592b0af887a0417cfc8f3779b6a62c",
-    "packages/editor-core/src/index.ts": "b81fcd39cd985d10c6a310b9020eb43460ecd09461973ee60a3d6c9f745156aa",
+    "packages/editor-core/src/index.ts": "b98ba41083c751a73b24b5ab166ef221306b03ce534b54b25139a54b1d3654cc",
     "packages/editor-core/src/selection/cel-content.ts": "557c8cea74c8d4188f40c8c6f164efd8b853bed1bc59177da264c53a892e2da1",
     "packages/editor-core/src/selection/controller.ts": "ecd1aa39dbc545b594c6c13df54fd452adc12e76eaa3dd726aa2f86fbe94873c",
     "packages/editor-core/src/selection/edit-controller.test.ts": "cf85353ac249ab61b28512dd71f6d18ccd80be98a566ed542d41c3116e709b73",
@@ -1804,15 +1820,15 @@
     "packages/editor-core/src/selection/types.ts": "41cb0e9d6b8b7dcee73a89e62d113c544f05b21d6e02ab89b89c03f5bdf8eebb",
     "packages/editor-core/src/session/autosave-coordinator.test.ts": "c2be9a0f1d91a7bb4aa9a08e828abf326fd73ebecf7b7d27523fd4a77cab56bc",
     "packages/editor-core/src/session/autosave-coordinator.ts": "75b6f32a21bf102a6a3509dbce92a063ef539d43197021a8ea5afb1220ee58e6",
-    "packages/editor-core/src/session/editor-session.test.ts": "c568234a23bb7f5d5270c8d279f817c6d4d64bc904bd3b95fea1f017556e77dd",
-    "packages/editor-core/src/session/editor-session.ts": "8c7806a7a4744871357a31b7ddbf924f44754637bfd22b85046674b6cb5faaff",
+    "packages/editor-core/src/session/editor-session.test.ts": "851a8290866b6718a1bfd219995c59444f37d38ab62e0a6581ff30a263e68a26",
+    "packages/editor-core/src/session/editor-session.ts": "c5ca11f259bd63a5f8ca19c13959fd1ad8fa002665d5ee8dd5fb1f9b42c78e22",
     "packages/editor-core/src/session/import-algorithm.test.ts": "0faa4200058f775c13cef2f1fe422f9450eb8824d1fa641bfc346dab3359c64a",
     "packages/editor-core/src/session/import-preview.test.ts": "96bcf203c3f6a3177ba10e682a7cf8c3a61b318dcac269cc4a3548a2fd30348f",
     "packages/editor-core/src/session/index.ts": "74086d3c81ee1bfe5fd34e54c5bb9acd22578a83628d47ce559d92d556e4903c",
     "packages/editor-core/src/session/persistence-snapshot.test.ts": "6ded96d829b020abd18483e75948e09440ef8331ce48e45eddd23a434f07b79b",
     "packages/editor-core/src/session/pixelated-frames-palette.ts": "05916235e8c8a016c22e930dcdf11061c2dad565055f79af8145d2dd92e2b1b0",
     "packages/editor-core/src/session/pixelated-project-palette.test.ts": "3cfeb89c96a3e0f6c54bc9a60cd74b764b018fada91d12e6de1bfdf9c83fe94b",
-    "packages/editor-core/src/session/recent-images.test.ts": "4b54b5c468877988d1a09c549bb769ab886aaf6459ed0a272a227bdb692d5639",
+    "packages/editor-core/src/session/recent-images.test.ts": "c7bf0affa632faae7e7e497c19ccfe927702a7a7bb23620a63c7126513def5cd",
     "packages/editor-core/src/session/recent-images.ts": "bd9876eba8c911a78a775a8bc5da0e582f59844a4eb15919a0b14731b7096833",
     "packages/editor-core/src/session/save-project.test.ts": "45976e2cc51847c5dd2cd108dd579f6b1d8bd3ba7a8b7b39f2ffe47a487ff32c",
     "packages/editor-core/src/session/session-document-ops.test.ts": "09068ce077da7baca70d78651e0f892648bfd063bcf0f976a38e58f9825e1d60",
@@ -1823,7 +1839,7 @@
     "packages/editor-core/src/sprite/dimensions.ts": "f5488188520f93450ec4742eb5942b2944224ab37427b864bda19b42ce15892f",
     "packages/editor-core/src/sprite/document-size-expression.ts": "2fe5f99890c9ec89cc06fe77447fa9b821bd5f8908f2783ed0e4ab0647ed0e1f",
     "packages/editor-core/src/sprite/index.ts": "2a50723b367dfcd762e43042b293beae89bdb8c4860457c334d06001def1a285",
-    "packages/editor-core/src/sprite/properties.test.ts": "b08550597f3d328d8506f03a201a0406b23710643a590d384088d95167d92349",
+    "packages/editor-core/src/sprite/properties.test.ts": "0e7a046e4eb16e01c7d36ad1ba5994c3b7dac6d16a706a8214f8ce51b747dca7",
     "packages/editor-core/src/sprite/properties.ts": "f65799ec0bf526438b4ded761fe0359ef4ae503bd794171bd2440bce0f4232ad",
     "packages/editor-core/src/sprite/slice-controller.ts": "5606ed873a23b4c4f977512ce800b055bf145e0b866a636631eee13b90e59175",
     "packages/editor-core/src/sprite/slice-metadata.test.ts": "758ee32e91ee866eefc2ddf24c6f5f2f34cd813701108a4365f430b3eb8aec9c",
@@ -1834,7 +1850,7 @@
     "packages/editor-core/src/tilemap/gesture-controller.test.ts": "04a983a6a3bee621c9fab8406e2c06e70cecedcd7d254f310a10fead7a727f20",
     "packages/editor-core/src/tilemap/gesture-controller.ts": "3d0660da8c4b6d64003484d168673ee5d451710e57d72cb887e4dd4379bf5210",
     "packages/editor-core/src/tilemap/index.ts": "b548faf16c85a0a34f3e37fb818e6918861dc2509dcd79f4e3f2514314a1d6f2",
-    "packages/editor-core/src/tilemap/model.test.ts": "d36b37ca24fc308f4e930132003ee6a51089a32290a8b35bf174650fd02f2861",
+    "packages/editor-core/src/tilemap/model.test.ts": "53f4e408d98607bf68b9e3555bc491e9b5d4d1e1abdbf9524ba0a4548073d0ec",
     "packages/editor-core/src/tilemap/model.ts": "016af6ff2c6b00dc3bb3bbdcfc3f57ba44abc35b4781bd3ccdeb9789591dc5ae",
     "packages/editor-core/src/tilemap/number-overlay.test.ts": "950942c29c270142f10f54c16b5f92084ee0220a16aecca49afc2a5d0e9db76d",
     "packages/editor-core/src/tilemap/number-overlay.ts": "133facf1001ff02bba0828cc2a69294d5f281af7a1e50132ca4a7b158227c644",
@@ -1856,7 +1872,7 @@
     "packages/editor-core/src/timeline/controller.test.ts": "57b96e9cb1c67962f3ba65ba6bd13798f76b2c1111ca3f526ad5bc3c13461123",
     "packages/editor-core/src/timeline/controller.ts": "d92a6055ddc30ea2c08e18f54087ae3039125c22f71822131379e5530bf50ef7",
     "packages/editor-core/src/timeline/index.ts": "5e374eef3e3ff053890f947dcfcb219e383275315acb40b4a7cac94f78a9366a",
-    "packages/editor-core/src/timeline/layer-operations.test.ts": "f75004abbbbf233dfe3f29354cee55f3bf4e6ea02808ee63199d1a779b80d5f2",
+    "packages/editor-core/src/timeline/layer-operations.test.ts": "ea4dcf5924d94380dbcb2927fd9bd9bfa215fe1bccff7bed672f261f4792666e",
     "packages/editor-core/src/timeline/layer-operations.ts": "eafda1973c88197dbada84ee6a15179dcff88334e7605c5f32a6c7d9e233c4bd",
     "packages/editor-core/src/timeline/layer-uuid.test.ts": "1b6aebc5401ba521531297a757afc07748330cab58d64ef4e5c4298216a6b7ff",
     "packages/editor-core/src/timeline/layer-uuid.ts": "5417dab6ddaf074a13515b5670eb386d06660f52fac89290f7c524e32066e71d",
@@ -1867,13 +1883,13 @@
     "packages/editor-core/src/timeline/operations/cel-movement.test.ts": "430a3911caaeb1a310f12c04bb843e64bea137bdf9c2751b5c8aa56df803bcc8",
     "packages/editor-core/src/timeline/operations/cel-movement.ts": "9a82ad571db487b80678f79c939097ff8a078b6f82b9ff2175dc1ca109d24923",
     "packages/editor-core/src/timeline/operations/composite-timeline.ts": "26e51e46934e9195a73d9dc0bef364e17a4b4ed586ba30e7175b74e957ae917f",
-    "packages/editor-core/src/timeline/operations/frame-cels.test.ts": "74641908a75fc07325771640af22f83388beb99b271a490fc4fecb7266bc1cf4",
+    "packages/editor-core/src/timeline/operations/frame-cels.test.ts": "e1eab899ffbd5adefc4fc5edc4a07d1c0406e0aa97961e787f2c94dbee1b1268",
     "packages/editor-core/src/timeline/operations/frame-cels.ts": "87a9ad460ebdadd627441274633936b8b7238688422db94722da3683c9b14ce2",
     "packages/editor-core/src/timeline/operations/layer-drop.ts": "5768a6762cf9d7d1b33c5b0def269ef34f50d9b617a8b41bb4e68f8415ebc53f",
     "packages/editor-core/src/timeline/operations/timeline-range.ts": "106605425b5ced52fd1b3ddf0576c006b682e19638b68739963040857191c670",
     "packages/editor-core/src/timeline/playback.ts": "c3121949ddd25a04449e2f5474f95726f3d12ae417adfdcc482c893772a2f666",
     "packages/editor-core/src/timeline/tags.ts": "74274d9870c7e82ce5e7514d442e25051bbf2de4c22729e5a0d1a36a8e09f87b",
-    "packages/editor-core/src/timeline/timeline.test.ts": "2752bf2eff3c15cb07e7e6b431f838a5e7000d8f80dd31899dde1abe04996d21",
+    "packages/editor-core/src/timeline/timeline.test.ts": "caa0f777a837f12dc9a6e8f491bb3a70f6531ce8ec66ed4b4cdeecf4c469856e",
     "packages/editor-core/src/timeline/timeline.ts": "0b48fe34b05abd77d31022a33a2d0013af01730063400423db314523b231cb5c",
     "packages/editor-core/src/timeline/types.ts": "e1288dd3a6e1d761f5336533d3e2ca87a358027ebf10c5ff6fdbf3ce9f8e8cf2",
     "packages/editor-core/src/timeline/viewport-renderer.ts": "176eb41ad2ea1d7f1cabf547df8f5749e1c0bcdbda3dccaad14e1311d664ad63",
@@ -1922,7 +1938,7 @@
     "packages/editor-ui/src/timeline/tag-bands.ts": "28a06ad49de7bcc66fb9f99e75f89b0df194acae3c7a3f2fe11be8b18ac56525",
     "packages/editor-ui/src/timeline/timeline.module.css": "57fa262e7b13ee6ba9ac6a6a0f2a132f646a82ca41c8d60a3a493618ea7e7882",
     "packages/site-shell/src/adapters/browser-pattern.ts": "0621d4b7bcc738376f433082fc2cbe0b16406f0c17d26d6d13ddddd70213843e",
-    "packages/site-shell/src/adapters/browser.ts": "53c712430e679433ec5c8f21d7091db81736264abc0473008a270d002b737b4a",
+    "packages/site-shell/src/adapters/browser.ts": "f492a456a648f161f2582b97dd81949bc6a4355bd0054ccb77e11786693ade03",
     "packages/site-shell/src/components/desktop-provider.tsx": "a71a17dfb32d907bc33ecb93a8d84821848bbee57558478bb01c24bead388005",
     "packages/site-shell/src/components/pattern-colors.module.css": "a9e7736bb4a4ad581dc19ad47990072ee0233414635dc4d794817dfa9a6ebb0d",
     "packages/site-shell/src/components/pattern-colors.tsx": "4467b9ffed77088431df583e606d479f5e741465a8ecf509ac35e051b9086338",
@@ -1930,6 +1946,7 @@
     "packages/site-shell/src/components/site-footer.module.css": "754fe0c522c52d03a0092c8e7912495014dabcc44bf56a899a8ccce90f1e1ff0",
     "packages/site-shell/src/components/site-footer.tsx": "e309f186a346bb22536bf87d584a4e2d8858cfc1484483dd060296ece459e788",
     "packages/site-shell/src/components/site-menubar.tsx": "143fa137975d2182970f72e59ecc2f890c3910d361e3e2427f889e6a2ada743b",
+    "packages/site-shell/src/desktop-storage-keys.ts": "dbf778304373849e0fdac7fa29264c09ab7b8e47e61cc79066ce5e8ea949a4df",
     "packages/site-shell/src/export/raster-text.ts": "baaa235bc2ed1b8fac44794f07bf448ce4f1128f666e112eb3aefb52bebdc301",
     "packages/site-shell/src/export/signature.ts": "63a95152aeeeb305b57bbc06a0890447d5a9bf12bbed0da7b345d67dedb024ad",
     "packages/site-shell/src/index.ts": "11e6b7bdca44c359b31680990366b78f72f4c18390a71f2312f0263d50f15db0",
@@ -1937,7 +1954,7 @@
     "packages/site-shell/src/managers/desktop.ts": "e6158b42c68e7bce24ea0db5b2b435556403ddc16d8a03728e16795dee88193a",
     "packages/site-shell/src/managers/ports/telemetry.ts": "5b8f921d2d4a8f0cf77aa86c15bbe97de4d3aaa310e92a096fb95f3c59852d93",
     "packages/site-shell/src/site-language.ts": "681b376c3a9f72dd5e8058c8aa0dc868777062eebcecae29c1a599e4a30ccfe3",
-    "packages/site-shell/src/startup.ts": "a85f16b309ff5e7539f7ffe8246f6a7b6c51e4977266238e37a508d72ae5587c",
+    "packages/site-shell/src/startup.ts": "4ca5688d47fbedf473adc651b8047253f1ed28f4d6b256c970e961f53be6d73c",
     "packages/site-shell/src/telemetry/README.md": "566d9142c14428eb76a53de18062157946a23a444e58f57f98af67e3c4ba9cc3",
     "packages/site-shell/src/telemetry/browser-context.test.ts": "13de9d834aa3c72966db54d368d62911ed875a08324558c446c9d3a3e1c26b3d",
     "packages/site-shell/src/telemetry/browser-context.ts": "a505ec66f591da7b2a6dc52e06167c6ebf23eb35de6119d1145233779d545edc",
@@ -1988,6 +2005,7 @@
     "packages/ui/assets/fonts/aseprite/cjk-fonts.css": "88065ca80eda4c440d536e5a42724a3e4a3effb25df7ca3f48e59d042129dba4",
     "packages/ui/assets/fonts/aseprite/fonts.css": "38d1de2395a196d1f7d73552ccdb84b5d92853fb6323f312d0fa2f87b1ae3c58",
     "packages/ui/assets/fonts/fusion-pixel/fonts.css": "3c07e88f29c9ef9b8bfed2519271577d7cabb7f821d1f367c2be76d378af0154",
+    "packages/ui/assets/fonts/fusion-pixel/fusion-10-aseprite-ui.woff2": "239fc71eabfd3057f99df7ab52e1438bca983936408a7e407d13073973472db7",
     "packages/ui/assets/fonts/fusion-pixel/fusion-10-aseprite.woff2": "c7e190d8e1bae59409e9a551d472ab361a28bdaf3edfe50b3146cdf430edde8f",
     "packages/ui/assets/fonts/fusion-pixel/fusion-10.woff2": "30cff04a27ec139dc1eb948f6f3d3b48d6c25cc59ba5ed011d229ed6ffc3c2c9",
     "packages/ui/assets/fonts/fusion-pixel/fusion-12-base.woff2": "9ac0d1d030a89c82a5390021137d68c7e0a2d18e297cac104acb6597d1b14946",
@@ -2211,19 +2229,19 @@
     "packages/ui/src/base/theme/font-families.ts": "54810aa5f8102caa916e753f01dce361ee89f573fdbd648e30d9ee5cc06fa068",
     "packages/ui/src/base/theme/generated/themes/aseprite-dark.ts": "bed94f047f41734608cc6d64374be1f6dfe02fc5e0d9099f9eb152f31476a1e9",
     "packages/ui/src/base/theme/generated/themes/aseprite-light.ts": "87ead5306767b1256ffc45d8722dcb96a31f2a84c70a24daf2c7e5f4612c68a4",
-    "packages/ui/src/base/theme/load-stylesheet.ts": "2b12eac84da6baaed794b8c17f0d00f51626a55c76a06ca658b9b65d01049075",
+    "packages/ui/src/base/theme/load-stylesheet.ts": "d97557990807879c6165449345ea058eb30ba9af693a857e6cdc4efbcd0a8dcd",
     "packages/ui/src/base/theme/note-tokens.ts": "b068239a579ac524df393a7440e7142e1c7ce5fb38b2eed6fa75274b693ea26d",
     "packages/ui/src/base/theme/oklch.ts": "9a580f504b8000c894eb20729834f898c7b89021ba65379fa4f89c8be6aa66d3",
     "packages/ui/src/base/theme/paint-part-surface.ts": "8ba7ce49c99cd278b23cfb8953db1c0227af4ed8f6215b742e1c5040886ae3f0",
     "packages/ui/src/base/theme/part-surface.module.css": "dcd3102e2d8d3f61a08d242e7e0eb09a6967aaa104109f8fc30a22679d6ffca2",
     "packages/ui/src/base/theme/part-surface.tsx": "1c45d9bc3082f8981a01370f5b490cb7aaf8cd7c17892fed6443dd6a5d32c7a0",
     "packages/ui/src/base/theme/pixel-frame.ts": "a5326993267a0b538ef69ae701f8f83c7101086da07b34de508bd98b2db94a38",
-    "packages/ui/src/base/theme/pixel-surface.tsx": "3c01dcdb669969e4f777f9a71c051102fdbbb7a55f99dde424abe2d136691f89",
+    "packages/ui/src/base/theme/pixel-surface.tsx": "1f27a9891645490a5e6db9936d76efc6e6ab6361029334f40e8353462600051e",
     "packages/ui/src/base/theme/primitive-theme.module.css": "fa9c201718dbf27dff8a06e359efa3e984c3e0833b447aae8761996ec7a056a4",
     "packages/ui/src/base/theme/semantic-presentation-tokens.ts": "83f6c7db6a3b3305778e5e6994412812186c09a6b32fab019108c77da5063bb1",
     "packages/ui/src/base/theme/text-metrics.ts": "95e78c251f946b5454beaf86282fe8e05bc860d7fdefccb2e32dbaaa8252ccd8",
-    "packages/ui/src/base/theme/theme-assets-store.test.ts": "6ae350959e055e8144c2fe60f95c2037e83f7e877b9c4b9192a9bd374d7a5898",
-    "packages/ui/src/base/theme/theme-assets-store.ts": "6ef71b9cfc296536e8149ba7ce0dfda2f9a7b1c20ffd4f6d1cdffe59126064ce",
+    "packages/ui/src/base/theme/theme-assets-store.test.ts": "6257ed959e24e91cad3abb4af2dfb0cb33821fe310acc85060c46ea955eb94a7",
+    "packages/ui/src/base/theme/theme-assets-store.ts": "6b66f0f92b239a629d1405cb0b9ec1f2282a92808a782dce9bae6d23854d34a3",
     "packages/ui/src/base/theme/theme-context-instance.ts": "c1d5ffe17f0abb8cbcbc0a36244ebe2115c5a38207f54dc38c96c6d8fb113bdb",
     "packages/ui/src/base/theme/theme-context.tsx": "6c436af42b54beef294c8eea3857dfafd9098536f84067a281c43c48b3e0e1ed",
     "packages/ui/src/base/theme/theme-definition.ts": "4b51b190bc4507e7c6e63a604920672fc8d898f36db5399c7b5796e075d7ce57",
@@ -2239,14 +2257,16 @@
     "packages/ui/src/base/theme/theme-tokens.test.ts": "5e08985706a0e104ac2f41ad055f93ae684b739e3273a3c0773a0f41cd990a08",
     "packages/ui/src/base/theme/theme-tokens.ts": "57a4f6132f0325dd7362f43b7530cf8a9056091e292e97147eed2868f4c4687b",
     "packages/ui/src/base/theme/theme-types.ts": "401e4b1f2ca0839c633d886e678398f2295003b4513f4393d0a51272c6e11af4",
+    "packages/ui/src/base/theme/themes/aseprite/cjk-font-ranges.ts": "eb87f700a5082349e7f2a184df78904a437a6d8f41c08fb8560e6bde23cb7afb",
+    "packages/ui/src/base/theme/themes/aseprite/cjk-fonts.ts": "5ac46589960b4be87b6c7e4af17ae05c262e2cacdf15dd2b5eca523b5f69de24",
     "packages/ui/src/base/theme/themes/aseprite/cursors.ts": "d55908ee923b0ab147c3f662832e9d6034f350c75e91d88d3a543b0a8968b158",
-    "packages/ui/src/base/theme/themes/aseprite/index.ts": "27c1f933f6b5aee27834e8532fc4a97d37a2548b144fb984e29b74235dc61305",
+    "packages/ui/src/base/theme/themes/aseprite/index.ts": "c9963fb180a0b20f14d34be65c8e4207c2a8aec4e0c7670466fe734a3d7a765c",
     "packages/ui/src/base/theme/themes/aseprite/skin.ts": "a7c54b163f9bae6446a78a7e1761796ee1cd8308d9c09c1ac097d865bcbf4e60",
     "packages/ui/src/base/theme/themes/aseprite/typography.ts": "9fa6195f9edd80d03a4f37f5ad9f7ead6a58899fc8b968323aeafa08a53a0f33",
     "packages/ui/src/base/theme/themes/color-family/atlas-recolor.ts": "7675b5692527ed62559193175f969e17dcf28f036121ac3734237054571e188d",
     "packages/ui/src/base/theme/themes/color-family/families.test.ts": "56cb161f94c6d68b34063060bb4c080dc083ea426a08907f8f66ed3de6caca46",
     "packages/ui/src/base/theme/themes/color-family/families.ts": "3ca1467c3ac8cfd00307ba4b0f5f49de16955f7da2658eada48ab6594131e44b",
-    "packages/ui/src/base/theme/themes/color-family/index.ts": "d65b44b30daf263fa1cbb8a5b7591582981344cb4bad3adcfff33554bee3efc2",
+    "packages/ui/src/base/theme/themes/color-family/index.ts": "ffe32af03e71c05f6b30266e8d4cd6bc06802d6db7f1ae7cc15a3fa489248cc0",
     "packages/ui/src/base/theme/themes/color-family/palette.test.ts": "514c1d2e4389bc57d2bd0462e9f1b5a19e1c56703dfd623e1232d0a6d60e74f1",
     "packages/ui/src/base/theme/themes/color-family/palette.ts": "11e418a7a9cba88caccd9707e41843d2b6cae7cf538bd3b26aafe06fceda9d2a",
     "packages/ui/src/base/theme/themes/macintosh/appearance-artwork.ts": "f76a3b236dbcac67fc84c6e8a52174a860b086c9ba3d0d63759739f09d40d188",
@@ -2258,7 +2278,7 @@
     "packages/ui/src/base/theme/themes/macintosh/disclosure-artwork.ts": "2fd7af511b972ff9e6a68e848e0d5348cc8938ba9d1dca6e0831093744c99deb",
     "packages/ui/src/base/theme/themes/macintosh/font-metrics.json": "7eb0fc18244d15ce28df4513f6016e331829a11db94d0f85250008f3551e0bbb",
     "packages/ui/src/base/theme/themes/macintosh/geometry.ts": "a81b337f0c96b02d13cca22a69388be12a2dd7fec17621cb9264435e6abc6c65",
-    "packages/ui/src/base/theme/themes/macintosh/index.ts": "85827fc255d0c2ee3d2bbda2e80f99f86991eca7731dd05450f5208b9705f393",
+    "packages/ui/src/base/theme/themes/macintosh/index.ts": "11af855417fb1d55577d6f1e448038ae2ffa9f95865cafea4df3075808164a19",
     "packages/ui/src/base/theme/themes/macintosh/public-surface-tokens.ts": "c4fc568a1211b7c2729d99a53a64b8e4061ca63e6660d1f383360100010e7cf6",
     "packages/ui/src/base/theme/themes/macintosh/public.ts": "21a0ac0e6578eb24f49c6de844a378fb87e4332bb946b94375bbff6581e6e44b",
     "packages/ui/src/base/theme/themes/macintosh/shortcut-artwork.ts": "58be70d0a9795833505fb6bb33bd3cc9190c5898df23c3d44d33d0e880fcc376",
@@ -2270,7 +2290,7 @@
     "packages/ui/src/base/theme/window-chrome-tokens.ts": "9e1011f7ad0414a8aa476de56cde47c3066ea6e77500b2b976acd1275db27e1d",
     "packages/ui/src/base/utils/cn.ts": "d33c8e7f42bb62a4f1c2abc03f9730d5405322c7547f4e761b100a0798b933dd",
     "packages/ui/src/base/utils/compose-event-handlers.ts": "eb87e86eeda84cf314e3b1e3ca458c366cc856f09f8eb3e9db99e4b56b6b8f3a",
-    "packages/ui/src/base/utils/dom-geometry.ts": "5bfcdf665c32e85a43cfc314c1d6f3e3c1636b994e5ea19eb7210ea7791dc5d8",
+    "packages/ui/src/base/utils/dom-geometry.ts": "4a950e8abef0f6cb92cc4110835967acddf60b3396047ccd149c26dd06922409",
     "packages/ui/src/base/utils/field-key.ts": "2fac6a9edc23770ed177ab3d0a07803e922d4c48d3a0d93762a8a96cff727e4c",
     "packages/ui/src/base/utils/format-shortcut.ts": "e6c7394face936a2341e4d9de371d1fcbe8db90a623820998a0350945e3ea6a0",
     "packages/ui/src/base/utils/is-ime-keyboard-event.ts": "5d891f39ef3b54b43ce0a7aae8b583942bf6f9da431c5a9064161e520ca1d7ac",
@@ -2339,7 +2359,7 @@
     "packages/ui/src/components/checkbox/variants/types.ts": "a77e33bfa7a982a2c41d07d396bb7f15353cf5a7d6b7d5618a99947ff50b560a",
     "packages/ui/src/components/color-button/model.ts": "3d39b01906909e5da625f474710eb8ad5b469f6707e908bc073574d8e60930eb",
     "packages/ui/src/components/color-selector/color-selector.module.css": "c5265433c031609466ba7c2bba8d29d67a481702f58b83fdc16026fe1e87dd7c",
-    "packages/ui/src/components/color-selector/index.tsx": "991a1d68c5b45218b9e4c3c6cfd4b78e71437454d0033866cfdfc90278b63950",
+    "packages/ui/src/components/color-selector/index.tsx": "817133da55354cbc6d55e11394eba28f6450015ace026158138f3e653bfff75b",
     "packages/ui/src/components/combobox/arrow-position.ts": "c84920ab061dd993549754117baec1e75404ef820cb74ed4a0f970b3b9284a78",
     "packages/ui/src/components/combobox/combobox.module.css": "c12da2038a7e0b1ce427ed246119e3f475cdbd665b9180839a62c9490912662e",
     "packages/ui/src/components/combobox/index.tsx": "de2cbc2edc098c0af055888cecebd3450c6b041259dcd4aba51faecad96267cc",
@@ -2380,7 +2400,7 @@
     "packages/ui/src/components/menu/context-menu.tsx": "66cb19e0c18960e26c42abb55b955e7a9378bfac1acbf12a373d6eb3290ccce3",
     "packages/ui/src/components/menu/index.ts": "3c10fc173298a6b00964e3987aa0e0959eee38b3c551c16cc734bbe58e1f395a",
     "packages/ui/src/components/menu/menu.module.css": "549219705b2c94cb3dd2c112ff8541d2fb1e7aa3d66d5b05af2832ea0d313119",
-    "packages/ui/src/components/menu/menu.tsx": "a87b49e2bc841384b2f4e747d50260e67825343a25b29731e21a8574d0e67a3f",
+    "packages/ui/src/components/menu/menu.tsx": "4356bc4b3beb105ba5ed116dbf5abf1da7818bbc3a8fe46e8c99f17667e0b6ab",
     "packages/ui/src/components/menu/menubar.tsx": "f597b8abc47d2593affe7d813e24976bf1493d6ed278ed9ac595f86e851c2701",
     "packages/ui/src/components/menu/navigation.module.css": "4f1594c57aa64bec5e8ac4ca317b7a69e9a62adf911a294290b4e990b03dddb1",
     "packages/ui/src/components/menu/pointer-gestures.test.ts": "ed330e3abfef0705ad7ea267550a5b3ff722dac945aaef6ae5a24654ad702304",
@@ -2481,8 +2501,8 @@
     "packages/ui/src/components/theme/portal.tsx": "43cbec1bcf2829bbeed1c97cd4c6925060a8b7063066f7f84f667c0eb259636b",
     "packages/ui/src/components/theme/provider.tsx": "d35a330707d724d91183648562021d1881650aa5f567e0a7dc4dc6e1b8dc6d3d",
     "packages/ui/src/components/theme/themed-provider.tsx": "28e6dda91e1cdd7cc56aaab1dab6f6da5a70a1758f56d257929ae9cdeffc01ff",
-    "packages/ui/src/components/toast/index.tsx": "003b6084ec28757a194a7872c199a8cf8968003be6a47cc1721a828205a34457",
-    "packages/ui/src/components/toast/toast.module.css": "e2096aed94089fe0ad88fb1266e5fe4ed08f86bf6f451fb53f8baf468537b513",
+    "packages/ui/src/components/toast/index.tsx": "234409b895b741c889ad8abec592fd34b8027ad87a3d9f9e57409ed08496ffb5",
+    "packages/ui/src/components/toast/toast.module.css": "e94c08042696f65d513f8cd2d073e7c13a46a5efb93cf7f8973bb828cb8c2643",
     "packages/ui/src/components/tooltip/balloon-frame.tsx": "f3c2347bd589ac6aa58896037a88873141369e3977cf01e27f1bc4b0e76e633e",
     "packages/ui/src/components/tooltip/geometry.ts": "880684aa440c1d1d2152619e5aed69cbf1a5901d3d1ec7c1b7e62b6737470d16",
     "packages/ui/src/components/tooltip/index.ts": "8ddc1b58b29c6980f9250e3187f9945fcc5bb8a672a6c0c8eb0702abb29b3da8",
@@ -2536,7 +2556,7 @@
     "scripts/visual-audit/site/sources.mjs": "19e78a016dc040ea7ee423018fdab627b358eb07ca0be634355804deae975d59",
     "scripts/visual-audit/tools-startup/scenes.mjs": "e89349826077317c5bd49516bbc56a4d7d219eb554d06bb286580159e672775a"
   },
-  "sourceDigest": "043a2c2197a3c736000c08ac1251b3c2f9f0416b3cd7b5646bb0483e638255e5",
+  "sourceDigest": "48f18461648908a5edbaa7a813a6b249df779ae225f44e1463e1724a9a1b9d82",
   "scenes": [
     "about-zh-CN-wide-light",
     "about-zh-CN-compact-light",
@@ -2586,7 +2606,7 @@
   "cases": [
     {
       "id": "about-zh-CN-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "about-zh-CN-wide-light.png",
       "contract": {
         "id": "about-zh-CN-wide-light",
@@ -2622,7 +2642,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.357Z",
+        "capturedAt": "2027-01-01T04:06:38.028Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -2650,7 +2670,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "301e5b31aeca0f1c51bbfa2121055953a67eeea68a6a831f5fdfc1c90e823ea8",
+        "sha256": "e9eef25e6eb00fb4a79cffb8adeb97d40d38cf9ecc0331de9869d537e92c8fb9",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2686,7 +2706,7 @@
     },
     {
       "id": "about-features-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "about-features-zh-CN-compact-dark.png",
       "contract": {
         "id": "about-features-zh-CN-compact-dark",
@@ -2722,7 +2742,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.530Z",
+        "capturedAt": "2027-01-01T04:06:38.264Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2750,7 +2770,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "17c9f65ac63ef8ea6f848276f5f22874578adec7c6c0378db5ac5786922f23ff",
+        "sha256": "c44b406bbf72474084c3f8ddc3cf4f948f83cd25ebcfe8f93658cae283c13f2b",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2786,7 +2806,7 @@
     },
     {
       "id": "compare-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "compare-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-zh-CN-compact-dark",
@@ -2822,7 +2842,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.682Z",
+        "capturedAt": "2027-01-01T04:06:38.444Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2850,7 +2870,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "e24b2fedf5d733598aa8f0c54074d3fcdce0b32f67faa83d50f885ee1b237412",
+        "sha256": "169ad08a331f0f23105271bdf8f6545dd8003c7ed3b309cdd0ac71936a51a615",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2886,7 +2906,7 @@
     },
     {
       "id": "compare-aseprite-online-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "compare-aseprite-online-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-aseprite-online-zh-CN-compact-dark",
@@ -2922,7 +2942,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.835Z",
+        "capturedAt": "2027-01-01T04:06:38.646Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2950,7 +2970,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "b9a72e60f46bbe9094c31051508b437b637f084b762ac1cf962812f5ae0c5628",
+        "sha256": "b9eb94cfe25cc836c659c06451ac882d29edc3360243eee6604d434164c8ab86",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2986,7 +3006,7 @@
     },
     {
       "id": "compare-piskel-alternatives-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "compare-piskel-alternatives-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-piskel-alternatives-zh-CN-compact-dark",
@@ -3022,7 +3042,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.983Z",
+        "capturedAt": "2027-01-01T04:06:38.809Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3050,7 +3070,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "a11f646e8cec7f9a2e82a9114047d97bd51cdecb403c6c8a08e642efb68fbcd9",
+        "sha256": "3eaccefa2dc4608e5d659ca96c91f7a6c772ab3452aa1c256dcca3fe11976c46",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3086,7 +3106,7 @@
     },
     {
       "id": "compare-wplace-palette-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "compare-wplace-palette-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-wplace-palette-zh-CN-compact-dark",
@@ -3122,7 +3142,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.131Z",
+        "capturedAt": "2027-01-01T04:06:39.012Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3150,7 +3170,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "f57b6150352155b5e586c4014c4d954a88f1e4be0b2aaf474f6c84912fd4a075",
+        "sha256": "b7563257cbdd160fb6468898049a2a65aa98825ecef1cace090d614ed6460467",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3186,7 +3206,7 @@
     },
     {
       "id": "features-draw-pixel-art-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-draw-pixel-art-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-draw-pixel-art-zh-CN-compact-dark",
@@ -3222,7 +3242,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.284Z",
+        "capturedAt": "2027-01-01T04:06:39.208Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3250,7 +3270,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "17b80395ada11da9cfac04583a68af56b02c090c266ce2dfcf08eb1981149a50",
+        "sha256": "cd9828ba15f6db55332fcdeaf7625515f2ed623b51d9d02797dce81cff0edeae",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3286,7 +3306,7 @@
     },
     {
       "id": "features-export-images-and-animation-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-export-images-and-animation-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-export-images-and-animation-zh-CN-compact-dark",
@@ -3322,7 +3342,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.434Z",
+        "capturedAt": "2027-01-01T04:06:39.440Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3350,7 +3370,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "7bccc254a54b8ff22aa6718061e89497ab2165648bd07f2d027476b1930b5a5d",
+        "sha256": "0478627e0f555447e43c0c0c60383f5a9396319d99d8654e9839f36efdb5d17d",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3386,7 +3406,7 @@
     },
     {
       "id": "features-layers-and-colors-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-layers-and-colors-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-layers-and-colors-zh-CN-compact-dark",
@@ -3422,7 +3442,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.585Z",
+        "capturedAt": "2027-01-01T04:06:39.632Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3450,7 +3470,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "1452490b7ae90049e689d1e38b7f6044fc0491870cad67369f1709468a2a409d",
+        "sha256": "e4746bb3441278b4ab13c1f3628a2589b9d13c698ca46d37aa3e918d3e3ee6e7",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3486,7 +3506,7 @@
     },
     {
       "id": "features-tilemaps-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-tilemaps-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-tilemaps-zh-CN-compact-dark",
@@ -3522,7 +3542,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.737Z",
+        "capturedAt": "2027-01-01T04:06:39.811Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3550,7 +3570,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "52ba59745b346933f0ad5014b3fcb888c138338bd5cf019ffd3e3381a11707ae",
+        "sha256": "768961eabd41273449ba0889bb377511d1aff16cd9b23b0217be53e8d5c0de51",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3586,7 +3606,7 @@
     },
     {
       "id": "features-workspace-layout-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-workspace-layout-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-workspace-layout-zh-CN-compact-dark",
@@ -3622,7 +3642,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.888Z",
+        "capturedAt": "2027-01-01T04:06:40.047Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3650,7 +3670,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "4e1368ed2ecc61bfc1447cfecfd43d582b1dfd8482c2ef44a047c7156079ef03",
+        "sha256": "92776983eb870292be11b9d2282785237f260e595a154be32309e1500c7b52c8",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3686,7 +3706,7 @@
     },
     {
       "id": "privacy-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "privacy-zh-CN-compact-dark.png",
       "contract": {
         "id": "privacy-zh-CN-compact-dark",
@@ -3722,7 +3742,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:03.040Z",
+        "capturedAt": "2027-01-01T04:06:40.232Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3750,7 +3770,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "7dc6845c4285d14163f8fc1d0dc263d6c4cb5edbd2134215af4a492dce9804e6",
+        "sha256": "7ae0c67efc6ef985f3d86e1539604e10afa516ebcd59b5d9fa266076cfc94489",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3786,7 +3806,7 @@
     },
     {
       "id": "tools-viewer-loaded-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-viewer-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-loaded-en-wide-light",
@@ -3828,7 +3848,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:03.328Z",
+        "capturedAt": "2027-01-01T04:06:40.574Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -3856,7 +3876,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "c5312e7c59f6e33fa56da7abad9e21326729a711af620dc27473b84dc492a705",
+        "sha256": "4aad444cf8ca7bede26f2153dadb1d61a4ef245eb6da47483483c838d10bd5d1",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3899,7 +3919,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
@@ -3941,7 +3961,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:03.746Z",
+        "capturedAt": "2027-01-01T04:06:41.034Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3969,7 +3989,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "db5a1dd0ca6647d211bbce3e2b23885a53ce10b818ab1dec221fc39272661cb4",
+        "sha256": "96390a322d505b6669cc5dc4b45d06da362bc57c93807f0318a4ebce4785f089",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4012,7 +4032,7 @@
     },
     {
       "id": "tools-pixelate-loaded-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-pixelate-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-loaded-en-wide-light",
@@ -4054,7 +4074,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:04.800Z",
+        "capturedAt": "2027-01-01T04:06:42.100Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4082,7 +4102,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "8a517f562b579d885c9a35a4c589ec7656fb03458c3d3835d397bd132c112deb",
+        "sha256": "b823ae4a01c7d8d6f494e6731de3985d997a49094c63924baaba69041cf03a1a",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4125,7 +4145,7 @@
     },
     {
       "id": "tools-normal-map-loaded-en-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-normal-map-loaded-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-loaded-en-compact-dark",
@@ -4167,7 +4187,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:05.236Z",
+        "capturedAt": "2027-01-01T04:06:42.548Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4195,7 +4215,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "3c70e69aaa25b5f4b86b3667b9f1fe45aba679642ad5291d23f25cde4fa58c7a",
+        "sha256": "ff283a8b09164e16e1fbf30a68f7cdeae895eaa6470d56411bb26dab7f47db08",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4238,7 +4258,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-loaded-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-animal-crossing-qr-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-loaded-en-wide-light",
@@ -4280,7 +4300,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:05.536Z",
+        "capturedAt": "2027-01-01T04:06:42.877Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4308,7 +4328,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "d5bb48ecff45dbfbc978845c9b5e98f9056bd53173cdecc5308b61ec543ce368",
+        "sha256": "2c0d63bc34413898814af307bc3c1021fff9faddb018be14b23730ed8a31bde5",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4351,7 +4371,7 @@
     },
     {
       "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-fuse-beads-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
@@ -4393,7 +4413,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:06.003Z",
+        "capturedAt": "2027-01-01T04:06:43.388Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4421,7 +4441,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "f89561e6af15e7963f93228071995c45bdf6c633206aeb20d04cdd186573a62f",
+        "sha256": "5b7b0e352335e68528615fbe7ae2f5d5067a327b358ef99e0049e6c118cbe132",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4464,7 +4484,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-fix-ai-pixel-art-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
@@ -4506,7 +4526,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:10.075Z",
+        "capturedAt": "2027-01-01T04:06:47.563Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4534,7 +4554,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "bce67acdc774269840bb2770bc5b0064ec9b5f5d1381cbe88f0b1a11e116352e",
+        "sha256": "73de63112512e3d4afeade59cc4cac98b370df2c3d7affe99f4ecfad5e07a5e2",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4577,7 +4597,7 @@
     },
     {
       "id": "files-window-tools-viewer-zh-CN-wide-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "files-window-tools-viewer-zh-CN-wide-dark.png",
       "contract": {
         "id": "files-window-tools-viewer-zh-CN-wide-dark",
@@ -4620,7 +4640,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:10.298Z",
+        "capturedAt": "2027-01-01T04:06:47.836Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4648,7 +4668,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "1062ac36570f658ad577bd1feb16b2e813e090099da695d2332ecbe5f1709487",
+        "sha256": "be7aef26ccd428fe43824c2bcb9a96a70c11cf68393c94748ffb9d3b77496652",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4691,7 +4711,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "feature-window-features-draw-pixel-art-en-wide-light.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-en-wide-light",
@@ -4733,7 +4753,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:10.486Z",
+        "capturedAt": "2027-01-01T04:06:48.101Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4761,7 +4781,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "6a42f5c16ea1a4bb50d73f9110263890f1c56d358c1013e1201e70d4ffa82d7d",
+        "sha256": "8da19d156c08ed372aca47c6a8f01bf73b9c151715c22740cbdb2b372359c4e5",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4804,7 +4824,7 @@
     },
     {
       "id": "site-footer-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "site-footer-en-wide-light.png",
       "contract": {
         "id": "site-footer-en-wide-light",
@@ -4837,7 +4857,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:10.599Z",
+        "capturedAt": "2027-01-01T04:06:48.250Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4865,7 +4885,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "a9e607ce42264a9786f7905e96802c93e0c8b58c7508674acc4c12ddd0585b61",
+        "sha256": "b5a7a23948df6088527d2cf1aeed534673924d612985b48a8c7cc9ec04f82039",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4894,7 +4914,7 @@
     },
     {
       "id": "about-zh-CN-compact-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "about-zh-CN-compact-light.png",
       "contract": {
         "id": "about-zh-CN-compact-light",
@@ -4930,7 +4950,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.353Z",
+        "capturedAt": "2027-01-01T04:06:38.021Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4958,7 +4978,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "34478722fc652016d27c976bc9eb7c0b2a652dbd75ed6640f731ea08f1451103",
+        "sha256": "ba1af623c4d937dfc38b94173b3b1aca10d0fb39b012caf647b76a34135f3190",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4994,7 +5014,7 @@
     },
     {
       "id": "about-how-it-works-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "about-how-it-works-en-wide-light.png",
       "contract": {
         "id": "about-how-it-works-en-wide-light",
@@ -5030,7 +5050,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.526Z",
+        "capturedAt": "2027-01-01T04:06:38.256Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5058,7 +5078,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "55e230dba1a46c6f885ebe0e5bae57c132800249d1008668e95cbff38065ffb2",
+        "sha256": "e46f1d059175a7f1288d43ed0bd5a6a32a26e114770604ab2ac4ad2b944a79ee",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5094,7 +5114,7 @@
     },
     {
       "id": "compare-aseprite-on-ipad-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "compare-aseprite-on-ipad-en-wide-light.png",
       "contract": {
         "id": "compare-aseprite-on-ipad-en-wide-light",
@@ -5130,7 +5150,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.665Z",
+        "capturedAt": "2027-01-01T04:06:38.427Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5158,7 +5178,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "7ca726436c3e0fa26eb899fb830665508e4852eafe3152753dca6bbd290cf84b",
+        "sha256": "c9819935e5c57dcd8d6ae943a3a2efaf094e8ba368879484e5fd9e12221b7196",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5194,7 +5214,7 @@
     },
     {
       "id": "compare-fix-ai-pixel-art-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "compare-fix-ai-pixel-art-en-wide-light.png",
       "contract": {
         "id": "compare-fix-ai-pixel-art-en-wide-light",
@@ -5230,7 +5250,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.785Z",
+        "capturedAt": "2027-01-01T04:06:38.577Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5258,7 +5278,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "a8e0976da356745fa284555c9129d2da9b0cf6783a702d98c4b3e3d077543001",
+        "sha256": "a9cd04d51815e254888edc3fe64ccc6e9242e83aa902c11ada1ac227510091ba",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5294,7 +5314,7 @@
     },
     {
       "id": "compare-psd-to-aseprite-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "compare-psd-to-aseprite-en-wide-light.png",
       "contract": {
         "id": "compare-psd-to-aseprite-en-wide-light",
@@ -5330,7 +5350,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:01.892Z",
+        "capturedAt": "2027-01-01T04:06:38.783Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5358,7 +5378,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "0225e39c0b1bcd9c4c2ff195a23945412e993a5d3b9f0682fa08b3a7e281dc6b",
+        "sha256": "69b470622bf86c6c8088e2e808b4439368358cdb1715ce0d125938857e30e319",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5394,7 +5414,7 @@
     },
     {
       "id": "features-aseprite-projects-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-aseprite-projects-en-wide-light.png",
       "contract": {
         "id": "features-aseprite-projects-en-wide-light",
@@ -5430,7 +5450,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.018Z",
+        "capturedAt": "2027-01-01T04:06:38.958Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5458,7 +5478,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "006684719fad8e7bd054ada05492d47862ce27e1c0bb7ef53b03ee8393e59375",
+        "sha256": "6b6b44f066bea062926f814248c2142a1a657892d5aa954b803108d6d77124d8",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5494,7 +5514,7 @@
     },
     {
       "id": "features-drawing-process-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-drawing-process-en-wide-light.png",
       "contract": {
         "id": "features-drawing-process-en-wide-light",
@@ -5530,7 +5550,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.122Z",
+        "capturedAt": "2027-01-01T04:06:39.121Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5558,7 +5578,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "a8c1847977c43e276b47a07012804f68e0854abbff49e89a725ae9ca9a8a92a3",
+        "sha256": "ea95e5d563c9f02eeca0411dc227c310c4eadc30ae8b81d24275ea477458901a",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5594,7 +5614,7 @@
     },
     {
       "id": "features-frame-animation-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-frame-animation-en-wide-light.png",
       "contract": {
         "id": "features-frame-animation-en-wide-light",
@@ -5630,7 +5650,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.244Z",
+        "capturedAt": "2027-01-01T04:06:39.278Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5658,7 +5678,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "8bc8d7490ec0e7aa690df8b3a546d4aa9c2b5c6b27f7ab0f6b5cfd8d63306420",
+        "sha256": "edcea0cd63ab542563923199aa7fe405341a468519e4b1a015b9e510f5cbbb30",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5694,7 +5714,7 @@
     },
     {
       "id": "features-share-artwork-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-share-artwork-en-wide-light.png",
       "contract": {
         "id": "features-share-artwork-en-wide-light",
@@ -5730,7 +5750,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.381Z",
+        "capturedAt": "2027-01-01T04:06:39.455Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5758,7 +5778,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "a01b120d282f0504c6e722b630d074149a4bef07d972f3d1e9508e2edbe95544",
+        "sha256": "c2c918c6eea96bdd1a5ecafe80cea6422e6e3b99f639b4f1dc66efdb49b4a825",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5794,7 +5814,7 @@
     },
     {
       "id": "features-touch-drawing-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "features-touch-drawing-en-wide-light.png",
       "contract": {
         "id": "features-touch-drawing-en-wide-light",
@@ -5830,7 +5850,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.522Z",
+        "capturedAt": "2027-01-01T04:06:39.699Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5858,7 +5878,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "aadca9221eb930dee0434c1c5b3580ba17cd9e52f9b76c91345c3bc7b5b91c50",
+        "sha256": "9a023e0284f513e411345a1e20552ec31b797e98859ce3eb549a593f695a399e",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5894,7 +5914,7 @@
     },
     {
       "id": "help-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "help-en-wide-light.png",
       "contract": {
         "id": "help-en-wide-light",
@@ -5930,7 +5950,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.661Z",
+        "capturedAt": "2027-01-01T04:06:39.872Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5958,7 +5978,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "f92edf45107d54e5b72e7a9472c0495dfcd410b9bbc95cfa6c2eff9dee722f0c",
+        "sha256": "cb24cad64fca5a990386f0cdb8bb414fab78603298a3d8163569b602f7286bcc",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5994,7 +6014,7 @@
     },
     {
       "id": "tools-viewer-empty-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-viewer-empty-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-empty-en-wide-light",
@@ -6031,7 +6051,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.816Z",
+        "capturedAt": "2027-01-01T04:06:40.039Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6059,7 +6079,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "30953a2f25ccb2db7edb939f8dc700907b180759e0e6870874712945525a28ae",
+        "sha256": "0d41fa2abfe2bda2a897c5399e2f90cd8b2c1dc714912c44d5ff19e591d5e617",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6095,7 +6115,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
@@ -6132,7 +6152,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:02.950Z",
+        "capturedAt": "2027-01-01T04:06:40.234Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6160,7 +6180,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "1f3eff36bd84efa6c541caa48ed28d01bdace7a27c47baadfbe27d209f08c32c",
+        "sha256": "19e18227b8a58c849233ec5744ba16f46986e9a6bdd309d3ddb2f35f915e612f",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6196,7 +6216,7 @@
     },
     {
       "id": "tools-pixelate-empty-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-pixelate-empty-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-empty-en-wide-light",
@@ -6233,7 +6253,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:03.090Z",
+        "capturedAt": "2027-01-01T04:06:40.431Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6261,7 +6281,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "050df57f0725dab3ae630f7a92bbd041be788660f4c1f7c70014b923f878d422",
+        "sha256": "def175302e6cfe3de25f78a4d8ac65377f30a225f643c2f95325c6119e0e071a",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6297,7 +6317,7 @@
     },
     {
       "id": "tools-normal-map-empty-en-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-normal-map-empty-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-empty-en-compact-dark",
@@ -6334,7 +6354,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:03.225Z",
+        "capturedAt": "2027-01-01T04:06:40.591Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6362,7 +6382,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "51922d92eb85b92e373baad307cb79f22a01894fb4548d2645ee2971c7febe67",
+        "sha256": "bcc2b3d71cf0cadf0dc7be35e94f88a578a66074ec17de46de0d287738420e05",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6398,7 +6418,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-empty-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-animal-crossing-qr-empty-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-empty-en-wide-light",
@@ -6435,7 +6455,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:03.366Z",
+        "capturedAt": "2027-01-01T04:06:40.790Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6463,7 +6483,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "6254d6a34f9ddb0a4151a8e70aebe6fd8ce8e356907c51cdaf0e9c13d2e571d0",
+        "sha256": "9dde64d67475a94bced175b38d1e995e7e045e12b827d873ffa3b149e72bd23e",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6499,7 +6519,7 @@
     },
     {
       "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-fuse-beads-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
@@ -6536,7 +6556,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:03.501Z",
+        "capturedAt": "2027-01-01T04:06:40.948Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6564,7 +6584,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "90bff5bf96e947a52b4824120135ec476deacb9d665afd7f7f1a2671e50e4de2",
+        "sha256": "40c5069b0efe8e6031aa7c7d3d0dda62200ab5e3717b2fec50d8aac4b0a2c4dd",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6600,7 +6620,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "tools-fix-ai-pixel-art-empty-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
@@ -6637,7 +6657,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:03.606Z",
+        "capturedAt": "2027-01-01T04:06:41.098Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6665,7 +6685,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "3641844e62dceddef87beb7a590beddd33d9303a402f91fba207de91eb268073",
+        "sha256": "03319a2861b472baad7b5907e8cc0bca5bcba218462e4ff4dfe3e9ca49271d6b",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6701,7 +6721,7 @@
     },
     {
       "id": "files-window-tools-pixelate-en-wide-light",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "files-window-tools-pixelate-en-wide-light.png",
       "contract": {
         "id": "files-window-tools-pixelate-en-wide-light",
@@ -6744,7 +6764,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:03.911Z",
+        "capturedAt": "2027-01-01T04:06:41.456Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6772,7 +6792,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "fcbe095a727a121e390c1881e9a3a7d65527cc07d2d794c0fe573e2309169bd3",
+        "sha256": "da7f28b1d1da0be17c77a3be0884beecd0c357fb67b45458efe9717799907d51",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6815,7 +6835,7 @@
     },
     {
       "id": "about-features-en-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "about-features-en-compact-dark.png",
       "contract": {
         "id": "about-features-en-compact-dark",
@@ -6851,7 +6871,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:04.049Z",
+        "capturedAt": "2027-01-01T04:06:41.614Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6879,7 +6899,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "451a7285d2ab3414dfc031d0ee721ae4a092aaf3f5d11293cf9aeb31fcc28dd9",
+        "sha256": "e00c182b70ff8831e8f2b27cd48033d80170d5a17f6da275b90f0dc369151195",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -6915,7 +6935,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "feature-window-features-draw-pixel-art-zh-CN-compact-dark.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
@@ -6958,7 +6978,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:04.263Z",
+        "capturedAt": "2027-01-01T04:06:41.835Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6986,7 +7006,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "2f602e73d70c082865d9cdaa9c187382e093669c3366e6cef70084a3828c0135",
+        "sha256": "29dd55d26bb6ebfc4137f74d2758a176e78de96cffaad34208de1d8061fbc6a2",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -7029,7 +7049,7 @@
     },
     {
       "id": "site-footer-zh-CN-compact-dark",
-      "runId": "1d70e8ea-4073-4d0f-a63f-95689615fea7",
+      "runId": "0bc6c1b0-9328-46e8-be89-f078c3dbb0ee",
       "file": "site-footer-zh-CN-compact-dark.png",
       "contract": {
         "id": "site-footer-zh-CN-compact-dark",
@@ -7062,7 +7082,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T12:14:04.418Z",
+        "capturedAt": "2027-01-01T04:06:42.019Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -7090,7 +7110,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "10949dd83ee66a8e18c8a1043041d87a89891eea81ba9bf33953568665bb7f9b",
+        "sha256": "a1254085aa9de5de0cf3e5f9c568b50d3a9b54ad6ead5c4d45f6cb60543d8a9a",
         "requestedClip": {
           "x": 0,
           "y": 0,
