@@ -57,4 +57,12 @@ export const JAPANESE_ARTICLES = {
       "Xprite はブラウザ内で PSD/PSB を .aseprite に変換。レイヤー、マスク、スタイル、アニメに対応し、aseprite-psd 拡張や Lua スクリプトと比較。",
     topic: "ファイル形式と変換",
   },
+  "phone-pixel-art-editors": {
+    title: "スマホのドット絵比較：Pixel Studio・dotpict | Xprite",
+    description:
+      "スマホのドット絵ツール3種を比較。Xprite はブラウザ無料でトラックパッドカーソルと .aseprite に対応。Pixel Studio と dotpict の違いも解説。",
+    summary:
+      "Xprite はブラウザで無料・広告なし、トラックパッドカーソルと .aseprite 読み書きに対応。Pixel Studio は多機能アプリ、dotpict はお題とコミュニティが魅力。",
+    topic: "スマホとタッチ",
+  },
 } as const;

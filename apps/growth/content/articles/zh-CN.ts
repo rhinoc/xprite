@@ -57,4 +57,12 @@ export const CHINESE_ARTICLES = {
       "Xprite 在浏览器本地把 PSD/PSB 转成 .aseprite，保留图层、蒙版、样式与动画；对比 aseprite-psd 扩展、Lua 脚本与手动导 PNG。",
     topic: "格式与转换",
   },
+  "phone-pixel-art-editors": {
+    title: "手机像素画软件对比：Pixel Studio 与 dotpict | Xprite",
+    description:
+      "对比 3 款手机像素画工具：Xprite 免费免安装、带触控板光标并读写 .aseprite；Pixel Studio 主打原生动画；dotpict 侧重单指点画与社区打卡。",
+    summary:
+      "Xprite 在手机浏览器免费即开即用，带触控板光标且完整读写 .aseprite；Pixel Studio 是多格式原生 App；dotpict 适合日常主题打卡与社区分享。",
+    topic: "手机与触控",
+  },
 } as const;

@@ -57,4 +57,12 @@ export const RUSSIAN_ARTICLES = {
       "Xprite локально конвертирует PSD/PSB в .aseprite в браузере со слоями, масками, стилями и анимацией; сравнение с aseprite-psd и Lua-скриптами.",
     topic: "Форматы и конвертация",
   },
+  "phone-pixel-art-editors": {
+    title: "Пиксель-арт на телефоне: Pixel Studio и dotpict | Xprite",
+    description:
+      "Сравнение редакторов пиксель-арта для телефона: Xprite работает бесплатно в браузере с курсором тачпада и .aseprite; Pixel Studio и dotpict — приложения.",
+    summary:
+      "Xprite работает бесплатно в мобильном браузере с курсором тачпада и записью .aseprite; Pixel Studio — нативное приложение; dotpict — ежедневные темы и сообщество.",
+    topic: "Телефон и сенсорный ввод",
+  },
 } as const;

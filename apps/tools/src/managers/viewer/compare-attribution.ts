@@ -5,6 +5,7 @@ enum CompareCampaign {
   FixAiPixelArt = "fix-ai-pixel-art",
   WplacePalette = "wplace-palette",
   PsdToAseprite = "psd-to-aseprite",
+  PhonePixelArtEditors = "phone-pixel-art-editors",
 }
 
 const COMPARE_SOURCE = "compare";

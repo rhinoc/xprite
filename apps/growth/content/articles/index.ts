@@ -160,6 +160,27 @@ export const ARTICLES: readonly PublicArticle[] = [
     topic: "File formats and conversion",
     dateModified: "2026-12-25",
   },
+  {
+    collection: "compare",
+    slug: "phone-pixel-art-editors",
+    path: "/compare/phone-pixel-art-editors/",
+    title: "Pixel Art Editor for Phone: Pixel Studio, dotpict | Xprite",
+    shortTitle: {
+      en: "Phone pixel art editors",
+      "zh-CN": "手机像素画软件",
+      ja: "スマホでドット絵",
+      ko: "모바일 도트 앱",
+      ru: "Пиксель-арт на телефоне",
+      "pt-BR": "Pixel art no celular",
+      es: "Pixel art en el móvil",
+    },
+    description:
+      "Compare pixel art editors for phones: Xprite runs free in your browser with trackpad cursor & .aseprite; Pixel Studio and dotpict offer native apps.",
+    summary:
+      "Xprite runs free in phone browsers with trackpad cursor and .aseprite read/write; Pixel Studio is a native app; dotpict adds daily prompts and a community.",
+    topic: "Phone and touch",
+    dateModified: "2027-01-01",
+  },
 ];
 
 const LOCALIZED_ARTICLES: Partial<

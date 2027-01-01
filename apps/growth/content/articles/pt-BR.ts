@@ -57,4 +57,12 @@ export const PORTUGUESE_ARTICLES = {
       "O Xprite converte PSD/PSB para .aseprite localmente no navegador com camadas, máscaras, estilos e quadros; compare aseprite-psd, scripts Lua e PNG.",
     topic: "Formatos e conversão",
   },
+  "phone-pixel-art-editors": {
+    title: "Pixel art no celular: Pixel Studio e dotpict | Xprite",
+    description:
+      "Compare editores de pixel art no celular: Xprite roda grátis no navegador com cursor touchpad e .aseprite; Pixel Studio e dotpict são apps nativos.",
+    summary:
+      "O Xprite roda grátis no navegador do celular com cursor touchpad e leitura/gravação de .aseprite; Pixel Studio é app nativo; dotpict foca em desafios diários.",
+    topic: "Celular e toque",
+  },
 } as const;

@@ -57,4 +57,12 @@ export const KOREAN_ARTICLES = {
       "Xprite는 브라우저 로컬에서 PSD/PSB를 .aseprite로 변환하며 레이어·마스크·애니메이션을 지원합니다. aseprite-psd 확장과 Lua 스크립트도 비교합니다.",
     topic: "파일 형식과 변환",
   },
+  "phone-pixel-art-editors": {
+    title: "모바일 도트 앱 비교: Pixel Studio, dotpict | Xprite",
+    description:
+      "스마트폰 도트 앱 3종 비교: Xprite는 브라우저 무료에 트랙패드 커서와 .aseprite 저장을 지원합니다. Pixel Studio와 dotpict의 차이도 정리했습니다.",
+    summary:
+      "Xprite는 모바일 브라우저에서 무료·무광고로 트랙패드 커서와 .aseprite 편집을 지원하며, Pixel Studio는 네이티브 앱, dotpict는 일일 주제 커뮤니티에 강합니다.",
+    topic: "모바일과 터치",
+  },
 } as const;
