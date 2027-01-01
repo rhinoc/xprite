@@ -4,18 +4,24 @@ import {
   type DocumentContentsManager,
 } from "$/managers/public/document-contents-manager";
 import {
+  clientRect,
+  clientToLocal,
+  computedStyle,
   connectWindowWorkspace,
   scrollElementIntoView,
   scrollFragmentTarget,
   scrollWindowTo,
 } from "@xprite/ui/utils";
 
+const POSITION_TOLERANCE = 1;
+
 export function connectDocumentNavigation(
   viewport: HTMLElement,
   contents?: DocumentContentsManager,
 ) {
-  const workspace = viewport.closest<HTMLElement>("[data-public-desktop]")!;
-  const readingWindow = viewport.closest<HTMLDetailsElement>("details[data-public-document]")!;
+  const workspace = viewport.closest<HTMLElement>("[data-public-desktop]");
+  const readingWindow = viewport.closest<HTMLDetailsElement>("details[data-public-document]");
+  if (!workspace || !readingWindow) return () => {};
   const index = workspace.querySelector<HTMLDetailsElement>("details[data-public-contents]");
   const mobile = window.matchMedia(MOBILE_DOCUMENT_QUERY);
   for (const layer of workspace.querySelectorAll(
@@ -41,9 +47,10 @@ export function connectDocumentNavigation(
   const changeLayout = () => {
     disconnect();
     if (index) index.open = !mobile.matches;
+    if (!mobile.matches) scrollWindowTo(window, { y: 0 });
     disconnect = connectLayout();
   };
-  const scrollToFragment = (hash: string) => {
+  const scrollToFragment = (hash: string, initial = false) => {
     let id: string;
     try {
       id = decodeURIComponent(hash.slice(1));
@@ -53,10 +60,14 @@ export function connectDocumentNavigation(
     const target = document.getElementById(id);
     if (!target || !viewport.contains(target)) return false;
     if (mobile.matches) {
-      if (index) index.open = false;
+      // Native navigation and subsequent user actions can precede island hydration.
+      if (initial && readingWindow.open) return true;
+      if (!initial && index) index.open = false;
       readingWindow.open = true;
       scrollElementIntoView(target, { block: "start" });
-    } else scrollFragmentTarget(target);
+    } else if (!initial || !readingWindow.open || !isFragmentAligned(viewport, target)) {
+      scrollFragmentTarget(target);
+    }
     return true;
   };
   const click = (event: MouseEvent) => {
@@ -77,21 +88,29 @@ export function connectDocumentNavigation(
     event.preventDefault();
     if (location.hash !== url.hash) history.pushState(null, "", url.hash);
   };
-  const restore = () => scrollToFragment(location.hash);
-
-  const frame = requestAnimationFrame(() => {
-    if (restore() && !mobile.matches) scrollWindowTo(window, { y: 0 });
-  });
+  const restore = (initial: boolean) => {
+    if (scrollToFragment(location.hash, initial) && !mobile.matches)
+      scrollWindowTo(window, { y: 0 });
+  };
+  const navigate = () => restore(false);
+  const frame = requestAnimationFrame(() => restore(true));
   mobile.addEventListener("change", changeLayout);
   document.addEventListener("click", click);
-  window.addEventListener("hashchange", restore);
-  window.addEventListener("popstate", restore);
+  window.addEventListener("hashchange", navigate);
+  window.addEventListener("popstate", navigate);
   return () => {
     cancelAnimationFrame(frame);
     mobile.removeEventListener("change", changeLayout);
     document.removeEventListener("click", click);
-    window.removeEventListener("hashchange", restore);
-    window.removeEventListener("popstate", restore);
+    window.removeEventListener("hashchange", navigate);
+    window.removeEventListener("popstate", navigate);
     disconnect();
   };
+}
+
+function isFragmentAligned(viewport: HTMLElement, target: HTMLElement) {
+  const rect = clientRect(target);
+  const top = clientToLocal(viewport, { x: rect.left, y: rect.top }).y;
+  const margin = Number.parseFloat(computedStyle(target).scrollMarginTop) || 0;
+  return Math.abs(top - margin) <= POSITION_TOLERANCE;
 }

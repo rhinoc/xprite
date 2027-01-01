@@ -106,7 +106,7 @@
   }
 }
 @media (max-width: 640px) {
-  :global(html:has([data-growth-desktop] [data-public-desktop])) {
+  :global(html:has(body[data-growth-desktop] [data-public-desktop])) {
     scrollbar-gutter: auto;
   }
   :global([data-public-desktop]) {
@@ -122,10 +122,6 @@
     display: block;
     overflow: visible;
   }
-  :global([data-public-desktop] [data-ui-desktop-window] > summary) {
-    touch-action: auto;
-    cursor: var(--ui-cursor-hand, pointer);
-  }
   :global([data-public-sidebar]) {
     position: static;
     width: 100%;
@@ -133,7 +129,9 @@
     height: auto;
     max-height: none;
   }
-  :global([data-public-contents] > summary[data-slot="panel-header"]) {
+  :global([data-public-desktop] [data-ui-desktop-window] > summary[data-slot="panel-header"]) {
+    touch-action: auto;
+    cursor: var(--ui-cursor-hand, pointer);
     --ui-panel-utility-font: var(--ui-panel-window-title-font);
     --ui-panel-utility-line-height: var(--ui-panel-window-title-line-height);
     --ui-window-inactive-title-ink: var(--ui-surface-ink);
@@ -141,18 +139,20 @@
     overflow: clip;
   }
   :global([data-public-contents] [data-slot="scroll-viewport"]) {
+    max-height: min(50dvh, 320px);
+    overflow-y: auto;
     overscroll-behavior: auto;
   }
   :global(
-    [data-public-desktop] [data-public-contents] > summary[data-slot="panel-header"]::before
+    [data-public-desktop] [data-ui-desktop-window] > summary[data-slot="panel-header"]::before
   ) {
     visibility: visible;
-    flex-basis: var(--ui-disclosure-indicator-size);
+    flex: 0 0 var(--ui-disclosure-indicator-size);
     height: var(--ui-disclosure-indicator-size);
     background: var(--ui-disclosure-closed-image) no-repeat;
   }
   :global(
-    [data-public-desktop] [data-public-contents][open] > summary[data-slot="panel-header"]::before
+    [data-public-desktop] [data-ui-desktop-window][open] > summary[data-slot="panel-header"]::before
   ) {
     background-image: var(--ui-disclosure-open-image);
   }

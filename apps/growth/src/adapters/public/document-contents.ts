@@ -28,20 +28,20 @@ export function observeDocumentContents(
     return heading && host.contains(heading) ? [{ href, heading }] : [];
   });
   if (!sections.length) return () => {};
-  const viewport = pageScroll ? document.documentElement : host;
+  const viewport = pageScroll ? (document.scrollingElement ?? document.documentElement) : host;
   const source = pageScroll ? window : host;
   const inset =
-    Number.parseFloat(computedStyle(sections[0].heading).scrollMarginTop) +
-    (pageScroll ? Number.parseFloat(computedStyle(viewport).scrollPaddingTop) : 0);
+    (Number.parseFloat(computedStyle(sections[0].heading).scrollMarginTop) || 0) +
+    (pageScroll ? Number.parseFloat(computedStyle(viewport).scrollPaddingTop) || 0 : 0);
   let frame: number | undefined;
   const update = () => {
     frame = undefined;
     const size = layoutSize(viewport);
-    if (size.height <= 0) return;
+    if (size.height <= 0 || (pageScroll && layoutSize(host).height <= 0)) return;
     let active = sections[0];
     for (const section of sections) {
       const rect = clientRect(section.heading);
-      const top = pageScroll ? rect.top : clientToLocal(viewport, { x: rect.left, y: rect.top }).y;
+      const top = pageScroll ? rect.top : clientToLocal(host, { x: rect.left, y: rect.top }).y;
       if (top > inset + POSITION_TOLERANCE) break;
       active = section;
     }
