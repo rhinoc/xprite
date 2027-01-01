@@ -3,7 +3,7 @@ published: 2026-10-23
 updated: 2027-01-01
 ---
 
-# Corregir pixel art de IA: recuperar la cuadrícula real (no es magia de IA)
+# Corregir pixel art de IA: recuperar la cuadrícula real
 
 La mayor parte del “pixel art” de IA solo se ve bien de lejos. Amplía y las celdas salen irregulares, los bordes blandos y aparecen cientos de colores casi iguales. Eso no es un sprite que puedas soltar en un juego o un editor.
 
@@ -24,7 +24,7 @@ En charlas recientes de artistas y gamedevs (Reddit, X, V2EX, HN) se repiten las
 
 El pixel art a mano se dibuja sobre una cuadrícula. El “estilo pixel” ampliado o hecho por un modelo suele no estarlo. Arreglarlo es primero un problema de cuadrícula y luego de paleta.
 
-## Qué hace Recover Grid (y qué no)
+## Qué hace Recover Grid
 
 | | Recover Grid (esta herramienta) | Redimensionar nearest-neighbor | Generadores de “pixel art de IA” |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ El pixel art a mano se dibuja sobre una cuadrícula. El “estilo pixel” ampli
 | ¿Inventa detalle? | No | No | Sí |
 | ¿Dónde corre? | En el navegador; el archivo se queda en el dispositivo | En cualquier sitio | Suele ser un servidor |
 
-Límites honestos:
+Límites:
 
 - Si la imagen es demasiado blanda o la rejilla se desplaza, la detección automática puede fallar. Apaga **Cuadrícula automática** y pon tú el **Ancho de celda** / **Alto de celda**.
 - Recuperar no sustituye redibujar caras, manos o siluetas listas para juego. La limpieza sigue pudiendo ser trabajo humano.

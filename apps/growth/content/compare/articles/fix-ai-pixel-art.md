@@ -3,7 +3,7 @@ published: 2026-10-23
 updated: 2027-01-01
 ---
 
-# Fix AI Pixel Art: Recover the Real Grid (Not Magic AI)
+# Fix AI Pixel Art: Recover the Real Grid
 
 Most AI "pixel art" only looks right from far away. Zoom in and the cells are uneven, edges are soft, and you get hundreds of near-identical colours. That is not a sprite you can drop into a game or an editor.
 
@@ -24,7 +24,7 @@ From recent artist and gamedev talk (Reddit, X, V2EX, HN), the same complaints r
 
 People also call this **pseudo** or **fake** AI pixel art: it looks pixelated from a distance but will not **snap to a grid** cleanly. Hand-made pixel art is drawn on a grid. Upscaled or model-made "pixel style" usually is not. Fixing that is a grid problem first, then a palette problem.
 
-## What Recover Grid does (and does not)
+## What Recover Grid does
 
 |                 | Recover Grid (this tool)                       | Nearest-neighbor resize | "AI pixel art" generators |
 | --------------- | ---------------------------------------------- | ----------------------- | ------------------------- |
@@ -33,7 +33,7 @@ People also call this **pseudo** or **fake** AI pixel art: it looks pixelated fr
 | Invents detail? | No                                             | No                      | Yes                       |
 | Runs where?     | In your browser; file stays on device          | Anywhere                | Usually a server          |
 
-Honest limits:
+Limits:
 
 - If the image is too soft or the lattice drifts, automatic detection may fail. Turn **Automatic grid** off and set **Cell width** / **Cell height** yourself.
 - Recover does not replace redrawing faces, hands, or game-ready silhouettes. Cleanup can still be human work.

@@ -36,13 +36,13 @@ The PNG is for positioning and hand painting. It is not an official template pip
 
 Optional: **Edit more** opens the result in the [Xprite editor](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) for cleanup before you export again.
 
-## Colors and hex (open the preset)
+## Colors and hex
 
 The **Wplace map** preset has **63 paint colors** (Transparent from the live picker is left out). Provenance lives in the repo: `LICENSES/wplace-map-palette.txt`, `ATTRIBUTION.md`, and the GPL at `packages/palette-assets/wplace/wplace-map.gpl` (unofficial capture dated 2026-10-25; those files have the source URL and method).
 
 Colors **may drift** when wplace.live updates its client. Open the tool and read the live preset instead of republishing a full hex table here. This is not an official palette dump.
 
-## Honest limits
+## Limits
 
 - Unofficial and unaffiliated: Xprite is not endorsed by or partnered with Wplace / wplace.live. No Wplace logos and no “official / powered by” claims on this page.
 - The export is a **PNG reference overlay** you upload yourself. It is not a guaranteed match to every tile, and it is not a permanent color list.

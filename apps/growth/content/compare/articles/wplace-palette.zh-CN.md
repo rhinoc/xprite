@@ -36,13 +36,13 @@ Xprite 的 [图片转像素画](/tools/pixelate/?palette=wplace&utm_source=compa
 
 可选：**继续编辑**会把结果开到 [Xprite 编辑器](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)，清理完再导出。
 
-## 颜色与十六进制（打开预设）
+## 颜色与十六进制
 
 **Wplace map** 预设有 **63 种绘制颜色**（线上选择器里的 Transparent 未收录）。出处在仓库：`LICENSES/wplace-map-palette.txt`、`ATTRIBUTION.md`，以及 `packages/palette-assets/wplace/wplace-map.gpl`（非官方采集，日期 2026-10-25；来源 URL 与方法见上述文件）。
 
 wplace.live 更新客户端时，颜色**可能漂移**。优先打开工具看当前预设，不要在本页重刊完整十六进制表。这不是官方调色板转储。
 
-## 诚实边界
+## 注意事项
 
 - 非官方、无关联：Xprite 未获 Wplace / wplace.live 背书，也不是合作伙伴。本页不用 Wplace 标识，也不写「官方 / powered by」。
 - 导出的是你自己上传的 **PNG 参考叠加层**。不保证对上每一块地砖，也不保证颜色列表永久不变。

@@ -36,13 +36,13 @@ PNG は位置合わせと手塗り用です。公式テンプレート工程で�
 
 任意：**続けて編集**は結果を [Xprite エディター](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) で開き、整えてから再度書き出せます。
 
-## 色と十六進数（プリセットを開く）
+## 色と十六進数
 
 **Wplace map** プリセットは塗色 **63 色**（ライブピッカーの Transparent は除く）。出典はリポジトリ：`LICENSES/wplace-map-palette.txt`、`ATTRIBUTION.md`、および `packages/palette-assets/wplace/wplace-map.gpl`（非公式キャプチャ、2026-10-25。ソース URL と方法は上記ファイル）。
 
 wplace.live がクライアントを更新すると色は**ずれる可能性**があります。ここに全十六進表を再掲するより、ツールを開いて現在のプリセットを読んでください。公式のパレットダンプではありません。
 
-## 正直な限界
+## 注意点
 
 - 非公式・無関係：Xprite は Wplace / wplace.live の後援・パートナーではありません。このページに Wplace ロゴや「公式 / powered by」はありません。
 - 書き出すのは自分でアップロードする **PNG 参照オーバーレイ**です。全タイル一致や色リストの永続を保証しません。

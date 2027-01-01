@@ -36,13 +36,13 @@ El PNG sirve para colocar y pintar a mano. No es un pipeline oficial de plantill
 
 Opcional: **Editar más** abre el resultado en el [editor de Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) para limpiarlo antes de exportar otra vez.
 
-## Colores y hex (abre el preset)
+## Colores y hex
 
 El preset **Wplace map** tiene **63 colores de pintura** (se omite Transparent del selector en vivo). La procedencia está en el repositorio: `LICENSES/wplace-map-palette.txt`, `ATTRIBUTION.md` y el GPL en `packages/palette-assets/wplace/wplace-map.gpl` (captura no oficial del 2026-10-25; URL y método en esos archivos).
 
 Los colores **pueden desviarse** cuando wplace.live actualiza el cliente. Abre la herramienta y mira el preset actual en lugar de republicar aquí una tabla hex completa. Esto no es un volcado oficial de paleta.
 
-## Límites honestos
+## Límites
 
 - No oficial y sin afiliación: Xprite no está avalado ni es socio de Wplace / wplace.live. Sin logos de Wplace ni «oficial / powered by» en esta página.
 - La exportación es un **overlay PNG de referencia** que subes tú. No garantiza cada baldosa ni una lista permanente de colores.

@@ -3,7 +3,7 @@ published: 2026-10-23
 updated: 2027-01-01
 ---
 
-# Corrigir pixel art de IA: recuperar a grade real (não é mágica de IA)
+# Corrigir pixel art de IA: recuperar a grade real
 
 A maior parte do “pixel art” de IA só parece certo de longe. Amplie e as células ficam irregulares, as bordas moles, e aparecem centenas de cores quase iguais. Isso não é um sprite que dá para jogar num jogo ou num editor.
 
@@ -24,7 +24,7 @@ Nas conversas recentes de artistas e gamedevs (Reddit, X, V2EX, HN), as mesmas q
 
 Pixel art feito à mão é desenhado numa grade. O “estilo pixel” ampliado ou gerado por modelo em geral não. Consertar isso é primeiro um problema de grade, depois de paleta.
 
-## O que o Recover Grid faz (e o que não faz)
+## O que o Recover Grid faz
 
 | | Recover Grid (esta ferramenta) | Redimensionar nearest-neighbor | Geradores de “pixel art de IA” |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Pixel art feito à mão é desenhado numa grade. O “estilo pixel” ampliado o
 | Inventa detalhe? | Não | Não | Sim |
 | Onde roda? | No navegador; o arquivo fica no dispositivo | Em qualquer lugar | Em geral num servidor |
 
-Limites honestos:
+Limites:
 
 - Se a imagem estiver mole demais ou a grade “andar”, a detecção automática pode falhar. Desligue **Grade automática** e defina **Largura da célula** / **Altura da célula** você mesmo.
 - Recuperar não substitui redesenhar rostos, mãos ou silhuetas prontas para jogo. A limpeza ainda pode ser trabalho humano.

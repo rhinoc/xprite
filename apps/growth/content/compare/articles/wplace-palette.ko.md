@@ -36,13 +36,13 @@ PNG는 위치 잡기와 손 페인팅용입니다. 공식 템플릿 파이프라
 
 선택: **더 편집**은 결과를 [Xprite 에디터](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)에서 열어 정리한 뒤 다시 내보낼 수 있습니다.
 
-## 색과 헥스(프리셋 열기)
+## 색과 헥스
 
 **Wplace map** 프리셋은 페인트 색 **63색**(라이브 피커의 Transparent 제외)입니다. 출처는 저장소: `LICENSES/wplace-map-palette.txt`, `ATTRIBUTION.md`, `packages/palette-assets/wplace/wplace-map.gpl`(비공식 캡처, 2026-10-25. 소스 URL과 방법은 위 파일).
 
 wplace.live가 클라이언트를 바꾸면 색이 **달라질 수 있습니다**. 여기에 전체 헥스 표를 다시 올리기보다 도구를 열어 현재 프리셋을 읽으세요. 공식 팔레트 덤프가 아닙니다.
 
-## 솔직한 한계
+## 알아둘 점
 
 - 비공식·무관계: Xprite는 Wplace / wplace.live의 후원·파트너가 아닙니다. 이 페이지에 Wplace 로고나 「공식 / powered by」가 없습니다.
 - 내보내는 것은 직접 올리는 **PNG 참고 오버레이**입니다. 모든 타일 일치나 색 목록의 영구 유지를 보장하지 않습니다.
