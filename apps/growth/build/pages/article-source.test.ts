@@ -57,6 +57,8 @@ describe("article publication dates", () => {
       "images/touch-settings-en.png",
       "images/shortcut-toolbar-en.png",
       "images/save-as-browser-or-files-en.png",
+      "images/phone-trackpad-cursor.png",
+      "images/phone-trackpad-cursor-en.png",
     ]) {
       const image = articleImageAsset(article, href);
       assert.equal(image.publicPath, `/compare/articles/${href}`);

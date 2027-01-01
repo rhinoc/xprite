@@ -54,6 +54,8 @@ The trade-offs appear when you treat a phone as part of a larger pipeline:
 - **Mobile touch polish:** Optional haptic feedback for touch gestures, an active color swatch right on the tool rail, compact portrait layout with safe-area adaptation, two-finger pan/zoom and undo, three-finger redo, and a shortcut toolbar for 1-pixel selection nudges.
 - **Desktop-grade file compatibility:** Open and save `.ase` and `.aseprite` files directly (keeping layers, groups, tilemaps, tags, and millisecond frame durations), import `.psd` and `.psb` files locally, and install as an offline PWA via Add to Home Screen.
 
+![Xprite on a portrait phone screen with Trackpad cursor mode enabled: a crosshair sits over example.aseprite while the compact tool rail, shortcut toolbar, and Palette/Timeline tabs stay within thumb reach](images/phone-trackpad-cursor-en.png)
+
 Xprite is not the right fit for every phone user—keep these boundaries in mind:
 
 - **No account cloud sync:** Projects saved to Browser storage stay in that browser on that device and are removed if you clear site data. Moving between phone and computer requires saving a file manually through **File → Save As → File Manager**.
@@ -68,6 +70,8 @@ A few quick settings make drawing on a narrow phone screen noticeably faster:
 1. **Enable trackpad cursor mode:** Toggle **Trackpad cursor** in the **Shortcut Toolbar** (`View → Show → Shortcut Toolbar`), or select **Trackpad cursor with fingers** under **Edit → Preferences → Touch → Single-finger action**. Slide to position the crosshair, tap to place a single pixel, or pause briefly and drag to draw continuously. See [Fingers and a pen](/help/#fingers-and-a-pen).
 2. **Use spring-loaded tools and gestures:** Hold another tool on the tool rail to switch temporarily and release to return. Tap with two fingers to undo, three fingers to redo, and adjust **Haptic feedback for touch gestures** in Touch preferences.
 3. **Save portable copies and prepare offline access:** Use **File → Save As → File Manager** to save an `.aseprite` file to your phone's Files app so you can transfer it to desktop Aseprite anytime ([Save and recover](/help/#save-and-recover)). Add Xprite to your Home Screen and open it once online before drawing offline ([Add to desktop and use offline](/help/#add-to-desktop-and-use-offline)).
+
+![The Touch page in Preferences, showing Single-finger action, Pinch zoom, undo and redo tap gestures, Haptic feedback for touch gestures, and hold delays](images/touch-settings-en.png)
 
 ## FAQ
 

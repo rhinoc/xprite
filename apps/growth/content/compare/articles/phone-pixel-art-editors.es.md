@@ -54,6 +54,8 @@ Sus límites se notan cuando necesitas mover proyectos editables:
 - **Detalles para móvil:** respuesta háptica opcional para gestos táctiles, muestra de color activa en la propia barra de herramientas, diseño vertical compacto con adaptación de zona segura (safe-area), pellizco para zoom, dos dedos para deshacer, tres dedos para rehacer y barra de accesos rápidos para mover selecciones de 1 en 1 píxel.
 - **Compatibilidad de escritorio:** abre y guarda `.ase` y `.aseprite` conservando capas, grupos, mapas de teselas, etiquetas y duraciones en milisegundos; importa `.psd` y `.psb` en local y se instala como PWA sin conexión en la pantalla de inicio.
 
+![Xprite en la pantalla vertical de un móvil con el modo Cursor táctil activado: una mira sobre example.aseprite, la barra de accesos rápidos a la izquierda y las pestañas compactas de Paleta y Línea de tiempo abajo](images/phone-trackpad-cursor-en.png)
+
 Conviene conocer también sus límites:
 
 - **Sin sincronización en la nube por cuenta:** los proyectos guardados en el navegador permanecen solo en ese navegador y se borran si limpias los datos del sitio. Para cambiar de dispositivo, guarda un archivo desde **Archivo → Guardar como → Gestor de archivos**.
@@ -66,6 +68,8 @@ Conviene conocer también sus límites:
 1. **Activa el cursor táctil:** pulsa **Cursor táctil** en la **Barra de accesos rápidos** (**Ver → Mostrar → Barra de accesos rápidos**) o elige **Cursor táctil con los dedos** en **Editar → Preferencias → Táctil → Acción con un dedo**. Arrastra para apuntar, toca para poner un píxel o pausa un instante antes de arrastrar para dibujar seguido ([Dedos y lápiz](/es/help/#dedos-y-lápiz)).
 2. **Usa herramientas temporales y gestos:** mantén pulsada otra herramienta en la barra para alternar al vuelo y suelta para volver. Toca con dos dedos para deshacer y con tres para rehacer; puedes ajustar la vibración en **Respuesta háptica para gestos táctiles**.
 3. **Guarda copias portables y prepara el modo offline:** usa **Archivo → Guardar como → Gestor de archivos** para guardar tu `.aseprite` en el teléfono ([Guardar y recuperar](/es/help/#guardar-y-recuperar)). Añade Xprite a la pantalla de inicio y ábrelo una vez con conexión para usarlo después sin internet ([Añadir al escritorio y usar sin conexión](/es/help/#añadir-al-escritorio-y-usar-sin-conexión)).
+
+![La página Táctil en Preferencias, mostrando Acción con un dedo, Pellizco para zoom, gestos de deshacer y rehacer, Respuesta háptica para gestos táctiles y retrasos](images/touch-settings-en.png)
 
 ## Preguntas frecuentes
 

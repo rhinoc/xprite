@@ -54,6 +54,8 @@ O **Xprite** roda direto no navegador do celular, grátis, sem anúncios, sem co
 - **Ajustes para celular:** resposta tátil opcional para gestos de toque, amostra de cor ativa direto na barra de ferramentas, layout retrato compacto com adaptação de área segura (safe-area), pinça para zoom, dois dedos para desfazer, três dedos para refazer e barra de atalhos para mover seleções de 1 em 1 pixel.
 - **Compatibilidade de desktop:** lê e salva `.ase` e `.aseprite` mantendo camadas, grupos, tilemaps, tags e duração de quadros em milissegundos; importa `.psd` e `.psb` localmente e funciona como PWA offline pela Tela de Início.
 
+![Xprite na tela vertical do celular com o modo Cursor touchpad ativado: mira sobre o arquivo example.aseprite, barra de atalhos à esquerda e abas compactas de Paleta e Linha do tempo abaixo](images/phone-trackpad-cursor-en.png)
+
 O Xprite também tem limites claros:
 
 - **Sem nuvem por conta:** projetos salvos no Navegador ficam apenas naquele navegador do aparelho e somem se você limpar dados do site. Para levar a outro dispositivo, salve um arquivo em **Arquivo → Salvar como → Arquivos locais**.
@@ -66,6 +68,8 @@ O Xprite também tem limites claros:
 1. **Ative o cursor touchpad:** ligue **Cursor touchpad** na **Barra de atalhos** (**Exibir → Mostrar → Barra de atalhos**) ou escolha **Cursor touchpad com os dedos** em **Editar → Preferências → Toque → Ação com um dedo**. Arraste para mirar, toque para marcar um pixel ou pause brevemente antes de arrastar para traçar contínuo ([Dedos e caneta](/pt-BR/help/#dedos-e-caneta)).
 2. **Combine ferramentas de retorno rápido e gestos:** segure outra ferramenta na barra para usar na hora e solte para voltar. Dois dedos desfazem, três dedos refazem, e a vibração pode ser ajustada em **Resposta tátil para gestos de toque**.
 3. **Salve cópias portáteis e prepare o modo offline:** use **Arquivo → Salvar como → Arquivos locais** para gravar seu `.aseprite` no celular ([Salvar e recuperar](/pt-BR/help/#salvar-e-recuperar)). Adicione o Xprite à Tela de Início e abra uma vez conectado para usar offline depois ([Adicionar à área de trabalho e usar offline](/pt-BR/help/#adicionar-à-área-de-trabalho-e-usar-offline)).
+
+![A página Toque nas Preferências, exibindo Ação com um dedo, Zoom de pinça, gestos de desfazer e refazer, Resposta tátil para gestos de toque e atrasos](images/touch-settings-en.png)
 
 ## Perguntas frequentes
 
