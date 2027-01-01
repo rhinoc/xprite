@@ -7,7 +7,7 @@ updated: 2027-01-01
 
 Попробуйте поставить блик в один пиксель на глазу персонажа. Под пальцем скроется весь глаз. В [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) можно вести пальцем ниже рисунка, навести перекрестие на зрачок и коснуться экрана.
 
-Если анимацию нужно продолжить на компьютере, Xprite и Pixel Studio умеют читать и записывать `.aseprite`. Xprite — бесплатный браузерный редактор с открытым кодом. У Pixel Studio есть мобильные приложения с платной синхронизацией через Google Диск. В dotpict можно выбрать тему дня и сразу опубликовать рисунок.
+Чтобы продолжить работу над анимацией на компьютере, откройте файл `.aseprite` в Xprite и сохраните его в том же формате. Xprite — бесплатный браузерный редактор с открытым кодом. У Pixel Studio есть мобильные приложения с платной синхронизацией через Google Диск. В dotpict можно выбрать тему дня и сразу опубликовать рисунок.
 
 ## Рисование и перенос файлов
 
@@ -17,13 +17,15 @@ updated: 2027-01-01
 | Платформа | ✅ Браузер телефона | ✅ Android и iOS | ✅ Android и iOS |
 | Ввод | ✅ Касание или курсор | ✅ Палец и совместимые стилусы | ✅ Курсор под управлением одного пальца |
 | Анимация | ✅ Слои, теги, соседние кадры | ✅ Слои, GIF, листы спрайтов | ✅ Покадровая |
-| `.aseprite` | ✅ Открытие и сохранение | ✅ Импорт и экспорт | — |
+| `.aseprite` | ✅ Открытие и сохранение | ⚠️ Заявлены чтение и запись | — |
 | Перенос | ⚠️ Вручную через файл | 💰 Синхронизация в PRO | ⚠️ Экспорт рисунка |
 | Сообщество | ❌ Нет ленты | ✅ Pixel Network | ✅ Темы дня и публикации |
 
 ## Чем резервная копия в Pixel Studio отличается от синхронизации
 
-Pixel Studio выпускает приложения для [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en) и [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad). В [таблице форматов](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats) для Aseprite указаны чтение и запись. Если планируете вернуться в Pixel Studio, оставьте копию проекта в `.psp` или в сжатом виде `.psx`. Xprite эти файлы не открывает.
+Pixel Studio выпускает приложения для [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en) и [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad). В [официальной таблице форматов](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats) для `.aseprite` указаны чтение и запись. [Экспортируется только активный клип](https://github.com/hippogamesunity/PixelStudioHub/wiki/Aseprite-import-and-export). Мы не проверяли на устройстве, какие данные сохраняются после импорта, экспорта и повторного открытия в Aseprite. Уточните в магазине приложений, входит ли экспорт в бесплатную версию для вашей платформы.
+
+Если планируете вернуться в Pixel Studio, оставьте копию проекта в `.psp` или в сжатом виде `.psx`. Xprite эти файлы не открывает.
 
 Бесплатный [Google Drive Backup](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ) загружает копию на Диск. Для восстановления её можно скачать вручную. За двустороннюю синхронизацию отвечает Drive Sync в версии PRO. Если приложения установлены из разных магазинов, проверьте [условия PRO и PRO CROSS](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO).
 
@@ -61,7 +63,7 @@ Xprite также открывает PSD и PSB на устройстве. Вы�
 
 ### Можно ли открыть и сохранить `.aseprite` на Android или iPhone?
 
-Да. Оба действия поддерживают Xprite и Pixel Studio.
+Да. Xprite открывает и сохраняет такие файлы. Pixel Studio заявляет поддержку чтения и записи. Проверьте условия экспорта в своей версии.
 
 ### Может ли Xprite заменить dotpict или Pixel Studio?
 

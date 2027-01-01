@@ -13,12 +13,15 @@ Se o pé do personagem sai do chão cedo demais, aumente a duração daquele qua
 
 ## O que cada aplicativo mantém
 
-| Editor | Preço | Ao abrir `.aseprite` | Ao salvar em `.aseprite` |
-| --- | --- | --- | --- |
-| Xprite | 🆓 Gratuito e de código aberto | ✅ Camadas, tags e duração dos quadros | ✅ Salvar como |
-| Pixquare | 💰 Compra única | ✅ Pode manter o formato | ✅ Exportação |
-| Resprite | 💰 Assinatura ou compra única | ⚠️ Converte para `.resprite` | ⚠️ Exporta uma cópia |
-| Pixaki Pro | 💰 Pago | ✅ Camadas e quadros | ✅ Preserva camadas e células |
+| Editor | Xprite | Pixquare | Resprite | Pixaki Pro |
+| --- | --- | --- | --- | --- |
+| Preço | 🆓 Gratuito e de código aberto | 💰 Compra única | 💰 Assinatura ou compra única | 💰 Pago |
+| Ao abrir `.aseprite` | ✅ Camadas, tags e duração dos quadros | ✅ Pode manter o formato | ⚠️ Converte para `.resprite` | ✅ Camadas e quadros |
+| Ao salvar em `.aseprite` | ✅ Salvar como | ✅ Exportação | ⚠️ Exporta uma cópia | ✅ Preserva camadas e células |
+| Uso offline | ⚠️ Abra online na primeira vez | ✅ Projetos locais | ✅ Projetos locais | ✅ Projetos locais |
+| Sincronização entre dispositivos | ⚠️ Salve o arquivo manualmente | ✅ iCloud | ⚠️ Exporte manualmente `.resprite` | ✅ iCloud |
+| Toque duplo no Apple Pencil | ❌ | ✅ | ✅ | ✅ |
+| Apertar o Apple Pencil Pro | ❌ | ✅ | ✅ | — |
 
 No [Pixquare](https://docs.pixquare.art/pixquare-file/create-import), manter o formato original desativa o salvamento automático, o backup automático e a gravação em time-lapse. Para usar esses recursos, converta o arquivo para `.px` e [exporte](https://docs.pixquare.art/pixquare-file/exporting) em `.aseprite` no fim.
 
@@ -42,7 +45,7 @@ Sem caneta, escolha **Cursor touchpad com os dedos**. Deslize o dedo ao lado do 
 
 ![A barra de atalhos na borda esquerda da janela, com botões de seta e um botão embaixo para mais ícones](images/shortcut-toolbar-en.png)
 
-Pixquare, Resprite e Pixaki aceitam dois toques no corpo do Apple Pencil. No Pixquare, apertar o Apple Pencil Pro também abre a paleta. O Xprite não oferece esses dois gestos.
+Pixquare, Resprite e Pixaki aceitam dois toques no corpo do Apple Pencil. Ao apertar o Apple Pencil Pro, você pode abrir a paleta no [Pixquare](https://docs.pixquare.art/interface-and-gestures/gestures-and-quick-actions) ou o menu radial no [Resprite](https://resprite.fengeon.com/docs/drawing/gesture). O Xprite não oferece esses dois gestos.
 
 ## Levar o projeto de volta ao computador
 
@@ -95,4 +98,4 @@ São gestos diferentes. Dois dedos tocam a tela ao mesmo tempo para desfazer. O 
 
 ---
 
-Veja como [exportar um GIF](/tools/viewer/#export-gif) ou [editar arquivos do Aseprite no navegador](/pt-BR/compare/aseprite-online/).
+[Pré-visualize o projeto](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) ou [edite no Safari](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad). Veja como [exportar um GIF](/tools/viewer/#export-gif) ou [editar arquivos do Aseprite no navegador](/pt-BR/compare/aseprite-online/).

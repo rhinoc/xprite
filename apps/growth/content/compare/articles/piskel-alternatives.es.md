@@ -33,7 +33,7 @@ Descarga una copia del archivo `.piskel` antes de exportar. Elige el formato seg
 - **Una sombra semitransparente.** Exporta una hoja de sprites PNG. En **Archivo → Importar hoja de sprites**, marca los límites de un cuadro. Ocho cuadros de 16 × 16 en una fila ocupan 128 × 16 píxeles. El PNG no guarda los tiempos, así que tendrás que ajustarlos después.
 - **Capas separadas.** Marca **Split by layers** al exportar el ZIP y reconstruye las capas en Xprite. Un GIF o una sola hoja combinarían el personaje y su sombra.
 
-Para usar los cuadros en un juego, el [conversor de GIF a hoja de sprites](/es/tools/gif-to-sprite-sheet/) genera un PNG y un archivo JSON con las posiciones y duraciones de los cuadros.
+Para usar los cuadros en un juego, el [conversor de GIF a hoja de sprites](/es/tools/gif-to-sprite-sheet/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives) genera un PNG y un archivo JSON con las posiciones y duraciones de los cuadros.
 
 ## Corregir un píxel en el móvil
 

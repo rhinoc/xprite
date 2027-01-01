@@ -5,7 +5,7 @@ updated: 2027-01-01
 
 # Piskel の代わりにどのエディターで続きを描くか
 
-手元に `.piskel` があるなら、[Pixelorama](https://pixelorama.org/user_manual/Import) で直接読み込めます。iPad やスマートフォンで続きを描くなら、[Piskel](https://www.piskelapp.com/) から GIF か PNG のスプライトシートを書き出し、Xprite で開きます。Xprite は `.piskel` を直接開けません。
+手元に `.piskel` があるなら、[Pixelorama](https://pixelorama.org/user_manual/Import) で直接読み込めます。iPad やスマートフォンで続きを描くなら、[Piskel](https://www.piskelapp.com/) から GIF か PNG のスプライトシートを書き出し、[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives) で開きます。Xprite は `.piskel` を直接開けません。
 
 Piskel、Xprite、Pixelorama はいずれも無料のオープンソースです。
 
@@ -33,7 +33,7 @@ Piskel のコードは Apache-2.0、Xprite のエディターのコードは GPL
 - **半透明の影**を残すなら PNG のスプライトシートを使います。「ファイル」→「スプライトシートをインポート」で 1 コマ分を囲みます。16 × 16 ピクセルの絵が横に 8 コマなら全体は 128 × 16 です。表示時間は読み込み後に設定します。
 - **影と人物を別々に描き直す**なら ZIP の「Split by layers」で分けてから Xprite でレイヤーを組み直します。通常の GIF や 1 枚のシートでは両方が合成されます。
 
-ゲーム用の画像だけなら [GIF からスプライトシートに変換](/ja/tools/gif-to-sprite-sheet/)すると、PNG とコマの座標・時間を記録した JSON が手に入ります。
+ゲーム用の画像だけなら [GIF からスプライトシートに変換](/ja/tools/gif-to-sprite-sheet/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives)すると、PNG とコマの座標・時間を記録した JSON が手に入ります。
 
 ## スマートフォンで 1 ピクセルだけ直す
 

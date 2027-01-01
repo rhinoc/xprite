@@ -20,13 +20,13 @@ updated: 2027-01-01
 | 动画 | ✅ 帧动画、视频采样 | ✅ 帧动画 | ❌ 单帧 | ⚠️ 导出序列帧 |
 | 导出 PSD | ❌ 不支持 | ✅ PSD、PSB | ⚠️ 另用导出脚本 | ❌ 不支持 |
 
-经常要把分层稿交回 Photoshop，可以装 [aseprite-psd](https://github.com/minerva-studio/aseprite-psd)。它能双向转换，也提供命令行工具，适合批量处理。[Tin-01 的 Lua 导入脚本](https://github.com/Tin-01/aseprite-psd-scripts)主要用来读回配套脚本导出的 RGB 或 RGBA 文件。
+经常要把分层稿交回 Photoshop，可以装 [aseprite-psd](https://github.com/minerva-studio/aseprite-psd)。它能双向转换，也提供命令行工具，适合批量处理。[Tin-01 的 Lua 导入脚本](https://github.com/Tin-01/aseprite-psd-scripts) 主要用来读回配套脚本导出的 RGB 或 RGBA 文件。
 
 ## 在浏览器里另存为 `.aseprite`
 
 1. 在 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) 里点「文件」→「打开…」，选中 PSD 或 PSB。
 2. 在时间轴里展开图层组，开关人物层，看看投影和描边有没有跟着变化。有动画的话，再逐帧检查位置和时长。
-3. 点「文件」→「另存为」→「资源管理器」，保存 `.aseprite` 文件。也可以用 [Aseprite 查看器](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite)检查图层或导出 PNG、GIF。
+3. 点「文件」→「另存为」→「资源管理器」，保存 `.aseprite` 文件。也可以用 [Aseprite 查看器](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=psd-to-aseprite) 检查图层或导出 PNG、GIF。
 
 ## 哪些内容还能改
 

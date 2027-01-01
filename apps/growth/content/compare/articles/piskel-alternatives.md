@@ -33,7 +33,7 @@ Download a `.piskel` copy first. Then choose one export based on what you need t
 - **Translucent shadows.** Export a PNG sprite sheet. Choose **File → Import Sprite Sheet** and mark the bounds of one frame. Eight 16 × 16 frames in one row make a 128 × 16 sheet. Set the durations after import because the PNG carries no timing.
 - **Separate layers.** Choose ZIP and check **Split by layers**. Rebuild the layer stack in Xprite. A GIF or a single sheet would merge the character and shadow.
 
-If a game only needs a sheet, [GIF to Sprite Sheet](/tools/gif-to-sprite-sheet/) generates a PNG and a JSON file with frame positions and durations.
+If a game only needs a sheet, [GIF to Sprite Sheet](/tools/gif-to-sprite-sheet/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives) generates a PNG and a JSON file with frame positions and durations.
 
 ## Editing a single pixel on a phone
 

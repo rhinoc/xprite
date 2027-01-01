@@ -20,11 +20,11 @@ updated: 2027-01-01
 1. [AI 픽셀 아트 수정](/tools/fix-ai-pixel-art/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art)에서 PNG, JPEG 또는 WebP를 엽니다. **픽셀 아트 복원**을 선택하고 **자동 격자**를 켠 상태에서 눈과 머리카락 끝을 원본과 비교합니다.
 2. 간격이 어긋나면 가로로 여러 칸을 한꺼번에 잽니다. 다섯 칸이 40픽셀이면 한 칸의 너비는 8입니다. 세로도 잰 뒤 **자동 격자**를 끄고 **칸 너비**와 **칸 높이**를 입력합니다.
 3. 선이 이어지면 **색상 수 제한**을 켜거나 팔레트를 고릅니다. 한 칸이 한 픽셀인 PNG를 내보내려면 **원본 크기 유지**를 끕니다.
-4. **더 편집**으로 [Xprite 편집기](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art)를 엽니다. **편집 → 효과 → 픽셀 정리…**에서 흩어진 점을 지운 뒤 눈동자의 작은 반사광도 같이 지워졌는지 확인하세요.
+4. **더 편집**으로 [Xprite 편집기](/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art)를 엽니다. 「편집 → 효과 → 픽셀 정리…」에서 흩어진 점을 지운 뒤 눈동자의 작은 반사광도 같이 지워졌는지 확인하세요.
 
 ## 사진을 픽셀 아트로 바꿀 때
 
-[이미지 변환 도구](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art)에서 PixelOE나 Kuwahara 2-Means를 선택할 수 있습니다. WebGPU가 지원되는 기기에서는 **AI 다시 그리기 (로컬)**로 XPixel-v5를 실행할 수도 있습니다. 다시 그리면 이목구비나 실루엣이 달라질 수 있습니다.
+[이미지 변환 도구](/tools/pixelate/?utm_source=compare&utm_medium=referral&utm_campaign=fix-ai-pixel-art)에서 PixelOE나 Kuwahara 2-Means를 선택할 수 있습니다. WebGPU가 지원되는 기기에서는 「AI 다시 그리기 (로컬)」로 XPixel-v5를 실행할 수도 있습니다. 다시 그리면 이목구비나 실루엣이 달라질 수 있습니다.
 
 ## 자주 묻는 질문
 

@@ -7,7 +7,7 @@ updated: 2027-01-01
 
 캐릭터 눈에 흰 점 하나를 찍으려는데 손끝이 눈을 통째로 가립니다. [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors)에서는 캐릭터 아래쪽에서 손가락을 움직여 십자 커서를 눈에 맞춘 뒤 가볍게 탭하면 됩니다.
 
-컴퓨터의 Aseprite에서 이어 그리려면 Xprite와 Pixel Studio 모두 `.aseprite`를 읽고 쓸 수 있습니다. Xprite는 브라우저에서 실행되는 무료 오픈 소스 편집기입니다. Pixel Studio는 유료 버전에서 Google Drive 동기화를 지원합니다. 매일 주제를 받아 그린 뒤 바로 올리고 싶다면 dotpict가 편합니다.
+컴퓨터에서 애니메이션 작업을 이어 가려면 Xprite에서 `.aseprite` 파일을 열고 같은 형식으로 저장하세요. Xprite는 브라우저에서 실행되는 무료 오픈 소스 편집기입니다. Pixel Studio는 유료 버전에서 Google Drive 동기화를 지원합니다. 매일 주제를 받아 그린 뒤 바로 올리고 싶다면 dotpict가 편합니다.
 
 ## 그리기와 파일 옮기기
 
@@ -17,13 +17,15 @@ updated: 2027-01-01
 | 플랫폼 | ✅ 모바일 브라우저 | ✅ Android, iOS | ✅ Android, iOS |
 | 입력 | ✅ 직접 그리기 또는 커서 | ✅ 터치와 지원 펜 | ✅ 한 손가락 커서 |
 | 애니메이션 | ✅ 레이어, 태그, 어니언 스킨 | ✅ 레이어, GIF, 스프라이트 시트 | ✅ 프레임 애니메이션 |
-| `.aseprite` | ✅ 열기와 저장 | ✅ 가져오기와 내보내기 | — |
+| `.aseprite` | ✅ 열기와 저장 | ⚠️ 공식 지원 목록에 읽기와 쓰기 명시 | — |
 | 기기 간 이동 | ⚠️ 직접 파일 저장 | 💰 PRO 동기화 | ⚠️ 작품 내보내기 |
 | 커뮤니티 | ❌ 피드 없음 | ✅ Pixel Network | ✅ 오늘의 주제와 작품 공유 |
 
 ## Pixel Studio의 백업과 동기화
 
-Pixel Studio에는 [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en)와 [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad) 앱이 있습니다. [공식 형식 표](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats)에 따르면 Aseprite 프로젝트를 읽고 쓸 수 있습니다. Pixel Studio에서 계속 작업하려면 전용 파일인 `.psp`나 압축 형식인 `.psx`도 남겨 두세요. Xprite에서는 두 형식을 열 수 없습니다.
+Pixel Studio에는 [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en)와 [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad) 앱이 있습니다. [공식 형식 표](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats)에 따르면 `.aseprite` 파일을 읽고 쓸 수 있습니다. [현재 클립만 내보낼 수 있습니다](https://github.com/hippogamesunity/PixelStudioHub/wiki/Aseprite-import-and-export). 내보낸 파일을 Aseprite에서 다시 열었을 때 원본이 얼마나 유지되는지는 실제 기기에서 검증하지 않았습니다. 앱 스토어에서 해당 버전의 내보내기 기능이 유료인지 확인하세요.
+
+Pixel Studio에서 계속 작업하려면 전용 파일인 `.psp`나 압축 형식인 `.psx`도 남겨 두세요. Xprite에서는 두 형식을 열 수 없습니다.
 
 무료 [Google Drive 백업](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ)은 파일을 올려 줍니다. 복구할 때는 Drive에서 직접 내려받습니다. 두 기기가 자동으로 파일을 주고받으려면 PRO의 Drive Sync가 필요합니다. 앱 스토어가 서로 다르다면 [PRO와 PRO CROSS 차이](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO)를 확인하세요.
 
@@ -61,7 +63,7 @@ PSD와 PSB도 기기에서 불러올 수 있습니다. **파일 → 다른 이�
 
 ### Android와 iPhone에서 `.aseprite`를 열고 저장할 수 있나요?
 
-네. Xprite와 Pixel Studio가 모두 지원합니다.
+네. Xprite에서 열고 저장할 수 있습니다. Pixel Studio도 공식 형식 표에 읽기와 쓰기를 명시합니다. 사용 중인 버전의 내보내기 조건을 확인하세요.
 
 ### Xprite로 dotpict나 Pixel Studio를 대신할 수 있나요?
 

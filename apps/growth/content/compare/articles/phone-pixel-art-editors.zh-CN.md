@@ -7,7 +7,7 @@ updated: 2027-01-01
 
 在手机上给角色的眼睛点一格高光，手指一落下，整只眼睛都被挡住了。[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) 的触控板光标能把手指和落笔的位置分开。你可以在画布下方滑动手指，等准星移到眼睛上，再轻点一下。
 
-如果还要把动画带回电脑，Xprite 和 Pixel Studio 都能读写 `.aseprite`。Xprite 免费开源，手机浏览器里就能用。Pixel Studio 是原生应用，付费版支持 Google Drive 同步。想跟着每日主题画一张、画完就投稿，可以选 dotpict。
+要把动画带回电脑，可以用 Xprite 打开和保存 `.aseprite` 文件。Xprite 免费开源，手机浏览器里就能用。Pixel Studio 是原生应用，付费版支持 Google Drive 同步。想跟着每日主题画一张、画完就投稿，可以选 dotpict。
 
 ## 手机上画完，文件怎么带走
 
@@ -17,15 +17,17 @@ updated: 2027-01-01
 | 平台 | ✅ 手机浏览器 | ✅ Android、iOS | ✅ Android、iOS |
 | 落笔方式 | ✅ 直接画或移动准星 | ✅ 触摸、手写笔 | ✅ 单指光标 |
 | 动画 | ✅ 图层、标签、洋葱皮 | ✅ 图层、GIF、精灵表 | ✅ 逐帧动画 |
-| 读写 `.aseprite` | ✅ 打开和保存 | ✅ 导入和导出 | — |
+| 读写 `.aseprite` | ✅ 打开和保存 | ⚠️ 官方标注可读写 | — |
 | 换设备 | ⚠️ 手动保存文件 | 💰 PRO 可同步 | ⚠️ 导出作品 |
 | 社区 | ❌ 无社区 | ✅ Pixel Network | ✅ 每日主题和投稿 |
 
 ## Pixel Studio 的备份和同步有什么区别
 
-Pixel Studio 的 [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en) 和 [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad) 版都能做分层动画。按[官方格式表](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats)，它能读写 Aseprite 工程。如果还要用 Pixel Studio 接着画，保留一份 `.psp` 或压缩版 `.psx`。Xprite 打不开这两种工程。
+Pixel Studio 的 [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en) 和 [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad) 版都能做分层动画。[官方格式表](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats) 把 `.aseprite` 列为可读写。[导出时只包含当前动画片段](https://github.com/hippogamesunity/PixelStudioHub/wiki/Aseprite-import-and-export)。
 
-免费版的 [Google Drive 备份](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ)会把文件传到云端，恢复时可以去网盘手动下载。想让两台设备自动互传，要用 PRO 的 Drive Sync。跨商店使用前，先看 [PRO 和 PRO CROSS 的区别](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO)。
+导出的文件再用 Aseprite 打开后，图层、标签和帧时长能否完整保留，我们没有在本机实测。导出是否需要付费，以应用商店提供的版本为准。如果还要用 Pixel Studio 接着画，保留一份 `.psp` 或压缩版 `.psx`。Xprite 打不开这两种工程。
+
+免费版的 [Google Drive 备份](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ) 会把文件传到云端，恢复时可以去网盘手动下载。想让两台设备自动互传，要用 PRO 的 Drive Sync。跨商店使用前，先看 [PRO 和 PRO CROSS 的区别](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO)。
 
 ## dotpict 的每日主题
 
@@ -39,7 +41,7 @@ Pixel Studio 的 [Android](https://play.google.com/store/apps/details?id=com.Pix
 
 滑动手指只移动准星，轻点才落笔。想画一条连续的线，先按住稍停一下，再拖动。要擦掉线头，按住工具栏里的橡皮擦，用另一根手指擦，松开就回到刚才的工具。
 
-默认双指轻点撤销，三指轻点重做。双指拖动画布，捏合缩放。选区只差一格时，用快捷工具栏的方向键挪 1 像素。详见[手指与笔](/zh-CN/help/#手指与笔)。
+默认双指轻点撤销，三指轻点重做。双指拖动画布，捏合缩放。选区只差一格时，用快捷工具栏的方向键挪 1 像素。详见 [手指与笔](/zh-CN/help/#手指与笔)。
 
 ![触摸首选项里的单指操作、缩放和撤销手势](images/touch-settings.png)
 
@@ -47,7 +49,7 @@ Pixel Studio 的 [Android](https://play.google.com/store/apps/details?id=com.Pix
 
 Xprite 可以在本机导入 PSD 和 PSB。改完动画，选「文件」→「另存为」→「资源管理器」，把 `.aseprite` 文件传到电脑上，图层和帧就能接着改。
 
-选「浏览器」保存的工程只在这台手机的当前浏览器里。清除网站数据也会删掉这些工程。换设备前先[另存一份文件](/zh-CN/help/#保存与恢复)。准备[离线使用](/zh-CN/help/#添加到桌面与离线使用)时，把 Xprite 添加到主屏幕，联网打开一次。大画布、多图层或长动画可能超出手机的可用内存。
+选「浏览器」保存的工程只在这台手机的当前浏览器里。清除网站数据也会删掉这些工程。换设备前先 [另存一份文件](/zh-CN/help/#保存与恢复)。准备 [离线使用](/zh-CN/help/#添加到桌面与离线使用) 时，把 Xprite 添加到主屏幕，联网打开一次。大画布、多图层或长动画可能超出手机的可用内存。
 
 ## 常见问题
 
@@ -61,7 +63,7 @@ Xprite 可以在本机导入 PSD 和 PSB。改完动画，选「文件」→「�
 
 ### 安卓手机和 iPhone 能读写 `.aseprite` 吗？
 
-可以。Xprite 能直接打开和保存，Pixel Studio 也支持导入和导出。
+可以。Xprite 能打开和保存 `.aseprite` 文件。Pixel Studio 的官方格式表也标明支持读写，导出条件以应用商店提供的版本为准。
 
 ### Xprite 能替代 dotpict 或 Pixel Studio 吗？
 

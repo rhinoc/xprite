@@ -13,12 +13,15 @@ Suppose a foot lifts too soon in a walk cycle. Add 50 milliseconds to the frame 
 
 ## What the iPad apps keep on import
 
-| Editor | Cost | Opening `.aseprite` | Saving `.aseprite` |
-| --- | --- | --- | --- |
-| Xprite | 🆓 Free and open source | ✅ Layers, tags and frame durations | ✅ Save As |
-| Pixquare | 💰 One-time purchase | ✅ Can keep the original format | ✅ Export |
-| Resprite | 💰 Subscription or one-time purchase | ⚠️ Converts to `.resprite` | ⚠️ Exports a copy |
-| Pixaki Pro | 💰 Paid app | ✅ Layers and frames | ✅ Layers and cels |
+| Editor | Xprite | Pixquare | Resprite | Pixaki Pro |
+| --- | --- | --- | --- | --- |
+| Cost | 🆓 Free and open source | 💰 One-time purchase | 💰 Subscription or one-time purchase | 💰 Paid app |
+| Opening `.aseprite` | ✅ Layers, tags and frame durations | ✅ Can keep the original format | ⚠️ Converts to `.resprite` | ✅ Layers and frames |
+| Saving `.aseprite` | ✅ Save As | ✅ Export | ⚠️ Exports a copy | ✅ Layers and cels |
+| Offline use | ⚠️ First launch online | ✅ Local projects | ✅ Local projects | ✅ Local projects |
+| Sync across devices | ⚠️ Save a file manually | ✅ iCloud | ⚠️ Export manually `.resprite` | ✅ iCloud |
+| Apple Pencil double-tap | ❌ | ✅ | ✅ | ✅ |
+| Apple Pencil Pro squeeze | ❌ | ✅ | ✅ | — |
 
 [Pixquare](https://docs.pixquare.art/pixquare-file/create-import) lets you keep the original format, but that turns off autosave, automatic backups and time-lapse recording. To use those features, convert to `.px` first and [export](https://docs.pixquare.art/pixquare-file/exporting) an `.aseprite` copy when you're done.
 
@@ -42,7 +45,7 @@ Without a pen, choose **Trackpad cursor with fingers**. Slide a finger beside th
 
 ![The shortcut toolbar along the left edge of the window, with arrow buttons and a button at the bottom for more icons](images/shortcut-toolbar-en.png)
 
-Pixquare, Resprite and Pixaki recognize a double-tap on the Pencil barrel. Pixquare can also open the palette when you squeeze Apple Pencil Pro. Xprite has no controls for either gesture.
+Pixquare, Resprite and Pixaki recognize a double-tap on the Pencil barrel. A squeeze of Apple Pencil Pro can open the palette in [Pixquare](https://docs.pixquare.art/interface-and-gestures/gestures-and-quick-actions) or the radial menu in [Resprite](https://resprite.fengeon.com/docs/drawing/gesture). Xprite has no controls for either gesture.
 
 ## Taking the file back to your computer
 

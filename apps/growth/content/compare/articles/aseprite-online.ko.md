@@ -14,13 +14,15 @@ updated: 2027-01-01
 | Novaboard | 🆓 무료 | ✅ 지원 | ✅ MP4, GIF, JSON 아틀라스 |
 | Manabit | 🆓 무료 요금제 | ✅ 지원 | ✅ PNG, GIF, 애니메이션 스트립 |
 
+Manabit에서 [프로젝트를 저장하려면](https://manabit.app/docs/features/available-for-free/) 로그인해야 합니다. Xprite에서는 계정 없이 기기에 저장할 수 있습니다.
+
 ## 걷는 장면만 GIF로 내보내기
 
 한 파일에 대기, 걷기, 점프 태그가 있다면 다른 프레임을 지우지 않고 걷기만 따로 내보낼 수 있습니다.
 
-1. [뷰어](/tools/viewer/)에서 `.ase` 또는 `.aseprite` 파일을 엽니다.
+1. [뷰어](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)에서 `.ase` 또는 `.aseprite` 파일을 엽니다.
 2. **애니메이션 범위**에서 걷기 태그를 고르고 마지막 프레임과 첫 프레임이 자연스럽게 이어지는지 봅니다.
-3. **내보내기… → 애니메이션 내보내기(.gif)**를 선택합니다. 한 장만 필요하다면 일시 정지하고 **현재 프레임 내보내기(.png)**를 선택합니다.
+3. 「내보내기… → 애니메이션 내보내기(.gif)」를 선택합니다. 한 장만 필요하다면 일시 정지하고 「현재 프레임 내보내기(.png)」를 선택합니다.
 
 ![이전 버전 뷰어의 파일 메뉴에 표시된 GIF 및 PNG 내보내기 항목](images/viewer-file-menu-en.png)
 

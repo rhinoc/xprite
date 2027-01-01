@@ -5,7 +5,7 @@ updated: 2027-01-01
 
 # 아이패드에서 Aseprite 파일을 열고 수정하는 방법
 
-[Aseprite](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite)는 공식 아이패드 앱을 배포하지 않습니다. Safari에서 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad)를 열고 **파일 → 열기...**에서 `.ase` 또는 `.aseprite` 파일을 고르면 컴퓨터에서 그리던 그림을 이어 그릴 수 있습니다. Xprite는 무료 오픈 소스 편집기로 설치나 가입이 필요 없습니다.
+[Aseprite](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite)는 공식 아이패드 앱을 배포하지 않습니다. Safari에서 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad)를 열고 「파일 → 열기...」에서 `.ase` 또는 `.aseprite` 파일을 고르면 컴퓨터에서 그리던 그림을 이어 그릴 수 있습니다. Xprite는 무료 오픈 소스 편집기로 설치나 가입이 필요 없습니다.
 
 걷는 동작에서 발이 땅에 닿는 프레임을 50밀리초 늘렸다고 해 볼까요. GIF로 내보내면 달라진 움직임을 볼 수 있습니다. 나중에 그림자 레이어만 따로 고치려면 `.aseprite` 파일도 저장해 두세요.
 
@@ -13,12 +13,15 @@ updated: 2027-01-01
 
 ## 아이패드 앱마다 달라지는 저장 방식
 
-| 편집기 | 가격 | `.aseprite` 가져오기 | `.aseprite` 저장 |
-| --- | --- | --- | --- |
-| Xprite | 🆓 무료 오픈 소스 | ✅ 레이어, 태그, 프레임 시간 | ✅ 다른 이름으로 저장 |
-| Pixquare | 💰 한 번 구매 | ✅ 원래 형식 선택 가능 | ✅ 내보내기 |
-| Resprite | 💰 구독 또는 한 번 구매 | ⚠️ `.resprite`로 변환 | ⚠️ 사본 내보내기 |
-| Pixaki Pro | 💰 유료 | ✅ 레이어와 프레임 | ✅ 레이어와 셀 유지 |
+| 편집기 | Xprite | Pixquare | Resprite | Pixaki Pro |
+| --- | --- | --- | --- | --- |
+| 가격 | 🆓 무료 오픈 소스 | 💰 한 번 구매 | 💰 구독 또는 한 번 구매 | 💰 유료 |
+| `.aseprite` 가져오기 | ✅ 레이어, 태그, 프레임 시간 | ✅ 원래 형식 선택 가능 | ⚠️ `.resprite`로 변환 | ✅ 레이어와 프레임 |
+| `.aseprite` 저장 | ✅ 다른 이름으로 저장 | ✅ 내보내기 | ⚠️ 사본 내보내기 | ✅ 레이어와 셀 유지 |
+| 오프라인 작업 | ⚠️ 처음에는 온라인으로 열기 | ✅ 기기에 저장한 프로젝트 | ✅ 기기에 저장한 프로젝트 | ✅ 기기에 저장한 프로젝트 |
+| 기기 간 동기화 | ⚠️ 직접 파일 저장 | ✅ iCloud | ⚠️ 직접 내보내기 `.resprite` | ✅ iCloud |
+| Apple Pencil 더블 탭 | ❌ | ✅ | ✅ | ✅ |
+| Apple Pencil Pro 스퀴즈 | ❌ | ✅ | ✅ | — |
 
 [Pixquare](https://docs.pixquare.art/pixquare-file/create-import)에서 원래 형식을 유지하면 자동 저장과 자동 백업, 타임랩스 녹화가 꺼집니다. 이 기능을 쓰려면 `.px`로 변환해서 작업한 뒤 `.aseprite`로 [내보내세요](https://docs.pixquare.art/pixquare-file/exporting).
 
@@ -42,7 +45,7 @@ updated: 2027-01-01
 
 ![창 왼쪽 가장자리를 따라 있는 단축 도구 모음. 화살표 버튼과 아래쪽에 아이콘을 더 보여 주는 버튼이 있습니다](images/shortcut-toolbar-en.png)
 
-Pixquare, Resprite, Pixaki는 Apple Pencil 본체 더블 탭을 지원합니다. Pixquare에서는 Apple Pencil Pro를 꾹 쥐어 팔레트를 열 수도 있습니다. Xprite에는 두 동작을 설정하는 옵션이 없습니다.
+Pixquare, Resprite, Pixaki는 Apple Pencil 본체 더블 탭을 지원합니다. Apple Pencil Pro를 꾹 쥐면 [Pixquare](https://docs.pixquare.art/interface-and-gestures/gestures-and-quick-actions)에서는 팔레트를, [Resprite](https://resprite.fengeon.com/docs/drawing/gesture)에서는 원형 메뉴를 열 수 있습니다. Xprite에는 두 동작을 설정하는 옵션이 없습니다.
 
 ## 컴퓨터로 파일 옮기기
 
@@ -95,4 +98,4 @@ Procreate에서 그린 밑그림은 PSD로 내보낸 뒤 [Aseprite 형식으로 
 
 ---
 
-움직임만 보여 주려면 [GIF로 내보내기](/tools/viewer/#export-gif)를, 컴퓨터에서 계속 그리려면 [브라우저에서 Aseprite 파일 편집하기](/ko/compare/aseprite-online/)를 참고하세요.
+[프로젝트를 미리 보거나](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) [Safari에서 편집하세요](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad). 움직임만 보여 주려면 [GIF로 내보내기](/tools/viewer/#export-gif)를, 컴퓨터에서 계속 그리려면 [브라우저에서 Aseprite 파일 편집하기](/ko/compare/aseprite-online/)를 참고하세요.

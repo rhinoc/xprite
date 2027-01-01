@@ -14,11 +14,13 @@ updated: 2027-01-01
 | Novaboard | 🆓 Gratuito | ✅ Compatible | ✅ MP4, GIF, atlas con JSON |
 | Manabit | 🆓 Plan gratuito | ✅ Compatible | ✅ PNG, GIF, tiras de animación |
 
+Para [guardar un proyecto](https://manabit.app/docs/features/available-for-free/) en Manabit hay que iniciar sesión. En Xprite puedes guardar el archivo en el dispositivo sin crear una cuenta.
+
 ## Exportar solo el paseo del personaje
 
 Si el archivo tiene tres etiquetas, Reposo, Caminar y Saltar, puedes enviar el paseo sin borrar los otros dos movimientos.
 
-1. Abre el archivo `.ase` o `.aseprite` en el [visor](/tools/viewer/).
+1. Abre el archivo `.ase` o `.aseprite` en el [visor](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
 2. En **Rango de animación**, selecciona Caminar. Reproduce el bucle y fíjate en el paso del último cuadro al primero.
 3. Elige **Exportar… → Exportar animación (.gif)**. Para una imagen fija, pausa y elige **Exportar cuadro actual (.png)**.
 

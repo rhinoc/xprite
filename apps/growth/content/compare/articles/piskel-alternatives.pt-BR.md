@@ -5,7 +5,7 @@ updated: 2027-01-01
 
 # Alternativas ao Piskel para continuar editando uma animação
 
-Se você tem um arquivo `.piskel`, o [Pixelorama](https://pixelorama.org/user_manual/Import) abre o projeto diretamente. Para desenhar no celular ou no iPad, exporte a animação do [Piskel](https://www.piskelapp.com/) em GIF ou como uma sprite sheet em PNG e abra no Xprite. O Xprite não lê arquivos `.piskel`.
+Se você tem um arquivo `.piskel`, o [Pixelorama](https://pixelorama.org/user_manual/Import) abre o projeto diretamente. Para desenhar no celular ou no iPad, exporte a animação do [Piskel](https://www.piskelapp.com/) em GIF ou como uma sprite sheet em PNG e abra no [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives). O Xprite não lê arquivos `.piskel`.
 
 Piskel, Xprite e Pixelorama são gratuitos e de código aberto.
 
@@ -33,7 +33,7 @@ Primeiro, baixe uma cópia do arquivo `.piskel`. Depois, escolha o formato confo
 - **Sombra semitransparente.** Exporte uma sprite sheet em PNG. Em **Arquivo → Importar sprite sheet**, marque os limites de um quadro. Oito quadros de 16 × 16 em uma linha ocupam 128 × 16 pixels. O PNG não guarda a duração dos quadros. Ajuste os tempos depois de importar.
 - **Camadas separadas.** Marque **Split by layers** ao exportar o ZIP e monte as camadas de novo no Xprite. Um GIF ou uma única folha juntaria o personagem e a sombra.
 
-Para usar a animação em um jogo, o [conversor de GIF para sprite sheet](/pt-BR/tools/gif-to-sprite-sheet/) gera um PNG e um JSON com a posição e a duração de cada quadro.
+Para usar a animação em um jogo, o [conversor de GIF para sprite sheet](/pt-BR/tools/gif-to-sprite-sheet/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives) gera um PNG e um JSON com a posição e a duração de cada quadro.
 
 ## Corrigir um pixel no celular
 

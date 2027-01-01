@@ -13,12 +13,15 @@ Si alargas 50 milisegundos el cuadro en que el pie toca el suelo, el cambio se v
 
 ## Qué conserva cada aplicación
 
-| Editor | Precio | Al abrir `.aseprite` | Al guardar en `.aseprite` |
-| --- | --- | --- | --- |
-| Xprite | 🆓 Gratuito y de código abierto | ✅ Capas, etiquetas y tiempos | ✅ Guardar como |
-| Pixquare | 💰 Pago único | ✅ Permite mantener el formato | ✅ Exportación |
-| Resprite | 💰 Suscripción o pago único | ⚠️ Convierte a `.resprite` | ⚠️ Exporta una copia |
-| Pixaki Pro | 💰 De pago | ✅ Capas y cuadros | ✅ Conserva capas y celdas |
+| Editor | Xprite | Pixquare | Resprite | Pixaki Pro |
+| --- | --- | --- | --- | --- |
+| Precio | 🆓 Gratuito y de código abierto | 💰 Pago único | 💰 Suscripción o pago único | 💰 De pago |
+| Al abrir `.aseprite` | ✅ Capas, etiquetas y tiempos | ✅ Permite mantener el formato | ⚠️ Convierte a `.resprite` | ✅ Capas y cuadros |
+| Al guardar en `.aseprite` | ✅ Guardar como | ✅ Exportación | ⚠️ Exporta una copia | ✅ Conserva capas y celdas |
+| Uso sin conexión | ⚠️ Primera apertura con conexión | ✅ Proyectos locales | ✅ Proyectos locales | ✅ Proyectos locales |
+| Sincronización entre dispositivos | ⚠️ Guardado manual del archivo | ✅ iCloud | ⚠️ Exportación manual `.resprite` | ✅ iCloud |
+| Doble toque en el Apple Pencil | ❌ | ✅ | ✅ | ✅ |
+| Apretar el Apple Pencil Pro | ❌ | ✅ | ✅ | — |
 
 En [Pixquare](https://docs.pixquare.art/pixquare-file/create-import), mantener el formato original desactiva el guardado automático, las copias automáticas y la grabación a cámara rápida. Para usarlos, convierte el proyecto a `.px` y [expórtalo](https://docs.pixquare.art/pixquare-file/exporting) como `.aseprite` al terminar.
 
@@ -42,7 +45,7 @@ Sin lápiz, elige **Cursor táctil con los dedos**. Desliza el dedo a un lado de
 
 ![La barra de accesos rápidos en el borde izquierdo de la ventana, con botones de flecha y un botón abajo para más iconos](images/shortcut-toolbar-en.png)
 
-Pixquare, Resprite y Pixaki admiten el doble toque en el cuerpo del Apple Pencil. Pixquare también permite abrir la paleta al apretar el Apple Pencil Pro. Xprite no ofrece esos dos gestos.
+Pixquare, Resprite y Pixaki admiten el doble toque en el cuerpo del Apple Pencil. Al apretar el Apple Pencil Pro puedes abrir la paleta en [Pixquare](https://docs.pixquare.art/interface-and-gestures/gestures-and-quick-actions) o el menú radial en [Resprite](https://resprite.fengeon.com/docs/drawing/gesture). Xprite no ofrece esos dos gestos.
 
 ## Llevar el proyecto de vuelta al ordenador
 
@@ -95,4 +98,4 @@ Son gestos distintos. Dos dedos tocan la pantalla a la vez para deshacer. El dob
 
 ---
 
-Consulta cómo [exportar un GIF](/tools/viewer/#export-gif) o [editar archivos de Aseprite en el navegador](/es/compare/aseprite-online/).
+[Previsualiza el proyecto](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) o [edítalo en Safari](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad). Consulta cómo [exportar un GIF](/tools/viewer/#export-gif) o [editar archivos de Aseprite en el navegador](/es/compare/aseprite-online/).

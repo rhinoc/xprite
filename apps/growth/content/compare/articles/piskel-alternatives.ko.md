@@ -5,7 +5,7 @@ updated: 2027-01-01
 
 # Piskel 대신 어떤 편집기로 애니메이션을 이어 그릴까?
 
-`.piskel` 파일을 그대로 열려면 [Pixelorama](https://pixelorama.org/user_manual/Import)로 가져오세요. 휴대폰이나 아이패드에서 이어 그리려면 [Piskel](https://www.piskelapp.com/)에서 GIF나 PNG 스프라이트 시트를 내보내고 Xprite에서 엽니다. Xprite는 `.piskel` 파일을 직접 읽지 못합니다.
+`.piskel` 파일을 그대로 열려면 [Pixelorama](https://pixelorama.org/user_manual/Import)로 가져오세요. 휴대폰이나 아이패드에서 이어 그리려면 [Piskel](https://www.piskelapp.com/)에서 GIF나 PNG 스프라이트 시트를 내보내고 [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives)에서 엽니다. Xprite는 `.piskel` 파일을 직접 읽지 못합니다.
 
 Piskel, Xprite, Pixelorama는 모두 무료 오픈 소스 편집기입니다.
 
@@ -29,11 +29,11 @@ Piskel 코드는 Apache-2.0, Xprite 편집기 코드는 GPL-2.0-only 라이선�
 
 먼저 Piskel에서 `.piskel` 원본을 다운로드해 두세요. 그다음 남겨야 할 내용에 맞춰 내보냅니다.
 
-- **재생 시간**을 유지하려면 GIF로 내보내세요. Xprite의 **파일 → 열기...**로 열면 프레임이 타임라인에 나타납니다.
+- **재생 시간**을 유지하려면 GIF로 내보내세요. Xprite의 「파일 → 열기...」로 열면 프레임이 타임라인에 나타납니다.
 - **반투명 그림자**를 유지하려면 PNG 스프라이트 시트를 쓰세요. **파일 → 스프라이트 시트 가져오기**에서 한 프레임의 범위를 지정합니다. 16 × 16픽셀 그림 8장을 한 줄로 놓으면 128 × 16픽셀입니다. 프레임 시간은 가져온 뒤 다시 정합니다.
 - **그림자와 캐릭터를 따로 수정**하려면 ZIP 내보내기에서 **Split by layers**를 선택하고 Xprite에서 레이어를 다시 쌓으세요. GIF나 시트 한 장으로 내보내면 보이는 레이어가 합쳐집니다.
 
-게임용 시트만 필요하다면 [GIF를 스프라이트 시트로 변환](/ko/tools/gif-to-sprite-sheet/)해서 PNG와 프레임 위치 및 시간이 담긴 JSON을 받을 수 있습니다.
+게임용 시트만 필요하다면 [GIF를 스프라이트 시트로 변환](/ko/tools/gif-to-sprite-sheet/?utm_source=compare&utm_medium=referral&utm_campaign=piskel-alternatives)해서 PNG와 프레임 위치 및 시간이 담긴 JSON을 받을 수 있습니다.
 
 ## 휴대폰으로 한 픽셀만 수정하기
 

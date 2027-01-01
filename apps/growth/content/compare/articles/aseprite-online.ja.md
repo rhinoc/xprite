@@ -14,11 +14,13 @@ updated: 2027-01-01
 | Novaboard | 🆓 無料 | ✅ 対応 | ✅ MP4、GIF、JSON アトラス |
 | Manabit | 🆓 無料プランあり | ✅ 対応 | ✅ PNG、GIF、連番を並べた画像 |
 
+Manabit で[プロジェクトを保存する](https://manabit.app/docs/features/available-for-free/)にはログインが必要です。Xprite ではアカウントなしで端末に保存できます。
+
 ## 歩くところだけ GIF にする
 
 待機、歩行、ジャンプのタグがあるファイルから、歩行だけを見せたいとします。ほかのコマを削る必要はありません。
 
-1. [ビューアー](/tools/viewer/)で `.ase` または `.aseprite` を開きます。
+1. [ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)で `.ase` または `.aseprite` を開きます。
 2. 「アニメーションの範囲」で歩行タグを選び、最後のコマから最初のコマへのつながりを確認します。
 3. 「エクスポート…」→「アニメーションをエクスポート（.gif）」を選びます。静止画なら一時停止して「現在のフレームをエクスポート（.png）」を選びます。
 

@@ -7,7 +7,7 @@ updated: 2027-01-01
 
 Na hora de pôr um ponto de luz no olho do personagem, a ponta do dedo cobre o olho inteiro. No [Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors), dá para deslizar o dedo abaixo do rosto, levar a mira até a pupila e tocar na tela para pintar.
 
-Para continuar a animação no Aseprite no computador, tanto o Xprite quanto o Pixel Studio leem e gravam `.aseprite`. O Xprite é gratuito, tem código aberto e roda no navegador. O Pixel Studio é um app nativo com sincronização opcional pelo Google Drive. Para desenhar a partir de um tema diário e publicar no mesmo app, há o dotpict.
+Para continuar a animação no computador, abra e salve o arquivo `.aseprite` no Xprite. O Xprite é gratuito, tem código aberto e roda no navegador. O Pixel Studio é um app nativo com sincronização opcional pelo Google Drive. Para desenhar a partir de um tema diário e publicar no mesmo app, há o dotpict.
 
 ## Como desenhar e levar o arquivo para outro aparelho
 
@@ -17,13 +17,15 @@ Para continuar a animação no Aseprite no computador, tanto o Xprite quanto o P
 | Plataforma | ✅ Navegador do celular | ✅ Android e iOS | ✅ Android e iOS |
 | Entrada | ✅ Toque direto ou cursor | ✅ Toque e canetas compatíveis | ✅ Cursor com um dedo |
 | Animação | ✅ Camadas, tags e papel vegetal | ✅ Camadas, GIF e folhas de sprites | ✅ Quadro a quadro |
-| `.aseprite` | ✅ Abre e salva | ✅ Importa e exporta | — |
+| `.aseprite` | ✅ Abre e salva | ⚠️ Leitura e gravação segundo o desenvolvedor | — |
 | Transferência | ⚠️ Salvar o arquivo à mão | 💰 Drive Sync no PRO | ⚠️ Exportar a arte |
 | Comunidade | ❌ Sem feed | ✅ Pixel Network | ✅ Temas diários e publicações |
 
 ## Backup e sincronização no Pixel Studio
 
-O Pixel Studio tem apps para [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en) e [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad). A [tabela de formatos](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats) indica leitura e gravação de projetos do Aseprite. Para voltar ao Pixel Studio depois, guarde também uma cópia em `.psp` ou na versão compactada `.psx`. O Xprite não abre esses dois formatos.
+O Pixel Studio tem apps para [Android](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en) e [iOS](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad). A [tabela oficial de formatos](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats) indica que o app lê e grava arquivos `.aseprite`. [Só o clipe ativo é exportado](https://github.com/hippogamesunity/PixelStudioHub/wiki/Aseprite-import-and-export). Não testamos no aparelho quais dados são preservados ao importar, exportar e reabrir o arquivo no Aseprite. Confira na loja de aplicativos se a versão para o seu dispositivo exige pagamento para exportar.
+
+Para voltar ao Pixel Studio depois, guarde também uma cópia em `.psp` ou na versão compactada `.psx`. O Xprite não abre esses dois formatos.
 
 O [Google Drive Backup](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ) gratuito envia uma cópia ao Drive. Para recuperar o projeto, você pode baixar o arquivo manualmente. A sincronização automática nos dois sentidos exige o Drive Sync do PRO. Se os aparelhos usam lojas diferentes, confira [as diferenças entre PRO e PRO CROSS](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO).
 
@@ -61,7 +63,7 @@ Ative **Cursor touchpad**, deslize para mirar e toque para pintar. O dotpict tam
 
 ### Dá para abrir e salvar `.aseprite` no Android ou iPhone?
 
-Sim. O Xprite abre e salva o arquivo, e o Pixel Studio importa e exporta o formato.
+Sim. O Xprite abre e salva esses arquivos. O Pixel Studio informa que oferece leitura e gravação. Confira as condições de exportação da sua versão.
 
 ### O Xprite substitui o dotpict ou o Pixel Studio?
 

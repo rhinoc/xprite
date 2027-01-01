@@ -13,12 +13,15 @@ updated: 2027-01-01
 
 ## Что сохраняется при переносе проекта
 
-| Редактор | Цена | Импорт `.aseprite` | Сохранение в `.aseprite` |
-| --- | --- | --- | --- |
-| Xprite | 🆓 Бесплатно, открытый исходный код | ✅ Слои, метки и длительность кадров | ✅ Сохранить как |
-| Pixquare | 💰 Разовая покупка | ✅ Можно оставить исходный формат | ✅ Экспорт |
-| Resprite | 💰 Подписка или разовая покупка | ⚠️ Перевод в `.resprite` | ⚠️ Экспорт копии |
-| Pixaki Pro | 💰 Платно | ✅ Слои и кадры | ✅ Слои и ячейки |
+| Редактор | Xprite | Pixquare | Resprite | Pixaki Pro |
+| --- | --- | --- | --- | --- |
+| Цена | 🆓 Бесплатно, открытый исходный код | 💰 Разовая покупка | 💰 Подписка или разовая покупка | 💰 Платно |
+| Импорт `.aseprite` | ✅ Слои, метки и длительность кадров | ✅ Можно оставить исходный формат | ⚠️ Перевод в `.resprite` | ✅ Слои и кадры |
+| Сохранение в `.aseprite` | ✅ Сохранить как | ✅ Экспорт | ⚠️ Экспорт копии | ✅ Слои и ячейки |
+| Работа без интернета | ⚠️ Первый запуск с интернетом | ✅ Локальные проекты | ✅ Локальные проекты | ✅ Локальные проекты |
+| Синхронизация | ⚠️ Сохранение файла вручную | ✅ iCloud | ⚠️ Экспорт вручную `.resprite` | ✅ iCloud |
+| Двойное касание Apple Pencil | ❌ | ✅ | ✅ | ✅ |
+| Сжатие Apple Pencil Pro | ❌ | ✅ | ✅ | — |
 
 Если в [Pixquare](https://docs.pixquare.art/pixquare-file/create-import) оставить исходный формат, отключатся автосохранение, автоматическое резервное копирование и запись таймлапса. Чтобы ими пользоваться, переведите проект в `.px`, а в конце [экспортируйте](https://docs.pixquare.art/pixquare-file/exporting) в `.aseprite`.
 
@@ -42,7 +45,7 @@ updated: 2027-01-01
 
 ![Панель быстрых действий вдоль левого края окна: кнопки со стрелками и кнопка внизу для других значков](images/shortcut-toolbar-en.png)
 
-Pixquare, Resprite и Pixaki распознают двойное касание корпуса Apple Pencil. В Pixquare можно ещё и открыть палитру сжатием Apple Pencil Pro. В Xprite оба жеста недоступны.
+Pixquare, Resprite и Pixaki распознают двойное касание корпуса Apple Pencil. Сжатием Apple Pencil Pro можно открыть палитру в [Pixquare](https://docs.pixquare.art/interface-and-gestures/gestures-and-quick-actions) или круговое меню в [Resprite](https://resprite.fengeon.com/docs/drawing/gesture). В Xprite оба жеста недоступны.
 
 ## Как вернуть файл на компьютер
 
@@ -95,4 +98,4 @@ Pixquare, Resprite и Pixaki распознают двойное касание 
 
 ---
 
-См. также [экспорт в GIF](/tools/viewer/#export-gif) и [редактирование файлов Aseprite в браузере](/ru/compare/aseprite-online/).
+[Просмотрите проект](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad) или [откройте его для редактирования в Safari](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad). См. также [экспорт в GIF](/tools/viewer/#export-gif) и [редактирование файлов Aseprite в браузере](/ru/compare/aseprite-online/).

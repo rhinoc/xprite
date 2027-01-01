@@ -13,12 +13,15 @@ updated: 2027-01-01
 
 ## 読み込んだあとに残るもの
 
-| エディター | 料金 | `.aseprite` の読み込み | `.aseprite` への保存 |
-| --- | --- | --- | --- |
-| Xprite | 🆓 無料・オープンソース | ✅ レイヤー、タグ、表示時間 | ✅ 名前を付けて保存 |
-| Pixquare | 💰 買い切り | ✅ 元の形式を選べる | ✅ 書き出し |
-| Resprite | 💰 定額制または買い切り | ⚠️ `.resprite` に変換 | ⚠️ コピーを書き出し |
-| Pixaki Pro | 💰 有料 | ✅ レイヤーとフレーム | ✅ レイヤーとセルを保持 |
+| エディター | Xprite | Pixquare | Resprite | Pixaki Pro |
+| --- | --- | --- | --- | --- |
+| 料金 | 🆓 無料・オープンソース | 💰 買い切り | 💰 定額制または買い切り | 💰 有料 |
+| `.aseprite` の読み込み | ✅ レイヤー、タグ、表示時間 | ✅ 元の形式を選べる | ⚠️ `.resprite` に変換 | ✅ レイヤーとフレーム |
+| `.aseprite` への保存 | ✅ 名前を付けて保存 | ✅ 書き出し | ⚠️ コピーを書き出し | ✅ レイヤーとセルを保持 |
+| オフライン作業 | ⚠️ 初回はオンラインで開く | ✅ 端末に保存した作品 | ✅ 端末に保存した作品 | ✅ 端末に保存した作品 |
+| 端末間の同期 | ⚠️ 手動で保存 | ✅ iCloud | ⚠️ 手動で書き出し `.resprite` | ✅ iCloud |
+| Apple Pencil のダブルタップ | ❌ | ✅ | ✅ | ✅ |
+| Apple Pencil Pro のスクイーズ | ❌ | ✅ | ✅ | — |
 
 [Pixquare](https://docs.pixquare.art/pixquare-file/create-import) で元の形式を選ぶと、自動保存、自動バックアップ、タイムラプス録画が無効になります。使いたい場合は `.px` に変換し、最後に `.aseprite` で[書き出します](https://docs.pixquare.art/pixquare-file/exporting)。
 
@@ -42,7 +45,7 @@ updated: 2027-01-01
 
 ![ウィンドウの左端に沿ったショートカットツールバー。矢印ボタンと、下にアイコンを追加表示するボタンがある](images/shortcut-toolbar-en.png)
 
-ペン軸のダブルタップには Pixquare、Resprite、Pixaki が対応しています。Pixquare では Apple Pencil Pro をスクイーズしてパレットも開けます。Xprite にはどちらの設定もありません。
+ペン軸のダブルタップには Pixquare、Resprite、Pixaki が対応しています。Apple Pencil Pro をスクイーズすると、[Pixquare](https://docs.pixquare.art/interface-and-gestures/gestures-and-quick-actions) ではパレットを、[Resprite](https://resprite.fengeon.com/docs/drawing/gesture) では円形メニューを開けます。Xprite にはどちらの設定もありません。
 
 ## パソコンに戻して続きを描く
 
@@ -95,4 +98,4 @@ Procreate の下絵は PSD に書き出してから [Aseprite 形式に変換](/
 
 ---
 
-動きを見せるなら [GIF に書き出す方法](/tools/viewer/#export-gif)、パソコンで続きを描くなら [ブラウザでの編集方法](/ja/compare/aseprite-online/)を参照してください。
+[プロジェクトをプレビュー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad)するか、[Safari で編集](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-on-ipad)できます。動きを見せるなら [GIF に書き出す方法](/tools/viewer/#export-gif)、パソコンで続きを描くなら [ブラウザでの編集方法](/ja/compare/aseprite-online/)を参照してください。

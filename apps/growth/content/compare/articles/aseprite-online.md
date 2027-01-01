@@ -14,11 +14,13 @@ updated: 2027-01-01
 | Novaboard | 🆓 Free | ✅ Supported | ✅ MP4, GIF, JSON atlases |
 | Manabit | 🆓 Free tier | ✅ Supported | ✅ PNG, GIF, animation strips |
 
+Manabit requires you to [sign in to save a project](https://manabit.app/docs/features/available-for-free/). Xprite saves files locally without an account.
+
 ## Export just the walk cycle
 
 A character file might have three tags called Idle, Walk and Jump. To send someone the walk cycle, leave the other two in the file.
 
-1. Open the `.ase` or `.aseprite` file in the [viewer](/tools/viewer/).
+1. Open the `.ase` or `.aseprite` file in the [viewer](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
 2. Under **Animation range**, select Walk. Play the loop to see how the last frame leads into the first.
 3. Choose **Export… → Export animation (.gif)**. For a still, pause and choose **Export current frame (.png)**.
 

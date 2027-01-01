@@ -7,7 +7,7 @@ updated: 2027-01-01
 
 瞳に白い点を 1 つ打とうとすると、指先で目が丸ごと隠れます。[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=phone-pixel-art-editors) ではキャラクターの下で指を滑らせ、十字カーソルが瞳に重なったところでタップできます。
 
-パソコンの Aseprite に戻すなら、Xprite と Pixel Studio はどちらも `.aseprite` を読み書きできます。Xprite はブラウザーで動く無料のオープンソースエディターです。Pixel Studio は有料版で Google ドライブと同期できます。毎日のお題に沿って描いて投稿するなら dotpict が便利です。
+パソコンでアニメーションの続きを作るなら、Xprite で `.aseprite` を開いて同じ形式で保存できます。Xprite はブラウザーで動く無料のオープンソースエディターです。Pixel Studio は有料版で Google ドライブと同期できます。毎日のお題に沿って描いて投稿するなら dotpict が便利です。
 
 ## 描き方とファイルの受け渡し
 
@@ -17,13 +17,15 @@ updated: 2027-01-01
 | 対応環境 | ✅ スマホのブラウザー | ✅ Android・iOS | ✅ Android・iOS |
 | 入力 | ✅ 直接描画・カーソル | ✅ タッチ・対応ペン | ✅ 指 1 本でカーソル操作 |
 | アニメーション | ✅ レイヤー・タグ・オニオンスキン | ✅ レイヤー・GIF・スプライトシート | ✅ コマ撮り |
-| `.aseprite` | ✅ 開く・保存 | ✅ 読み込み・書き出し | — |
+| `.aseprite` | ✅ 開く・保存 | ⚠️ 公式の対応表では読み書き可 | — |
 | 端末間の移動 | ⚠️ 手動でファイルを保存 | 💰 PRO で同期 | ⚠️ 作品を書き出す |
 | コミュニティ | ❌ 投稿機能なし | ✅ Pixel Network | ✅ 毎日のお題と投稿 |
 
 ## Pixel Studio のバックアップと同期
 
-Pixel Studio には [Android 版](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en)と [iOS 版](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad)があります。[対応形式の一覧](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats)では Aseprite の読み書きに対応しています。Pixel Studio で続きを描くなら、専用形式の `.psp` か圧縮版の `.psx` も残しておくと便利です。Xprite ではこの 2 形式を開けません。
+Pixel Studio には [Android 版](https://play.google.com/store/apps/details?id=com.PixelStudio&hl=en)と [iOS 版](https://apps.apple.com/us/app/pixel-studio-for-pixel-art/id1404203859?platform=ipad)があります。[公式の対応形式一覧](https://github.com/hippogamesunity/PixelStudioHub/wiki/Image-formats)では `.aseprite` は読み書きに対応しています。[書き出せるのは選択中のクリップのみ](https://github.com/hippogamesunity/PixelStudioHub/wiki/Aseprite-import-and-export)です。書き出したファイルを Aseprite で開き直したときにどこまで再現できるかは、実機では検証していません。書き出しに課金が必要かどうかは、利用するストアの配信版で確認してください。
+
+Pixel Studio で続きを描くなら、専用形式の `.psp` か圧縮版の `.psx` も残しておくと便利です。Xprite ではこの 2 形式を開けません。
 
 無料の [Google Drive Backup](https://github.com/hippogamesunity/PixelStudioHub/wiki/Google-Drive-FAQ) で保存したファイルは、ドライブから手動でダウンロードできます。端末間で自動同期するには PRO の Drive Sync が必要です。ストアが異なる端末で使う場合は [PRO と PRO CROSS の違い](https://github.com/hippogamesunity/PixelStudioHub/wiki/Cross-platform-PRO)を確認してください。
 
@@ -61,7 +63,7 @@ PSD や PSB も端末内で読み込めます。「ファイル」→「名前�
 
 ### Android や iPhone で `.aseprite` を読み書きできますか？
 
-はい。Xprite と Pixel Studio が対応しています。
+はい。Xprite で開いて保存できます。Pixel Studio も公式の対応表では読み書きが可能です。書き出しの条件はお使いのバージョンで確認してください。
 
 ### dotpict や Pixel Studio の代わりに Xprite を使えますか？
 

@@ -11,13 +11,13 @@ updated: 2027-01-01
 
 ## 把图片缩到准备画的尺寸
 
-1. 用[预选了 Wplace map 的转换工具](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)打开 PNG、JPEG 或 WebP，选「像素化」。
+1. 用 [预选了 Wplace map 的转换工具](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) 打开 PNG、JPEG 或 WebP，选「像素化」。
 2. 设好宽高，取消「保持原始尺寸」。确认调色板是 **Wplace map**，看看小字的笔画、眼睛和背景还能不能分清。
-3. 如果两种相近的颜色换成了同一色，点「继续编辑」，在 [Xprite 编辑器](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)里给轮廓换个更深的颜色，再导出 PNG。
+3. 如果两种相近的颜色换成了同一色，点「继续编辑」，在 [Xprite 编辑器](/?utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) 里给轮廓换个更深的颜色，再导出 PNG。
 
 ## 调色板里的 63 种颜色
 
-[Wplace map 预设](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette)收录了 2026 年 10 月 25 日的 63 种绘制色，没把透明算进去。比如红色是 `#ed1c24`，蓝色是 `#4093e4`。
+[Wplace map 预设](/tools/pixelate/?palette=wplace&utm_source=compare&utm_medium=referral&utm_campaign=wplace-palette) 收录了 2026 年 10 月 25 日的 63 种绘制色，没把透明算进去。比如红色是 `#ed1c24`，蓝色是 `#4093e4`。
 
 结果窗口里的「调色板」只列出这张图用到的颜色。用鼠标悬停在色块上可以看十六进制色值。预设不会跟着地图实时更新，落笔前再对照一下地图里的颜色。
 

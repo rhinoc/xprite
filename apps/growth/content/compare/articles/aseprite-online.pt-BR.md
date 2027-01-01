@@ -14,11 +14,13 @@ O [Aseprite](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) n�
 | Novaboard | 🆓 Gratuito | ✅ Compatível | ✅ MP4, GIF, atlas com JSON |
 | Manabit | 🆓 Plano gratuito | ✅ Compatível | ✅ PNG, GIF, tiras de animação |
 
+Para [salvar um projeto](https://manabit.app/docs/features/available-for-free/) no Manabit, é preciso fazer login. No Xprite, você pode salvar o arquivo no dispositivo sem criar uma conta.
+
 ## Exportar só o trecho em que o personagem anda
 
 Um arquivo pode ter três tags, Parado, Andando e Pulando. Para mostrar só a caminhada, dá para deixar os outros dois movimentos no arquivo.
 
-1. Abra o arquivo `.ase` ou `.aseprite` no [visualizador](/tools/viewer/).
+1. Abra o arquivo `.ase` ou `.aseprite` no [visualizador](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online).
 2. Em **Intervalo da animação**, escolha Andando. Dê play e observe a passagem do último quadro para o primeiro.
 3. Escolha **Exportar… → Exportar animação (.gif)**. Para uma imagem estática, pause e escolha **Exportar quadro atual (.png)**.
 
