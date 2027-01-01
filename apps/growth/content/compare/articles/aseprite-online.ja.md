@@ -3,81 +3,67 @@ published: 2026-10-10
 updated: 2027-01-01
 ---
 
-# Aseprite をオンラインで編集：ブラウザツール 4 種を比較
+# ブラウザで Aseprite のファイルを編集するには
 
-Aseprite はデスクトップ向けのソフトです。[公式](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite)のダウンロードは Windows、macOS、Ubuntu 向けだけなので、ブラウザで `.aseprite` プロジェクトを開くには、この形式を読める別のツールを使うことになります。Xprite、Novaboard、Manabit、Pixelorama はどれも `.aseprite` を読み込めますが、読み込み後にプロジェクトの内容がどこまで残るか、`.aseprite` に保存し直せるか、ログインが必要かが違います。
+[Aseprite](https://www.aseprite.org/faq/#what-do-i-get-when-i-buy-aseprite) に公式のブラウザ版はありません。レイヤーやフレームの表示時間を変えるなら、Xprite と Pixelorama が使えます。どちらも無料のオープンソースで、`.aseprite` に書き出せます。再生だけなら [Xprite ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)にファイルをドロップします。
 
-- ファイルの中身を見たい、PNG や GIF を 1 つ書き出したいだけなら：[Xprite ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)を使いましょう。
-- ファイルを編集して、Aseprite を使っている人に返したいなら：Xprite か Pixelorama を使いましょう。どちらも `.aseprite` で保存できます。
-- GIF や動画、ゲーム素材用の新しいアニメーションをブラウザで描きたいなら：Novaboard と Manabit も検討する価値があります。
+| エディター | 料金 | `.aseprite` の読み込み | 書き出しの例 |
+| --- | --- | --- | --- |
+| Xprite | 🆓 無料・オープンソース | ✅ レイヤー、タグ、タイルマップ | ✅ `.aseprite`、GIF、APNG |
+| Pixelorama | 🆓 無料・オープンソース | ⚠️ グレースケールは RGBA に変換 | ✅ `.aseprite`、GIF、スプライトシート |
+| Novaboard | 🆓 無料 | ✅ 対応 | ✅ MP4、GIF、JSON アトラス |
+| Manabit | 🆓 無料プランあり | ✅ 対応 | ✅ PNG、GIF、連番を並べた画像 |
 
-|                          | Xprite                              | Novaboard                         | Manabit                                    | Pixelorama                            |
-| ------------------------ | ----------------------------------- | --------------------------------- | ------------------------------------------ | ------------------------------------- |
-| 価格                     | 🆓 無料                             | 🆓 無料                           | 🆓 制限付き無料プラン                      | 🆓 無料                               |
-| アカウント               | ✅ 不要                             | ✅ 不要                           | ⚠️ 保存にはログイン                        | —                                     |
-| `.aseprite` の読み込み   | ✅ 元の形式のまま開く               | ✅ 対応                           | ⚠️ レイヤーアニメーションに変換            | ⚠️ スライスとマスクは除く             |
-| `.aseprite` で保存       | ✅ 対応                             | —                                 | —                                          | ✅ v1.2.2 以降                        |
-| その他のエクスポート     | ✅ PNG、GIF、APNG、スプライトシート | ✅ GIF、MP4、スプライトシート     | ✅ PNG、JPG、GIF、アニメーションストリップ | ✅ PNG、GIF、APNG、スプライトシート   |
-| アニメーション           | ✅ フレーム、タグ、オニオンスキン   | ✅ フレーム、タグ、オニオンスキン | ✅ レイヤーアニメーション、同期再生        | ✅ フレーム、タグ、オーディオレイヤー |
-| タイルマップ             | ✅ 編集可能                         | ⚠️ シームレスタイルモード         | ✅ マップエディター                        | ✅ タイルマップレイヤー               |
-| オフラインとデスクトップ | ⚠️ 最初に一度オンラインで開く       | ✅ オフラインで動作               | 💰 ライセンスで Windows アプリ             | ✅ 無料のデスクトップアプリ           |
+## 歩くところだけ GIF にする
 
-## まずビューアーでファイルを確認する
+待機、歩行、ジャンプのタグがあるファイルから、歩行だけを見せたいとします。ほかのコマを削る必要はありません。
 
-`.aseprite` ファイルを受け取ったとき、中身を見たり、1 フレームだけ取り出して転送したりできれば十分なことはよくあります。それなら Xprite ビューアーで足ります。
+1. [ビューアー](/tools/viewer/)で `.ase` または `.aseprite` を開きます。
+2. 「アニメーションの範囲」で歩行タグを選び、最後のコマから最初のコマへのつながりを確認します。
+3. 「エクスポート…」→「アニメーションをエクスポート（.gif）」を選びます。静止画なら一時停止して「現在のフレームをエクスポート（.png）」を選びます。
 
-1. [ビューアー](/tools/viewer/)を開き、**ファイル → ファイルを開く…** を選ぶか、`.ase` または `.aseprite` ファイルをドラッグします。
-2. アニメーションを再生します。**アニメーションの範囲** でタグか **すべてのフレーム** を選びます。
-3. GIF なら **ファイル → アニメーションをエクスポート（.gif）**、PNG 1 枚なら **現在のフレームをエクスポート（.png）** を選びます。
+![旧版のビューアーで GIF と PNG の書き出し項目を表示したファイルメニュー](images/viewer-file-menu-en.png)
 
-![ビューアーのファイルメニュー。Xprite で編集、アニメーションをエクスポート（.gif）、現在のフレームをエクスポート（.png）が並ぶ](images/viewer-file-menu-en.png)
+ビューアーで背景を非表示にすると、書き出した画像からも背景が消えます。「このファイルを Xprite で編集」で開くのは元のファイルなので、背景レイヤーは残っています。
 
-ビューアーでレイヤーを非表示にしても、プレビューとエクスポートに反映されるだけで、ファイルは変更されません。変更を加えるには **Xprite で編集** を選ぶと、エディターで元のファイルが開きます。
+## レイヤーを残して保存する
 
-## ブラウザで編集して `.aseprite` に保存し直す
-
-Xprite エディターは `.ase` と `.aseprite` を元の形式のまま読み込みます。レイヤー、レイヤーグループ、タイルマップ、タグ、ミリ秒単位のフレーム表示時間もすべて保持されます。さらに `.psd`/`.psb` のローカル読み込み（`.aseprite` への保存対応）や MP4・MOV・WebM 動画からのフレーム取り込み、法線マップとリアルタイムのライティングプレビュー、環境フェーズ、スマホ・タブレット向けのトラックパッドカーソルモードにも対応しています。作業が終わったら **ファイル → 名前を付けて保存 → ファイルマネージャー** で `.aseprite` ファイルを端末に保存し、Aseprite で開いて作業を続けられます。
+Xprite は登録なしで使えます。レイヤーグループやタイルマップ、タグも読み込めます。足がすぐに浮いてしまうなら、接地したコマだけ表示時間を 80 ミリ秒から 120 ミリ秒に延ばせます。
 
 ![example.aseprite を開いた Xprite。下のタイムラインにレイヤーとフレームが並び、オニオンスキンがオンになっている](images/editor-with-aseprite-en.png)
 
-次のファイルは Xprite で開けません。その場合も、開いているプロジェクトはそのまま残ります。
-
-- 8・16・32 ビット以外の色深度
-- 一辺が 32,768 ピクセルを超えるキャンバス
-- 4,096 を超えるフレーム、または 256 を超えるレイヤー
-
-**名前を付けて保存** のもう 1 つの保存先は **ブラウザ** です。ここに保存したプロジェクトは同じ端末の同じブラウザでしか開けず、サイトのデータを消去すると削除されます。他の人に渡すファイルなら **ファイルマネージャー** のほうが安心です。
+「ファイル」→「名前を付けて保存」→「ファイルマネージャー」で `.aseprite` を保存します。このファイルを渡せば、相手も Aseprite でレイヤーごとに描き直せます。
 
 ![名前を付けて保存ダイアログ。保存先にブラウザとファイルマネージャーが並んでいる](images/save-as-browser-or-files-en.png)
 
-Pixelorama も [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.2)（2026 年 9 月 9 日）から `.aseprite` をエクスポートできます。ただし[読み込み](https://pixelorama.org/user_manual/Import)ではスライス、セルのユーザーデータ、カラープロファイル、外部ファイル、マスクが省かれ、グレースケールのプロジェクトは RGBA に変換されます。読み込まれなかったものは、エクスポートしても戻りません。
+「ブラウザ」に保存した作品は、同じ端末の同じブラウザで複数のタブを自動復元できます。サイトデータを消すと復元用のコピーも消えます。端末を変える前にファイルを保存してください。
 
-## Novaboard、Manabit、Pixelorama が得意なこと
+上限は縦横それぞれ 32,768 ピクセル、4,096 フレーム、256 レイヤーです。Aseprite の[スクリプトや拡張機能、コマンドライン書き出し](https://www.aseprite.org/docs/)にはデスクトップ版が必要です。
 
-この 3 つはブラウザで一から描くことに重きを置いていて、それぞれ Xprite にない機能があります。
+## エディターを変えると何が変わるか
 
-- [Novaboard](https://marcel0ll.itch.io/novaboard)：インストールも登録も不要。Xprite も `.psd`/`.psb` をローカルで読み込んで `.aseprite` に保存できますが、Novaboard はさらに ORA・GAL・PIXIL 形式の読み込み、PSD・MP4・JSON アトラスのエクスポート、色相・トーンカーブ・コントラストなどの非破壊レイヤー調整に対応している点が強みです。
-- [Manabit](https://manabit.app/docs/features/import-export/)：1 つのプロジェクトにキャラクター、タイルセット、マップ、UI をまとめられ、Map Builder ではタイルセットから直接ステージを描けます。アニメーションを 1 行に 1 つずつ並べた PNG ストリップとして、1〜8 倍の倍率でエクスポートできます。ログイン後の無料プランでは、ローカルプロジェクト 1 つとクラウドプロジェクト 1 つ（クラウドストレージ 25 MB）が使えます。買い切りのライセンスでローカルプロジェクトの制限がなくなり、Windows のデスクトップアプリも使えるようになります。
-- [Pixelorama](https://pixelorama.org/user_manual/installation)：無料のオープンソースで、Windows・macOS・Linux 向けのデスクトップアプリとブラウザ版があります。Android 版は試験的です。タイムラインはオーディオレイヤーに対応し、タイルマップは矩形、アイソメトリック、六角形を選べます。
+[Pixelorama](https://pixelorama.org/user_manual/installation) は [v1.2.2](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.2) から `.aseprite` に書き出せます。[読み込み](https://pixelorama.org/user_manual/Import)時にスライスは除外され、グレースケールは RGBA に変わります。足音に合わせて動きを調整するなら、音声を別レイヤーに置けます。
 
-## デスクトップ版 Aseprite が必要な場合
+[Novaboard](https://marcel0ll.itch.io/novaboard) は ORA と GAL を開いて MP4 に書き出せます。[Manabit](https://manabit.app/docs/features/advanced-exports/) ではコマを 1 枚の PNG に並べられます。
 
-Aseprite の[拡張機能、スクリプト、コマンドラインでのエクスポート](https://www.aseprite.org/docs/)に頼るワークフローなら、デスクトップアプリを使い続けましょう。ブラウザツールは、ファイルの確認、ちょっとした修正、完成した画像の受け渡しに向いています。
+Xprite は端末上で PSD と PSB を読み込みます。ブラウザで再生できる MP4、MOV、WebM は区間、サイズ、フレームレートを選んで取り込めます。音声は入りません。
+
+光の向きを変えてみるには法線マップを生成し、ライティングプレビューで原画と法線のレイヤーを選びます。ポインターを動かすと光源も移動します。
 
 ## よくある質問
 
 ### Aseprite に公式のブラウザ版はありますか？
 
-いいえ。Aseprite は Windows、macOS、Ubuntu 向けにのみ提供されています。
+ありません。公式サイトで配布しているのは Windows、macOS、Ubuntu 版です。
 
 ### `.ase` と `.aseprite` に違いはありますか？
 
-いいえ、同じ形式です。Xprite はどちらの拡張子も開けます。
+同じ形式です。Xprite はどちらの拡張子でも開けます。
 
 ### ブラウザで開いたファイルはアップロードされますか？
 
-Xprite ビューアーはファイルを端末内で処理し、アップロードしません。エディターで **ブラウザ** に保存したプロジェクトも、現在の端末にだけ保存されます。
+Xprite ビューアーは端末内で処理し、ファイルを送信しません。「ブラウザ」に保存した作品もその端末に残ります。
 
 ---
 
-さっそく[ビューアーでファイルを開く](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)か、[Xprite で編集](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)してみましょう。アニメーション画像だけが必要なら [Aseprite を GIF に](/tools/viewer/#export-gif)、PSD を変換したい場合は [PSD を Aseprite で開く](/ja/compare/psd-to-aseprite/)、iPad での編集については [iPad で Aseprite](/ja/compare/aseprite-on-ipad/) をご覧ください。
+[ビューアー](/tools/viewer/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online)で [GIF を書き出す](/tools/viewer/#export-gif)か、[Xprite](/?utm_source=compare&utm_medium=referral&utm_campaign=aseprite-online) で編集できます。関連記事は [PSD から Aseprite への変換](/ja/compare/psd-to-aseprite/)と [iPad での編集](/ja/compare/aseprite-on-ipad/)です。
