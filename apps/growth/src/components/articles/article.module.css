@@ -63,17 +63,27 @@
   white-space: nowrap;
 }
 @media (max-width: 640px) {
+  .header {
+    width: 100%;
+  }
   .documents {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 8px;
   }
-  .article {
-    min-width: 0;
-  }
   .readingStack {
+    display: block;
     width: 100%;
+    height: auto;
+    flex: none;
   }
   .related {
-    margin-left: 20px;
+    --public-window-max-height: none;
+    margin: 12px 0 0;
+  }
+  .tableScroll {
+    overflow-wrap: normal;
+  }
+  .tableScroll table :is(th, td) {
+    padding: var(--ui-space-3) var(--ui-space-2);
   }
 }

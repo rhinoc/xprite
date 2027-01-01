@@ -9,7 +9,7 @@ import { createBrowserDesktop } from "@xprite/site-shell/browser";
 import { createBrowserSiteTelemetry } from "@xprite/site-shell/telemetry/browser";
 import { macintoshPublicTheme, UiColorScheme } from "@xprite/ui";
 import { loadThemeSnapshot } from "@xprite/ui/assets";
-import { connectWindowWorkspace, installPageFragmentContainment } from "@xprite/ui/utils";
+import { installPageFragmentContainment } from "@xprite/ui/utils";
 
 createBrowserSiteTelemetry({
   production: import.meta.env.PROD,
@@ -21,7 +21,7 @@ createBrowserSiteTelemetry({
   captureLinks: true,
 });
 
-const DOCUMENT_SCROLL_CONTROLS = "[data-public-reader-scroll]";
+const DOCUMENT_SCROLL_CONTROLS = "[data-public-document] [data-public-reader-scroll]";
 const DEFAULT_BRAND_IMAGE = "/menu-icon.svg";
 
 function withViteBase(path: string): string {
@@ -42,13 +42,6 @@ function PublicControlsReady() {
 
 /** Enhance static content with the same controls as React pages; links work without JavaScript. */
 async function mountPublicControls() {
-  for (const workspace of document.querySelectorAll<HTMLElement>("[data-public-desktop]")) {
-    for (const layer of workspace.querySelectorAll<HTMLElement>(
-      "[data-public-sidebar], [data-public-reading-stack]",
-    ))
-      layer.setAttribute("data-ui-desktop-layer", "true");
-    connectWindowWorkspace(workspace, { staticWindowShade: true });
-  }
   const desktop = createBrowserDesktop();
   const colorScheme =
     document.querySelector<HTMLElement>("[data-ui-theme][data-ui-appearance]")?.dataset
@@ -60,7 +53,7 @@ async function mountPublicControls() {
       '[data-public-island="index"], [data-public-island="navigation"], [data-public-island="features"], [data-public-island="article-diagram"]',
     ),
   ];
-  const scrollViewports = [...document.querySelectorAll<HTMLElement>(DOCUMENT_SCROLL_CONTROLS)];
+  const reader = document.querySelector<HTMLElement>(DOCUMENT_SCROLL_CONTROLS);
   const hasFeatures = islands.some((island) => island.dataset.publicIsland === "features");
   const hasDiagram = islands.some((island) => island.dataset.publicIsland === "article-diagram");
   const hasIndex = islands.some((island) => island.dataset.publicIsland === "index");
@@ -74,9 +67,7 @@ async function mountPublicControls() {
           import("$/managers/public/document-contents-manager"),
         ])
       : Promise.resolve(null),
-    scrollViewports.length > 0
-      ? import("$/adapters/public/document-navigation")
-      : Promise.resolve(null),
+    reader ? import("$/adapters/public/document-navigation") : Promise.resolve(null),
   ]);
   const language = document.documentElement.lang;
   let contents: DocumentContentsManager | undefined;
@@ -137,14 +128,8 @@ async function mountPublicControls() {
       },
     );
   }
-  installPageFragmentContainment(document);
-  if (documentNavMod) {
-    for (const viewport of scrollViewports)
-      documentNavMod.connectDocumentNavigation(
-        viewport,
-        viewport.closest("[data-public-document]") ? contents : undefined,
-      );
-  }
+  if (reader && documentNavMod) documentNavMod.connectDocumentNavigation(reader, contents);
+  else installPageFragmentContainment(document);
   const host = document.createElement("div");
   host.style.display = "contents";
   document.body.append(host);

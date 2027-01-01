@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { ARTICLES } from "../content/articles/index.ts";
 import { unlocalizedPath } from "../content/site/language.ts";
 import { siteFooterGroups } from "../content/site/navigation.ts";
+import { MOBILE_DOCUMENT_QUERY } from "../src/managers/public/document-contents-manager.ts";
 import { renderPublicUi } from "./static-ui-renderer.ts";
 
 const DESKTOP_PATTERN_ASSET_ROOT = fileURLToPath(
@@ -121,7 +122,7 @@ export function publicUiScope(content: string, language = "en"): string {
 }
 
 /** Resolve appearance and active windows before the browser paints or React hydrates any island. */
-function initializePublicPage() {
+function initializePublicPage(mobileDocumentQuery: string) {
   const DARK_APPEARANCE = "dark";
   const LIGHT_APPEARANCE = "light";
   const THEME_SCOPE_SELECTOR = "[data-ui-theme][data-ui-appearance]";
@@ -134,6 +135,13 @@ function initializePublicPage() {
   root.dataset.uiAppearance = appearance;
   for (const scope of document.querySelectorAll<HTMLElement>(THEME_SCOPE_SELECTOR))
     scope.dataset.uiAppearance = appearance;
+  // Static panels aren't hydrated. Let native details report their current disclosure state.
+  for (const summary of document.querySelectorAll("summary[aria-expanded]"))
+    if (summary.closest("[data-public-desktop]")) summary.removeAttribute("aria-expanded");
+  for (const contents of document.querySelectorAll<HTMLDetailsElement>(
+    "details[data-public-contents]",
+  ))
+    contents.open = !window.matchMedia(mobileDocumentQuery).matches;
   for (const workspace of document.querySelectorAll(WORKSPACE_SELECTOR)) {
     const windows = Array.from(workspace.querySelectorAll<HTMLElement>(WINDOW_SELECTOR)).filter(
       (node) => node.closest(WORKSPACE_SELECTOR) === workspace,
@@ -145,7 +153,7 @@ function initializePublicPage() {
 }
 
 export function publicPageStartupScript(): string {
-  return `(${initializePublicPage.toString()})()`;
+  return `(${initializePublicPage.toString()})(${JSON.stringify(MOBILE_DOCUMENT_QUERY)})`;
 }
 
 function publicStaticPage(markup: string): string {

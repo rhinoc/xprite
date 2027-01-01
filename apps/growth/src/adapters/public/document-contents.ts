@@ -2,19 +2,19 @@ import type { DocumentContentsManager } from "$/managers/public/document-content
 import {
   clientRect,
   clientToLocal,
+  computedStyle,
   layoutSize,
   observeResize,
   scrollPosition,
   scrollSize,
 } from "@xprite/ui/utils";
 
-export const DOCUMENT_SECTION_INSET = 16;
 const POSITION_TOLERANCE = 1;
 
 /** Track headings in the reading viewport, including image and layout changes. */
 export function observeDocumentContents(
   host: HTMLElement,
-  viewport: HTMLElement,
+  pageScroll: boolean,
   manager: DocumentContentsManager,
 ) {
   const sections = manager.hrefs.flatMap((href) => {
@@ -28,16 +28,21 @@ export function observeDocumentContents(
     return heading && host.contains(heading) ? [{ href, heading }] : [];
   });
   if (!sections.length) return () => {};
+  const viewport = pageScroll ? (document.scrollingElement ?? document.documentElement) : host;
+  const source = pageScroll ? window : host;
+  const inset =
+    (Number.parseFloat(computedStyle(sections[0].heading).scrollMarginTop) || 0) +
+    (pageScroll ? Number.parseFloat(computedStyle(viewport).scrollPaddingTop) || 0 : 0);
   let frame: number | undefined;
   const update = () => {
     frame = undefined;
     const size = layoutSize(viewport);
-    if (size.height <= 0) return;
+    if (size.height <= 0 || (pageScroll && layoutSize(host).height <= 0)) return;
     let active = sections[0];
     for (const section of sections) {
       const rect = clientRect(section.heading);
-      const point = clientToLocal(viewport, { x: rect.left, y: rect.top });
-      if (point.y > DOCUMENT_SECTION_INSET + POSITION_TOLERANCE) break;
+      const top = pageScroll ? rect.top : clientToLocal(host, { x: rect.left, y: rect.top }).y;
+      if (top > inset + POSITION_TOLERANCE) break;
       active = section;
     }
     const maximum = scrollSize(viewport).height - size.height;
@@ -48,13 +53,13 @@ export function observeDocumentContents(
   const schedule = () => {
     if (frame === undefined) frame = requestAnimationFrame(update);
   };
-  viewport.addEventListener("scroll", schedule, { passive: true });
+  source.addEventListener("scroll", schedule, { passive: true });
   host.addEventListener("load", schedule, true);
   const stopResize = observeResize([viewport, host], schedule);
   schedule();
   return () => {
     if (frame !== undefined) cancelAnimationFrame(frame);
-    viewport.removeEventListener("scroll", schedule);
+    source.removeEventListener("scroll", schedule);
     host.removeEventListener("load", schedule, true);
     stopResize();
   };

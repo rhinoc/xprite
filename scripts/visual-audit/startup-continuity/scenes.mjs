@@ -25,12 +25,18 @@ const showcasePage = (language) => ({
   ready: publicReady,
   regions: [pageRegion, { name: "main", selectors: ["main"] }],
 });
-const guidePage = (language) => ({
+const guidePage = (language, compactContents = false) => ({
   name: `help-${language}`,
   path: localized("/help/", language),
   language,
   ready: publicReady,
-  regions: [...articleRegions, { name: "contents", selectors: ['[data-public-island="index"]'] }],
+  regions: [
+    ...articleRegions,
+    {
+      name: "contents",
+      selectors: [compactContents ? "[data-public-contents]" : '[data-public-island="index"]'],
+    },
+  ],
 });
 const featureDirectoryPage = (language) => ({
   name: `features-${language}`,
@@ -94,7 +100,7 @@ const aboutScenes = [
 
 /** Other page templates alternate locale, viewport and appearance. */
 const representativeScenes = [
-  scene(guidePage("zh-CN"), compact, light),
+  scene(guidePage("zh-CN", true), compact, light),
   scene(
     featureDirectoryPage("en"),
     wide,
@@ -107,7 +113,7 @@ const representativeScenes = [
     appearances.find(({ name }) => name === "dark"),
   ),
   scene(showcasePage("ja"), wide, light),
-  scene(guidePage("ko"), compact, light),
+  scene(guidePage("ko", true), compact, light),
   scene(
     articlePage("ja"),
     compact,
