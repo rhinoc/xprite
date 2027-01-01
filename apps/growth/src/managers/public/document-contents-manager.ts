@@ -1,3 +1,5 @@
+export const MOBILE_DOCUMENT_QUERY = "(max-width: 640px)";
+
 /** The current section belongs to this page's contents navigation. */
 export class DocumentContentsManager {
   private activeHref: string | undefined;

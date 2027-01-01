@@ -106,30 +106,60 @@
   }
 }
 @media (max-width: 640px) {
+  :global(html:has([data-growth-desktop] [data-public-desktop])) {
+    scrollbar-gutter: auto;
+  }
   :global([data-public-desktop]) {
-    --public-desktop-margin-top: 16px;
+    --public-desktop-margin-top: 12px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    width: calc(100% - 24px);
+    gap: 12px;
+    width: calc(100% - 12px);
+    height: auto;
+    overflow: visible;
+  }
+  :global([data-public-desktop] [data-slot="panel-body"]) {
+    display: block;
+    overflow: visible;
+  }
+  :global([data-public-desktop] [data-ui-desktop-window] > summary) {
+    touch-action: auto;
+    cursor: var(--ui-cursor-hand, pointer);
   }
   :global([data-public-sidebar]) {
     position: static;
     width: 100%;
     margin: 0;
-    gap: 20px;
     height: auto;
-    flex: 0 1 auto;
-    max-height: 25%;
+    max-height: none;
+  }
+  :global([data-public-contents] > summary[data-slot="panel-header"]) {
+    --ui-panel-utility-font: var(--ui-panel-window-title-font);
+    --ui-panel-utility-line-height: var(--ui-panel-window-title-line-height);
+    --ui-window-inactive-title-ink: var(--ui-surface-ink);
+    min-height: var(--ui-space-8, 32px);
+    overflow: clip;
+  }
+  :global([data-public-contents] [data-slot="scroll-viewport"]) {
+    overscroll-behavior: auto;
+  }
+  :global(
+    [data-public-desktop] [data-public-contents] > summary[data-slot="panel-header"]::before
+  ) {
+    visibility: visible;
+    flex-basis: var(--ui-disclosure-indicator-size);
+    height: var(--ui-disclosure-indicator-size);
+    background: var(--ui-disclosure-closed-image) no-repeat;
+  }
+  :global(
+    [data-public-desktop] [data-public-contents][open] > summary[data-slot="panel-header"]::before
+  ) {
+    background-image: var(--ui-disclosure-open-image);
   }
   :global([data-public-document]) {
     width: 100%;
     margin: 0;
     height: auto;
-    flex: 1;
-  }
-  :global(details[data-public-document]:not([open])) {
-    flex: 0 0 auto;
   }
   :global([data-public-folder-items]) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -143,7 +173,7 @@
     flex: 0 0 auto;
   }
   :global([data-public-document-content]) {
-    padding: 20px;
+    padding: 16px;
   }
 }
 :global([data-public-reader-scroll]) {
@@ -159,6 +189,14 @@
 :global([data-public-reader-scroll] h1),
 :global([data-public-reader-scroll] h2) {
   scroll-margin-top: 16px;
+}
+@media (max-width: 640px) {
+  :global([data-public-reader-scroll]) {
+    height: auto;
+    /* ScrollArea sets its desktop viewport properties inline. */
+    overflow: visible !important;
+    touch-action: auto !important;
+  }
 }
 :global([data-public-error]) {
   margin: 0;

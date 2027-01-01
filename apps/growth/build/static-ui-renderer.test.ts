@@ -21,6 +21,8 @@ const DARK_TEMPLATE_PATTERN = /<template\b[^>]*data-public-ui-dark/gi;
 
 interface StubElement {
   tagName: string;
+  open: boolean;
+  removeAttribute(name: string): void;
   attributes: Record<string, string>;
   dataset: Record<string, string>;
   textContent: string;
@@ -80,6 +82,16 @@ function makeElement(
   );
   const element: StubElement = {
     tagName: tagName.toLowerCase(),
+    get open() {
+      return "open" in attributes;
+    },
+    set open(value) {
+      if (value) attributes.open = "";
+      else delete attributes.open;
+    },
+    removeAttribute(name) {
+      delete attributes[name];
+    },
     attributes,
     dataset,
     textContent,
@@ -179,13 +191,16 @@ function buildStubDocument(html: string) {
   };
 }
 
-function runStartup(html: string, toolAppearance: "light" | "dark") {
+function runStartup(html: string, toolAppearance: "light" | "dark", mobile = false) {
   const stubDocument = buildStubDocument(html);
   stubDocument.documentElement.dataset.toolAppearance = toolAppearance;
-  const run = new Function("document", publicPageStartupScript()) as (
-    document: ReturnType<typeof buildStubDocument>,
-  ) => void;
-  run(stubDocument);
+  const run = new Function("document", "window", publicPageStartupScript());
+  run(stubDocument, {
+    matchMedia(query: string) {
+      assert.equal(query, "(max-width: 640px)");
+      return { matches: mobile };
+    },
+  });
   return stubDocument;
 }
 
@@ -196,6 +211,25 @@ describe("public static UI rendering", () => {
   beforeAll(async () => {
     ui = await createPublicUiRenderer();
     showcaseTemplate = readFileSync(resolve(GROWTH_ROOT, "showcase/index.html"), "utf8");
+  });
+
+  it("collapse only the contents on mobile before the index hydrates", () => {
+    for (const html of [
+      guideHtml(GUIDES[1], true),
+      documentHtml("/zh-CN/privacy/", true),
+      articleHtml("/zh-CN/compare/phone-pixel-art-editors/", true),
+    ]) {
+      for (const mobile of [true, false]) {
+        const doc = runStartup(html, "light", mobile);
+        const [contents] = doc.querySelectorAll("details[data-public-contents]");
+        assert.equal(contents.open, !mobile);
+        assert.equal(contents.querySelectorAll('div[data-public-island="index"]').length, 1);
+        assert.equal(contents.querySelectorAll("summary[aria-expanded]").length, 0);
+        assert.equal(doc.querySelectorAll("details[data-public-document]")[0].open, true);
+        for (const related of doc.querySelectorAll("details[data-public-related-window]"))
+          assert.equal(related.open, false);
+      }
+    }
   });
 
   it("emit a single <h1> and no dark <template> on every guide, document, article and showcase page", () => {
