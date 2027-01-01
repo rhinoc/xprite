@@ -97,6 +97,9 @@ export const FEATURE_DETAILS = [
       "pt-BR": "Editor de tilemaps para mapas de jogos em pixel art | Xprite",
       es: "Editor de tilemaps para mapas de juegos pixel art | Xprite",
     },
+    searchDescription: {
+      ko: "설치·가입 없이 브라우저에서 도트 게임 타일맵을 무료로 제작하세요. 타일셋 편집, 타일 회전·반전, .aseprite 저장과 타일셋 내보내기를 지원합니다.",
+    },
   },
   {
     slug: "aseprite-projects",
@@ -122,6 +125,7 @@ export const FEATURE_DETAILS = [
       ja: "インストール・登録不要、ブラウザで .ase・.aseprite を無料編集。レイヤー・フレーム・タグを保ったまま .aseprite 保存、PNG・GIF 書き出しにも対応。",
       ko: "브라우저에서 에이스프라이트(.aseprite·.ase) 파일을 무료로 열고 편집·저장하세요. 설치와 가입 없이 레이어·프레임·태그를 유지하며 PNG·GIF로 내보냅니다.",
       ru: "Открывайте и редактируйте .ase и .aseprite онлайн бесплатно в браузере без установки и регистрации. Слои, кадры, метки, сохранение в .aseprite, PNG и GIF.",
+      es: "Abre y edita archivos .ase y .aseprite gratis en tu navegador sin instalar ni cuenta: conserva capas, fotogramas y etiquetas, y guarda en .aseprite, PNG o GIF.",
     },
   },
   {
