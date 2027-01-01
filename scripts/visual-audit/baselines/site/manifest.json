@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
-  "capturedAt": "2027-01-01T06:56:50.806Z",
+  "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
+  "capturedAt": "2027-01-01T07:40:50.304Z",
   "captureComplete": true,
   "sourceHashes": {
     ".husky/pre-push": "1657bd0a3d7f3378dddf3d2b9ffbab957f5b2322be5734fde6255944bfd1f7f6",
@@ -852,6 +852,7 @@
     "apps/editor/tsconfig.json": "c5879361e729ad9a1c38ae1a8b454078078fd4827904c1ea6f7ed314010a3f94",
     "apps/editor/tsconfig.node.json": "285cdbd9e55a38d0fc4f9f94a8217931355e031be3514af2700505be78a8fde6",
     "apps/editor/vite.config.ts": "67f1e4a145d85a582f866e16b6782a8e06b6e4515b8a84a71c9d952b2b0f0ab1",
+    "apps/growth/build/document-navigation.test.ts": "1a51c868c9667f09903d938cffdefe6e6813f54ceefc70d9b48e55eff0041e97",
     "apps/growth/build/font-faces.test.ts": "046637396bb36f031a83d9f7fda484646b49014bad0364da5d83c8ced00911f7",
     "apps/growth/build/font-faces.ts": "b50dc82b6cce7641205a0002538c25e537ac57c6083910efd394feab7c3be8f8",
     "apps/growth/build/pages/article-pages.test.ts": "64fa4023b5e34c57a7a5d8c4e864406fcfb7eea442a411fd367989a362ae0b64",
@@ -865,7 +866,7 @@
     "apps/growth/build/pages/feature-directory.ts": "7e94961161eb8f2ae1ef683ffc9b6732fdd90f641f24bd0f7a7c463980cd06d3",
     "apps/growth/build/pages/guide-pages.ts": "6afaee47a6bf6954447883dd2942a4f8db68867026508b6d87845f9d1f83bfbe",
     "apps/growth/build/public-pages.ts": "628ccea8050fa2a9b85dad60cfecdfb360bdb3861fcb6c739a48dbd350fa99ae",
-    "apps/growth/build/public-theme.ts": "8ef3d959abdcdf48f4e10a9c5c1b1633591f7792a61446e3a972d122261f66e0",
+    "apps/growth/build/public-theme.ts": "25d8730597862af3145625733417b69220d0394b6444c08e858ea05e29c3d97e",
     "apps/growth/build/routing/public-routing.ts": "4df1eb43f81792486ee8e1e31dfe096bd7a216f677c81e7aad6677a4ea3342b2",
     "apps/growth/build/routing/site-configuration.ts": "ae58a9abf458be51b2631497a0994be7537fe2c4cba155ce40f1a8b977f9c448",
     "apps/growth/build/seo/discovery.ts": "29d24e28013f3ebaaeb1e92c5cebf32bb3de77a21f59d6b3acdddf0f600317fb",
@@ -873,7 +874,7 @@
     "apps/growth/build/seo/index.ts": "d852606ab55213988f9af1186273ba8e0a9c0483e34a65cd5723e25c933ffdfd",
     "apps/growth/build/seo/showcase-seo.ts": "2754d40c54b2b842ea26a699775b5f53f69a03a2154062ef0cdba0d70600c33d",
     "apps/growth/build/site-navigation.ts": "a6039c39c84da8a4c11cb0412e2a53edc1038a9d4e4d4c04e42ce55562f64825",
-    "apps/growth/build/static-ui-renderer.test.ts": "1a6cde5130e959e93a98a5a58f1a756acf5a5d1621525871e1b1aaa21f23a174",
+    "apps/growth/build/static-ui-renderer.test.ts": "15b016117dbb759598b7fa41534b03d98e3ec38d1d7d94977f1e69a0d5bd1555",
     "apps/growth/build/static-ui-renderer.ts": "ebe8b7ba08fff25d6071659fccd80b2f8c55d336bbc616d3e48121caddd0a34f",
     "apps/growth/content/about/features.en.md": "7b3de6b2056316e3b66f90c4d8c345f1f763aeb1b64dbe6a603eedaae4f51256",
     "apps/growth/content/about/features.es.md": "da7144204346270d84523c2f09a3d0261c43ffa86ea3545b3dfcd55003e5b0e7",
@@ -1232,18 +1233,18 @@
     "apps/growth/public/tools/pixelate/girl-with-a-pearl-earring.jpg": "4d991453541bc7755b5a77eb067390b589d16cb3f7ed41fc678926b92a2a931b",
     "apps/growth/public/tools/pixelate/provenance.json": "e592e7f7a53a4d291d695fd22829a50d16a5c56e663121a5fd45ad823283d55e",
     "apps/growth/src/adapters/landing/landing-hero.ts": "241baf00923da056eac88fc4c4f83d7007ff289fe09625a65377dbbdea5a4edf",
-    "apps/growth/src/adapters/public/document-contents.ts": "55bf354fd846392a68fbab32c5caac295b41d30b5def0bd2af24c625baf7f180",
-    "apps/growth/src/adapters/public/document-navigation.ts": "7eee63fe9a4eb4b56aef6cb31573a9914104e93f147d6e80bde7a0e20089d8e1",
+    "apps/growth/src/adapters/public/document-contents.ts": "91a84e56bda8e395cab7a8a1d4a06e890c57c177172ba7fbae465d14c43f3222",
+    "apps/growth/src/adapters/public/document-navigation.ts": "5beb9e0c4587513956ec5c8c305a98bdfe5dea94eb7f011ef94de98fe7bd9dd1",
     "apps/growth/src/components/articles/article-diagram.module.css": "044eebb521446497af120eb621524808d5d25a4dda881b74f47d451b105cbcae",
     "apps/growth/src/components/articles/article-diagram.tsx": "242c472a2ad00d750fe995f143f4193542aa36c8803ec4da4f451638cb297c23",
     "apps/growth/src/components/articles/article-styles.ts": "8c9376aed8935cc0ddc2f798ad9c5c6202b146c538d878d51bfb8422a2e65462",
-    "apps/growth/src/components/articles/article.module.css": "de0a95d9f1e19fa822add6bad637d64ceb992eeeea851b61abcb1da08fd9eee5",
+    "apps/growth/src/components/articles/article.module.css": "6e56dee1b16ef8f022c67d17a16176d57da1c7dfb435f633fca791e13189ceb2",
     "apps/growth/src/components/features/feature-directory.module.css": "d8fdb3ac3a5a3a5be60978e64100c20cee1f9cd4619596aab3be4fee71ab0945",
     "apps/growth/src/components/features/feature-directory.tsx": "11ce52888d4c2896b4db2dfd6716f76ab1aebdbae06085bb749b4f2ce3d85e9e",
     "apps/growth/src/components/landing/landing-palette.ts": "d3b366e29da08dd9b139d4f865b0b1fbebb0c223e50da1276107d1effa5449b7",
     "apps/growth/src/components/landing/landing.module.css": "439f67cf4274df9bb841b082a4e64935568471726a51f2d06c21f987997fd0a2",
     "apps/growth/src/components/landing/landing.tsx": "8ddb428d9769116747870a8446362a3eb44f6c12f54b72f77728628ba71eae05",
-    "apps/growth/src/components/public/desktop.module.css": "1c2f2e0e699f8e215f1f9fedcbeebb4dbcaa957ead25f6ac4b553afbe58c2f53",
+    "apps/growth/src/components/public/desktop.module.css": "705202c7e7172e466955d0c0198bb324fd1340d9c9e14b27b2fd3b6395044922",
     "apps/growth/src/components/public/not-found.module.css": "7151aaed14907e6ef9a3489a5e61126a40ce67b2630f0f20057fd6bdc9c22b83",
     "apps/growth/src/components/public/not-found.tsx": "bef160be767ff3e8690d9dbf8627901dc2a97278ad441ce8baa4266f3f5d35c2",
     "apps/growth/src/components/public/public-image.module.css": "6c06a0f5d870cb62040f6e4f28d0d3f8acb2c6f396a6469227f225851c08ff8a",
@@ -1255,10 +1256,10 @@
     "apps/growth/src/env.d.ts": "1e2d430235e00172c1818a54ff2b7424ff689f9d3d2fd9836482073d9e4634b8",
     "apps/growth/src/landing-main.ts": "0951a67640242665615ffd2900dc7c1bfadcd1da80b35b951da53e9374704baa",
     "apps/growth/src/landing-ssg.tsx": "b3201df82718e1d0d4b6d40c4fee7f831cd463abb73f473c345041169e9d3323",
-    "apps/growth/src/managers/public/document-contents-manager.ts": "c6b1f6ea017286b3f5dcab0071e093dc22a83761fd4943de746bf25804240398",
-    "apps/growth/src/public-controls.module.css": "b3b220999715decdfd1a4530a7ca9e56aac90e6935be3ca3e92bf540d61b8264",
+    "apps/growth/src/managers/public/document-contents-manager.ts": "363fb4e3405c508c6dd82a6449d51a30c78a5b4fe13ad1df495cb6d96f468078",
+    "apps/growth/src/public-controls.module.css": "06c92d9fbd039d6a4f667df96c53def7084dc29193d420746c9e41cc2e7ae628",
     "apps/growth/src/public-loader.ts": "add3bd2cf05a8b8e1e1a39a87394ae5cf233983ae1522c573a4af28fb0dc64bd",
-    "apps/growth/src/public-main.tsx": "96a63c2ae967453ed6c867cb1d768a968a03628edcc83ed90085bcab1a4f4693",
+    "apps/growth/src/public-main.tsx": "e72d59ae07426660fcba4e56164f0f7c51ff3bb421d3ba43c812f4ffba798b95",
     "apps/growth/src/public-ssg.tsx": "008e8656e1b74a23241470b7f3015b5950ce39e4afd66ff53fe6d95978fed435",
     "apps/growth/src/theme-stylesheet.tsx": "f8d63283223d3f9dd853c6626aa35955ecbe91c89aec2e6704f46e4100557c9b",
     "apps/growth/vite.config.ts": "1cfb4dcbaae925e00e3efe280269c2257412175fb2510e7dfc9ec91afde80619",
@@ -2564,7 +2565,7 @@
     "scripts/visual-audit/site/sources.mjs": "19e78a016dc040ea7ee423018fdab627b358eb07ca0be634355804deae975d59",
     "scripts/visual-audit/tools-startup/scenes.mjs": "e89349826077317c5bd49516bbc56a4d7d219eb554d06bb286580159e672775a"
   },
-  "sourceDigest": "925b060d8beb9c152e6419412b5f9451f744306e7303c1b5a89e5d40457b9896",
+  "sourceDigest": "0801066c2d813be074db7786b26df9f3624786c4aa6e495746e6da53b79dab0e",
   "scenes": [
     "about-zh-CN-wide-light",
     "about-zh-CN-compact-light",
@@ -2615,7 +2616,7 @@
   "cases": [
     {
       "id": "about-zh-CN-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "about-zh-CN-wide-light.png",
       "contract": {
         "id": "about-zh-CN-wide-light",
@@ -2651,7 +2652,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.079Z",
+        "capturedAt": "2027-01-01T07:40:50.596Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -2715,7 +2716,7 @@
     },
     {
       "id": "about-features-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "about-features-zh-CN-compact-dark.png",
       "contract": {
         "id": "about-features-zh-CN-compact-dark",
@@ -2751,7 +2752,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.358Z",
+        "capturedAt": "2027-01-01T07:40:50.790Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2779,7 +2780,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "f37bbad91aac34bf0259fd0ed18a08c498c14f883bc37511b75ac439cae6e78c",
+        "sha256": "b04a447ac60266cd4b78fede07d607131a167657cbbfe64549b391c9fb41c43b",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2804,10 +2805,10 @@
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 2347
         }
       ],
       "platform": "Linux x86_64",
@@ -2815,7 +2816,7 @@
     },
     {
       "id": "compare-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "compare-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-zh-CN-compact-dark",
@@ -2851,7 +2852,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.514Z",
+        "capturedAt": "2027-01-01T07:40:50.971Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2879,7 +2880,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "ce0c87b6b359c69cdf4b9886d399f49c7ad272b702b6c2fd86368f469288f39f",
+        "sha256": "b43d6edcb77624d8ef6f5f74234475c92bc1af344d11f992a5718a4948a99d42",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2899,15 +2900,15 @@
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 390,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 694
         }
       ],
       "platform": "Linux x86_64",
@@ -2915,7 +2916,7 @@
     },
     {
       "id": "compare-aseprite-online-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "compare-aseprite-online-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-aseprite-online-zh-CN-compact-dark",
@@ -2951,7 +2952,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.709Z",
+        "capturedAt": "2027-01-01T07:40:51.161Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2979,7 +2980,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "1acdcee40d39b4993d83e9f1add3c1db8f4257383ab5cfc75a0d9640948aef0e",
+        "sha256": "7b863b03e773128f66730932bf99a3511e2ec1b639a9d6e70841da47939e1e58",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2999,15 +3000,15 @@
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 390,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 3262.5
         }
       ],
       "platform": "Linux x86_64",
@@ -3015,7 +3016,7 @@
     },
     {
       "id": "compare-phone-pixel-art-editors-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "compare-phone-pixel-art-editors-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-phone-pixel-art-editors-zh-CN-compact-dark",
@@ -3051,7 +3052,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.931Z",
+        "capturedAt": "2027-01-01T07:40:51.425Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3079,7 +3080,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "b36a667727d5f0f4b678df0783092d7906c6ec57a7d3b4b82f14ae2faa1c02db",
+        "sha256": "c57a55914883b2f661b624d14943a42ccd0add26d320ce014fb8a3918913a9a6",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3099,15 +3100,15 @@
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 390,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 3913.6875
         }
       ],
       "platform": "Linux x86_64",
@@ -3115,7 +3116,7 @@
     },
     {
       "id": "compare-psd-to-aseprite-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "compare-psd-to-aseprite-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-psd-to-aseprite-zh-CN-compact-dark",
@@ -3151,7 +3152,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.123Z",
+        "capturedAt": "2027-01-01T07:40:51.636Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3179,7 +3180,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "694033d52f05317fd0262e03f5400afe4dff57e8d5342dd71cb89a13fde7d275",
+        "sha256": "283a9c82e674378dafad079d69d89e313c3bed9d22ad28440d018edc7f0ee737",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3199,15 +3200,15 @@
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 390,
+          "width": 374,
           "height": 20
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 3043
         }
       ],
       "platform": "Linux x86_64",
@@ -3215,7 +3216,7 @@
     },
     {
       "id": "features-aseprite-projects-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-aseprite-projects-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-aseprite-projects-zh-CN-compact-dark",
@@ -3251,7 +3252,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.334Z",
+        "capturedAt": "2027-01-01T07:40:51.847Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3279,7 +3280,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "d212b3c38d39c081093ced83bd0999046c3bed0f940ab7924623d9c2a16f328b",
+        "sha256": "a8d62f67cb4fe00418f078aadacbd02c3ea95bba09d522210ede28e58eb4e832",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3304,10 +3305,10 @@
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 825
         }
       ],
       "platform": "Linux x86_64",
@@ -3315,7 +3316,7 @@
     },
     {
       "id": "features-drawing-process-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-drawing-process-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-drawing-process-zh-CN-compact-dark",
@@ -3351,7 +3352,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.482Z",
+        "capturedAt": "2027-01-01T07:40:52.027Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3379,7 +3380,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "15b50db6fc6a99389490a806769eb23fe34dda02b7134cd602000027f488cce5",
+        "sha256": "7b84044a14a6c103e91bf3958b8778947bfefac1ced036c86d3382a48248955b",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3404,10 +3405,10 @@
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 681
         }
       ],
       "platform": "Linux x86_64",
@@ -3415,7 +3416,7 @@
     },
     {
       "id": "features-frame-animation-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-frame-animation-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-frame-animation-zh-CN-compact-dark",
@@ -3451,7 +3452,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.660Z",
+        "capturedAt": "2027-01-01T07:40:52.197Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3479,7 +3480,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "60452e05187dd3de9a1d2d8e0212f445aaa26f9ebf4c07ade1cd7b1d647a28d4",
+        "sha256": "a1554599b0de32eed4e897e83e669a8c6510efc9194d8a5c8ba3e5218892fe38",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3504,10 +3505,10 @@
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 849
         }
       ],
       "platform": "Linux x86_64",
@@ -3515,7 +3516,7 @@
     },
     {
       "id": "features-share-artwork-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-share-artwork-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-share-artwork-zh-CN-compact-dark",
@@ -3551,7 +3552,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.853Z",
+        "capturedAt": "2027-01-01T07:40:52.395Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3579,7 +3580,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "17b361815f6edab8b302e5ff4cdba846b59be37e820919e1733c64b9be3f07d0",
+        "sha256": "f2ac77079bf28fe6b377fe5b4f91f3bf841f74c111a7399ba36a0998e4c48801",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3599,15 +3600,15 @@
           "name": "navigation",
           "x": 0,
           "y": 0,
-          "width": 374,
+          "width": 390,
           "height": 20
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 378,
+          "height": 633
         }
       ],
       "platform": "Linux x86_64",
@@ -3615,7 +3616,7 @@
     },
     {
       "id": "features-touch-drawing-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-touch-drawing-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-touch-drawing-zh-CN-compact-dark",
@@ -3651,7 +3652,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:53.025Z",
+        "capturedAt": "2027-01-01T07:40:52.594Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3679,7 +3680,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "a5d748d018915f707fd99aa290c2016c363fdb3ae623fc60e3918b4aae389582",
+        "sha256": "9348c9373b8c7133a4b7b6887feaf72d1ac64d78a2e55760ceea5524910a7442",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3704,10 +3705,10 @@
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 993
         }
       ],
       "platform": "Linux x86_64",
@@ -3715,7 +3716,7 @@
     },
     {
       "id": "help-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "help-zh-CN-compact-dark.png",
       "contract": {
         "id": "help-zh-CN-compact-dark",
@@ -3751,7 +3752,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:53.241Z",
+        "capturedAt": "2027-01-01T07:40:52.871Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3779,7 +3780,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "f55e7dff9d913a5f85281f99b3f5254ab18ba81b0658dc706757bdd8d153f14a",
+        "sha256": "a7b936728b3b03fc109c0762e5c0908bbdc426c847c62fe705788b40b0340822",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3804,10 +3805,10 @@
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 9735.53125
         }
       ],
       "platform": "Linux x86_64",
@@ -3815,7 +3816,7 @@
     },
     {
       "id": "tools-viewer-empty-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-viewer-empty-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-empty-en-wide-light",
@@ -3852,7 +3853,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:53.424Z",
+        "capturedAt": "2027-01-01T07:40:53.039Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -3916,7 +3917,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
@@ -3953,7 +3954,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:53.622Z",
+        "capturedAt": "2027-01-01T07:40:53.196Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4017,7 +4018,7 @@
     },
     {
       "id": "tools-pixelate-empty-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-pixelate-empty-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-empty-en-wide-light",
@@ -4054,7 +4055,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:53.787Z",
+        "capturedAt": "2027-01-01T07:40:53.362Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4118,7 +4119,7 @@
     },
     {
       "id": "tools-normal-map-empty-en-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-normal-map-empty-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-empty-en-compact-dark",
@@ -4155,7 +4156,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:53.911Z",
+        "capturedAt": "2027-01-01T07:40:53.526Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4219,7 +4220,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-empty-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-animal-crossing-qr-empty-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-empty-en-wide-light",
@@ -4256,7 +4257,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:54.112Z",
+        "capturedAt": "2027-01-01T07:40:53.676Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4320,7 +4321,7 @@
     },
     {
       "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-fuse-beads-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
@@ -4357,7 +4358,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:54.269Z",
+        "capturedAt": "2027-01-01T07:40:53.835Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4421,7 +4422,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-fix-ai-pixel-art-empty-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
@@ -4458,7 +4459,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:54.416Z",
+        "capturedAt": "2027-01-01T07:40:53.982Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4522,7 +4523,7 @@
     },
     {
       "id": "files-window-tools-pixelate-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "files-window-tools-pixelate-en-wide-light.png",
       "contract": {
         "id": "files-window-tools-pixelate-en-wide-light",
@@ -4565,7 +4566,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:54.714Z",
+        "capturedAt": "2027-01-01T07:40:54.262Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4636,7 +4637,7 @@
     },
     {
       "id": "about-features-en-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "about-features-en-compact-dark.png",
       "contract": {
         "id": "about-features-en-compact-dark",
@@ -4672,7 +4673,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:54.855Z",
+        "capturedAt": "2027-01-01T07:40:54.427Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4700,7 +4701,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "caec8318f6b8d22273970edb7f0bbffc8170eb1a4358357d44ef068b74860a6d",
+        "sha256": "f260572bd5865ad34a80c6e3b173180b509f5cb8adaf3c6f5d7e90a3013977f1",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4725,10 +4726,10 @@
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 3255
         }
       ],
       "platform": "Linux x86_64",
@@ -4736,7 +4737,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "feature-window-features-draw-pixel-art-zh-CN-compact-dark.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
@@ -4779,7 +4780,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:55.111Z",
+        "capturedAt": "2027-01-01T07:40:54.668Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4807,7 +4808,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "fdb8499b37ed9dc43d2b8c1664877ba8b022277a75783b49753e8bec3e8a96ae",
+        "sha256": "a3752cd031802ee64919032e99e3c372c6c8c6c1d22602725371966f30574122",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4832,10 +4833,10 @@
         },
         {
           "name": "main",
-          "x": 12,
-          "y": 36,
-          "width": 350,
-          "height": 760
+          "x": 6,
+          "y": 32,
+          "width": 362,
+          "height": 2347
         },
         {
           "name": "window",
@@ -4850,7 +4851,7 @@
     },
     {
       "id": "site-footer-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "site-footer-zh-CN-compact-dark.png",
       "contract": {
         "id": "site-footer-zh-CN-compact-dark",
@@ -4883,7 +4884,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:55.347Z",
+        "capturedAt": "2027-01-01T07:40:54.898Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4911,7 +4912,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "c6d014750f4691cf468236d5a12daafac5deb2f7053af59a465fe275c31b3238",
+        "sha256": "44f3e9d0d4fa5395888aabff14aebfdd2e14eebd19b1f075bc762efe9b0ff1bd",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4940,7 +4941,7 @@
     },
     {
       "id": "about-zh-CN-compact-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "about-zh-CN-compact-light.png",
       "contract": {
         "id": "about-zh-CN-compact-light",
@@ -4976,7 +4977,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.044Z",
+        "capturedAt": "2027-01-01T07:40:50.571Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -5040,7 +5041,7 @@
     },
     {
       "id": "about-how-it-works-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "about-how-it-works-en-wide-light.png",
       "contract": {
         "id": "about-how-it-works-en-wide-light",
@@ -5076,7 +5077,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.269Z",
+        "capturedAt": "2027-01-01T07:40:50.787Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5140,7 +5141,7 @@
     },
     {
       "id": "compare-aseprite-on-ipad-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "compare-aseprite-on-ipad-en-wide-light.png",
       "contract": {
         "id": "compare-aseprite-on-ipad-en-wide-light",
@@ -5176,7 +5177,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.514Z",
+        "capturedAt": "2027-01-01T07:40:50.938Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5240,7 +5241,7 @@
     },
     {
       "id": "compare-fix-ai-pixel-art-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "compare-fix-ai-pixel-art-en-wide-light.png",
       "contract": {
         "id": "compare-fix-ai-pixel-art-en-wide-light",
@@ -5276,7 +5277,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.694Z",
+        "capturedAt": "2027-01-01T07:40:51.126Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5340,7 +5341,7 @@
     },
     {
       "id": "compare-piskel-alternatives-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "compare-piskel-alternatives-en-wide-light.png",
       "contract": {
         "id": "compare-piskel-alternatives-en-wide-light",
@@ -5376,7 +5377,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:51.863Z",
+        "capturedAt": "2027-01-01T07:40:51.347Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5440,7 +5441,7 @@
     },
     {
       "id": "compare-wplace-palette-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "compare-wplace-palette-en-wide-light.png",
       "contract": {
         "id": "compare-wplace-palette-en-wide-light",
@@ -5476,7 +5477,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.030Z",
+        "capturedAt": "2027-01-01T07:40:51.519Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5540,7 +5541,7 @@
     },
     {
       "id": "features-draw-pixel-art-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-draw-pixel-art-en-wide-light.png",
       "contract": {
         "id": "features-draw-pixel-art-en-wide-light",
@@ -5576,7 +5577,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.183Z",
+        "capturedAt": "2027-01-01T07:40:51.688Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5640,7 +5641,7 @@
     },
     {
       "id": "features-export-images-and-animation-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-export-images-and-animation-en-wide-light.png",
       "contract": {
         "id": "features-export-images-and-animation-en-wide-light",
@@ -5676,7 +5677,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.341Z",
+        "capturedAt": "2027-01-01T07:40:51.855Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5740,7 +5741,7 @@
     },
     {
       "id": "features-layers-and-colors-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-layers-and-colors-en-wide-light.png",
       "contract": {
         "id": "features-layers-and-colors-en-wide-light",
@@ -5776,7 +5777,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.517Z",
+        "capturedAt": "2027-01-01T07:40:52.011Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5840,7 +5841,7 @@
     },
     {
       "id": "features-tilemaps-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-tilemaps-en-wide-light.png",
       "contract": {
         "id": "features-tilemaps-en-wide-light",
@@ -5876,7 +5877,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.709Z",
+        "capturedAt": "2027-01-01T07:40:52.210Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5940,7 +5941,7 @@
     },
     {
       "id": "features-workspace-layout-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "features-workspace-layout-en-wide-light.png",
       "contract": {
         "id": "features-workspace-layout-en-wide-light",
@@ -5976,7 +5977,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:52.883Z",
+        "capturedAt": "2027-01-01T07:40:52.366Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6040,7 +6041,7 @@
     },
     {
       "id": "privacy-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "privacy-en-wide-light.png",
       "contract": {
         "id": "privacy-en-wide-light",
@@ -6076,7 +6077,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:53.115Z",
+        "capturedAt": "2027-01-01T07:40:52.532Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6140,7 +6141,7 @@
     },
     {
       "id": "tools-viewer-loaded-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-viewer-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-loaded-en-wide-light",
@@ -6182,7 +6183,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:53.407Z",
+        "capturedAt": "2027-01-01T07:40:52.802Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6253,7 +6254,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
@@ -6295,7 +6296,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:53.857Z",
+        "capturedAt": "2027-01-01T07:40:53.250Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6366,7 +6367,7 @@
     },
     {
       "id": "tools-pixelate-loaded-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-pixelate-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-loaded-en-wide-light",
@@ -6408,7 +6409,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:54.954Z",
+        "capturedAt": "2027-01-01T07:40:54.333Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6479,7 +6480,7 @@
     },
     {
       "id": "tools-normal-map-loaded-en-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-normal-map-loaded-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-loaded-en-compact-dark",
@@ -6521,7 +6522,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:55.429Z",
+        "capturedAt": "2027-01-01T07:40:54.780Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6592,7 +6593,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-loaded-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-animal-crossing-qr-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-loaded-en-wide-light",
@@ -6634,7 +6635,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:55.756Z",
+        "capturedAt": "2027-01-01T07:40:55.104Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6705,7 +6706,7 @@
     },
     {
       "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-fuse-beads-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
@@ -6747,7 +6748,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:56:56.250Z",
+        "capturedAt": "2027-01-01T07:40:55.597Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6818,7 +6819,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "tools-fix-ai-pixel-art-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
@@ -6860,7 +6861,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:57:00.423Z",
+        "capturedAt": "2027-01-01T07:40:59.766Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6931,7 +6932,7 @@
     },
     {
       "id": "files-window-tools-viewer-zh-CN-wide-dark",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "files-window-tools-viewer-zh-CN-wide-dark.png",
       "contract": {
         "id": "files-window-tools-viewer-zh-CN-wide-dark",
@@ -6974,7 +6975,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:57:00.679Z",
+        "capturedAt": "2027-01-01T07:41:00.023Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -7045,7 +7046,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "feature-window-features-draw-pixel-art-en-wide-light.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-en-wide-light",
@@ -7087,7 +7088,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:57:00.894Z",
+        "capturedAt": "2027-01-01T07:41:00.244Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -7158,7 +7159,7 @@
     },
     {
       "id": "site-footer-en-wide-light",
-      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+      "runId": "c2ff6520-c769-4bc8-b31a-1cdc3f714bd8",
       "file": "site-footer-en-wide-light.png",
       "contract": {
         "id": "site-footer-en-wide-light",
@@ -7191,7 +7192,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:57:01.046Z",
+        "capturedAt": "2027-01-01T07:41:00.395Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
