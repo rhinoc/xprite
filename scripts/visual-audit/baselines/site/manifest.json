@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
-  "capturedAt": "2027-01-01T06:14:45.057Z",
+  "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
+  "capturedAt": "2027-01-01T06:56:50.806Z",
   "captureComplete": true,
   "sourceHashes": {
     ".husky/pre-push": "1657bd0a3d7f3378dddf3d2b9ffbab957f5b2322be5734fde6255944bfd1f7f6",
@@ -854,8 +854,8 @@
     "apps/editor/vite.config.ts": "67f1e4a145d85a582f866e16b6782a8e06b6e4515b8a84a71c9d952b2b0f0ab1",
     "apps/growth/build/font-faces.test.ts": "046637396bb36f031a83d9f7fda484646b49014bad0364da5d83c8ced00911f7",
     "apps/growth/build/font-faces.ts": "b50dc82b6cce7641205a0002538c25e537ac57c6083910efd394feab7c3be8f8",
-    "apps/growth/build/pages/article-pages.test.ts": "eac8e07ffba77ee80fe8bf5b342c81a05f6269d7fe69d67489792d779aadf5b6",
-    "apps/growth/build/pages/article-pages.ts": "290cdc03effd24c8a74c26ef3257a0b6497daa05b9260d37fd975bcf2e9ea8f9",
+    "apps/growth/build/pages/article-pages.test.ts": "64fa4023b5e34c57a7a5d8c4e864406fcfb7eea442a411fd367989a362ae0b64",
+    "apps/growth/build/pages/article-pages.ts": "6d525ab73828a4616b2abf5e804bfa4a733e5c08a4d6bca4d043bcf8e983e4ce",
     "apps/growth/build/pages/article-source.test.ts": "62d048c25a370c8ba13e7404ca93ec2e339830bcd64718d7bf191ed89c049a03",
     "apps/growth/build/pages/article-source.ts": "b4991d1af76a110555c4e23930f1d35262c62b70b3d69b8421ce0c84a363ea75",
     "apps/growth/build/pages/document-page.ts": "6ef6748758a928d517b1f8ee5702ce68736740e127fa0e97f2f42ba08d994bb4",
@@ -875,20 +875,20 @@
     "apps/growth/build/site-navigation.ts": "a6039c39c84da8a4c11cb0412e2a53edc1038a9d4e4d4c04e42ce55562f64825",
     "apps/growth/build/static-ui-renderer.test.ts": "1a6cde5130e959e93a98a5a58f1a756acf5a5d1621525871e1b1aaa21f23a174",
     "apps/growth/build/static-ui-renderer.ts": "ebe8b7ba08fff25d6071659fccd80b2f8c55d336bbc616d3e48121caddd0a34f",
-    "apps/growth/content/about/features.en.md": "3b0e3ce1cae21fd43e47fd814ae8aba973ccb35d7b6334e353bce60bcd0f9fbe",
-    "apps/growth/content/about/features.es.md": "c0388d87f3813ea3f4cf2a2381fa4b113e0533847ae72f3b13b3fc6c5403a3cf",
-    "apps/growth/content/about/features.ja.md": "6bb317d724c5406cfe75996da77e3132f208cd198528a38d225888e88950eae9",
-    "apps/growth/content/about/features.ko.md": "702ca9eda9ce5ec653e007cbaf28132fad6471d145a2590aa68adcd8921b03de",
-    "apps/growth/content/about/features.pt-BR.md": "740f50c85e87a46e469ea6e47f190ce3333ebc4205af9015fadbc0115faae68c",
-    "apps/growth/content/about/features.ru.md": "556608039a625ff20a69a7359a3f08863252b3a0dd90db7b2137ce7bc874a67f",
-    "apps/growth/content/about/features.zh-CN.md": "26d7279426c2e0d72576a10463f24ffc4b175f8f1f56ccf8ff8b7936f7f0b465",
-    "apps/growth/content/about/how-it-works.en.md": "1b0ec014d9e038fc73f596ee3ba97380835b39dcec7cb7063eb955a6dcfff869",
-    "apps/growth/content/about/how-it-works.es.md": "a9464a9a7c03a7d8ffa295154aff6125623070348034d2f96c53bec31aeb784a",
-    "apps/growth/content/about/how-it-works.ja.md": "35de95303e817020515157f1634d24ada2a4e0decaf40bfe44104666d5388a01",
-    "apps/growth/content/about/how-it-works.ko.md": "35202ca2c9b78a82866a585e1f297ca1f69556c0b71a15515a0699b79b45d957",
-    "apps/growth/content/about/how-it-works.pt-BR.md": "6d4cbc60f586b702dffaf687094699558b50781fb854a57e60918b97166f4805",
-    "apps/growth/content/about/how-it-works.ru.md": "0a3e173ba1c8898e1000fd680bea42f011e0f6e1eb91200c0209cbbe65a25dde",
-    "apps/growth/content/about/how-it-works.zh-CN.md": "eb8085e257bbf8db55783359fb6aa646c49869033160f9aaa14ea9325a6b5964",
+    "apps/growth/content/about/features.en.md": "7b3de6b2056316e3b66f90c4d8c345f1f763aeb1b64dbe6a603eedaae4f51256",
+    "apps/growth/content/about/features.es.md": "da7144204346270d84523c2f09a3d0261c43ffa86ea3545b3dfcd55003e5b0e7",
+    "apps/growth/content/about/features.ja.md": "da7568d0b7508bad02c70c85b7809e0cd231560f29e5fed84d84721fb384775e",
+    "apps/growth/content/about/features.ko.md": "648451f2161ae48fe37c76b33788598aa74f8f29d2a760db727cd333ef35d56a",
+    "apps/growth/content/about/features.pt-BR.md": "6d9120f3786b9c157fa1b7a5c35a876daa85b432587920612e22db920fb1a391",
+    "apps/growth/content/about/features.ru.md": "9a4857f8b87c9d3c794adc3777fae76991423311be494854bc189cbab6228ca1",
+    "apps/growth/content/about/features.zh-CN.md": "5005386a2719743254b5220e59bb53b463d8b485cc8faf3c8c72858f39bd2dad",
+    "apps/growth/content/about/how-it-works.en.md": "f6df50f9b4f709b15892e76071b1ed3fd91c8602b406f68320014596aa6e3550",
+    "apps/growth/content/about/how-it-works.es.md": "275622d0c7814c36875aa4871692ed5f52fdd9c7f2bbddcc9ad2892a527a7d79",
+    "apps/growth/content/about/how-it-works.ja.md": "4efba4b50789fc313d41dd6cf4e8bced7e77890f5e123b1639d5b86e50e3618a",
+    "apps/growth/content/about/how-it-works.ko.md": "bfc369b06d656a7793081790956f669bf714cd39aaaf630d2ea9aa5a350b989c",
+    "apps/growth/content/about/how-it-works.pt-BR.md": "cb0f2178f9d134091bbd3ef6e8707d3988a0522b9c0470c354783ffeeb1f7941",
+    "apps/growth/content/about/how-it-works.ru.md": "00443c4d845b75d9fbbe543c799a5ef1f3e6f490530c396c13d56e49846d6c1f",
+    "apps/growth/content/about/how-it-works.zh-CN.md": "e1473e4e374f6d366fc291a5f09db93c14491533e7f2113ca6e50c5005b90df4",
     "apps/growth/content/about/images/save-as-location-en.png": "81e544945fbb228a321faa35ee82cfee6bafa97ba4c842673d798110b541496f",
     "apps/growth/content/about/images/save-as-location.png": "19733aaccba898c345852c1fa30f4dc46aa6bee0ba9e3c8ad8b9d7aa27431df3",
     "apps/growth/content/about/images/share-dialog-en.png": "0384e8fb2d5f326a94c59c5f0e7ffd4541d5616fd276f6324c9a5098c546a593",
@@ -899,37 +899,37 @@
     "apps/growth/content/about/images/workspace-wide.png": "6509e24472c7f99d4eb17474ee4558b932b1d94c8a420b7fb92e3578c6ed0380",
     "apps/growth/content/application/index.ts": "7a8135c8314fc3e2af1512da81354156b170f528c2821a4ec895639107ae3f51",
     "apps/growth/content/articles/diagram.ts": "fcb034a0eac3e6724084f331fccce0679d00cda9095bc8a9b46446d9bac1f455",
-    "apps/growth/content/articles/es.ts": "0c56c3fd911124f11afe4e938db25c844e16ff5c56f8d721d88a8ce534aa314d",
+    "apps/growth/content/articles/es.ts": "f411a3b5f7d3b506b014b95684d6b9ff789317e53c3536000eb638338e1eb547",
     "apps/growth/content/articles/frontmatter.test.ts": "72632927f19c9c0c035954e4cf6448f477f820997c31f699935b134580eda282",
     "apps/growth/content/articles/frontmatter.ts": "06388f007e8f014fae74b183db97fcdfaf7233bee10c1d03a670856f5389c71d",
-    "apps/growth/content/articles/index.ts": "2fe97c3a34dce12dffe3ac9251c01fc73e77045ed8fd8c6ca286c3a2e9da0398",
-    "apps/growth/content/articles/ja.ts": "682f3dbc3cb23d942a5b2a08d77a3f9cf4bad9c3b2131a42ded2b089d3fbacff",
-    "apps/growth/content/articles/ko.ts": "a15671a1ef89fc6068f8e596a6bc48ea6c6876a6b200fa0065babe11a6971fdf",
-    "apps/growth/content/articles/pt-BR.ts": "5fc38f18324e189edc722486185c602b16076037c81e238d8cb5eb7622e87adc",
-    "apps/growth/content/articles/ru.ts": "c97b355c3188bc0944940dc235c0deaa4169a0555489fa07d73ce212b1fc4024",
-    "apps/growth/content/articles/zh-CN.ts": "c8539d98b3208d641a5cee04b86a996901124bc56fa3176a119699e7a7af4653",
+    "apps/growth/content/articles/index.ts": "21c2e2daa1161c0013d7328b791320e4ba5e94cec5fdd5d9384a518d1e99bac3",
+    "apps/growth/content/articles/ja.ts": "3cdcf6a0a26221170a66466aad7440479f23a00ce47bf125bfe1e1e355f8f70c",
+    "apps/growth/content/articles/ko.ts": "4dc5fb553afda3117386f0bf2e4584dfde112c583a5c5f1c4b30dc8d14965e96",
+    "apps/growth/content/articles/pt-BR.ts": "2197e4106105a2bfda728cb53fd54e5bb85d543ffb37cfb7d6730476b0ee0040",
+    "apps/growth/content/articles/ru.ts": "99f621904615f901a4c66e91b73400038985ba7ae71a2b8a049fee7f4fcd809c",
+    "apps/growth/content/articles/zh-CN.ts": "933961cdf1141d48c8cd709732c290c88e8596f7e701fbfe0dd4118d4230f55f",
     "apps/growth/content/compare/README.md": "32ee42c96c7e14aeb23aaff5536ce522f9523bddc9d2995f1315ebc5ec046649",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.es.md": "622c1389f8592e5f0333ef56d805b31adad1f36b305a8a7ed27d1e0ce782a6bd",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.ja.md": "9675a4742e05673c4592fdd009fa2f797974b1bd0170a52de30179393cb569e9",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.ko.md": "1425fe63ffe95054c32fc1271d0f6eeb274b1fe6eb2ed3d6287d7023614e7973",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.md": "be4ed0280c3df4ec18225cf42d9d727e96ce36b12b8686b54b61c5e9f5ce394b",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.pt-BR.md": "bad9a0c59dbfa127cf23ae17bbf0dfb96aedee8985427f8b850cb07a37f2ccfb",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.ru.md": "155ef8ce94e07122e55ed25a31409335d0f0e019c0516462741a137e8a2db436",
-    "apps/growth/content/compare/articles/aseprite-on-ipad.zh-CN.md": "0694a2e23d4fc70eb0053e9e7885169be15e0883463b6a0824a9a860b81c9069",
-    "apps/growth/content/compare/articles/aseprite-online.es.md": "a131d46e6793c8619a7b059e9ba4870932a28384282f02c945558479455dfa48",
-    "apps/growth/content/compare/articles/aseprite-online.ja.md": "35a701d7a961ea59dd9434dc616a5c8c47e3b8d4bc6ffa8f88e574602e71cbd4",
-    "apps/growth/content/compare/articles/aseprite-online.ko.md": "f28b213dc9eccf68a4e9be627b2fd9dd551681a6f52d65231ccd152a1d5af7c5",
-    "apps/growth/content/compare/articles/aseprite-online.md": "1697f5d814b7226e5c8a20206f73a3817ba5793eef87753da6bf2e9f25584a51",
-    "apps/growth/content/compare/articles/aseprite-online.pt-BR.md": "1a8ef2b90375a50405c52e229e16c975160cc85ef15cc70f0b0737b0891439fb",
-    "apps/growth/content/compare/articles/aseprite-online.ru.md": "0b9d8a4c92ffd356a2d0931c0282499665fb6e81dc365156daed4d2866b6a50b",
-    "apps/growth/content/compare/articles/aseprite-online.zh-CN.md": "83e00df9134c9f79cdaa73934996e9efc85d5ef6114d591879faaee516bd1de5",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.es.md": "fbbd01f4d27255cede0abd03f379f7baf97a15d196d654e3ace0d9c2636ff242",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.ja.md": "69c3c19f1dbbc39feb23c335e31017d4eaa4483b36f9b063168b4e2ea375a877",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.ko.md": "10b0db1de6171f9e273d5b94f58c917b4a540dce5f7505eaee6178d75ec18e89",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.md": "9c0adc32e0ced80a7e6ccf2b583a526a5d76ee5f8c4096f39b5f1adf886e30b8",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.pt-BR.md": "01c8f8ca71722a8d5b30c657bd30aad4b997f746115fa5f43087522577b328a5",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.ru.md": "189a819c07abbfc6ec85584db5bcae14863a706d33318f7bb1242500138b6764",
-    "apps/growth/content/compare/articles/fix-ai-pixel-art.zh-CN.md": "17fff49167eb0cb7ca995e072c8697b794db04f061dbda7a25aa34ecff62da4e",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.es.md": "708ee8e76d9cfb6f37a5fbe93fef7d9792831c583da41d915a7131ae45942b19",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.ja.md": "ebbec1e10d4e0ba16668161aaa083cc7a35e59e189cd388c6e22a33889c2b420",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.ko.md": "5399bfcba5531181e0ff5702e1791481fc88fd9823ba64c82163fef99005380b",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.md": "ff356d08c58b8ae8902b119caa75853151040b5986f51e0feb64eb3626d87c25",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.pt-BR.md": "9a9d8c797cc7b0d4ac99e5e696c984e19c092600b0f2f55ac038e77a08e7bddd",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.ru.md": "7474360a01af5dbefbd194d76e36464b6279b6eb006e91d88869697111202e9a",
+    "apps/growth/content/compare/articles/aseprite-on-ipad.zh-CN.md": "add426420d6cf5ee0ddd120d31ac6351ef2372b94caa5cc132df9c8e7bb38af8",
+    "apps/growth/content/compare/articles/aseprite-online.es.md": "a5ff1864f7161118d10b3d88e30041961dd5a00805c5fcdc44749e4248de6d46",
+    "apps/growth/content/compare/articles/aseprite-online.ja.md": "6b98c28bb98d2fbde34ebd1dc255ee0e46ff023525681587a6263ca302003c6d",
+    "apps/growth/content/compare/articles/aseprite-online.ko.md": "8392531b04d5f786e2b1bf8044f7a5e151eb1e1f4f5ec25589f0405cfde99409",
+    "apps/growth/content/compare/articles/aseprite-online.md": "7067245cc67b08dafc1c60a6064e0d1e9e8cd0218e35b0dc1839db3991dae26e",
+    "apps/growth/content/compare/articles/aseprite-online.pt-BR.md": "2978d61cf9e68d828bb557261383141afd3b45115de43a5df85b2b5aacff12ae",
+    "apps/growth/content/compare/articles/aseprite-online.ru.md": "687f1d77ec623198d898f1869be4f2dcafc521f153bb73da346a2ae1f0239314",
+    "apps/growth/content/compare/articles/aseprite-online.zh-CN.md": "a91504ea39a13ce5b1d1a3b909c00310334bf610fa95593b8a245baa57631cf8",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.es.md": "152b6bed488feeb9242699e67797adb22e98f00847af3de5f6821ff96669c311",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.ja.md": "743dceac244d46d5c87802799c11c4f10bdc62ea89bbced1f0c3bbd2bb2aa94e",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.ko.md": "deadf9a5aa099db99ddc4eda94029def61446a3200f234674ba72cc7bac9a171",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.md": "078ffffd26d6f06bc3e0138f32662efd0a2b62a17d558bfa12fae8da70a33c5b",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.pt-BR.md": "98b36552955dfa02418932c169ab8c2252d9570b20dec304783f96b4253cb161",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.ru.md": "738343f11f750d2c125d29850e695d4c5127fa963b16cbdf1d6c07d39b6c1dda",
+    "apps/growth/content/compare/articles/fix-ai-pixel-art.zh-CN.md": "244cd79dcfe5d0591daf73fda18975f86982099d71156b6dd4e6b4cf20df8de5",
     "apps/growth/content/compare/articles/images/editor-with-aseprite-en.png": "d806755f80f27f33e4243975c74a0e3072b65979ce841b7b9da8a4ff195cc3c9",
     "apps/growth/content/compare/articles/images/editor-with-aseprite.png": "448ed558405ee880174c9bcade11082af7115530a50fb5aad1d86b6c5f61eb5d",
     "apps/growth/content/compare/articles/images/phone-trackpad-cursor-en.png": "8330ae5e11d9762d3b9f40e3c82cc57e89096eeac71b415db46f82bbc50f86e9",
@@ -942,82 +942,82 @@
     "apps/growth/content/compare/articles/images/touch-settings.png": "7f12c45ba16e9c147cf769971adc4e8be37c57f776098d726dddd5bc13db11fb",
     "apps/growth/content/compare/articles/images/viewer-file-menu-en.png": "1401cd37306d26a9fc5d93a207adf8061904483ea2293c6f8ddc2dfd94847fb1",
     "apps/growth/content/compare/articles/images/viewer-file-menu.png": "c7a5d21ada54fd8fd1a19b5357864b87eae8249fdd31e16f9271cdd6b149d843",
-    "apps/growth/content/compare/articles/phone-pixel-art-editors.es.md": "37d84d8cdca92267a7ad89f48b832176e5a965cbf2389918b85e0c929b65305d",
-    "apps/growth/content/compare/articles/phone-pixel-art-editors.ja.md": "99067f7f3bb637091429ab453b51a8f45aa05bd00288eee79cb6404178442e84",
-    "apps/growth/content/compare/articles/phone-pixel-art-editors.ko.md": "8075c97401f00b5d2cc640941a660a345db445b7f9c8206c1d6f8d38390dc54c",
-    "apps/growth/content/compare/articles/phone-pixel-art-editors.md": "aef576e91f94bf187f4068d5f9556741b3b4f4dd05d2de19a38dd7730e3a4053",
-    "apps/growth/content/compare/articles/phone-pixel-art-editors.pt-BR.md": "3a7fe02adc33490edd0d813b6e3a69830821552a439f96a9e0805d2cc780c6bf",
-    "apps/growth/content/compare/articles/phone-pixel-art-editors.ru.md": "40967b70d686b82f5aecdd9498c3e8d226c29e8a29ce4dac4d0af36d3d7ce2cc",
-    "apps/growth/content/compare/articles/phone-pixel-art-editors.zh-CN.md": "57e92c2bd487e8fcab0f473ba035980b89cc6ec5b7be1f3fc56937993a23e2e6",
-    "apps/growth/content/compare/articles/piskel-alternatives.es.md": "2445c0c3166681669e8413179b252b2b2e2a1653654b4abcc0403fcbe70fd332",
-    "apps/growth/content/compare/articles/piskel-alternatives.ja.md": "52bf6e31c064dba37f49aab01c2aa7e9f75f17f42b13b1a0f856f1d913ff6c53",
-    "apps/growth/content/compare/articles/piskel-alternatives.ko.md": "2ae65bd247bd0adad78c71783a50700250e1411561fa300968e20e3f47b5d58c",
-    "apps/growth/content/compare/articles/piskel-alternatives.md": "ed808af4d0e8f13db3895bf9b6a8900daaf1f1a39a039497e08d0f83f02a5fdf",
-    "apps/growth/content/compare/articles/piskel-alternatives.pt-BR.md": "65f769c1f3283a6a00d7c8d69217ac4e53c095ef7d2d1b21efba6af4d488377b",
-    "apps/growth/content/compare/articles/piskel-alternatives.ru.md": "d673a43fbe5e50c8f18fa784bc0f8e1fdbddf799d2d04819e77755cda219c822",
-    "apps/growth/content/compare/articles/piskel-alternatives.zh-CN.md": "46dd0aaca48b72a9b73f63f175c267644954f082eb5153a3d0e354446ad3b6e5",
-    "apps/growth/content/compare/articles/psd-to-aseprite.es.md": "7936a7fa223980b2b84c170c42a556c87155ab1d0121e58bfa8878ac8260cfee",
-    "apps/growth/content/compare/articles/psd-to-aseprite.ja.md": "8b65005f6687df47cb3a04fcc008ba01fdfbb2855a683f81639265cb29c577b8",
-    "apps/growth/content/compare/articles/psd-to-aseprite.ko.md": "97c5787535403364360632d957b6c41550a65e621700a6788aa29e2e4c1eabe9",
-    "apps/growth/content/compare/articles/psd-to-aseprite.md": "899dcb54eb5214cfa96874ab9dbaab7e097d00fbce6aed76f63c2d9c9811c467",
-    "apps/growth/content/compare/articles/psd-to-aseprite.pt-BR.md": "7d01f3b283c40eeebbe96a69b01d501f92ff02a7471bbb200e629c3bbccc242d",
-    "apps/growth/content/compare/articles/psd-to-aseprite.ru.md": "66ae0aaa1e89d49287a34c22fce5400910caac1a01192473dd654fcffd19da35",
-    "apps/growth/content/compare/articles/psd-to-aseprite.zh-CN.md": "030d448dd181549390a830f01cbd913ee17d981dd4b33461cd8ae396d8166707",
-    "apps/growth/content/compare/articles/wplace-palette.es.md": "1c9338121ec57069f8a8f4a7ba38938444a7b76f2e2cf4255e4475ac6e842130",
-    "apps/growth/content/compare/articles/wplace-palette.ja.md": "0485b8cd256c7a6dec94ab5532b89f37ec33990d01c6f909e7dccd1998cbeac8",
-    "apps/growth/content/compare/articles/wplace-palette.ko.md": "c3d970003a0c3563ad4ff55c0d49735e2c79f051b605d5aa818e9f1b24e62f3c",
-    "apps/growth/content/compare/articles/wplace-palette.md": "22c7365bcb3e3f93a1bc172e8080d7806a0a313fe7194e55f7e9e54a91d8b70a",
-    "apps/growth/content/compare/articles/wplace-palette.pt-BR.md": "3812d15900c48845dc79378c6fc82fbda4dd84519fa1cd7be57536c3d69636ba",
-    "apps/growth/content/compare/articles/wplace-palette.ru.md": "b75faf3cd75e298f5b35f2540e43d83f7fa14537d4acdeff660665b4b48743f5",
-    "apps/growth/content/compare/articles/wplace-palette.zh-CN.md": "b4044145397556b09ecfe0dfa0cb77ff83c5989a75ced8ffb2976758d12a7b7c",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.es.md": "31d3ce9f1291298cb4d901dacacd9b3d2c0ac2a903daec952793a4b57673dd65",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.ja.md": "5c15d73f689abe8e1664eab838d1bba1d1af03b61a939bc369432a8bcc7a4669",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.ko.md": "80274cc544e6110147262f84e006820fa8429c0e7ed757e25f82e1ba9e759669",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.md": "6c727bce026ac61875c5ff9b81af44b2764d21aa20354c3395abaf9ec0b24419",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.pt-BR.md": "bc2c7772d53d491d934207bbc8ae7bceb7bd24d8a9df56ae06f5175ab1973c1b",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.ru.md": "44403ce3010036f0aaa189a29accd241a4714acd2bde2f5bda00407a6134ec99",
+    "apps/growth/content/compare/articles/phone-pixel-art-editors.zh-CN.md": "cb7d8a2d9e4bc63de03484da9f50f6d899eeec302353b2fe330c6c2525bf514d",
+    "apps/growth/content/compare/articles/piskel-alternatives.es.md": "25a4f1767c866d8775bf8c471270ca7bbe6ae53b64feb1b7fe045a9287986f64",
+    "apps/growth/content/compare/articles/piskel-alternatives.ja.md": "b97b8648e2387c23d60c8e712fd4c26b6866b99d5e6de7c548fd7e465a0837b2",
+    "apps/growth/content/compare/articles/piskel-alternatives.ko.md": "3869b064dd924df4a1f7145f89787855c00265b683c88c0ef7165a328fb6bc56",
+    "apps/growth/content/compare/articles/piskel-alternatives.md": "57a4dcb0cf831589d45032693dc635145062aa8e088c680290867b6f97be3b22",
+    "apps/growth/content/compare/articles/piskel-alternatives.pt-BR.md": "f468adef36e21df8b88bbeeb1c2dc5c1796f6066032f1ff4f2fc779b25d5f2e4",
+    "apps/growth/content/compare/articles/piskel-alternatives.ru.md": "9e8ed910ce158b3d3a7481bddcdef9d1056e7e196d06a29202912b6ecaf64474",
+    "apps/growth/content/compare/articles/piskel-alternatives.zh-CN.md": "e8a4c4dfdf182d3668c0b45b459bfa4c38f2513563c24323fb0b68c96a77c8a4",
+    "apps/growth/content/compare/articles/psd-to-aseprite.es.md": "0ea9466e7dea47b9f913e35f8ecfc6d45de21e9a616220397127752920b7b227",
+    "apps/growth/content/compare/articles/psd-to-aseprite.ja.md": "967033e8fb4f72f87d1406118b6d0dabe5569050ac220c11aacccc99dc8e02f0",
+    "apps/growth/content/compare/articles/psd-to-aseprite.ko.md": "dc2f3b47eb38286057aec641407a5c5fba86ecd0be7917bcc08e3f546b045fca",
+    "apps/growth/content/compare/articles/psd-to-aseprite.md": "66fe45a4cb384e51c890b2e8d35f5e925e8acdfc0d86075e516ee510b489d5ee",
+    "apps/growth/content/compare/articles/psd-to-aseprite.pt-BR.md": "ff66b1ba60f1b0b60ff0cb5b4dac49296c86e97afc4cf995254d841c9a57abcb",
+    "apps/growth/content/compare/articles/psd-to-aseprite.ru.md": "ecd6c4dd95e23ce234b035675c6de152d18cdc3c0da183e11b21418285b64e98",
+    "apps/growth/content/compare/articles/psd-to-aseprite.zh-CN.md": "3256a7dd7357daf718dbbf76f7757614bce2234db5975cba8a48706b83b46765",
+    "apps/growth/content/compare/articles/wplace-palette.es.md": "b0324d507d7fff07ed1e069ba24febfca55c262866da0acf6ba31da4f66b1150",
+    "apps/growth/content/compare/articles/wplace-palette.ja.md": "5deefe74f8f2732fe8d872abfa96eb90122b040cc2b3e641a0e5aa5a995275ac",
+    "apps/growth/content/compare/articles/wplace-palette.ko.md": "b96c45f5f35c64f73cd2d93b969e6adf99b6a4c4e6c62c7391c7f865f54a57a3",
+    "apps/growth/content/compare/articles/wplace-palette.md": "b2e26ad12802e09f449d8ac266bd3b2bc5b631f7c8f9538e26728a0c4832d2c4",
+    "apps/growth/content/compare/articles/wplace-palette.pt-BR.md": "ee961918f151c2cb1718e0041056be81438b6d655d78ba3bec321f94a20f236b",
+    "apps/growth/content/compare/articles/wplace-palette.ru.md": "b22f2014ac26382475a1683d11314a19965455eaf20a3e9e7e017e680d093d82",
+    "apps/growth/content/compare/articles/wplace-palette.zh-CN.md": "a22f4b9bfa29938009cf90e3f47397f4fd457e1b98f5841210a84dc0ecdaffef",
     "apps/growth/content/compare/drafts/pixel-studio-vs-dotpict.md": "f985f03d0df42686ad9211e41ed390349f4cb72573d2d6578af9d889dbac3f18",
     "apps/growth/content/compare/research/browser.md": "24a958b4e3597961bfdc0072d1a6a0ab15833af9b2231f7179b763ad0a7b4e01",
     "apps/growth/content/compare/research/ipad.md": "34caed1c40ae7848612a35e6c450f1e514d184a1a9c4658e5ffcdef38a7148c2",
-    "apps/growth/content/compare/research/mobile.md": "b59ab9f99bdb36308d170301a307e3bee03611b5cbbb1e0cbcbef69b673a9dfc",
+    "apps/growth/content/compare/research/mobile.md": "7640d569ee3d1a2fc165f4c6d2574435763d26e7121476b60edb2091eaeacfca",
     "apps/growth/content/compare/research/piskel.md": "e438e1d87bcb0cb0fb1afc796f0bbfc2a5a6e636290995b295093e2f65c14eb8",
     "apps/growth/content/features/capture-media.ts": "dbbdcd885ba873aafc83c8e2d9a023aa97886085856b10820cd3bdd7e2b20242",
-    "apps/growth/content/features/details/aseprite-projects.en.md": "0ebd1430ddc74da61a3a5b58a4fbd44d301cde7cb30af90596ae517d9005d8cf",
-    "apps/growth/content/features/details/aseprite-projects.es.md": "a85d6c4b1afd559ffc42301e67e055c56d6e5c9d315453726a87cb8b72586fe2",
-    "apps/growth/content/features/details/aseprite-projects.ja.md": "678ddb244f1508bd1a7755c70e0090c54162c6985bc3ea1947debd74105820f5",
-    "apps/growth/content/features/details/aseprite-projects.ko.md": "4adb3c985cd6d0e0ccf026e043cf59cafa1a03210081530e1300c401d5238654",
-    "apps/growth/content/features/details/aseprite-projects.pt-BR.md": "b2b4e1f66b53b1a24db2a676084a4d1e181ec0f8179c9046183934dbee9f4189",
-    "apps/growth/content/features/details/aseprite-projects.ru.md": "c31e52739d1c506a6c21b145d3c38f3b33802654acf46f3093a00878b209b98e",
-    "apps/growth/content/features/details/aseprite-projects.zh-CN.md": "7a669e8af0b34d0d8036919425c2c23b7ac3ec527fcc82121a6314a8ece673b2",
-    "apps/growth/content/features/details/draw-pixel-art.en.md": "131f699c1916ec8a152568e7d697919d58ac578ee3707395ff9d62253f623469",
-    "apps/growth/content/features/details/draw-pixel-art.es.md": "6b1db74c79904980912fe2da5fb8b65fc80b2d4adc5d0b17144d002494354687",
-    "apps/growth/content/features/details/draw-pixel-art.ja.md": "2e1bc47bcd13a0b8bea18aa5fa2e0ac4d512fcdc3ce7d31153eb54484d200eb1",
-    "apps/growth/content/features/details/draw-pixel-art.ko.md": "d87632afeec66cc4313961bca0c68d14e3552718f755df9ab6d0c3585ed42770",
-    "apps/growth/content/features/details/draw-pixel-art.pt-BR.md": "408ba4b7b888a0ca46be25b52c6bd1a407052823adce10c921df62f7f36ba250",
-    "apps/growth/content/features/details/draw-pixel-art.ru.md": "3c049ccd0b57e6218c8e57c372e7f560df60f1672f84d355bb2c3c8cb40ae49f",
-    "apps/growth/content/features/details/draw-pixel-art.zh-CN.md": "402d9db57b5dbf199782f0c5d1efdc8f677fc9a992f60389cf56584b9e0a74b7",
-    "apps/growth/content/features/details/drawing-process.en.md": "63063b430de8dd1638fde4821f2242b0be068f0113c9586eb949d81b58ffa2a4",
-    "apps/growth/content/features/details/drawing-process.es.md": "725a757891cbdf5f3ab7d9ef75e45e25d18576866959e3e71baa52542143ff02",
-    "apps/growth/content/features/details/drawing-process.ja.md": "ec206ec72424778998bcf45b28380f0fda9d0c2e2fe8f729710095773e1288c1",
-    "apps/growth/content/features/details/drawing-process.ko.md": "ccb75ea86ef7d7f845c274dce06a5c434fff45b82db6a484a22a678bf01fe2f7",
-    "apps/growth/content/features/details/drawing-process.pt-BR.md": "a8d2ee7b47116b0cdc4815f645352fd9ab95b589e5b011ddc9639e4d4a590c91",
-    "apps/growth/content/features/details/drawing-process.ru.md": "7c1c68e5012d15e42e1dd243762a58c1980c4cca7ca7bb3fa208fad62d05c67d",
-    "apps/growth/content/features/details/drawing-process.zh-CN.md": "97a335d27d823d2e5431a154a9d9a799b44875ce1475ce27c10bcc7da6183369",
-    "apps/growth/content/features/details/export-images-and-animation.en.md": "1c13342355c0eb9921dcdb746dcc7576ede1c2c20b94ed2da0c4ea36aaee836a",
-    "apps/growth/content/features/details/export-images-and-animation.es.md": "af8a2c664daaffa58d60b59ebf095dd6e6b919ef76c10c2b6fe7068c8324622e",
-    "apps/growth/content/features/details/export-images-and-animation.ja.md": "852e61d7a74303bcbabf631128d8392d84d0c2f5b7eedc7632031acf2f5cbe7a",
-    "apps/growth/content/features/details/export-images-and-animation.ko.md": "c2c2838522cec16ae7d9d5b082fc287150814ed6b7d386b806142c8b36ae8317",
-    "apps/growth/content/features/details/export-images-and-animation.pt-BR.md": "faf47a76a2db0fe8d8af49508a1d47811c6f056be5b552c7c23b22a5d52ddfdf",
-    "apps/growth/content/features/details/export-images-and-animation.ru.md": "5418ad7e39d69cc2660ab1e9cd47ffdff1a4c8d3894f9fe7fe14c88ce767c3c1",
-    "apps/growth/content/features/details/export-images-and-animation.zh-CN.md": "59209105ba196ce12be8c1d59a63ba8fa5e82ad1a9ba70741ad5fa4b4a21fa8c",
-    "apps/growth/content/features/details/frame-animation.en.md": "c8e8a7b6473183c6975494c5687dbcddce4fa6bc9d18f5289ee0d7812fd60c84",
-    "apps/growth/content/features/details/frame-animation.es.md": "4afc2201827297d97cf07d55a4f3bd9a1e3820de1dd6c4f5c53e014bbdeeb9a0",
-    "apps/growth/content/features/details/frame-animation.ja.md": "d9870ef8ec0fcd3b8f1651c1497d17788179ff94080a4261fe143e11d6ab38ad",
-    "apps/growth/content/features/details/frame-animation.ko.md": "5947deaf7de73bc1dd9bce3d4d3726c05a1e5317d76576e471eb1971eb515515",
-    "apps/growth/content/features/details/frame-animation.pt-BR.md": "9b75eca5cf5dd8f86ce2d47ca56c4bae980374b085a3d9fa7f66b6c0ecefce17",
-    "apps/growth/content/features/details/frame-animation.ru.md": "2ee91032e45f715ebf7b589e952e3bb80ca518d470189455197c8a7694398a7b",
-    "apps/growth/content/features/details/frame-animation.zh-CN.md": "b550375ddd35979cf03740ddaf82305be381a06bc61df672fe5fc796328d40ca",
-    "apps/growth/content/features/details/layers-and-colors.en.md": "d77ec06deeadcf5257b7ab35c6f39f534f6ed650141861073353c040eb275cf1",
-    "apps/growth/content/features/details/layers-and-colors.es.md": "3f3ac8de4601edba72ce4d096a4090517be9fcc4093c3abb13b09bffa1f24085",
-    "apps/growth/content/features/details/layers-and-colors.ja.md": "eb2f41d4723ed3ee98ae4ccc06f0369054d0ae0d842a9a4f9b4eb8dde81aa4ac",
-    "apps/growth/content/features/details/layers-and-colors.ko.md": "908aa46adb36987e6135e1463217db5e2c3c9d13a4558a5c8c92cd853053b837",
-    "apps/growth/content/features/details/layers-and-colors.pt-BR.md": "159c03c3528cf3ac8bd901959b6959573293cdcce19201e7cb7335c370f3ec03",
-    "apps/growth/content/features/details/layers-and-colors.ru.md": "2b37be1820b7ff001b2e0747294fb4e9c5599e048f5b1c66f4f2ae8294ae0df4",
-    "apps/growth/content/features/details/layers-and-colors.zh-CN.md": "3dcdad3f7d6911c34f6678b660ca957b03894b584f5e4ea74869fa498b1abbc6",
+    "apps/growth/content/features/details/aseprite-projects.en.md": "7976ed6380e3d2941347a25515182357a8b09994ffa239d0bb93d3d9eb8e48aa",
+    "apps/growth/content/features/details/aseprite-projects.es.md": "6280e66deeceeea71d8d14935e4a967b542f29186d3d32020728e025811cefca",
+    "apps/growth/content/features/details/aseprite-projects.ja.md": "0c9fe5c44b55f363a5c89df554d28fd5e470f88bb9a886936bb808f27724b452",
+    "apps/growth/content/features/details/aseprite-projects.ko.md": "f6dfb139063cf5998e48beb5940ce508ae57a55e65dafaddb02af0efd9b1e354",
+    "apps/growth/content/features/details/aseprite-projects.pt-BR.md": "0bce5ce31f32c2426de5ec7ec96346b8678010e707b0f54d0ca7fdc2d0b684e4",
+    "apps/growth/content/features/details/aseprite-projects.ru.md": "d4757bdbd2744196442a6418fe1ca0670c2c4c35e67c12b99fce11ea08c814fa",
+    "apps/growth/content/features/details/aseprite-projects.zh-CN.md": "51313dc2ac8d53593c2e8ef407fd1b18c3e23b09c72c41168f653dc41d9f0689",
+    "apps/growth/content/features/details/draw-pixel-art.en.md": "b1a6450da691f96a1ec417469d5a73ffb491a39e72d950723264f73fff6d4514",
+    "apps/growth/content/features/details/draw-pixel-art.es.md": "19e6001267bd8b8f401c59ca58972bb50abd015067892238dc9b31853cd8bf13",
+    "apps/growth/content/features/details/draw-pixel-art.ja.md": "6bbf3b3f0758a031f209c98e4143689a04ba6510700eee7096ba525a19ccfeed",
+    "apps/growth/content/features/details/draw-pixel-art.ko.md": "2eaabeb9a5da07bb0de64dc26306f74648de2f9fa2aeb1fbce039197b0ac9814",
+    "apps/growth/content/features/details/draw-pixel-art.pt-BR.md": "a50ca1fa06f0372d5fcf520fa488a7ed2ac1f361556ab5aeb083f8173750b170",
+    "apps/growth/content/features/details/draw-pixel-art.ru.md": "de73b201820d5df290f5c83876060210364c0ce9b7c590bf9ae2b007905639b6",
+    "apps/growth/content/features/details/draw-pixel-art.zh-CN.md": "3effad1a05982c56e2c1f4d8fc1a9ef8172accaecdcc62e3c521cbef7ec2df71",
+    "apps/growth/content/features/details/drawing-process.en.md": "fd939e681d138e2e6b61d3b262589c4cf694b97ee8348ac1fcbc89dcfe675d2b",
+    "apps/growth/content/features/details/drawing-process.es.md": "05a9913523de584ce0460a43c1a47279a97bbda30494a962fb968c286bdf4eef",
+    "apps/growth/content/features/details/drawing-process.ja.md": "562ee7bac60cff3d3abdcb97062d7778eb7f77aeaa5bec1ade77ac4c6c6e5562",
+    "apps/growth/content/features/details/drawing-process.ko.md": "f85f5afe7db8313b996887d610e8ed593b09be7c13474c6a26c0065c3709507d",
+    "apps/growth/content/features/details/drawing-process.pt-BR.md": "d5af7dcffe3e78195508cb306f70441f46f5588579810b551e37ce902933f399",
+    "apps/growth/content/features/details/drawing-process.ru.md": "da8f6165b26c746788b34feee42095351236ad37b87bd519c98b2524d14502cc",
+    "apps/growth/content/features/details/drawing-process.zh-CN.md": "bacab79b5f4d7ff43f734b9dadc8404de408fcd9a2f439e9728877bbb5da3876",
+    "apps/growth/content/features/details/export-images-and-animation.en.md": "29f775f3836b8de7806e8104693c2ba7591f5b4bbd333adac816e91e11c41714",
+    "apps/growth/content/features/details/export-images-and-animation.es.md": "4b01c3c8fb313c46908247cd53b4e0c715c3d4512dedf30f1221c65a93547b26",
+    "apps/growth/content/features/details/export-images-and-animation.ja.md": "48e586e312c88433b828093ad01f09c3be9daf684a3763330f426f084499b214",
+    "apps/growth/content/features/details/export-images-and-animation.ko.md": "4c122c09457e8102ed8a324338f937d3f97adaf1aaf554333ff4b414a23a3308",
+    "apps/growth/content/features/details/export-images-and-animation.pt-BR.md": "0a646ccf2d97465b6c87e4bac64bc0d731437d5390e6cb27a594ba1c5d6e4a53",
+    "apps/growth/content/features/details/export-images-and-animation.ru.md": "c424da48c1a067c49d35020560c7ed73666400ff9de35ad7c31a29e0c39d92b2",
+    "apps/growth/content/features/details/export-images-and-animation.zh-CN.md": "faf9c9ab3beed8d6297f8315f951d1c1cdb25e5715c21309cc054b8890962742",
+    "apps/growth/content/features/details/frame-animation.en.md": "1ba4623be049dc4a9ed8c0d40d85020288fd332aafcd05c9b631eb137ad83912",
+    "apps/growth/content/features/details/frame-animation.es.md": "499fa49921c21548288a928f907e2159bce9ebcdc8bf881f59d057acd1c5f712",
+    "apps/growth/content/features/details/frame-animation.ja.md": "d5857411b8d1b6fcbf772881e4ff86d40bf31f2a24dcbee3430ce76ef63960b8",
+    "apps/growth/content/features/details/frame-animation.ko.md": "e978b0087bd44ed7fd252176fa96211c4742cae3fab2489497be22a256d2d6de",
+    "apps/growth/content/features/details/frame-animation.pt-BR.md": "7f269e6a62a7a96cc5849679fce04b01be0f0c1c1b265c59eeb7420842dd346d",
+    "apps/growth/content/features/details/frame-animation.ru.md": "9f54f1a510029e71ee175fb4de6cc4148a428e522ceff6acf67d053c6c5614f9",
+    "apps/growth/content/features/details/frame-animation.zh-CN.md": "9237cbc0fa6d3a74f5d2b0cff0c1ea9dd0ff29901f5deabf423cbc39b7075460",
+    "apps/growth/content/features/details/layers-and-colors.en.md": "e48842c5f4fc57492fc808d3a654a35195049d41749bba0c53d3b6bfd3005f39",
+    "apps/growth/content/features/details/layers-and-colors.es.md": "405a0ff240e37d9becd26b5556fa8cae9625d4f260aa4ea871c5526787b14a6b",
+    "apps/growth/content/features/details/layers-and-colors.ja.md": "bdaaba0e72bb6ee14d4e52f621b8e25f47e31ba6ba3a078ae41e95684d68cefd",
+    "apps/growth/content/features/details/layers-and-colors.ko.md": "644bd7da353f5404349cb47db820bafa2aac8af09aa70efbb998a26614d4734d",
+    "apps/growth/content/features/details/layers-and-colors.pt-BR.md": "de631a60dac491624237549512c966c9f6e436f379456237a4bbcb93029d3560",
+    "apps/growth/content/features/details/layers-and-colors.ru.md": "c42f9381758b31c10c21e7940ddace41189c406571962f170470843307dd37ff",
+    "apps/growth/content/features/details/layers-and-colors.zh-CN.md": "f81076ada35bb62da174aa2f3b23bcb8da5b1c9886c5f4f12d005d82592b44e6",
     "apps/growth/content/features/details/share-artwork.en.md": "28d91bc3939141c6991536398bd3e71dff63133371d31559b92582b05569c359",
     "apps/growth/content/features/details/share-artwork.es.md": "1783aed2ec0c45cbbf55326c16814d0fcf42b2b18645cc5a3cea666dd4558582",
     "apps/growth/content/features/details/share-artwork.ja.md": "a887edaa74074b059a4a0fdf215c2b26ca714345f5e299054e3e79ce2b9e3617",
@@ -1025,20 +1025,20 @@
     "apps/growth/content/features/details/share-artwork.pt-BR.md": "9691885a76b747214f590603acbd958a9925353c353e388f68f976d0a9d24273",
     "apps/growth/content/features/details/share-artwork.ru.md": "37f58cf84e53846abcc0ee71bd5e9cc0d38948fc40e4d4c6740d5148372cee99",
     "apps/growth/content/features/details/share-artwork.zh-CN.md": "496d23c06d27bdb38fa95d2690e0cb012700be05ee5b18115144699b23b43fd9",
-    "apps/growth/content/features/details/tilemaps.en.md": "8856cb6c30f400fe19c8ec1a14e4c0f9df878e598546fab0e097c351b709da44",
-    "apps/growth/content/features/details/tilemaps.es.md": "82d5ed52e7026e632c71a42b88d244edcc770f39a83159cb2aa49ced858ae42f",
-    "apps/growth/content/features/details/tilemaps.ja.md": "c4014716ff9886a3d91fcb2a38678053e77860bf879de62168060ea3d23ea490",
-    "apps/growth/content/features/details/tilemaps.ko.md": "027dded524bdf2eb92f82b1430af8f002a6035a74cd9dc5ee6bbae940a1a22e3",
-    "apps/growth/content/features/details/tilemaps.pt-BR.md": "4b80f30eaff427069941eeec1f82f08d0068832ac8a967f1c80c71b805d1113a",
-    "apps/growth/content/features/details/tilemaps.ru.md": "9a77858c74a2234ef89d0aeb94fac28882df17a7eb85251862d076e4d299e88e",
-    "apps/growth/content/features/details/tilemaps.zh-CN.md": "dc55e667bffc688b2bd901debe8fa225a0c0126913688ad171c93a5f1c18e5d5",
-    "apps/growth/content/features/details/touch-drawing.en.md": "5dc8d6bef40387a20880b6f01a983e8c5ed21db58f0efecd04437a32220cb9cb",
-    "apps/growth/content/features/details/touch-drawing.es.md": "84b8ef965b669b078da38f4bbb7035a3438aebcc579a038a3d7b0aa680feb584",
-    "apps/growth/content/features/details/touch-drawing.ja.md": "746e74bc7348e7738a83cafdeb7b403e183a34e4e4acdb1cdc824a1ccf4c5c12",
-    "apps/growth/content/features/details/touch-drawing.ko.md": "b4ee1451b65d5961db2c4e11bd648c304c44a9c447c9286bcb76be41782afaa9",
-    "apps/growth/content/features/details/touch-drawing.pt-BR.md": "f714dc174102fd11dffa08ae58e506089c4be116b34efe0752560f1da7d8cd61",
-    "apps/growth/content/features/details/touch-drawing.ru.md": "8a72c1c0e349c2c67ed36cec10bc64641f38247d23b7e14386ca4c04e5e1ac3e",
-    "apps/growth/content/features/details/touch-drawing.zh-CN.md": "30e336840b34e221d37e774eb9ae9ef9ad4e3aea0ae1fe66dddc9d5b2bca2e71",
+    "apps/growth/content/features/details/tilemaps.en.md": "7edf6b1da4e12be34ace66f20909a7633ac737ef608763a5713ac1b2e7f026cf",
+    "apps/growth/content/features/details/tilemaps.es.md": "3fb6ba542bd40a055e49aa5f4894a703b75e1b1cddb4b42950b30728a6126624",
+    "apps/growth/content/features/details/tilemaps.ja.md": "591cb27a48fad47a006fe1f9dfb37818be227123e9c53c581827ef76895e8c4e",
+    "apps/growth/content/features/details/tilemaps.ko.md": "bf5550843827e3884bcc844e53302f93d1ae371567a091d253395c738a4743e8",
+    "apps/growth/content/features/details/tilemaps.pt-BR.md": "4ef5ec0f0c51e23274634934d5204084d1e882f79e6f8d4b3e91300f4ea86e66",
+    "apps/growth/content/features/details/tilemaps.ru.md": "4ba1cc47f69d20b4748e9744edb5fa593f38228487f1ad14a055421c830ad4a8",
+    "apps/growth/content/features/details/tilemaps.zh-CN.md": "0ca8da7829001d967c4d823a16693262617ebe80cf02d9cdf5bbad7fdd41389c",
+    "apps/growth/content/features/details/touch-drawing.en.md": "3282557c1f7881b78a29baa4c527e1da26ec18f0a6a2953923b53530d7cf2d89",
+    "apps/growth/content/features/details/touch-drawing.es.md": "e4e348f6861d59d423f60516bf70aaa896647bdea86a62a705104794c899b5b5",
+    "apps/growth/content/features/details/touch-drawing.ja.md": "26b3076a991ad6c1f2e3751bff1ceeb05ff6c7a315818d1768edfe3849a00c28",
+    "apps/growth/content/features/details/touch-drawing.ko.md": "b90fb7d8a3f7b3218206448604752e52437545a08b6fa96675e9204cd7760dea",
+    "apps/growth/content/features/details/touch-drawing.pt-BR.md": "3004f9a46ebca095c9a94cad7effd46280295d68513badcf4740f90714d2ad1a",
+    "apps/growth/content/features/details/touch-drawing.ru.md": "1d3f852c9f2e4313b8f4ab7be60a39651a08418901a8517c2ce3d53dfef3f784",
+    "apps/growth/content/features/details/touch-drawing.zh-CN.md": "d1871d22bc6310ea5771872a55ceb35311a25e49f8ea13ef89832c332364c795",
     "apps/growth/content/features/details/workspace-layout.en.md": "7b6dc5788c70fc2ba7629747e3f2d9b208b8b55e5966aaa4fc1153e8d63f4a51",
     "apps/growth/content/features/details/workspace-layout.es.md": "d9f486053aa67301e168b0c245df2fe8a56145fc5e848a2f0a3a7e0bc321b16c",
     "apps/growth/content/features/details/workspace-layout.ja.md": "1eac2e1360018c8fcc2c836a87b542ce82236ba762698933f4083b77a55ccea8",
@@ -1046,7 +1046,7 @@
     "apps/growth/content/features/details/workspace-layout.pt-BR.md": "73412f43a59f0c57a9d61444dd81f7d50a0a0ea59cc8aa0b73df288842856ce4",
     "apps/growth/content/features/details/workspace-layout.ru.md": "e4686b6cc352491192060479a444648b02e38a5c9274d898597f3ec58d05f261",
     "apps/growth/content/features/details/workspace-layout.zh-CN.md": "4b55560274cfaddb410115ea8db61c715ca39d3838a5dc4221ec888932bd8b0e",
-    "apps/growth/content/features/index.ts": "483463edb6015c51e6b889b2d61cd6c4d36f46a7763534d75bf07a6729dda988",
+    "apps/growth/content/features/index.ts": "5f75f1acb433a4565819c6d2550177e4bd28a7894ea9153f1f1d74a223277b76",
     "apps/growth/content/features/media.ts": "72b38b4ab29daafedbac4715021018046442aeba10fe3ed38b8c5282f5482827",
     "apps/growth/content/help/README.en.md": "0d9a0a7e5739e09695d6a7c236b111849fae138def09e54a83005e1787fa920b",
     "apps/growth/content/help/README.es.md": "248e5a43b88e0c7284a3f40ad404cd0a5697177594c41ce6636e64a31529cbd2",
@@ -2564,7 +2564,7 @@
     "scripts/visual-audit/site/sources.mjs": "19e78a016dc040ea7ee423018fdab627b358eb07ca0be634355804deae975d59",
     "scripts/visual-audit/tools-startup/scenes.mjs": "e89349826077317c5bd49516bbc56a4d7d219eb554d06bb286580159e672775a"
   },
-  "sourceDigest": "13d4f2a72b672e947e34fd3c867201c2d364e37cd80c48c8c5a1ae88642193d2",
+  "sourceDigest": "925b060d8beb9c152e6419412b5f9451f744306e7303c1b5a89e5d40457b9896",
   "scenes": [
     "about-zh-CN-wide-light",
     "about-zh-CN-compact-light",
@@ -2615,7 +2615,7 @@
   "cases": [
     {
       "id": "about-zh-CN-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "about-zh-CN-wide-light.png",
       "contract": {
         "id": "about-zh-CN-wide-light",
@@ -2651,7 +2651,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:45.384Z",
+        "capturedAt": "2027-01-01T06:56:51.079Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -2679,7 +2679,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "a310c2ec1317afc6d07cda2daa6b0fd33b6b41c7f5e8a374e8244d04441f7018",
+        "sha256": "e9eef25e6eb00fb4a79cffb8adeb97d40d38cf9ecc0331de9869d537e92c8fb9",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2715,7 +2715,7 @@
     },
     {
       "id": "about-features-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "about-features-zh-CN-compact-dark.png",
       "contract": {
         "id": "about-features-zh-CN-compact-dark",
@@ -2751,7 +2751,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:45.615Z",
+        "capturedAt": "2027-01-01T06:56:51.358Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2779,7 +2779,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "c44b406bbf72474084c3f8ddc3cf4f948f83cd25ebcfe8f93658cae283c13f2b",
+        "sha256": "f37bbad91aac34bf0259fd0ed18a08c498c14f883bc37511b75ac439cae6e78c",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -2815,7 +2815,7 @@
     },
     {
       "id": "compare-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "compare-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-zh-CN-compact-dark",
@@ -2851,7 +2851,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:45.833Z",
+        "capturedAt": "2027-01-01T06:56:51.514Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2915,7 +2915,7 @@
     },
     {
       "id": "compare-aseprite-online-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "compare-aseprite-online-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-aseprite-online-zh-CN-compact-dark",
@@ -2951,7 +2951,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.045Z",
+        "capturedAt": "2027-01-01T06:56:51.709Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -2979,7 +2979,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "b9eb94cfe25cc836c659c06451ac882d29edc3360243eee6604d434164c8ab86",
+        "sha256": "1acdcee40d39b4993d83e9f1add3c1db8f4257383ab5cfc75a0d9640948aef0e",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3015,7 +3015,7 @@
     },
     {
       "id": "compare-phone-pixel-art-editors-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "compare-phone-pixel-art-editors-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-phone-pixel-art-editors-zh-CN-compact-dark",
@@ -3051,7 +3051,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.243Z",
+        "capturedAt": "2027-01-01T06:56:51.931Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3079,7 +3079,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "98efe9c027a5b0a68d80433b0e13f5e9084517a48ded0f9b374d32ec6920b9d8",
+        "sha256": "b36a667727d5f0f4b678df0783092d7906c6ec57a7d3b4b82f14ae2faa1c02db",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3115,7 +3115,7 @@
     },
     {
       "id": "compare-psd-to-aseprite-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "compare-psd-to-aseprite-zh-CN-compact-dark.png",
       "contract": {
         "id": "compare-psd-to-aseprite-zh-CN-compact-dark",
@@ -3151,7 +3151,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.467Z",
+        "capturedAt": "2027-01-01T06:56:52.123Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3179,7 +3179,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "87f74f27e510a28153013fbee08ba4a28ba7cc3a9ac686e622487e76733807f9",
+        "sha256": "694033d52f05317fd0262e03f5400afe4dff57e8d5342dd71cb89a13fde7d275",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3215,7 +3215,7 @@
     },
     {
       "id": "features-aseprite-projects-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-aseprite-projects-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-aseprite-projects-zh-CN-compact-dark",
@@ -3251,7 +3251,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.662Z",
+        "capturedAt": "2027-01-01T06:56:52.334Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3279,7 +3279,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "3f00048a76a25303b63abd30109c8e44858d66522fdaf1c20edb2a91d5dcffb6",
+        "sha256": "d212b3c38d39c081093ced83bd0999046c3bed0f940ab7924623d9c2a16f328b",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3315,7 +3315,7 @@
     },
     {
       "id": "features-drawing-process-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-drawing-process-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-drawing-process-zh-CN-compact-dark",
@@ -3351,7 +3351,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.856Z",
+        "capturedAt": "2027-01-01T06:56:52.482Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3379,7 +3379,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "32602eb4173c44cc380bf5f3a574c7591f7359b1a6dab88aee42d8e05ddc64d9",
+        "sha256": "15b50db6fc6a99389490a806769eb23fe34dda02b7134cd602000027f488cce5",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3415,7 +3415,7 @@
     },
     {
       "id": "features-frame-animation-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-frame-animation-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-frame-animation-zh-CN-compact-dark",
@@ -3451,7 +3451,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:47.071Z",
+        "capturedAt": "2027-01-01T06:56:52.660Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3479,7 +3479,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "840fd8ae56f181ae22bab12a0228b74ff1f5f58384c97effe4f418962d40559f",
+        "sha256": "60452e05187dd3de9a1d2d8e0212f445aaa26f9ebf4c07ade1cd7b1d647a28d4",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3515,7 +3515,7 @@
     },
     {
       "id": "features-share-artwork-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-share-artwork-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-share-artwork-zh-CN-compact-dark",
@@ -3551,7 +3551,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:47.349Z",
+        "capturedAt": "2027-01-01T06:56:52.853Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3615,7 +3615,7 @@
     },
     {
       "id": "features-touch-drawing-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-touch-drawing-zh-CN-compact-dark.png",
       "contract": {
         "id": "features-touch-drawing-zh-CN-compact-dark",
@@ -3651,7 +3651,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:47.512Z",
+        "capturedAt": "2027-01-01T06:56:53.025Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3679,7 +3679,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "63de78470e111076d52e9f3a69dd84e0d850b1ccb0a0bb732706fcbc8e916098",
+        "sha256": "a5d748d018915f707fd99aa290c2016c363fdb3ae623fc60e3918b4aae389582",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -3715,7 +3715,7 @@
     },
     {
       "id": "help-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "help-zh-CN-compact-dark.png",
       "contract": {
         "id": "help-zh-CN-compact-dark",
@@ -3751,7 +3751,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:47.706Z",
+        "capturedAt": "2027-01-01T06:56:53.241Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -3815,7 +3815,7 @@
     },
     {
       "id": "tools-viewer-empty-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-viewer-empty-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-empty-en-wide-light",
@@ -3852,7 +3852,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:47.868Z",
+        "capturedAt": "2027-01-01T06:56:53.424Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -3916,7 +3916,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-empty-zh-CN-compact-dark",
@@ -3953,7 +3953,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:48.021Z",
+        "capturedAt": "2027-01-01T06:56:53.622Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4017,7 +4017,7 @@
     },
     {
       "id": "tools-pixelate-empty-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-pixelate-empty-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-empty-en-wide-light",
@@ -4054,7 +4054,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:48.187Z",
+        "capturedAt": "2027-01-01T06:56:53.787Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4118,7 +4118,7 @@
     },
     {
       "id": "tools-normal-map-empty-en-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-normal-map-empty-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-empty-en-compact-dark",
@@ -4155,7 +4155,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:48.428Z",
+        "capturedAt": "2027-01-01T06:56:53.911Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4219,7 +4219,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-empty-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-animal-crossing-qr-empty-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-empty-en-wide-light",
@@ -4256,7 +4256,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:48.594Z",
+        "capturedAt": "2027-01-01T06:56:54.112Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4320,7 +4320,7 @@
     },
     {
       "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-fuse-beads-empty-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-empty-zh-CN-compact-dark",
@@ -4357,7 +4357,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:48.734Z",
+        "capturedAt": "2027-01-01T06:56:54.269Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4421,7 +4421,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-fix-ai-pixel-art-empty-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-empty-en-wide-light",
@@ -4458,7 +4458,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:48.881Z",
+        "capturedAt": "2027-01-01T06:56:54.416Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4522,7 +4522,7 @@
     },
     {
       "id": "files-window-tools-pixelate-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "files-window-tools-pixelate-en-wide-light.png",
       "contract": {
         "id": "files-window-tools-pixelate-en-wide-light",
@@ -4565,7 +4565,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:49.194Z",
+        "capturedAt": "2027-01-01T06:56:54.714Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -4636,7 +4636,7 @@
     },
     {
       "id": "about-features-en-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "about-features-en-compact-dark.png",
       "contract": {
         "id": "about-features-en-compact-dark",
@@ -4672,7 +4672,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:49.352Z",
+        "capturedAt": "2027-01-01T06:56:54.855Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4700,7 +4700,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "e00c182b70ff8831e8f2b27cd48033d80170d5a17f6da275b90f0dc369151195",
+        "sha256": "caec8318f6b8d22273970edb7f0bbffc8170eb1a4358357d44ef068b74860a6d",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4736,7 +4736,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "feature-window-features-draw-pixel-art-zh-CN-compact-dark.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-zh-CN-compact-dark",
@@ -4779,7 +4779,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:49.576Z",
+        "capturedAt": "2027-01-01T06:56:55.111Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4807,7 +4807,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "29dd55d26bb6ebfc4137f74d2758a176e78de96cffaad34208de1d8061fbc6a2",
+        "sha256": "fdb8499b37ed9dc43d2b8c1664877ba8b022277a75783b49753e8bec3e8a96ae",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4850,7 +4850,7 @@
     },
     {
       "id": "site-footer-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "site-footer-zh-CN-compact-dark.png",
       "contract": {
         "id": "site-footer-zh-CN-compact-dark",
@@ -4883,7 +4883,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:49.736Z",
+        "capturedAt": "2027-01-01T06:56:55.347Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -4911,7 +4911,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "a1254085aa9de5de0cf3e5f9c568b50d3a9b54ad6ead5c4d45f6cb60543d8a9a",
+        "sha256": "c6d014750f4691cf468236d5a12daafac5deb2f7053af59a465fe275c31b3238",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -4940,7 +4940,7 @@
     },
     {
       "id": "about-zh-CN-compact-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "about-zh-CN-compact-light.png",
       "contract": {
         "id": "about-zh-CN-compact-light",
@@ -4976,7 +4976,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:45.385Z",
+        "capturedAt": "2027-01-01T06:56:51.044Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -5040,7 +5040,7 @@
     },
     {
       "id": "about-how-it-works-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "about-how-it-works-en-wide-light.png",
       "contract": {
         "id": "about-how-it-works-en-wide-light",
@@ -5076,7 +5076,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:45.636Z",
+        "capturedAt": "2027-01-01T06:56:51.269Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5104,7 +5104,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "e46f1d059175a7f1288d43ed0bd5a6a32a26e114770604ab2ac4ad2b944a79ee",
+        "sha256": "a7271163d88953963a0737d71c3b848351491c3ff0c584d266d28e5db384a011",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5140,7 +5140,7 @@
     },
     {
       "id": "compare-aseprite-on-ipad-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "compare-aseprite-on-ipad-en-wide-light.png",
       "contract": {
         "id": "compare-aseprite-on-ipad-en-wide-light",
@@ -5176,7 +5176,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:45.834Z",
+        "capturedAt": "2027-01-01T06:56:51.514Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5204,7 +5204,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "c9819935e5c57dcd8d6ae943a3a2efaf094e8ba368879484e5fd9e12221b7196",
+        "sha256": "9274fc7ea2b2da4d42234a9aba43d2be979a7cc8fb26913fef9f19a8af8b075d",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5240,7 +5240,7 @@
     },
     {
       "id": "compare-fix-ai-pixel-art-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "compare-fix-ai-pixel-art-en-wide-light.png",
       "contract": {
         "id": "compare-fix-ai-pixel-art-en-wide-light",
@@ -5276,7 +5276,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.043Z",
+        "capturedAt": "2027-01-01T06:56:51.694Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5304,7 +5304,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "ccc7a0448a1c0cbabe6f2381be2d9d66b0161ceace2986cdd725ea4a6bb2d8df",
+        "sha256": "c61b983aef9674fd7f2aa3d8488e73c517c3941c9636797f8806213d8fc29a44",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5340,7 +5340,7 @@
     },
     {
       "id": "compare-piskel-alternatives-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "compare-piskel-alternatives-en-wide-light.png",
       "contract": {
         "id": "compare-piskel-alternatives-en-wide-light",
@@ -5376,7 +5376,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.229Z",
+        "capturedAt": "2027-01-01T06:56:51.863Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5404,7 +5404,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "106330587d689da26fac2b26c218fc7f15567b6597057cd2a34df65e88cf2a3e",
+        "sha256": "253b0399376f55457f6acf9e411cf09ab03aae350b16df54727ba832e4208927",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5440,7 +5440,7 @@
     },
     {
       "id": "compare-wplace-palette-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "compare-wplace-palette-en-wide-light.png",
       "contract": {
         "id": "compare-wplace-palette-en-wide-light",
@@ -5476,7 +5476,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.399Z",
+        "capturedAt": "2027-01-01T06:56:52.030Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5504,7 +5504,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "f461b7f8ba92e7d64476a2307c1e6b9a4b98d51396c44dac6f853428e3c8fae2",
+        "sha256": "31e380e06ef248a166b05c6f8619506dc889c656ea74f9f125735a1ae3b5eef6",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5540,7 +5540,7 @@
     },
     {
       "id": "features-draw-pixel-art-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-draw-pixel-art-en-wide-light.png",
       "contract": {
         "id": "features-draw-pixel-art-en-wide-light",
@@ -5576,7 +5576,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.591Z",
+        "capturedAt": "2027-01-01T06:56:52.183Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5604,7 +5604,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "b1c024814f7d33390c0ee383cccd1bc247a0cb44e872559f692d6c106c734a09",
+        "sha256": "110273592ceb910f5d25663e107594fcade21eb2a6488a1925bf353767ffd6ee",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5640,7 +5640,7 @@
     },
     {
       "id": "features-export-images-and-animation-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-export-images-and-animation-en-wide-light.png",
       "contract": {
         "id": "features-export-images-and-animation-en-wide-light",
@@ -5676,7 +5676,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.738Z",
+        "capturedAt": "2027-01-01T06:56:52.341Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5704,7 +5704,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "5bb19bc194bb948244d9e07b049b7dc709d306eb86cc70dc40c0ca8a27ff8ec5",
+        "sha256": "7da6d68c3b51bb9350caedc4b0ee882984109b947e794f6678070266308e2ddc",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5740,7 +5740,7 @@
     },
     {
       "id": "features-layers-and-colors-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-layers-and-colors-en-wide-light.png",
       "contract": {
         "id": "features-layers-and-colors-en-wide-light",
@@ -5776,7 +5776,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:46.871Z",
+        "capturedAt": "2027-01-01T06:56:52.517Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5804,7 +5804,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "811648c626ab71e5b79117eaafde0f7298c37aae58a717fdd1a5805164de5d86",
+        "sha256": "bc5e16ed0ca5819269be94f71adca5b142439a6637af969e994817e3aae54c67",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5840,7 +5840,7 @@
     },
     {
       "id": "features-tilemaps-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-tilemaps-en-wide-light.png",
       "contract": {
         "id": "features-tilemaps-en-wide-light",
@@ -5876,7 +5876,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:47.040Z",
+        "capturedAt": "2027-01-01T06:56:52.709Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -5904,7 +5904,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "5ebf8fc40b7626f518ef810e34f816bfb24e47fce35dfa843350e1bd937484c2",
+        "sha256": "0fad27c2d2d791a3a720247ac0e04f539a65829812c34167c4529021d092376f",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -5940,7 +5940,7 @@
     },
     {
       "id": "features-workspace-layout-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "features-workspace-layout-en-wide-light.png",
       "contract": {
         "id": "features-workspace-layout-en-wide-light",
@@ -5976,7 +5976,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:47.278Z",
+        "capturedAt": "2027-01-01T06:56:52.883Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6040,7 +6040,7 @@
     },
     {
       "id": "privacy-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "privacy-en-wide-light.png",
       "contract": {
         "id": "privacy-en-wide-light",
@@ -6076,7 +6076,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:47.473Z",
+        "capturedAt": "2027-01-01T06:56:53.115Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6140,7 +6140,7 @@
     },
     {
       "id": "tools-viewer-loaded-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-viewer-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-viewer-loaded-en-wide-light",
@@ -6182,7 +6182,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:47.741Z",
+        "capturedAt": "2027-01-01T06:56:53.407Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6253,7 +6253,7 @@
     },
     {
       "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-gif-to-sprite-sheet-loaded-zh-CN-compact-dark",
@@ -6295,7 +6295,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:48.186Z",
+        "capturedAt": "2027-01-01T06:56:53.857Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6366,7 +6366,7 @@
     },
     {
       "id": "tools-pixelate-loaded-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-pixelate-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-pixelate-loaded-en-wide-light",
@@ -6408,7 +6408,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:49.297Z",
+        "capturedAt": "2027-01-01T06:56:54.954Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6479,7 +6479,7 @@
     },
     {
       "id": "tools-normal-map-loaded-en-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-normal-map-loaded-en-compact-dark.png",
       "contract": {
         "id": "tools-normal-map-loaded-en-compact-dark",
@@ -6521,7 +6521,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:49.719Z",
+        "capturedAt": "2027-01-01T06:56:55.429Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6592,7 +6592,7 @@
     },
     {
       "id": "tools-animal-crossing-qr-loaded-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-animal-crossing-qr-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-animal-crossing-qr-loaded-en-wide-light",
@@ -6634,7 +6634,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:50.043Z",
+        "capturedAt": "2027-01-01T06:56:55.756Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6705,7 +6705,7 @@
     },
     {
       "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-fuse-beads-loaded-zh-CN-compact-dark.png",
       "contract": {
         "id": "tools-fuse-beads-loaded-zh-CN-compact-dark",
@@ -6747,7 +6747,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:50.521Z",
+        "capturedAt": "2027-01-01T06:56:56.250Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 390,
@@ -6818,7 +6818,7 @@
     },
     {
       "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "tools-fix-ai-pixel-art-loaded-en-wide-light.png",
       "contract": {
         "id": "tools-fix-ai-pixel-art-loaded-en-wide-light",
@@ -6860,7 +6860,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:54.644Z",
+        "capturedAt": "2027-01-01T06:57:00.423Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -6931,7 +6931,7 @@
     },
     {
       "id": "files-window-tools-viewer-zh-CN-wide-dark",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "files-window-tools-viewer-zh-CN-wide-dark.png",
       "contract": {
         "id": "files-window-tools-viewer-zh-CN-wide-dark",
@@ -6974,7 +6974,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:54.911Z",
+        "capturedAt": "2027-01-01T06:57:00.679Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -7045,7 +7045,7 @@
     },
     {
       "id": "feature-window-features-draw-pixel-art-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "feature-window-features-draw-pixel-art-en-wide-light.png",
       "contract": {
         "id": "feature-window-features-draw-pixel-art-en-wide-light",
@@ -7087,7 +7087,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:55.174Z",
+        "capturedAt": "2027-01-01T06:57:00.894Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -7115,7 +7115,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "8da19d156c08ed372aca47c6a8f01bf73b9c151715c22740cbdb2b372359c4e5",
+        "sha256": "71e2e6385dbae9195659bd6488cdfd557b8b0df446f0b2246edd507d1a96293a",
         "requestedClip": {
           "x": 0,
           "y": 0,
@@ -7158,7 +7158,7 @@
     },
     {
       "id": "site-footer-en-wide-light",
-      "runId": "62283c68-27e1-4e02-9366-65f073ad0c91",
+      "runId": "a049c0b4-0096-45fd-8c16-0f770521614b",
       "file": "site-footer-en-wide-light.png",
       "contract": {
         "id": "site-footer-en-wide-light",
@@ -7191,7 +7191,7 @@
       },
       "screenshot": {
         "schemaVersion": 1,
-        "capturedAt": "2027-01-01T06:14:55.325Z",
+        "capturedAt": "2027-01-01T06:57:01.046Z",
         "method": "Chromium CDP native PNG",
         "viewport": {
           "width": 1440,
@@ -7219,7 +7219,7 @@
           "chromaticities": null,
           "cicp": null
         },
-        "sha256": "b5a7a23948df6088527d2cf1aeed534673924d612985b48a8c7cc9ec04f82039",
+        "sha256": "fc7c26130af23c6538fde87cbcc9b1f0be0ceeae38d41d6ab2b3a1ccea25ce42",
         "requestedClip": {
           "x": 0,
           "y": 0,
