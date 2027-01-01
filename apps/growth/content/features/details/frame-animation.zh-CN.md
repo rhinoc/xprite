@@ -12,7 +12,7 @@
 
 ## 使用与保存
 
-导出动画时，使用「文件」→「导出」→「导出为...」选择 GIF、APNG 或 WebP。想把动画帧排列成一张图片，也可以[导出精灵表](/features/export-images-and-animation/)。
+导出动画时，使用「文件」→「导出…」→「格式」选择 GIF、APNG 或 WebP。想把动画帧排列成一张图片，也可以[导出精灵表](/features/export-images-and-animation/)。
 
 ## 继续使用
 

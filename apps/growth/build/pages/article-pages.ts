@@ -443,7 +443,8 @@ function articleContent(
     )}" tabindex="0">${Renderer.prototype.table.call(this, table)}</div>`;
   };
   parser.setOptions({ renderer });
-  const faq = articleFaq(tokens, language, (part) => htmlToText(parser.parser(part)));
+  const plainText = (part: Tokens.Generic[]) => htmlToText(parser.parser(part));
+  const faq = articleFaq(tokens, language, plainText);
   const outline = headings.filter((heading) => heading.depth === CONTENTS_HEADING_DEPTH);
   const toc = publicDesktopWindow(
     text("Contents", "目录", "目次", "목차", "Содержание", "Conteúdo", "Contenido"),
@@ -457,7 +458,7 @@ function articleContent(
         "Nesta página",
         "En esta página",
       ),
-      outline.map((heading) => ({ href: `#${ids.get(heading)!}`, label: heading.text })),
+      outline.map((heading) => ({ href: `#${ids.get(heading)!}`, label: plainText([heading]) })),
     ),
     "data-public-contents",
     text(

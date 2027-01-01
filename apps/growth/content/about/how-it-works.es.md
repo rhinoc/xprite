@@ -16,14 +16,14 @@ Todo el trabajo del editor ocurre en el navegador. Las tareas pesadas se ejecuta
       "label": "Leer y escribir archivos",
       "featured": true,
       "items": [
-        { "label": "Analizar .aseprite", "detail": "Se decodifica en un Worker, con el hilo principal como alternativa" },
+        { "label": "Analizar .aseprite", "detail": "Menores de 64 KiB decodifican directo; mayores usan Worker con respaldo en el hilo principal" },
         { "label": "Exportar imágenes", "detail": "Se codifican con OffscreenCanvas o canvas" }
       ]
     },
     {
       "label": "Mostrar el lienzo",
       "items": [
-        { "label": "Componer capas", "detail": "Solo Canvas 2D, sin WebGL" },
+        { "label": "Componer capas", "detail": "Lienzo principal en Canvas 2D; vistas previas de iluminación y fase ambiental en WebGL" },
         { "label": "Ampliar píxeles", "detail": "Las escalas enteras dibujan directo; las fraccionarias muestrean con tablas" }
       ]
     },
@@ -79,7 +79,7 @@ Un archivo abierto en el navegador puede venir de cualquier parte, así que la d
 
 ### Decodificar en un Worker
 
-Descomprimir decenas de cuadros lleva tiempo, y hacerlo en el hilo principal congelaría la interfaz. Al abrir un archivo, Xprite lo pasa a un Worker dedicado a decodificar, y los búferes de píxeles decodificados vuelven al hilo principal como objetos `Transferable`, sin copiarse. Si el navegador no admite Workers o el Worker falla, la decodificación pasa al hilo principal.
+Descomprimir decenas de cuadros lleva tiempo, y hacerlo en el hilo principal congelaría la interfaz. Los archivos menores de 64 KiB se decodifican directamente; los más grandes se pasan a un Worker dedicado, y los búferes de píxeles decodificados vuelven al hilo principal como objetos `Transferable`, sin copiarse. Si el navegador no admite Workers o el Worker no logra cargarse, la decodificación vuelve al hilo principal.
 
 Los datos de píxeles están comprimidos con zlib. La decodificación prefiere el `DecompressionStream("deflate")` nativo del navegador y limita su salida al tamaño declarado en la cabecera del chunk para evitar bombas de descompresión. Cuando no está disponible, recurre a [fflate](https://github.com/101arrowz/fflate), reservando un búfer de salida exactamente del tamaño declarado y verificando la suma de comprobación Adler-32.
 
@@ -96,9 +96,9 @@ Al guardar en `.aseprite`, el codificador deja intacto el contenido que no se to
 - Los cels recomprimidos solo usan la versión comprimida cuando es más pequeña que los datos sin procesar.
 - La compresión usa el `CompressionStream` nativo del navegador. Si no está disponible, el archivo se guarda sin comprimir. Ocupa más, pero Aseprite lo abre igual.
 
-## Renderizar el lienzo solo con Canvas 2D
+## Renderizar el lienzo principal con Canvas 2D
 
-Xprite no usa WebGL. Los lienzos de pixel art suelen ser pequeños; lo difícil es que cada píxel se vea nítido. Con cualquier zoom y densidad de pantalla, un píxel tiene que verse como un cuadrado de bordes definidos, no como algo que el navegador suaviza hasta dejarlo borroso.
+El lienzo principal sigue usando Canvas 2D, mientras que la vista previa de iluminación y la vista previa de fase ambiental usan WebGL. Los lienzos de pixel art suelen ser pequeños; lo difícil es que cada píxel se vea nítido. Con cualquier zoom y densidad de pantalla, un píxel tiene que verse como un cuadrado de bordes definidos, no como algo que el navegador suaviza hasta dejarlo borroso.
 
 ### De las capas a la pantalla
 
@@ -197,7 +197,7 @@ Algunas reglas evitan que los datos se corrompan:
 
 La recuperación automática usa la misma vía de almacenamiento que el guardado en el navegador. Mientras editas, Xprite guarda datos de recuperación cada 2 minutos de forma predeterminada y los conserva durante 7 días. Puedes cambiar el intervalo y el número de días en **Editar → Preferencias → Archivos**. Si el navegador se cierra inesperadamente, elige **Recuperar archivos...** en Inicio para recuperar tu trabajo.
 
-## Enlaces para compartir: el sprite vive después de `#`
+## Enlaces para compartir: el sprite vive después de #share=
 
 **Archivo → Compartir...** no sube nada. El sprite se comprime y se escribe en la parte del enlace que va después de `#share=` (el fragmento de la URL). Los navegadores no envían al servidor nada de lo que va después de `#`, así que compartir nunca pasa por un servidor.
 
@@ -210,14 +210,14 @@ La recuperación automática usa la misma vía de almacenamiento que el guardado
   "steps": [
     { "label": "Preparar candidatos", "detail": "Empaquetar los píxeles de varias formas: codificación de contexto 2D, planos por canal, diferencias entre cuadros, color indexado, tiles" },
     { "label": "Quedarse con el más pequeño", "detail": "Probar cada candidato sin comprimir, con DEFLATE y con Zstd, y quedarse con el más pequeño" },
-    { "label": "Codificar como texto", "detail": "Los enlaces usan Base64url; los códigos QR prueban Base32 y Base43 y se quedan con el más corto" },
+    { "label": "Codificar como texto", "detail": "Los enlaces usan Base64url; los códigos QR prueban Base64url, Base32 y Base43 y eligen el QR generado más pequeño" },
     { "label": "Armar el enlace", "detail": "Dirección del editor + #share= + marcador de codificación + datos" }
   ]
 }
 ```
 
-- El empaquetado, la compresión y la decodificación se ejecutan en un Worker. Junto con DEFLATE y Zstd en WebAssembly (comprimido primero en nivel 19 y recomprimido en un nivel más alto por debajo de 1 MiB), un codificador de rango con contexto 2D predice píxeles a partir de vecinos espaciales y cuadros previos para quedarse con el candidato más corto. Si WebAssembly no se carga, DEFLATE y el códec de contexto 2D siguen funcionando y el enlace se abre sin problemas.
-- El modo alfanumérico de un código QR usa solo 5,5 bits por carácter, lo que es más compacto que el modo byte, así que los códigos QR usan una codificación Base43 formada solo por caracteres de ese modo.
+- El empaquetado, la compresión y la decodificación se ejecutan en un Worker. Primero se filtran los candidatos con Zstd de nivel 6 y luego los finalistas se prueban con DEFLATE y Zstd en WebAssembly en los niveles 19, 20 y 22 junto con un codificador de rango con contexto 2D que predice píxeles a partir de vecinos espaciales y cuadros previos, conservando el resultado más corto. Si WebAssembly no logra cargarse, aún se pueden crear enlaces nuevos con DEFLATE y el códec de contexto 2D, pero los enlaces existentes comprimidos con Zstd siguen necesitando WebAssembly para decodificarse.
+- El modo alfanumérico de un código QR usa solo 5,5 bits por carácter, más compacto que el modo byte; por eso, al generar el QR se prueban tres codificaciones —Base64url, Base32 y Base43 con solo caracteres de ese modo— y se elige la que produzca el QR de menor tamaño.
 - Cuando se abre un enlace, el editor lee los datos que van después de `#share=`, los quita de inmediato de la barra de direcciones con `history.replaceState` y se los pasa a un Worker para decodificarlos.
 - Los enlaces de más de 1800 caracteres muestran un aviso de que algunas apps de mensajería pueden cortarlos. No se crean enlaces de más de 65 536 caracteres.
 
@@ -311,4 +311,4 @@ Consulta todos los detalles en el [aviso de privacidad](/privacy/).
 
 ## Código abierto
 
-Encontrarás el código fuente de todo lo descrito aquí en [GitHub](https://github.com/rhinoc/xprite). Xprite es gratuito y de código abierto: el código del editor tiene licencia GPL-2.0-only, y los paquetes de interfaz reutilizables, licencia MIT.
+Encontrarás el código fuente de todo lo descrito aquí en [GitHub](https://github.com/rhinoc/xprite). Xprite es gratuito y de código abierto: el código del editor (incluido `@xprite/editor-ui`) tiene licencia `GPL-2.0-only`, y `@xprite/ui` tiene licencia MIT.

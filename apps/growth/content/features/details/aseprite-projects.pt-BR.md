@@ -4,7 +4,7 @@ Abra projetos do Aseprite online com camadas, quadros e tags. Salve como `.asepr
 
 ## Por onde começar
 
-- Use **Arquivo → Abrir...** para abrir um projeto `.ase` ou `.aseprite`, ou importar localmente um arquivo `.psd`/`.psb` mantendo camadas, máscaras, estilos e animações de quadros.
+- Use **Arquivo → Abrir...** para abrir um projeto `.ase` ou `.aseprite`, ou importar localmente um arquivo `.psd`/`.psb`: camadas, grupos e animações de quadros são preservados, e máscaras e estilos suportados são mesclados nos pixels.
 - Confira as camadas, os quadros e as tags importados e continue editando.
 - Use **Arquivo → Salvar como** para salvar um arquivo `.aseprite` no seu dispositivo e abri-lo de novo no Aseprite.
 

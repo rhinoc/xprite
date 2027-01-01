@@ -4,7 +4,7 @@ Keep layers, frames and tags when opening projects. Save as `.aseprite` to conti
 
 ## Where to start
 
-- Use **File → Open...** to open `.ase` and `.aseprite` projects, or import `.psd` and `.psb` files locally with layers, masks, styles and frame animation preserved.
+- Use **File → Open...** to open `.ase` and `.aseprite` projects, or import `.psd` and `.psb` files locally—layers, groups and frame animation are preserved, while supported masks and styles are baked into pixels.
 - Inspect the imported layers, frames and tags, then continue editing.
 - Use **File → Save As** to save a `.aseprite` file on your device and open it again in Aseprite.
 

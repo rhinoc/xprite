@@ -36,9 +36,9 @@ export const KOREAN_ARTICLES = {
   "fix-ai-pixel-art": {
     title: "AI 픽셀 아트 고치기: 진짜 격자 복원 | Xprite",
     description:
-      "격자를 벗어난 흐릿한 AI 픽셀 아트를 고칩니다. 브라우저에서 진짜 픽셀 격자를 무료로 복원한 뒤 Xprite에서 편집하세요. 마법 AI가 아니며 파일은 기기에 남습니다.",
+      "격자를 벗어난 흐릿한 AI 픽셀 아트를 고칩니다. 업로드 없이 브라우저 로컬에서 실제 픽셀 격자를 무료 복원한 뒤 Xprite에서 편집하거나 PNG로 저장하세요.",
     summary:
-      "Recover Grid는 부드럽거나 AI 「픽셀 아트」에서 진짜 픽셀 격자를 다시 만듭니다. 생성형 수정이 아닙니다. 이후 Xprite에서 편집하거나 PNG를 받으세요.",
+      "Recover Grid는 흐릿하거나 격자가 어긋난 AI 이미지에서 실제 픽셀 격자를 기기 로컬에서 복원합니다. 이후 Xprite에서 편집하거나 PNG로 받으세요.",
     topic: "변환과 격자 복원",
   },
   "wplace-palette": {
@@ -52,9 +52,9 @@ export const KOREAN_ARTICLES = {
   "psd-to-aseprite": {
     title: "에이스프라이트 PSD 안 열림? 무료 온라인 변환 | Xprite",
     description:
-      "Aseprite는 PSD/PSB를 기본으로 열지 못합니다. Xprite로 플러그인 없이 PSD를 온라인 변환해 레이어·마스크·애니메이션 그대로 .aseprite로 무료 저장하세요.",
+      "Aseprite는 PSD/PSB를 바로 열지 못합니다. Xprite로 플러그인 없이 로컬 변환해 레이어·그룹·애니메이션을 유지하고 마스크·스타일은 픽셀에 병합해 저장하세요.",
     summary:
-      "Xprite는 브라우저 로컬에서 PSD/PSB를 .aseprite로 변환하며 레이어·마스크·애니메이션을 지원합니다. aseprite-psd 확장과 Lua 스크립트도 비교합니다.",
+      "Xprite는 브라우저 로컬에서 PSD/PSB를 .aseprite로 변환합니다. 레이어·그룹·프레임 애니메이션은 유지되고 지원 마스크·스타일은 픽셀에 병합됩니다.",
     topic: "파일 형식과 변환",
   },
   "phone-pixel-art-editors": {

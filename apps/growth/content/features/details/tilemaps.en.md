@@ -6,7 +6,7 @@ Assemble scenes with tilemap layers and export tilesets as PNG. Reuse tiles to c
 
 - Choose **Layer → New... → New Tilemap Layer** to create a tilemap.
 - Place tiles on the tilemap layer to assemble a scene from reusable artwork.
-- With a tilemap layer selected, use **File → Export → Export Tileset** to export a PNG.
+- With a tilemap layer selected, use **File → Export… → Format → Sprite Sheet → Tileset** to export a PNG.
 
 ## Using and saving
 

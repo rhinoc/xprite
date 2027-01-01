@@ -12,7 +12,7 @@ Adicione e organize quadros na linha do tempo com pele de cebola. Tags dividem a
 
 ## Uso e salvamento
 
-Use **Arquivo → Exportar → Exportar como...** para animações em GIF, APNG ou WebP. Você também pode [exportar uma sprite sheet](/features/export-images-and-animation/) para juntar os quadros em uma imagem.
+Use **Arquivo → Exportar... → Formato** para animações em GIF, APNG ou WebP. Você também pode [exportar uma sprite sheet](/features/export-images-and-animation/) para juntar os quadros em uma imagem.
 
 ## Continue
 

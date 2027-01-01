@@ -4,9 +4,9 @@ Exporta imágenes PNG, hojas de sprites con JSON y animaciones GIF, APNG o WebP 
 
 ## Por dónde empezar
 
-- Elige **Archivo → Exportar → Exportar como...** para imágenes fijas (PNG, JPEG, WebP) o animaciones (GIF, APNG, WebP).
-- Elige **Exportar hoja de sprites** para una hoja PNG, con datos JSON opcionales.
-- Usa **Exportar tileset** para exportar como PNG los tiles de una capa de mapa de tiles, o abre **Formato de exportación → Juegos y manualidades** para diseños QR de Animal Crossing y patrones de beads.
+- Elige **Archivo → Exportar... → Formato** para imágenes fijas (PNG, JPEG, WebP) o animaciones (GIF, APNG, WebP).
+- Elige **Formato → Hoja de sprites → Hoja de sprites** para una hoja PNG, con datos JSON opcionales.
+- Usa **Formato → Hoja de sprites → Tileset** para exportar como PNG los tiles de una capa de mapa de tiles, o abre **Formato → Manualidades → Animal Crossing / Hama Beads** para diseños QR de Animal Crossing y patrones de Hama Beads.
 
 ## Uso y guardado
 

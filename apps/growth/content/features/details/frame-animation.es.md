@@ -12,7 +12,7 @@ Agrega y ordena cuadros en la línea de tiempo con papel cebolla. Las etiquetas 
 
 ## Uso y guardado
 
-Usa **Archivo → Exportar → Exportar como...** para animaciones GIF, APNG o WebP. También puedes [exportar una hoja de sprites](/features/export-images-and-animation/) para reunir los cuadros en una sola imagen.
+Usa **Archivo → Exportar... → Formato** para animaciones GIF, APNG o WebP. También puedes [exportar una hoja de sprites](/features/export-images-and-animation/) para reunir los cuadros en una sola imagen.
 
 ## Sigue trabajando
 

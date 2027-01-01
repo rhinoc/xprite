@@ -36,9 +36,9 @@ export const PORTUGUESE_ARTICLES = {
   "fix-ai-pixel-art": {
     title: "Corrigir pixel art de IA: recuperar a grade | Xprite",
     description:
-      "Conserte pixel art de IA fora da grade. Recupere a grade real de pixels de graça no navegador e edite no Xprite. Não é mágica de IA.",
+      "Conserte pixel art de IA fora da grade: recupere a grade real de pixels localmente no navegador, sem envio, e edite no Xprite ou baixe PNG.",
     summary:
-      'Recover Grid reconstrói uma grade de pixels verdadeira a partir de "pixel art" mole ou de IA; não é um conserto generativo. Depois edite no Xprite ou baixe PNG.',
+      "Recover Grid detecta e reconstrói a grade real de pixels localmente a partir de imagens de IA fora da grade; depois edite no Xprite ou baixe PNG.",
     topic: "Conversores e recuperação de grade",
   },
   "wplace-palette": {
@@ -52,9 +52,9 @@ export const PORTUGUESE_ARTICLES = {
   "psd-to-aseprite": {
     title: "PSD para Aseprite: abrir e converter PSD grátis | Xprite",
     description:
-      "O Aseprite não abre PSD? Converta PSD/PSB para .aseprite grátis no navegador com o Xprite — camadas, máscaras, estilos e quadros mantidos, sem plugins.",
+      "O Aseprite não abre PSD? Converta PSD/PSB para .aseprite no navegador: camadas, grupos e quadros ficam intactos; máscaras e estilos viram pixels.",
     summary:
-      "O Xprite converte PSD/PSB para .aseprite localmente no navegador com camadas, máscaras, estilos e quadros; compare aseprite-psd, scripts Lua e PNG.",
+      "O Xprite converte PSD/PSB para .aseprite localmente: preserva camadas, grupos e quadros e mescla máscaras e estilos nos pixels; compare aseprite-psd e Lua.",
     topic: "Formatos e conversão",
   },
   "phone-pixel-art-editors": {

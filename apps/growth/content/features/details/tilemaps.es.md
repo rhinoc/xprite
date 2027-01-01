@@ -6,7 +6,7 @@ Monta escenas con capas de mapa de tiles y exporta tilesets como PNG. Reutiliza 
 
 - Elige **Capa → Nuevo... → Nueva capa de mapa de tiles**.
 - Coloca tiles en la capa para montar una escena con piezas reutilizables.
-- Con la capa de mapa de tiles seleccionada, usa **Archivo → Exportar → Exportar tileset** para exportar un PNG.
+- Con la capa de mapa de tiles seleccionada, usa **Archivo → Exportar... → Formato → Hoja de sprites → Tileset** para exportar un PNG.
 
 ## Uso y guardado
 

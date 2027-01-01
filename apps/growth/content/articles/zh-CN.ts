@@ -20,7 +20,7 @@ export const CHINESE_ARTICLES = {
   "aseprite-on-ipad": {
     title: "iPad/iOS 免费用 Aseprite：Safari 网页版与 3 款 App | Xprite",
     description:
-      "在 iPad 与 iOS 免费打开并存回 .aseprite：Safari 打开免费开源的 Xprite 即画，支持 Apple Pencil；同时对比 Pixquare、Resprite 与 Pixaki Pro。",
+      "在 iPad 与 iOS 用 Safari 打开开源的 Xprite 即可免费读写 .aseprite，支持 Apple Pencil；同时对比 Pixquare、Resprite 与 Pixaki Pro。",
     summary:
       "免费开源的 Xprite 可在 Safari 直接打开并存回 .aseprite，支持 Apple Pencil 和触控；需要轻点笔身和 iCloud 同步可看 Pixquare、Resprite 和 Pixaki Pro。",
     topic: "iPad 与触控",
@@ -52,9 +52,9 @@ export const CHINESE_ARTICLES = {
   "psd-to-aseprite": {
     title: "Aseprite 打不开 PSD？免费在线转 .aseprite | Xprite",
     description:
-      "Aseprite 原生不支持打开 PSD/PSB。用 Xprite 免费在线导入 PSD，保留图层、蒙版、样式与动画并另存 .aseprite，免插件不上传。",
+      "Aseprite 原生打不开 PSD/PSB。用 Xprite 在浏览器本地导入并另存 .aseprite，保留图层、分组和帧动画，蒙版与样式合并到像素，免插件。",
     summary:
-      "Xprite 在浏览器本地把 PSD/PSB 转成 .aseprite，保留图层、蒙版、样式与动画；对比 aseprite-psd 扩展、Lua 脚本与手动导 PNG。",
+      "Xprite 在浏览器本地把 PSD/PSB 转成 .aseprite，保留图层、分组与帧动画，支持的蒙版与样式合并到像素；对比 aseprite-psd、Lua 脚本与导 PNG。",
     topic: "格式与转换",
   },
   "phone-pixel-art-editors": {
@@ -62,7 +62,7 @@ export const CHINESE_ARTICLES = {
     description:
       "对比 3 款手机像素画工具：Xprite 免费开源、免安装、带触控板光标并读写 .aseprite；Pixel Studio 主打原生动画；dotpict 侧重社区。",
     summary:
-      "Xprite 免费开源，在手机浏览器即开即用，带触控板光标且完整读写 .aseprite；Pixel Studio 是多格式原生 App；dotpict 适合日常主题打卡与社区分享。",
+      "Xprite 免费开源，在手机浏览器即开即用，带触控板光标并读写 .aseprite；Pixel Studio 是多格式原生 App；dotpict 适合日常主题打卡与社区分享。",
     topic: "手机与触控",
   },
 } as const;

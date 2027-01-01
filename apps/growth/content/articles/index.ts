@@ -112,9 +112,9 @@ export const ARTICLES: readonly PublicArticle[] = [
       es: "Corregir pixel art de IA",
     },
     description:
-      "Fix soft or AI pixel art that sits off-grid. Snap it to a real pixel grid free in your browser, then edit in Xprite. Not magic AI—files stay on device.",
+      "Fix soft or off-grid AI pixel art in your browser: recover the true pixel grid locally with no upload, then edit in Xprite or download PNG.",
     summary:
-      'Recover Grid rebuilds a true pixel lattice from soft or AI "pixel art"; it is not a generative fixer. Then edit in Xprite or download PNG.',
+      "Recover Grid detects and rebuilds the true pixel grid locally from soft or off-grid AI images, then lets you edit in Xprite or download PNG.",
     topic: "Converters and grid recovery",
     dateModified: ARTICLE_UPDATE_DATE,
   },
@@ -137,7 +137,7 @@ export const ARTICLES: readonly PublicArticle[] = [
     summary:
       "Unofficial Wplace map palette in Pixelate: match an image on-device, export PNG for a reference overlay, then paint manually on wplace.live.",
     topic: "Converters and map palettes",
-    dateModified: "2026-10-29",
+    dateModified: ARTICLE_UPDATE_DATE,
   },
   {
     collection: "compare",
@@ -154,11 +154,11 @@ export const ARTICLES: readonly PublicArticle[] = [
       es: "PSD a Aseprite",
     },
     description:
-      "Can't open PSD in Aseprite? Convert PSD/PSB to .aseprite free in your browser with Xprite—layers, masks, styles & frames kept, no plugins or upload.",
+      "Can't open PSD in Aseprite? Convert PSD/PSB to .aseprite free in your browser—layers, groups & frames kept, masks & styles baked to pixels, no upload.",
     summary:
-      "Xprite converts PSD/PSB to .aseprite locally in your browser with layers, masks, styles and frames; compare aseprite-psd, Lua scripts and PNG export.",
+      "Xprite converts PSD/PSB to .aseprite locally in your browser: layers, groups and frames stay editable, while supported masks and styles bake into pixels.",
     topic: "File formats and conversion",
-    dateModified: "2026-12-25",
+    dateModified: ARTICLE_UPDATE_DATE,
   },
   {
     collection: "compare",
@@ -179,7 +179,7 @@ export const ARTICLES: readonly PublicArticle[] = [
     summary:
       "Xprite is free and open source in phone browsers with trackpad cursor and .aseprite read/write; Pixel Studio is a native app; dotpict adds daily prompts and a community.",
     topic: "Phone and touch",
-    dateModified: "2027-01-01",
+    dateModified: ARTICLE_UPDATE_DATE,
   },
 ];
 

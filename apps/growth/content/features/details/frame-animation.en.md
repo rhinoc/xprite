@@ -12,7 +12,7 @@ Add and arrange frames on the timeline, with onion skinning for reference. Tags 
 
 ## Using and saving
 
-Use **File → Export → Export As...** for GIF, APNG or WebP animation. You can also [export a sprite sheet](/features/export-images-and-animation/) to arrange frames into one image.
+Use **File → Export… → Format** for GIF, APNG or WebP animation. You can also [export a sprite sheet](/features/export-images-and-animation/) to arrange frames into one image.
 
 ## Keep working
 

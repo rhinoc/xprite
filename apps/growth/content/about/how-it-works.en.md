@@ -16,14 +16,14 @@ All of the editor's work happens in the browser. Heavy jobs run in Web Workers, 
       "label": "Read and write files",
       "featured": true,
       "items": [
-        { "label": "Parse .aseprite", "detail": "Decoded in a Worker, with the main thread as a fallback" },
+        { "label": "Parse .aseprite", "detail": "Files under 64 KiB decode directly; larger files use a Worker with main-thread fallback" },
         { "label": "Export images", "detail": "Encoded with OffscreenCanvas or canvas" }
       ]
     },
     {
       "label": "Display the canvas",
       "items": [
-        { "label": "Composite layers", "detail": "Canvas 2D only, no WebGL" },
+        { "label": "Composite layers", "detail": "Main canvas uses Canvas 2D; lighting and environment phase previews use WebGL" },
         { "label": "Scale up pixels", "detail": "Integer scales draw directly; fractional scales sample from lookup tables" }
       ]
     },
@@ -79,7 +79,7 @@ A file opened in the browser could come from anywhere, so decoding happens in tw
 
 ### Decoding in a Worker
 
-Decompressing dozens of frames takes time, and doing it on the main thread would freeze the interface. When a file opens, Xprite hands it to a dedicated decoding Worker, and the decoded pixel buffers are transferred back to the main thread as `Transferable` objects without copying. If the browser doesn't support Workers or the Worker fails, decoding falls back to the main thread.
+Decompressing dozens of frames takes time, and doing it on the main thread would freeze the interface. Files smaller than 64 KiB decode directly without spawning a Worker; larger files are handed to a dedicated decoding Worker, and the decoded pixel buffers are transferred back to the main thread as `Transferable` objects without copying. If the browser doesn't support Workers or the Worker fails to load, decoding falls back to the main thread.
 
 Pixel data is zlib-compressed. Decoding prefers the browser's native `DecompressionStream("deflate")` and caps its output at the size declared in the chunk header to guard against decompression bombs. When that isn't supported, it falls back to [fflate](https://github.com/101arrowz/fflate), allocating an output buffer of exactly the declared size and verifying the Adler-32 checksum.
 
@@ -96,9 +96,9 @@ When saving to `.aseprite`, the encoder leaves untouched content as it was:
 - Recompressed cels only use the compressed version when it's smaller than the raw data.
 - Compression uses the browser's native `CompressionStream`. When it isn't supported, the file is saved uncompressed. It's larger, but Aseprite still opens it.
 
-## Rendering the canvas with Canvas 2D only
+## Rendering the main canvas with Canvas 2D
 
-Xprite doesn't use WebGL. Pixel art canvases are usually small; the hard part is keeping every pixel sharp. At any zoom level and screen density, a pixel has to show up as a square with crisp edges, not something the browser smooths into a blur.
+The main canvas sticks to Canvas 2D, while Lighting Preview and Environment Phase previews use WebGL. Pixel art canvases are usually small; the hard part is keeping every pixel sharp. At any zoom level and screen density, a pixel has to show up as a square with crisp edges, not something the browser smooths into a blur.
 
 ### From layers to the screen
 
@@ -197,7 +197,7 @@ A few rules keep the data from being corrupted:
 
 Automatic recovery uses the same storage path as saving to the browser. While you edit, Xprite saves recovery data every 2 minutes by default and keeps it for 7 days. You can change the interval and the number of days in **Edit → Preferences → Files**. If the browser closes unexpectedly, choose **Recover Files...** on Home to get your work back.
 
-## Share links: the sprite lives after `#`
+## Share links: the sprite lives after #share=
 
 **File → Share...** doesn't upload anything. The sprite is compressed and written into the part of the link after `#share=` (the URL fragment). Browsers don't send anything after `#` to the server, so sharing never touches a server.
 
@@ -210,14 +210,14 @@ Automatic recovery uses the same storage path as saving to the browser. While yo
   "steps": [
     { "label": "Build candidates", "detail": "Pack pixels several ways: 2D context coding, per-channel planes, frame differences, indexed color, tiles" },
     { "label": "Keep the smallest", "detail": "Try each candidate uncompressed, with DEFLATE and with Zstd, and keep the smallest" },
-    { "label": "Encode as text", "detail": "Links use Base64url; QR codes try Base32 and Base43 and keep the shortest" },
+    { "label": "Encode as text", "detail": "Links use Base64url; QR codes try Base64url, Base32 and Base43 and pick the smallest generated QR code" },
     { "label": "Assemble the link", "detail": "Editor address + #share= + encoding marker + data" }
   ]
 }
 ```
 
-- Packing, compression and decoding all run in a Worker. Alongside general-purpose DEFLATE and WebAssembly Zstd (compressed at level 19, and re-compressed higher when under 1 MiB), a dedicated 2D context range coder predicts pixels from spatial neighbors and prior frames so the shortest candidate wins. If WebAssembly fails to load, DEFLATE and the 2D context codec still work and the link opens normally.
-- A QR code's alphanumeric mode takes only 5.5 bits per character, which is more compact than byte mode, so QR codes use a Base43 encoding made only of characters from that mode.
+- Packing, compression and decoding all run in a Worker. Candidates are first screened with Zstd level 6, and the finalists are refined with DEFLATE and WebAssembly Zstd at levels 19, 20 and 22 alongside a dedicated 2D context range coder that predicts pixels from spatial neighbors and prior frames so the smallest result wins. If WebAssembly fails to load, new links can still be created with DEFLATE and the 2D context codec, while existing Zstd-compressed links still require WebAssembly to decode.
+- A QR code's alphanumeric mode takes only 5.5 bits per character, which is more compact than byte mode, so QR code generation tries Base64url, Base32 and a Base43 encoding made only of alphanumeric-mode characters and picks whichever produces the smallest QR code.
 - When a link opens, the editor reads the data after `#share=`, removes it from the address bar right away with `history.replaceState`, and then hands it to a Worker to decode.
 - Links over 1,800 characters come with a warning that some chat apps may cut them off. Links over 65,536 characters aren't created.
 
@@ -313,4 +313,4 @@ See the [privacy notice](/privacy/) for the full details.
 
 ## Open source
 
-The source code for everything described here is on [GitHub](https://github.com/rhinoc/xprite). Xprite is free and open source: the editor code is licensed under GPL-2.0-only, and the reusable UI packages under MIT.
+The source code for everything described here is on [GitHub](https://github.com/rhinoc/xprite). Xprite is free and open source: the editor code (including `@xprite/editor-ui`) is licensed under `GPL-2.0-only`, and `@xprite/ui` is licensed under MIT.

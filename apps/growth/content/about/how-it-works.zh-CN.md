@@ -16,14 +16,14 @@ Xprite 是一款免费开源的浏览器像素画编辑器，把 Aseprite 的界
       "label": "读写文件",
       "featured": true,
       "items": [
-        { "label": "解析 .aseprite", "detail": "Worker 里解码，主线程兜底" },
+        { "label": "解析 .aseprite", "detail": "小于 64 KiB 直接解码，大文件交给 Worker，加载失败回退主线程" },
         { "label": "导出图片", "detail": "OffscreenCanvas 或 canvas 编码" }
       ]
     },
     {
       "label": "显示画布",
       "items": [
-        { "label": "合成图层", "detail": "只用 Canvas 2D，不用 WebGL" },
+        { "label": "合成图层", "detail": "主画布用 Canvas 2D，光照与环境效果预览用 WebGL" },
         { "label": "放大像素", "detail": "整数倍直接放大，小数倍查表取样" }
       ]
     },
@@ -79,7 +79,7 @@ Xprite 是一款免费开源的浏览器像素画编辑器，把 Aseprite 的界
 
 ### 在 Worker 里解码
 
-解压几十帧的像素数据要花时间，放在主线程会卡住界面。打开文件时，Xprite 先把文件交给专门的解码 Worker，解好的像素缓冲区以 `Transferable` 方式移交回主线程，不复制。浏览器不支持 Worker 或 Worker 出错时，回退到主线程解码。
+解压几十帧的像素数据要花时间，放在主线程会卡住界面。小于 64 KiB 的文件直接解码，大文件交给专门的解码 Worker，解好的像素缓冲区以 `Transferable` 方式移交回主线程，不复制。浏览器不支持 Worker 或 Worker 加载失败时，回退到主线程解码。
 
 像素数据用 zlib 压缩。解码时优先使用浏览器原生的 `DecompressionStream("deflate")`，并按块头声明的大小限制输出，防止“解压炸弹”；浏览器不支持时改用 [fflate](https://github.com/101arrowz/fflate)。这条回退路径会按声明的大小准确分配输出缓冲区，并校验 Adler-32。
 
@@ -96,9 +96,9 @@ Xprite 是一款免费开源的浏览器像素画编辑器，把 Aseprite 的界
 - 重新压缩的单元格，只有压缩后比原始数据小才用压缩版本。
 - 压缩用浏览器原生的 `CompressionStream`；浏览器不支持时，文件不压缩，体积更大，但 Aseprite 照样能打开。
 
-## 渲染画布：只用 Canvas 2D
+## 渲染主画布：坚持用 Canvas 2D
 
-Xprite 没有用 WebGL。像素画的画布通常不大，真正难的是“每个像素都清晰”：在任意缩放比例和屏幕像素密度下，一个像素必须显示成边缘锐利的方块，不能被浏览器平滑成一团。
+主画布坚持使用 Canvas 2D，光照预览和环境效果预览使用 WebGL。像素画的画布通常不大，真正难的是“每个像素都清晰”：在任意缩放比例和屏幕像素密度下，一个像素必须显示成边缘锐利的方块，不能被浏览器平滑成一团。
 
 ### 从图层到屏幕
 
@@ -210,14 +210,14 @@ OPFS 的读写放在专门的 Worker 里，用同步访问句柄（`createSyncAc
   "steps": [
     { "label": "生成候选数据", "detail": "用几种方式编码像素：2D 上下文压缩编码、按通道分平面、帧间差分、索引色、瓦片" },
     { "label": "挑最小的压缩", "detail": "每份候选分别试不压缩、DEFLATE、Zstd，留下最小的结果" },
-    { "label": "编码成文本", "detail": "链接用 Base64url；二维码改试 Base32、Base43，取最短的" },
+    { "label": "编码成文本", "detail": "链接用 Base64url；二维码尝试 Base64url、Base32 和 Base43 三种编码，选生成后尺寸最小的一种" },
     { "label": "拼出链接", "detail": "编辑器地址 + #share= + 编码标记 + 数据" }
   ]
 }
 ```
 
-- 打包、压缩和解码都在 Worker 里完成。除了通用的 DEFLATE 与 WebAssembly 版 Zstd（先用 19 级压缩，1 MiB 以内的结果再用更高级别重压一次），还加入了专门的 2D 上下文压缩编码（结合空间邻域与帧间参考的区间编码），与前两者比大小后保留最短结果；WebAssembly 加载失败时 DEFLATE 与 2D 上下文编码仍可正常工作，链接照样能打开。
-- 二维码的“字母数字模式”每个字符只占 5.5 位，比普通的字节模式紧凑，所以二维码用的是只含该模式字符的 Base43 编码。
+- 打包、压缩和解码都在 Worker 里完成。候选方案先以 Zstd 6 级筛选，再对入围候选尝试 DEFLATE 与 WebAssembly 版 Zstd 的 19/20/22 级压缩，并与专门的 2D 上下文区间编码（结合空间邻域与帧间参考）比大小，保留最短结果。WebAssembly 加载失败时仍可用 DEFLATE 与 2D 上下文编码生成新链接，但已有的 Zstd 压缩链接仍需 WebAssembly 解码。
+- 二维码的“字母数字模式”每个字符只占 5.5 位，比普通字节模式更紧凑；生成二维码时会尝试 Base64url、Base32 和仅含该模式字符的 Base43 三种编码，选生成后尺寸最小的一种。
 - 打开链接时，编辑器读出 `#share=` 之后的数据，立即用 `history.replaceState` 把它从地址栏里去掉，再交给 Worker 解码。
 - 链接超过 1,800 个字符时提示部分聊天软件可能截断，超过 65,536 个字符时不生成链接。
 
@@ -311,4 +311,4 @@ Xprite 的界面照着 Aseprite 1.3 还原：对话框的尺寸和控件位置�
 
 ## 开源
 
-以上提到的实现都能在 [GitHub](https://github.com/rhinoc/xprite) 上找到源代码。Xprite 免费开源，编辑器代码采用 GPL-2.0-only 许可，可复用的 UI 包采用 MIT 许可。
+以上提到的实现都能在 [GitHub](https://github.com/rhinoc/xprite) 上找到源代码。Xprite 免费开源：编辑器代码（含 `@xprite/editor-ui`）采用 `GPL-2.0-only` 许可，`@xprite/ui` 采用 MIT 许可。
