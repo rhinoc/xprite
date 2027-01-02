@@ -20,7 +20,6 @@ import {
 import { assertEdgeOneRuleLimits, compactServingRules } from "../../infra/edgeone-serving-rules.ts";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../../infra/indexnow.ts";
 import {
-  EDGEONE_MAX_EDGE_FUNCTION_BYTES,
   PREVIOUS_RELEASES_KEPT,
   assertEdgeOneUploadLimits,
   assetArchiveName,
@@ -188,21 +187,13 @@ async function carryOverPreviousReleases(release) {
   await appendSummary(`${lines.map((line) => line.trim()).join("\n\n")}\n\n`);
 }
 
-/** EdgeOne project file count/size limits and the middleware's edge function size. */
+/** EdgeOne project file count and per-file size limits. */
 async function assertUploadLimits() {
   const { files, bytes } = await assertEdgeOneUploadLimits(deploymentDirectory);
-  const middleware = (await lstat(join(deploymentDirectory, "middleware.js"))).size;
-  if (middleware > EDGEONE_MAX_EDGE_FUNCTION_BYTES)
-    throw new Error(
-      `middleware.js is ${middleware} bytes; EdgeOne edge functions accept at most ${EDGEONE_MAX_EDGE_FUNCTION_BYTES}.`,
-    );
-  console.log(
-    `Upload: ${files} files, ${megabytes(bytes)}; middleware.js ${megabytes(middleware)}.`,
-  );
+  console.log(`Upload: ${files} files, ${megabytes(bytes)}.`);
 }
 
 async function prepareDeployment() {
-  const { preparePublicRouting } = await import("./prepare-public-routing.mjs");
   const { environment } = deploymentSettings();
   const release = environmentValue("POSTHOG_RELEASE");
   if (!/^[a-f0-9]{40}$/.test(release))
@@ -286,18 +277,14 @@ async function prepareDeployment() {
       2,
     )}\n`,
   );
-  await preparePublicRouting(deploymentDirectory, servingConfiguration);
   await assertUploadLimits();
-  console.log(
-    "Static deployment and public-route middleware prepared in .tmp/deploy/editor (no env files).",
-  );
+  console.log("Static deployment prepared in .tmp/deploy/editor (no env files).");
 }
 
 async function runCli(args) {
   const cli = join(repositoryRoot, "node_modules/edgeone/edgeone-dist/cli.js");
   return new Promise((resolveResult, reject) => {
     const child = spawn(process.execPath, [cli, ...args], {
-      // Makers discovers middleware relative to the working directory.
       cwd: deploymentDirectory,
       env: process.env,
       stdio: ["ignore", "pipe", "inherit"],
@@ -603,8 +590,11 @@ async function verifyDeployment(result, expected) {
         const missingUrl = new URL(url);
         missingUrl.pathname = `/deployment-not-found-${expected.release}`;
         const missing = await verifyFetch(missingUrl);
-        if (missing.status !== 404 || !(await missing.text()).includes('id="error-title"'))
-          throw new Error("Unknown paths must return the custom page with HTTP 404.");
+        const body = await missing.text();
+        if (missing.status !== 404 || !body.includes('id="error-title"'))
+          throw new Error(
+            `Unknown paths must return the custom page with HTTP 404 (got HTTP ${missing.status}, custom=${body.includes('id="error-title"')}).`,
+          );
       };
       // Everything after the release check is independent: run it concurrently.
       await Promise.all([

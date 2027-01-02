@@ -404,7 +404,6 @@ export function selectPreviousArchives(
 /** EdgeOne Makers project limits (https://pages.edgeone.ai/document/limits-and-quotas). */
 const EDGEONE_MAX_FILES = 20_000;
 const EDGEONE_MAX_FILE_BYTES = 25 * 1024 * 1024;
-export const EDGEONE_MAX_EDGE_FUNCTION_BYTES = 5 * 1024 * 1024;
 
 /** Fails before upload when the prepared package breaks a per-project file limit. */
 export async function assertEdgeOneUploadLimits(
