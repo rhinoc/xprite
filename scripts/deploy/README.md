@@ -1,10 +1,9 @@
 # Editor deployment
 
-The editor and public guides are static Vite outputs. A generated Makers
-middleware permits published files and explicit editor entry points, and returns
-the custom page with HTTP 404 for everything else. It uses no database, secrets,
-or application server. PostHog sends events directly from the browser to its
-US/EU ingestion endpoint.
+The editor and public guides are static Vite outputs served purely through
+EdgeOne's static routing (`edgeone.json`) and root `404.html`, with no Edge
+Functions or middleware. It uses no database, secrets, or application server.
+PostHog sends events directly from the browser to its US/EU ingestion endpoint.
 
 For itch.io HTML hosting, use the separate [itch.io distribution workflow](ITCH.md).
 
@@ -94,11 +93,9 @@ HTTP 301 to their new pages; `/showcase/` asset folders are unchanged.
 The production website uses `https://xprite.cc/` as its canonical application URL.
 The editor keeps Home at `/` and documents at `/editor`; `/home`, `/home/` and
 `/index.html` redirect to `/`. The explicit `/editor` rewrites preserve valid app
-entry points. Deployment preparation bundles `middleware.js` with the exact
-resource inventory and current `404.html`; this prevents Makers' automatic SPA
-fallback from returning the editor with HTTP 200 for nonexistent paths. Middleware
-is generated after `release.json` and serving configuration are written. The pinned
-CLI runs inside the artifact directory so it discovers this middleware.
+entry points. Unmatched paths fall through to the root `404.html` served with
+HTTP 404 directly by EdgeOne's static hosting, without running any edge
+function middleware.
 
 Public guides live at `/help/` and `/zh-CN/help/`. The Vite plugin in
 `apps/growth/build/public-pages.ts` renders the same Markdown that the editor's Help
@@ -140,13 +137,13 @@ small `@xprite/growth-content/help` data module. The deployment command validate
 all required entry files in `.tmp/site` before staging an upload. Component docs (the web components app)
 use `/components/` in both development and production. Its component and icon routes
 come from `apps/components/build/generated-routes.json`, regenerated alongside the
-component catalog by `components:generate`; staging adds exact rewrites and middleware
-entries for those routes, including direct visits and reloads, and redirects the
-former `/gallery/` routes. EdgeOne reads at most 100 redirects, 100 rewrites and
-30 header rules and silently ignores the rest, so `deploy:prepare` compacts repeated rule shapes
-into `:name` placeholders (`infra/edgeone-serving-rules.ts`), checks that every generated exact
-rule still resolves to the same destination, and fails before upload if a list is still over
-its limit. The middleware keeps the full exact path list. `edgeone.json` header rules
+component catalog by `components:generate`; staging adds exact rewrites for
+those routes, including direct visits and reloads, and redirects the former
+`/gallery/` routes. EdgeOne reads at most 100 redirects, 100 rewrites and 30
+header rules and silently ignores the rest, so `deploy:prepare` compacts
+repeated rule shapes into `:name` placeholders (`infra/edgeone-serving-rules.ts`),
+checks that every generated exact rule still resolves to the same destination,
+and fails before upload if a list is still over its limit. `edgeone.json` header rules
 label every page URL (`/`, `/editor`, `/*.html` and directory URLs up to three segments deep
 through `:p1` placeholders) as `text/html; charset=utf-8` with HSTS, because Makers otherwise
 sends HTML without a charset. Content-versioned (`?v=`) and content-addressed files get
@@ -328,8 +325,7 @@ build's copy and is reported in the log and the Actions summary.
 Carried files are copied after the build, so they are not in the service worker's sealed offline
 manifest: they are never precached, and `deploy:prepare` re-verifies the manifest against the
 final package and fails if a carried path is listed. The worker's fetch handler serves them from
-the network. They are added to the middleware's published path list and, like other hashed
-files, use the `/assets/*` cache rule. The checks that read `.tmp/site` (`check:asset-versions`,
+the network and, like other hashed files, use the `/assets/*` cache rule. The checks that read `.tmp/site` (`check:asset-versions`,
 `check:site-output`, `offline:verify`) see only the new build.
 
 **First deployment.** With no archived release (the first production deployment after this was
@@ -343,8 +339,8 @@ depend on the production PostHog variables).
 **Size.** Measured with v0.1.12–v0.1.14 against main: a build has about 660 content-hashed files
 (26.5 MiB; a 15 MB release archive). Each previous release adds the 77–91 files that changed
 (8.7–10.6 MiB, almost all JavaScript), so keeping 3 releases adds about 250 files and 30 MiB to
-the upload (1,209 → 1,460 files, 83.5 → 113 MiB) and 10 KB to `middleware.js` (619 → 629 KB). `deploy:prepare` fails before upload when the package exceeds EdgeOne's 20,000 files or
-25 MB per file, or `middleware.js` exceeds the 5 MB edge function limit.
+the upload (1,209 → 1,460 files, 83.5 → 113 MiB). `deploy:prepare` fails before upload when the package exceeds EdgeOne's 20,000 files or
+25 MB per file limit.
 
 To try it locally, put archives (from `deploy:previous-assets archive` or a GitHub release) in
 `.tmp/deploy/previous-assets/` and run `pnpm run check:deploy --prepare`; delete that folder to
@@ -423,7 +419,7 @@ before building as well as before packaging. These commands do not load `.env`
 files automatically. Do not run the publish command until deployment is intended.
 
 Publish website releases through the tag/manual direct-upload workflow so public
-pages, indexing metadata and route middleware are prepared together.
+pages, indexing metadata and static serving rules are prepared together.
 
 ## First-release acceptance
 
